@@ -1,5 +1,16 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 16 (2026-12-03)
+
+- Previous confirmed main head: `2d9396c3b2ea6fdc867e44b3501715d30ceba701`.
+- Windows QEMU build [47102344094](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47102344094) checked out Chunk 15 and passed submodule verification, UCRT64 dependency installation, compiler/pkg-config preflight, binutils aliases and QEMU configure (SDL/WHPX enabled), then failed compiling hw/express-gpu/glv3_vertex.c.
+- The ten compile-stopping errors were pointer/integer mismatches in legacy OpenGL entry points. With an array or element buffer bound, these pointer-shaped OpenGL arguments encode byte offsets, not host-memory pointers. The failing calls passed GLint offsets directly to glVertexAttribPointer, glVertexAttribIPointer, glDrawElements, glDrawElementsInstanced and glDrawRangeElements.
+- Chunk 16 adds gl_buffer_offset(GLintptr), converting through uintptr_t to const void *, and routes the affected legacy pointer-shaped offset calls through it. DSA entry points continue to receive GLintptr directly. Existing buffer-binding and offset calculations are preserved. The set_indices_data descriptor parameter is now const-qualified to match its read-only caller contract.
+- Host contract workflow [47102344287](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47102344287) passed, but does not compile the complete QEMU renderer.
+- Validation pending: fresh full Windows UCRT64 build and host-contract CI for Chunk 16. Do not mark the inherited QEMU build reproducible until the complete compile and link pass.
+- Remaining gates: guest-side Express ABI provenance, Android guest boot/ADB, physical Intel/AMD/NVIDIA GPU and display-path validation, runtime renderer integration, and target-application compatibility.
+
+---
 ## 0. Current checkpoint — Chunk 15 (2026-12-03)
 
 - Previous confirmed main head: `aba1cccf947f5a2fa3a16ec5df2686549fe7e075`.
@@ -38,7 +49,7 @@
 **Last updated:** 2026-12-03  
 **Repository:** https://github.com/armanpreet-singh/FF-GPU-runtime  
 **Active branch:** `main`  
-**Latest implementation commit before this handoff update:** `375e6867918120dc1716d99725a78c19bf63ae31`  
+**Latest implementation commit before Chunk 16:** `2d9396c3b2ea6fdc867e44b3501715d30ceba701`  
 **Project state:** active engineering prototype; no validated FF-GPU Runtime release binary.
 
 This document is the durable continuation record for work on FF-GPU Runtime. Read it at the start of a new chat before proposing or implementing the next chunk. Also read [GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md) and [PROTOCOL_CONTRACT.md](PROTOCOL_CONTRACT.md) before changing the inherited renderer or transport. Update the handoff whenever implementation state, commit SHA, CI evidence, blockers or roadmap priorities change.
@@ -65,7 +76,7 @@ Long-term goals:
 
 - GitHub repository: [armanpreet-singh/FF-GPU-runtime](https://github.com/armanpreet-singh/FF-GPU-runtime)
 - Main branch: `main`
-- Last confirmed main commit before this handoff update: `375e6867918120dc1716d99725a78c19bf63ae31`
+- Last confirmed main commit before Chunk 16: `2d9396c3b2ea6fdc867e44b3501715d30ceba701`
 - User's current Windows clone path: `C:\Users\ARMAN-DEV\Downloads\FF-GPU-runtime`
 - Host target: Windows x64. The inherited Trinity build is being migrated to MSYS2 UCRT64 and WHPX; the independent GPU diagnostic probes use Visual Studio 2022/CMake/vcpkg.
 - New FF-GPU-specific modules should generally use C++20; original imported Trinity/QEMU code remains in its upstream language/style. Python tools should prefer the standard library unless a dependency is justified.
@@ -560,7 +571,7 @@ shows that the inherited renderer is a guest EGL/GL command translation path
 to host OpenGL/WGL with a separate Graphic_Buffer/FBO/sync and GLFW/WGL
 composer; standalone Vulkan probes are not wired into it.
 
-Recommended next work: inspect the Windows UCRT64 run triggered by Chunk 15. The previous completed build [47100756677](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47100756677) passed setup/configure then failed in `glv3_texture.c` because `EXPRESS_GPU_BACKEND_SYNC_CONTEXT_MODE` was defined only inside `egl_sync.c`. Chunk 15 centralizes the compile-time context mode choice in `express_gpu_backend.h`, uses the shared helper in both source files, and corrects the `glGetIntegerv` output type. Fix only errors demonstrated by the fresh build log. Do not claim a full Windows QEMU build until compile and link both pass; after a complete build, move to Android guest boot/ADB and physical GPU verification.
+Recommended next work: inspect the fresh Windows UCRT64 run triggered by Chunk 16. Run [47102344094](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47102344094) passed setup/configure then failed in glv3_vertex.c on ten integer-to-pointer errors for OpenGL buffer offsets. Chunk 16 adds gl_buffer_offset(GLintptr) via uintptr_t for the legacy pointer-shaped APIs while preserving direct GLintptr use for DSA calls. Fix only errors demonstrated by the new build log. Do not claim a full Windows QEMU build until compile and link both pass; after that move to Android guest boot/ADB and physical GPU validation.
 ```
 
 

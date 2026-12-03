@@ -33,7 +33,7 @@ void d_glDrawArraysInstanced_origin(void *context, GLenum mode, GLint first, GLs
 
 void d_glDrawElements_with_bound(void *context, GLenum mode, GLsizei count, GLenum type, GLsizeiptr indices);
 
-GLint set_indices_data(void *context, void *pointer, GLint length);
+GLint set_indices_data(void *context, const void *pointer, GLint length);
 
 void d_glDrawElements_without_bound(void *context, GLenum mode, GLsizei count, GLenum type, const void *indices);
 

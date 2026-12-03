@@ -34,7 +34,7 @@ A first versioned C-compatible host renderer context-lifecycle boundary is imple
 | Workstream | State | Evidence / next action |
 | --- | --- | --- |
 | Import source baseline | Complete | Source snapshot and submodule references are present |
-| Reproducible Windows QEMU build | Not verified; Chunk 14 build failed in `glv3_texture.c`; Chunk 15 fixes the undeclared shared sync-context mode and GL query type; fresh build pending | Run [47100756677](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47100756677) passed checkout/submodule verification, UCRT64 dependency installation, compiler/pkg-config preflight, binutils aliases and configure (SDL/WHPX enabled), then failed during compile because `EXPRESS_GPU_BACKEND_SYNC_CONTEXT_MODE` was defined only in `egl_sync.c` but used in `glv3_texture.c`. Chunk 15 moves the policy to the shared backend header and corrects the `glGetIntegerv` result type. Full compile/link remains unverified |
+| Reproducible Windows QEMU build | Not verified; Chunk 16 addresses the current glv3_vertex.c pointer-offset compile errors; fresh build pending | Run [47102344094](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47102344094) passed checkout/submodule verification, UCRT64 dependency installation, compiler/pkg-config preflight, binutils aliases and configure (SDL/WHPX enabled), then failed on ten integer-to-pointer argument errors in vertex-attribute and indexed-draw calls. Chunk 16 adds a pointer-width-safe OpenGL buffer-offset conversion helper; full compile/link remains unverified |
 | Android guest boot and ADB | Not verified | Boot selected image and capture guest properties |
 | DXGI adapter inventory | Implemented | Windows GitHub Actions build and JSON smoke test passed |
 | Vulkan inventory and logical-device probe | Implemented; CI passed | Windows GitHub Actions configure/build and CLI/invalid-LUID smoke tests passed; physical device creation remains untested |
@@ -171,3 +171,11 @@ Windows build run [47098603891](https://github.com/armanpreet-singh/FF-GPU-runti
 ## Chunk 15 — Shared sync-context policy
 
 Build run [47100756677](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47100756677) failed in `glv3_texture.c` on an undeclared sync-context-mode macro that was private to `egl_sync.c`. Chunk 15 centralizes the mode selection in `express_gpu_backend.h`, switches both call sites to the shared helper, and changes the texture-binding query output variable to `GLint` for `glGetIntegerv`. A fresh full build is required; no compile/link success is yet claimed.
+
+## Chunk 16 — OpenGL buffer-offset argument conversions
+
+Windows build run [47102344094](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47102344094) passed checkout, submodule verification, UCRT64 dependency installation, toolchain preflight, binutils aliases and QEMU configure (SDL/WHPX enabled), then failed in hw/express-gpu/glv3_vertex.c. The compiler reported ten integer-to-pointer argument errors across vertex attribute and indexed-draw APIs. These legacy OpenGL APIs use pointer-shaped arguments as byte offsets while the corresponding buffer is bound.
+
+Chunk 16 centralizes the conversion in gl_buffer_offset(GLintptr), which converts through uintptr_t before returning const void *. The affected non-DSA calls preserve their existing offset calculations and buffer-binding order. DSA calls continue to pass integer GLintptr offsets. The read-only set_indices_data descriptor parameter is also const-qualified to remove qualifier-loss warnings at its callers.
+
+The independent host contract workflow [47102344287](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47102344287) passed, but does not compile the full QEMU renderer. A fresh full Windows build is required; no compile/link success is claimed.

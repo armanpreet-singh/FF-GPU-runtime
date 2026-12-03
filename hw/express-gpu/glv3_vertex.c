@@ -12,6 +12,16 @@
 #include "express-gpu/glv3_vertex.h"
 #include "express-gpu/glv3_status.h"
 
+#include <stdint.h>
+
+/*
+ * With the corresponding GL buffer bound, pointer-shaped arguments encode
+ * byte offsets. Convert through uintptr_t to preserve the host pointer width.
+ */
+static const void *gl_buffer_offset(GLintptr offset)
+{
+    return (const void *)(uintptr_t)offset;
+}
 
 GLint set_vertex_attrib_data(void *context, GLuint index, GLuint offset, GLuint length, const void *pointer)
 {
@@ -198,7 +208,7 @@ void d_glVertexAttribPointer_without_bound(void *context, GLuint index, GLint si
         GLint loc = set_vertex_attrib_data(context, index, offset, length, pointer);
 
         express_printf("d_glVertexAttribPointer_without_bound index %u size %d type %x normalized %d stride %d offset %u length %d origin vbo %d\n",index, size, type, normalized, stride, offset, length, vbo);  
-        glVertexAttribPointer(index, size, type, normalized, stride, loc);
+        glVertexAttribPointer(index, size, type, normalized, stride, gl_buffer_offset((GLintptr)loc));
 
         glBindBuffer(GL_ARRAY_BUFFER, status->host_array_buffer);
     }
@@ -235,7 +245,7 @@ void d_glVertexAttribIPointer_without_bound(void *context, GLuint index, GLint s
         GLint loc = set_vertex_attrib_data(context, index, offset, length, pointer);
 
 
-        glVertexAttribIPointer(index, size, type, stride, loc);
+        glVertexAttribIPointer(index, size, type, stride, gl_buffer_offset((GLintptr)loc));
 
         glBindBuffer(GL_ARRAY_BUFFER, status->host_array_buffer);
     }
@@ -269,7 +279,8 @@ void d_glVertexAttribPointer_offset(void *context, GLuint index, GLuint size, GL
         glBindBuffer(GL_ARRAY_BUFFER, point_data->buffer_object[index_father]);
 
         express_printf("pointer offset %lld\n", offset + point_data->buffer_loc[index_father]);
-        glVertexAttribPointer(index, size, type, normalized, stride, offset + point_data->buffer_loc[index_father]);
+        glVertexAttribPointer(index, size, type, normalized, stride,
+                              gl_buffer_offset(offset + (GLintptr)point_data->buffer_loc[index_father]));
 
         glBindBuffer(GL_ARRAY_BUFFER, status->host_array_buffer);
     }
@@ -307,7 +318,8 @@ void d_glVertexAttribIPointer_offset(void *context, GLuint index, GLint size, GL
 
         express_printf("pointer offset %lld\n", offset + point_data->buffer_loc[index_father]);
 
-        glVertexAttribIPointer(index, size, type, stride, offset + point_data->buffer_loc[index_father]);
+        glVertexAttribIPointer(index, size, type, stride,
+                               gl_buffer_offset(offset + (GLintptr)point_data->buffer_loc[index_father]));
 
         glBindBuffer(GL_ARRAY_BUFFER, status->host_array_buffer);
     }
@@ -335,7 +347,7 @@ void d_glVertexAttribPointer_with_bound(void *context, GLuint index, GLint size,
 #endif
         express_printf("%llx d_glVertexAttribPointer_with_bound index %u size %d type %x normalized %d stride %d pointer %llx ebo %d vbo %d\n",context,index, size, type, normalized, stride, pointer, ebo, vbo);  
 
-        glVertexAttribPointer(index, size, type, normalized, stride, (void *)pointer);
+        glVertexAttribPointer(index, size, type, normalized, stride, gl_buffer_offset(pointer));
     }
     return;
 }
@@ -360,7 +372,7 @@ void d_glVertexAttribIPointer_with_bound(void *context, GLuint index, GLint size
 #endif
         express_printf("%llx d_glVertexAttribIPointer_with_bound index %u size %d type %x stride %d pointer %llx ebo %d vbo %d\n",context,index, size, type, stride, pointer, ebo, vbo);  
 
-        glVertexAttribIPointer(index, size, type, stride, (void *)pointer);
+        glVertexAttribIPointer(index, size, type, stride, gl_buffer_offset(pointer));
     }
     
     return;
@@ -603,7 +615,7 @@ void d_glDrawElements_with_bound(void *context, GLenum mode, GLsizei count, GLen
 
 }
 
-GLint set_indices_data(void *context, void *pointer, GLint length)
+GLint set_indices_data(void *context, const void *pointer, GLint length)
 {
     Bound_Buffer *bound_buffer = &(((Opengl_Context *)context)->bound_buffer_status);
     
@@ -785,7 +797,7 @@ void d_glDrawElements_without_bound(void *context, GLenum mode, GLsizei count, G
             texture_unit_status_sync(context, -1);
         }
 
-        glDrawElements(mode, count, type, buffer_loc);
+        glDrawElements(mode, count, type, gl_buffer_offset((GLintptr)buffer_loc));
     }
     else
     {
@@ -822,7 +834,7 @@ void d_glDrawElements_without_bound(void *context, GLenum mode, GLsizei count, G
         
 
 
-        glDrawElements(mode, count, type, buffer_loc);
+        glDrawElements(mode, count, type, gl_buffer_offset((GLintptr)buffer_loc));
 
         if(opengl_context->is_using_external_program == 1)
         {
@@ -874,7 +886,7 @@ void d_glDrawElementsInstanced_without_bound(void *context, GLenum mode, GLsizei
             texture_unit_status_sync(context, -1);
         }
 
-        glDrawElementsInstanced(mode, count, type, buffer_loc, instancecount);
+        glDrawElementsInstanced(mode, count, type, gl_buffer_offset((GLintptr)buffer_loc), instancecount);
     }
     else
     {
@@ -886,7 +898,7 @@ void d_glDrawElementsInstanced_without_bound(void *context, GLenum mode, GLsizei
 
         }
         
-        glDrawElementsInstanced(mode, count, type, buffer_loc, instancecount);
+        glDrawElementsInstanced(mode, count, type, gl_buffer_offset((GLintptr)buffer_loc), instancecount);
 
         if(opengl_context->is_using_external_program == 1)
         {
@@ -1040,7 +1052,7 @@ void d_glDrawRangeElements_without_bound(void *context, GLenum mode, GLuint star
             texture_unit_status_sync(context, -1);
         }
 
-        glDrawRangeElements(mode, start, end, count, type, buffer_loc);
+        glDrawRangeElements(mode, start, end, count, type, gl_buffer_offset((GLintptr)buffer_loc));
     }
     else
     {
@@ -1051,7 +1063,7 @@ void d_glDrawRangeElements_without_bound(void *context, GLenum mode, GLuint star
             
 
         }
-        glDrawRangeElements(mode, start, end, count, type, buffer_loc);
+        glDrawRangeElements(mode, start, end, count, type, gl_buffer_offset((GLintptr)buffer_loc));
         if(opengl_context->is_using_external_program == 1)
         {
             glBindTexture(GL_TEXTURE_2D, status->host_current_texture_2D[0]);

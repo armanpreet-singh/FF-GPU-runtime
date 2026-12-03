@@ -201,3 +201,13 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [x] Replace all local macro call sites in EGL sync and texture readback with the shared helper.
 - [x] Correct the texture-binding query output type to `GLint` for `glGetIntegerv`.
 - [ ] Pass a complete Windows UCRT64 QEMU compile and link after Chunk 15.
+
+## OpenGL buffer-offset compile repair (Chunk 16)
+
+- [x] Inspect Windows build run [47102344094](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47102344094) and isolate ten pointer/integer errors in glv3_vertex.c.
+- [x] Confirm the affected legacy GL calls receive byte offsets while the internal array/element buffer is bound.
+- [x] Add a pointer-width-safe GLintptr to pointer-shaped GL argument helper using uintptr_t.
+- [x] Preserve direct GLintptr arguments on DSA entry points and retain existing buffer binding/offset arithmetic.
+- [x] Const-qualify the read-only set_indices_data descriptor argument in its declaration and definition.
+- [ ] Pass a complete Windows UCRT64 QEMU compile and link after Chunk 16.
+- [ ] Validate Android guest boot/ADB separately after the full build passes.
