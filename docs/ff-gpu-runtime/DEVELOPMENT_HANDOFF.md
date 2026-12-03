@@ -9,7 +9,7 @@
 - For Vulkan it can mark a device as a candidate for the existing standalone Vulkan probe; it does not create a Vulkan device. The standalone probe must still perform and report the actual device-creation attempt.
 - For WGL it always reports wgl_runtime_selection_not_implemented. It preserves NVIDIA/AMD extension advertisement as a capability signal only; unavailable extension data stays unknown. No Intel selection mechanism is inferred.
 - All output reports keep runtime_adapter_selection_applied=false and render/presentation LUIDs null. The inherited QEMU/WGL renderer is not changed.
-- Local verification: Python compilation and all 16 evaluator tests passed. The host-inventory workflow now compiles and tests the evaluator; CI result pending.
+- Validation: dedicated Windows workflow [47159308415](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47159308415) passed compileall, 10 host-inventory tests, 9 matcher regression tests and all 16 selection-readiness tests. The full Windows QEMU build [47159308359](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47159308359) is a separate run and remains in progress; it is not required to validate this Python-only evaluator.
 - Physical Intel/AMD/NVIDIA laptop capture and adapter creation/rendering remain outstanding. This chunk does not claim runtime GPU selection, actual rendering, presentation routing, Android boot or game compatibility.
 
 ---
