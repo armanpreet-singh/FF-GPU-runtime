@@ -2,6 +2,7 @@
 param(
     [Parameter(Mandatory = $true)][string]$QemuPath,
     [string]$QemuImgPath,
+    [string]$RuntimeLibraryDirectory,
     [string]$OutputDirectory = ".\ff-gpu-preflight"
 )
 
@@ -12,6 +13,12 @@ if ($env:OS -ne "Windows_NT") { throw "This preflight is intended for Windows ho
 function Resolve-RequiredFile {
     param([string]$Path, [string]$Label)
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { throw "$Label was not found: $Path" }
+    return (Resolve-Path -LiteralPath $Path).Path
+}
+
+function Resolve-RequiredDirectory {
+    param([string]$Path, [string]$Label)
+    if (-not (Test-Path -LiteralPath $Path -PathType Container)) { throw "$Label was not found: $Path" }
     return (Resolve-Path -LiteralPath $Path).Path
 }
 
@@ -82,6 +89,11 @@ function Invoke-Probe {
     [System.IO.File]::WriteAllText((Join-Path $script:OutDir $log), $body, [System.Text.UTF8Encoding]::new($false))
     $lines = @($body -split "\r?\n")
 
+    $failureHint = $null
+    if ($code -eq -1073741515) {
+        $failureHint = "Windows loader status 0xC0000135 (STATUS_DLL_NOT_FOUND): add the QEMU runtime DLL directory to PATH or pass -RuntimeLibraryDirectory."
+    }
+
     return [pscustomobject]@{
         Name = $Name
         Executable = $Executable
@@ -92,7 +104,18 @@ function Invoke-Probe {
         LogFile = $log
         StdoutLogFile = $stdoutLog
         StderrLogFile = $stderrLog
+        FailureHint = $failureHint
         OutputExcerpt = [string]::Join([Environment]::NewLine, [string[]]@($lines | Select-Object -First 24))
+    }
+}
+
+$runtimeDllDirectory = $null
+if (-not [string]::IsNullOrWhiteSpace($RuntimeLibraryDirectory)) {
+    $runtimeDllDirectory = Resolve-RequiredDirectory -Path $RuntimeLibraryDirectory -Label "Runtime DLL directory"
+    $pathEntries = @($env:Path -split [System.IO.Path]::PathSeparator)
+    $alreadyInPath = @($pathEntries | Where-Object { $_.Trim().TrimEnd('\') -ieq $runtimeDllDirectory.TrimEnd('\') })
+    if ($alreadyInPath.Count -eq 0) {
+        $env:Path = "$runtimeDllDirectory$([System.IO.Path]::PathSeparator)$env:Path"
     }
 }
 
@@ -157,6 +180,7 @@ $report = [ordered]@{
         LastWriteTimeUtc = $qemuItem.LastWriteTimeUtc.ToString("o")
         Sha256 = $qemuHash
         QemuImgPath = $qemuImg
+        RuntimeLibraryDirectory = $runtimeDllDirectory
         WhpxListedByQemu = $whpx
     }
     Probes = @($probes)
@@ -177,13 +201,13 @@ $md = @(
     "",
     "Host OS/CPU/display inventory is in summary.json.",
     "",
-    "| Probe | Exit code | Required | Result | Logs |",
+    "| Probe | Exit code | Required | Result | Logs | Failure hint |",
     "| --- | ---: | --- | --- | --- |"
 )
 foreach ($p in $probes) {
     $state = if ($p.Passed) { "PASS" } else { "WARN/FAIL" }
     $required = if ($p.Required) { "yes" } else { "no" }
-    $md += "| $($p.Name) | $($p.ExitCode) | $required | $state | $($p.LogFile); $($p.StdoutLogFile); $($p.StderrLogFile) |"
+    $md += "| $($p.Name) | $($p.ExitCode) | $required | $state | $($p.LogFile); $($p.StdoutLogFile); $($p.StderrLogFile) | $($p.FailureHint) |"
 }
 $md += ""
 $md += $report.Interpretation

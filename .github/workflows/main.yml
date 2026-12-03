@@ -128,9 +128,10 @@ jobs:
           } > ff-gpu-build-manifest.txt
 
       - name: Capture Windows runtime preflight
-        shell: pwsh
+        # Keep the UCRT64 PATH for PowerShell and the native QEMU child processes.
+        shell: msys2 {0}
         run: |
-          ./scripts/windows/ff-gpu-preflight.ps1 -QemuPath "./x86_64-softmmu/qemu-system-x86_64.exe" -QemuImgPath "./qemu-img.exe" -OutputDirectory "./ff-gpu-preflight"
+          pwsh -NoProfile -File ./scripts/windows/ff-gpu-preflight.ps1 -QemuPath "./x86_64-softmmu/qemu-system-x86_64.exe" -QemuImgPath "./qemu-img.exe" -OutputDirectory "./ff-gpu-preflight"
 
       - name: Upload Windows QEMU CI diagnostic artifact
         if: always()

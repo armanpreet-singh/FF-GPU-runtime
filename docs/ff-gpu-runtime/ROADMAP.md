@@ -313,3 +313,14 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [ ] Pass the Chunk 25 Windows preflight step and artifact upload.
 - [ ] Run the preflight on a physical Windows laptop.
 - [ ] Pin an explicitly sourced/licensed Android x86_64 guest image and implement boot/ADB validation.
+
+
+## UCRT64 preflight runtime DLL path (Chunk 26)
+
+- [x] Inspect failed Windows preflight run [47124064670](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47124064670) and retrieve its diagnostic artifact.
+- [x] Identify Windows loader status 0xC0000135 (STATUS_DLL_NOT_FOUND) across the child QEMU probes; build and shell smoke checks had already passed.
+- [x] Launch the PowerShell preflight from the MSYS2 UCRT64 shell so child QEMU processes inherit the build runtime PATH.
+- [x] Add an optional runtime DLL directory parameter and a diagnostic hint for missing dependent DLLs.
+- [ ] Pass a fresh Windows CI build, preflight and diagnostic artifact upload after Chunk 26.
+- [ ] Run the host preflight on a physical Windows laptop and retain the report.
+- [ ] Pin a sourced/licensed Android x86_64 guest image before boot/ADB automation.

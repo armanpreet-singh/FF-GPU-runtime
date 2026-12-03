@@ -1,5 +1,17 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 26 (2026-12-03)
+
+- Starting main head: 71f4daba2a8a9d24ae73e3c8a5e8ad7d235b1bf9 (Chunk 25).
+- Chunk 25 CI run [47124064670](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47124064670) completed the full Windows QEMU build and all three CLI smoke checks successfully; only the PowerShell preflight failed.
+- The diagnostic artifact [15732547057](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47124064670/artifacts/15732547057) contained empty child-process output and exit code -1073741515 (Windows status 0xC0000135, STATUS_DLL_NOT_FOUND) for QEMU and qemu-img. This isolated the problem to the runtime DLL search path in the PowerShell step, not compilation or malformed QEMU command output.
+- Chunk 26 changes the workflow to launch PowerShell from the MSYS2 UCRT64 shell. Native QEMU processes therefore inherit the same UCRT64 PATH used by the successful shell smoke tests.
+- The preflight script now accepts optional -RuntimeLibraryDirectory to prepend an explicit dependency directory to PATH, records that directory in summary.json, and emits a specific 0xC0000135 hint when Windows cannot locate a dependent DLL.
+- The Windows preflight documentation explains the UCRT64 DLL path requirement. A fresh CI run is the validation gate; do not mark Chunk 26 validated until preflight and artifact upload pass.
+- This is still host executable preflight only. It does not prove WHPX initialization, Android boot/ADB, physical laptop GPU selection/rendering, or Free Fire MAX compatibility. No guest image is pinned yet.
+
+---
+
 ## 0. Current checkpoint — Chunk 25 (2026-12-03)
 
 - Previous main head: 4c172f1bdfb60236a93ce7fa9d76f6c6cebe23ca (Chunk 24).

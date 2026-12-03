@@ -19,6 +19,18 @@ pwsh -NoProfile -File .\\scripts\\windows\\ff-gpu-preflight.ps1 -QemuPath .\\x86
 
 If the QEMU binaries were extracted from the GitHub Actions diagnostic artifact, point the parameters at their extracted locations instead. The artifact is retained for seven days and is not a complete release bundle.
 
+
+## Runtime DLL search path
+
+QEMU built with MSYS2 UCRT64 is dynamically linked against runtime libraries. Run the preflight from an MSYS2 UCRT64 shell so its child QEMU processes inherit the UCRT64 PATH, or explicitly prepend the UCRT64 `bin` directory when launching from PowerShell:
+
+```powershell
+$env:Path = "C:\msys64\ucrt64\bin;$env:Path"
+pwsh -NoProfile -File .\scripts\windows\ff-gpu-preflight.ps1 -QemuPath .\x86_64-softmmu\qemu-system-x86_64.exe -QemuImgPath .\qemu-img.exe -RuntimeLibraryDirectory C:\msys64\ucrt64\bin
+```
+
+Replace `C:\msys64\ucrt64\bin` with the actual UCRT64 binary directory when MSYS2 is installed elsewhere. Windows status `0xC0000135` means the loader could not locate a dependent DLL; it is distinct from QEMU returning an error for a supported command-line option.
+
 ## Output
 
 The script writes summary.json (machine-readable), summary.md (shareable), and combined plus separate stdout/stderr logs for QEMU version, machine types, accelerator help, display help, and qemu-img version when provided. Native process output is captured directly so normal stderr output is not mistaken for a PowerShell exception; each probe is judged by the executable's actual exit code.
