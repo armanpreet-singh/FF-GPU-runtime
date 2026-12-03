@@ -64,7 +64,7 @@ Work has been committed directly to GitHub through the connected GitHub integrat
 | Vulkan probe | `tools/ff-gpu/vulkan-probe/` | Enumerates Vulkan physical devices, capabilities, heaps, UUIDs and optional Windows LUID. Windows CI build/CLI checks passed. |
 | DXGI/Vulkan matcher | `tools/ff-gpu/match-adapters/` | Python standard-library matcher; exact normalized LUID plus vendor/device ID consistency; nine synthetic unit tests passed. No name/index fallback. |
 | Vulkan logical-device selection probe | `tools/ff-gpu/vulkan-probe/vulkan_probe.cpp` | `--select-luid HIGH:LOW` selects a unique physical device, creates a minimal `VkDevice`, obtains a graphics queue and destroys the device. Windows CI compilation and CLI/invalid-argument checks passed; physical GPU execution is pending. |
-| Vulkan surface/presentation probe | `tools/ff-gpu/vulkan-probe/vulkan_present_probe.cpp` | Creates a Win32 surface/swapchain and submits/presents a one-frame clear. Chunk 6 adds capability-driven transfer-clear or color-attachment render-pass paths; CI validation is in progress and physical display validation is pending. |
+| Vulkan surface/presentation probe | `tools/ff-gpu/vulkan-probe/vulkan_present_probe.cpp` | Creates a Win32 surface/swapchain and submits/presents a one-frame clear. Chunk 6 adds capability-driven transfer-clear or color-attachment render-pass paths; Windows CI passed in run [47084440356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47084440356), while physical display validation is pending. |
 
 ### Explicitly not implemented yet
 
