@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-03  
 **Repository:** https://github.com/armanpreet-singh/FF-GPU-runtime  
 **Active branch:** `main`  
-**Latest implementation commit before this handoff update:** `f40d64ecacdc372bf45a9fc699a104b24ae7276a`  
+**Latest implementation commit before this handoff update:** `94027a3bc8489c46a2f3b50f7ab4e2a3ee0813f5`  
 **Project state:** active engineering prototype; no validated FF-GPU Runtime release binary.
 
 This document is the durable continuation record for work on FF-GPU Runtime. Read it at the start of a new chat before proposing or implementing the next chunk. Also read [GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md) and [PROTOCOL_CONTRACT.md](PROTOCOL_CONTRACT.md) before changing the inherited renderer or transport. Update the handoff whenever implementation state, commit SHA, CI evidence, blockers or roadmap priorities change.
@@ -30,9 +30,9 @@ Long-term goals:
 
 - GitHub repository: [armanpreet-singh/FF-GPU-runtime](https://github.com/armanpreet-singh/FF-GPU-runtime)
 - Main branch: `main`
-- Last confirmed main commit before this handoff update: `f40d64ecacdc372bf45a9fc699a104b24ae7276a`
+- Last confirmed main commit before this handoff update: `94027a3bc8489c46a2f3b50f7ab4e2a3ee0813f5`
 - User's current Windows clone path: `C:\Users\ARMAN-DEV\Downloads\FF-GPU-runtime`
-- Host target: Windows x64. The inherited Trinity build uses MSYS2 MinGW x64 and WHPX; the independent GPU diagnostic probes use Visual Studio 2022/CMake/vcpkg.
+- Host target: Windows x64. The inherited Trinity build is being migrated to MSYS2 UCRT64 and WHPX; the independent GPU diagnostic probes use Visual Studio 2022/CMake/vcpkg.
 - New FF-GPU-specific modules should generally use C++20; original imported Trinity/QEMU code remains in its upstream language/style. Python tools should prefer the standard library unless a dependency is justified.
 - The project source is a Trinity Emulator/QEMU snapshot, not a clean-room implementation. Preserve upstream copyright headers, license files, submodule references and third-party notices.
 
@@ -57,7 +57,7 @@ Work has been committed directly to GitHub through the connected GitHub integrat
 - Guest-visible GL vendor/renderer strings are synthesized (`ARM` / `Mali-G77`) and must not be used to identify the physical Windows render adapter.
 - No verified general-purpose NVIDIA/AMD/Intel explicit adapter-selection service exists in the inherited QEMU renderer path.
 - Windows acceleration target in the inherited build instructions: WHPX.
-- Clean/reproducible QEMU build, guest boot and ADB are not yet verified.
+- Clean/reproducible QEMU build, guest boot and ADB are not yet verified. The Windows CI package manifest is being migrated to MSYS2 UCRT64 after the prior MINGW64 setup step rejected obsolete package IDs.
 
 ### Implemented FF-GPU tools
 
@@ -454,6 +454,31 @@ on physical systems, keeping render and presentation adapter identity
 separate. Do not expand the backend vtable until a concrete lifecycle
 consumer and tests justify each new operation.
 
+### Chunk 11 — Repair inherited Windows/MSYS2 dependency setup
+
+- Inspected the complete failed CI job log for run
+  [47092705144](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47092705144).
+  The failure was in `msys2/setup-msys2@v2` package installation, before
+  configure or compilation. Pacman rejected:
+  `mingw-w64-x86_64-tools-git`,
+  `mingw-w64-x86_64-winstorecompat-git`,
+  `mingw-w64-x86_64-libmangle-git` and
+  `mingw-w64-x86_64-glfw`.
+- Migrated `.github/workflows/main.yml` from deprecated MINGW64
+  to UCRT64. The package manifest now uses the UCRT64 toolchain,
+  current `tools`, `winstorecompat`, `libmangle`, SDL2/GLib/Pixman/Capstone
+  and GLFW package IDs.
+- Added preflight checks for the UCRT64 system, compiler target, installed
+  package names and pkg-config modules before configure.
+- Aligned the workflow configure command with the documented Windows target:
+  SDL enabled, WHPX enabled and `x86_64-softmmu`. Build parallelism is capped
+  at two jobs on the hosted Windows runner.
+- Updated `BUILDING_WINDOWS.md`, README, STATUS, ROADMAP and this handoff to
+  use UCRT64 and explain the package-name change.
+- **Validation pending:** the replacement workflow must demonstrate package
+  installation, compiler preflight, configure, and full make. No build success
+  is claimed until the CI run completes.
+
 ### Ready-to-paste prompt for a new chat
 
 ```text
@@ -491,5 +516,5 @@ shows that the inherited renderer is a guest EGL/GL command translation path
 to host OpenGL/WGL with a separate Graphic_Buffer/FBO/sync and GLFW/WGL
 composer; standalone Vulkan probes are not wired into it.
 
-Recommended next work: repair the inherited MSYS2 build dependency list and prove a clean Windows QEMU/GL build; then document the actual guest EGL surface, Graphic_Buffer/FBO ownership, readback and GL-sync lifecycles before designing resource-level backend operations. Run the host identity log on physical Windows laptops and correlate it with DXGI inventory and GPU-engine telemetry while keeping render and presentation adapters distinct. Continue seeking trusted guest-side Express ABI provenance. Do not infer a LUID from GL strings or claim guest compatibility without evidence. Report commit SHAs and ask me to run git pull origin main after remote commits.
+Recommended next work: check the UCRT64 CI package/preflight/configure/build result and fix the next concrete failure, if any, before claiming the baseline is reproducible. Once the full build passes, document the actual guest EGL surface, Graphic_Buffer/FBO ownership, readback and GL-sync lifecycles before designing resource-level backend operations. Run host GL identity diagnostics on physical Windows laptops and correlate them with DXGI inventory and GPU-engine telemetry, keeping render and presentation adapters distinct. Continue seeking trusted guest-side Express ABI provenance. Do not infer a LUID from GL strings or claim guest compatibility without evidence. Report commit SHAs and ask me to run git pull origin main after remote commits.
 ```

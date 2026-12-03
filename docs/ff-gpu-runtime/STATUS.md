@@ -34,7 +34,7 @@ A first versioned C-compatible host renderer context-lifecycle boundary is imple
 | Workstream | State | Evidence / next action |
 | --- | --- | --- |
 | Import source baseline | Complete | Source snapshot and submodule references are present |
-| Reproducible Windows QEMU build | Not verified | Legacy MSYS2 package names prevent inherited workflow from reaching QEMU compilation |
+| Reproducible Windows QEMU build | Not verified; UCRT64 migration submitted | The last run failed during MSYS2 package installation. The workflow now uses the UCRT64 toolchain and current package IDs; configure/build validation is pending |
 | Android guest boot and ADB | Not verified | Boot selected image and capture guest properties |
 | DXGI adapter inventory | Implemented | Windows GitHub Actions build and JSON smoke test passed |
 | Vulkan inventory and logical-device probe | Implemented; CI passed | Windows GitHub Actions configure/build and CLI/invalid-LUID smoke tests passed; physical device creation remains untested |
@@ -132,3 +132,10 @@ This does not select a DXGI adapter, produce a stable LUID, or prove which
 physical GPU performs rendering; physical laptop and display-routing
 validation remain pending. The C99 mock-backend test checks identity dispatch
 and error propagation in the host-contract CI workflow.
+
+
+## Windows build environment repair (Chunk 11)
+
+The failed CI log for run [47092705144](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47092705144) identifies the exact blocker: the `msys2/setup-msys2` package installation rejected the four requested targets `mingw-w64-x86_64-tools-git`, `mingw-w64-x86_64-winstorecompat-git`, `mingw-w64-x86_64-libmangle-git` and `mingw-w64-x86_64-glfw`. The job stopped before configure or compilation.
+
+The Windows workflow has now been migrated from deprecated MINGW64 to the MSYS2 UCRT64 GCC environment. Its package set uses the current UCRT64 toolchain, tools, runtime libraries and GLFW package IDs. A preflight step checks the compiler target and pkg-config metadata for GLib, SDL2, Pixman, Capstone and GLFW before running configure. The replacement workflow's configure/build result is pending; the project is not yet marked as having a reproducible Windows build.

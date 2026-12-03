@@ -44,7 +44,7 @@ See the [renderer backend boundary](docs/ff-gpu-runtime/RENDERER_BACKEND.md) for
 
 ## Build and development
 
-The inherited Windows emulator build uses MSYS2 MinGW x64 and the QEMU-era configure/Make system. See [Windows baseline build notes](docs/ff-gpu-runtime/BUILDING_WINDOWS.md). Each GPU diagnostic tool has a separate build guide in its tool directory.
+The inherited Windows emulator build uses the MSYS2 UCRT64 toolchain and the QEMU-era configure/Make system. The CI workflow now uses current UCRT64 package names and validates package metadata before configuring WHPX/SDL. See [Windows baseline build notes](docs/ff-gpu-runtime/BUILDING_WINDOWS.md). Each GPU diagnostic tool has a separate build guide in its tool directory.
 
 ## Scope and integrity
 

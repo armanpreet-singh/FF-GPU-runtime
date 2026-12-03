@@ -11,7 +11,7 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 - [x] Import the Trinity/QEMU source snapshot into the FF-GPU Runtime repository.
 - [x] Preserve upstream license and source files in the imported tree.
 - [ ] Verify submodule checkout from a clean clone.
-- [ ] Reproduce the Windows MSYS2 MinGW x64 build.
+- [ ] Reproduce the Windows MSYS2 UCRT64 build with current package names and confirm configure/compile.
 - [ ] Boot the Android guest and establish ADB access.
 - [ ] Record the exact guest image, API level, ABI list and fingerprint.
 
@@ -140,3 +140,13 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [ ] Correlate the GL strings with DXGI LUID inventories, GPU-engine telemetry and internal/external display routing; GL strings alone do not prove a physical adapter.
 
 - [ ] Repair the inherited MSYS2 dependency/package list and get the complete Windows QEMU/GL renderer build beyond setup (the separate job failed before compilation in [run 47092705144](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47092705144)).
+
+
+## Windows build environment repair (Chunk 11)
+
+- [x] Read the failed MSYS2 setup job log and identify the four rejected package targets; the job did not reach configure.
+- [x] Migrate the Windows workflow from deprecated MINGW64 to the UCRT64 GCC environment.
+- [x] Replace old `-git` package target names and use the current UCRT64 GLFW package.
+- [x] Add a package/compiler/pkg-config preflight before configure.
+- [ ] Verify dependency installation, configure with SDL/WHPX, and full QEMU/Trinity compilation on Windows CI.
+- [ ] Resolve any compile/link failures revealed after setup; do not treat package installation as build proof.
