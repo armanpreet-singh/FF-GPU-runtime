@@ -34,7 +34,7 @@ A first versioned C-compatible host renderer context-lifecycle boundary is imple
 | Workstream | State | Evidence / next action |
 | --- | --- | --- |
 | Import source baseline | Complete | Source snapshot and submodule references are present |
-| Reproducible Windows QEMU build | Not verified; UCRT64 migration submitted | The last run failed during MSYS2 package installation. The workflow now uses the UCRT64 toolchain and current package IDs; configure/build validation is pending |
+| Reproducible Windows QEMU build | Not verified; UCRT64 configure passed, compile blocker fixed in source | Run [47095298731](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47095298731) passed checkout/submodule verification, dependency installation, toolchain preflight, aliases and configure with SDL/WHPX enabled; compilation stopped because GLFW native Win32/WGL declarations were not exposed. The source now enables both GLFW macros before `glfw3native.h`; rerun pending |
 | Android guest boot and ADB | Not verified | Boot selected image and capture guest properties |
 | DXGI adapter inventory | Implemented | Windows GitHub Actions build and JSON smoke test passed |
 | Vulkan inventory and logical-device probe | Implemented; CI passed | Windows GitHub Actions configure/build and CLI/invalid-LUID smoke tests passed; physical device creation remains untested |
@@ -147,3 +147,10 @@ The first UCRT64 configure succeeded and reported SDL2 enabled and WHPX enabled.
 
 
 The follow-up run [47095099205](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47095099205) confirmed the submodule itself checks out correctly at the pinned SHA. Its assertion step was invoked with the job-wide `msys2 {0}` shell before MSYS2 had been installed, causing `msys2: command not found`. The workflow now assigns that early checkout assertion to PowerShell explicitly; this is a workflow shell-order fix, not a libslirp source or revision problem.
+
+
+## Windows renderer compile unblock — Chunk 12
+
+Run [47095298731](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47095298731) proved that the UCRT64 package manifest, compiler/pkg-config preflight, binutils aliases, pinned libslirp checkout and QEMU configure phase now work. Configure reported SDL and WHPX enabled. The first compile failure was isolated to missing declarations for `glfwGetWin32Window` and `glfwGetWGLContext` in `hw/express-gpu/express_gpu_backend_gl.c`. The translation unit now enables `GLFW_EXPOSE_NATIVE_WIN32` and `GLFW_EXPOSE_NATIVE_WGL` before `GLFW/glfw3native.h`, as required by GLFW's native API header. The next Windows CI run must pass the full compile and link before the baseline can be marked reproducible.
+
+A separate, non-fatal configure diagnostic remains: the inherited `tests/docker/docker.py` helper imports Python's unavailable `pwd` module under Windows MSYS2 Python. Configure still succeeded. Do not alter the helper unless a subsequent required build step proves it blocks the Windows build.

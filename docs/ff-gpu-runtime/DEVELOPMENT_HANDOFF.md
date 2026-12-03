@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-03  
 **Repository:** https://github.com/armanpreet-singh/FF-GPU-runtime  
 **Active branch:** `main`  
-**Latest implementation commit before this handoff update:** `949ad5cd52b1fcd09b1ffdcdeecace0249448556`  
+**Latest implementation commit before this handoff update:** `a969c9aeaaa2f3df24959a4e12a8039b19e879a6`  
 **Project state:** active engineering prototype; no validated FF-GPU Runtime release binary.
 
 This document is the durable continuation record for work on FF-GPU Runtime. Read it at the start of a new chat before proposing or implementing the next chunk. Also read [GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md) and [PROTOCOL_CONTRACT.md](PROTOCOL_CONTRACT.md) before changing the inherited renderer or transport. Update the handoff whenever implementation state, commit SHA, CI evidence, blockers or roadmap priorities change.
@@ -30,7 +30,7 @@ Long-term goals:
 
 - GitHub repository: [armanpreet-singh/FF-GPU-runtime](https://github.com/armanpreet-singh/FF-GPU-runtime)
 - Main branch: `main`
-- Last confirmed main commit before this handoff update: `949ad5cd52b1fcd09b1ffdcdeecace0249448556`
+- Last confirmed main commit before this handoff update: `a969c9aeaaa2f3df24959a4e12a8039b19e879a6`
 - User's current Windows clone path: `C:\Users\ARMAN-DEV\Downloads\FF-GPU-runtime`
 - Host target: Windows x64. The inherited Trinity build is being migrated to MSYS2 UCRT64 and WHPX; the independent GPU diagnostic probes use Visual Studio 2022/CMake/vcpkg.
 - New FF-GPU-specific modules should generally use C++20; original imported Trinity/QEMU code remains in its upstream language/style. Python tools should prefer the standard library unless a dependency is justified.
@@ -525,5 +525,20 @@ shows that the inherited renderer is a guest EGL/GL command translation path
 to host OpenGL/WGL with a separate Graphic_Buffer/FBO/sync and GLFW/WGL
 composer; standalone Vulkan probes are not wired into it.
 
-Recommended next work: check the Windows CI run after restoring the upstream-pinned libslirp gitlink; confirm that checkout-time pin verification passes and make advances past slirp. Then fix the next concrete build failure before claiming the baseline is reproducible. Once the full build passes, document the actual guest EGL surface, Graphic_Buffer/FBO ownership, readback and GL-sync lifecycles before designing resource-level backend operations. Run host GL identity diagnostics on physical Windows laptops and correlate them with DXGI inventory and GPU-engine telemetry, keeping render and presentation adapters distinct. Continue seeking trusted guest-side Express ABI provenance. Do not infer a LUID from GL strings or claim guest compatibility without evidence. Report commit SHAs and ask me to run git pull origin main after remote commits.
+Recommended next work: rerun the Windows UCRT64 build after the GLFW native-header fix recorded in Chunk 12. The last build passed checkout, the exact libslirp pin assertion, dependency installation, package/compiler preflight, binutils aliases and configure (SDL and WHPX both enabled), then compiled until `hw/express-gpu/express_gpu_backend_gl.c` failed because `GLFW_EXPOSE_NATIVE_WIN32` and `GLFW_EXPOSE_NATIVE_WGL` were not enabled before `glfw3native.h`. Fix only subsequent errors demonstrated by the next build log. Do not mark the QEMU build reproducible until the complete compile/link job passes. After that, proceed to runtime boot/ADB and capture host GL identity plus DXGI/GPU-engine telemetry on real Intel, AMD and NVIDIA systems. Continue to distinguish render and presentation adapters; do not infer a LUID from GL strings or claim guest compatibility without evidence. Report commit SHAs and ask me to run git pull origin main after remote commits.
 ```
+
+
+## Windows renderer compile unblock (Chunk 12)
+
+The corrected Windows workflow in run [47095298731](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47095298731) passed checkout, the pinned libslirp submodule assertion, MSYS2 UCRT64 dependency installation, package/compiler/pkg-config preflight, binutils aliases and configure. Configure reported SDL support and WHPX support enabled. The build reached compilation and then failed in `hw/express-gpu/express_gpu_backend_gl.c` because the translation unit includes `GLFW/glfw3native.h` without defining the API exposure macros for the native calls it uses:
+
+- `glfwGetWin32Window` was undeclared.
+- `glfwGetWGLContext` was undeclared.
+- The resulting implicit-int conversions also caused errors when passing the HWND to `GetDC` and assigning the WGL context handle.
+
+The GLFW native header intentionally gates these declarations on `GLFW_EXPOSE_NATIVE_WIN32` and `GLFW_EXPOSE_NATIVE_WGL`; see the [GLFW native access documentation](https://www.glfw.org/docs/latest/group__native.html). The source now defines both macros (guarded by `#ifndef`) before including `glfw3native.h`. This exposes the existing Win32/WGL declarations; it does not change context selection, renderer behaviour, guest transport, or guest-visible identity.
+
+The configure log also emitted `ModuleNotFoundError: No module named 'pwd'` from the legacy `tests/docker/docker.py` helper. Configure continued successfully, so this is recorded as a non-fatal Windows helper diagnostic, separate from the compile-stopping GLFW declarations.
+
+**Validation still pending:** the source fix must pass a fresh Windows CI compile/link run. The project does not yet have a verified complete Windows QEMU build, Android guest boot, ADB session, physical GPU validation or Free Fire MAX compatibility evidence.

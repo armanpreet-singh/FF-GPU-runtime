@@ -148,8 +148,9 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [x] Migrate the Windows workflow from deprecated MINGW64 to the UCRT64 GCC environment.
 - [x] Replace old `-git` package target names and use the current UCRT64 GLFW package.
 - [x] Add a package/compiler/pkg-config preflight before configure.
-- [ ] Verify dependency installation, configure with SDL/WHPX, and full QEMU/Trinity compilation on Windows CI.
-- [ ] Resolve any compile/link failures revealed after setup; do not treat package installation as build proof.
+- [x] Verify UCRT64 dependency installation, compiler/pkg-config preflight, binutils aliases, pinned libslirp checkout and configure with SDL/WHPX enabled (run [47095298731](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47095298731)).
+- [x] Identify the first compile blocker: missing GLFW native Win32/WGL declarations because the corresponding exposure macros were not defined before `glfw3native.h`.
+- [ ] Re-run Windows CI after the GLFW header fix and complete the full QEMU/Trinity compile and link; do not treat configure or partial compilation as build proof.
 
 
 ## libslirp submodule repair addendum (Chunk 11)
@@ -161,4 +162,13 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [ ] Re-run the Windows QEMU build and resolve any subsequent compile/link issues.
 
 - [x] Verify CI cloned the exact libslirp submodule; adjust the checkout-time assertion to use PowerShell before MSYS2 setup.
-- [ ] Confirm the corrected checkout assertion and continue the Windows QEMU build beyond the `slirp/all` prerequisite.
+- [x] Confirm the corrected checkout assertion and advance the Windows QEMU build beyond the `slirp/all` prerequisite in run [47095298731](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47095298731).
+
+
+## GLFW native API declarations (Chunk 12)
+
+- [x] Use the Windows CI log to isolate the first QEMU compile failure to missing `glfwGetWin32Window` and `glfwGetWGLContext` declarations.
+- [x] Confirm GLFW requires `GLFW_EXPOSE_NATIVE_WIN32` and `GLFW_EXPOSE_NATIVE_WGL` before including `glfw3native.h`.
+- [x] Add the two guarded macro definitions to the legacy Win32/WGL backend translation unit without changing guest protocol or renderer selection.
+- [ ] Pass a complete Windows compile/link CI run after this fix.
+- [ ] After the build passes, validate Android guest boot/ADB separately from the build result.

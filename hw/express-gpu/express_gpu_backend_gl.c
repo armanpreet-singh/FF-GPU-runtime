@@ -3,6 +3,18 @@
 #include "express-gpu/egl_window.h"
 #include "glad/glad.h"
 #include <GLFW/glfw3.h>
+
+/*
+ * The legacy renderer consumes GLFW's native Win32 window and WGL context
+ * handles. glfw3native.h exposes these declarations only when the matching
+ * platform and context API macros are defined before that header is included.
+ */
+#ifndef GLFW_EXPOSE_NATIVE_WIN32
+#define GLFW_EXPOSE_NATIVE_WIN32
+#endif
+#ifndef GLFW_EXPOSE_NATIVE_WGL
+#define GLFW_EXPOSE_NATIVE_WGL
+#endif
 #include <GLFW/glfw3native.h>
 
 static GLFWwindow *main_window;
