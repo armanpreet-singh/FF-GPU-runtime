@@ -13,6 +13,9 @@
 
 #include <glib.h>
 
+#include <stdio.h>
+#include <stdlib.h>
+
 PFN_wglSwapInterval wglSwapInterval;
 PFN_wglCreateContextAttribs wglCreateContextAttribs;
 
@@ -53,13 +56,16 @@ WGLproc load_wgl_fun(const char *name)
     }
 
     WGLproc ret = NULL;
-    if (wglGetProcAddress != NULL)
+    if (opengl_dll_moudle != NULL)
     {
-        ret = (WGLproc)wglGetProcAddress(name);
-    }
-    if (ret == NULL)
-    {
-        ret = GetProcAddress(opengl_dll_moudle, name);
+        /* wglGetProcAddress is an imported Windows API function, not an
+         * optional function pointer. Fall back to opengl32 exports when the
+         * requested entry point is not available in the current context. */
+        ret = wglGetProcAddress(name);
+        if (ret == NULL)
+        {
+            ret = GetProcAddress(opengl_dll_moudle, name);
+        }
     }
     return ret;
 }
@@ -130,7 +136,7 @@ void egl_init(void *dpy, void *father_context)
     static_context_attribs[0] = 0;
 }
 
-void *egl_createContext()
+void *egl_createContext(void)
 {
     HPBUFFERARB pbuffer = wglCreatePbuffer(main_window_hdc, static_pixel_format, 1, 1, static_pbuffer_attribs);
     HDC pbuffer_dc = wglGetPbufferDC(pbuffer);
@@ -153,7 +159,8 @@ void *egl_createContext()
     {
         wglReleasePbufferDC(pbuffer, pbuffer_dc);
         wglDestroyPbuffer(pbuffer);
-        printf("error! create context null! error is %x\n", GetLastError());
+        printf("error! create context null! error is %lx\n",
+               (unsigned long)GetLastError());
     }
     return context;
 }
@@ -166,7 +173,8 @@ void egl_makeCurrent(void *context)
         int ret = wglMakeCurrent(pbuffer_dc, (HGLRC)context);
         if (ret == 0)
         {
-            printf("error! makecurrent window %llx failed error %llu\n", context, (unsigned long long)GetLastError());
+            printf("error! makecurrent window %p failed error %llu\n",
+                   context, (unsigned long long)GetLastError());
         }
     }
     else
@@ -182,7 +190,7 @@ void egl_destroyContext(void *context)
     {
         gint64 t = g_get_real_time();
 
-        express_printf("destroy window %llx\n", context);
+        express_printf("destroy window %p\n", context);
         HDC pbuffer_dc = g_hash_table_lookup(context_dc_map, (gpointer)context);
         HPBUFFERARB pbuffer = g_hash_table_lookup(context_pbuffer_map, (gpointer)context);
 

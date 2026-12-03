@@ -262,3 +262,15 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [x] Confirm the independent host-contract workflow [47111689333](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47111689333) passed.
 - [ ] Pass a fresh complete Windows UCRT64 QEMU compile and link after Chunk 21.
 - [ ] Validate Android guest boot/ADB separately after the full build passes.
+
+
+## WGL procedure loader compile repair (Chunk 22)
+
+- [x] Inspect Windows build [47113631014](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47113631014) and isolate fatal diagnostics in `egl_window_wgl.c`.
+- [x] Include standard declarations for `printf` and `exit`.
+- [x] Align generic WGL procedure storage type with Windows' `FARPROC`.
+- [x] Call imported `wglGetProcAddress()` directly and retain the `GetProcAddress()` fallback for OpenGL 1.1 exports.
+- [x] Use strict no-argument function prototypes and correct pointer/Windows error-code format strings.
+- [x] Confirm independent host-contract workflow [47113631002](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47113631002) passed.
+- [ ] Pass a fresh complete Windows UCRT64 QEMU compile and link after Chunk 22.
+- [ ] Validate Android guest boot/ADB separately after the full build passes.

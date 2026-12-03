@@ -1,12 +1,24 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 22 (2026-12-03)
+
+- Previous confirmed main head: `7b537e159be81396ea9f54041f5b06649644be41` (Chunk 21).
+- Windows QEMU build [47113631014](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47113631014) passed UCRT64 dependency installation, compiler/toolchain verification, binutils aliases and QEMU configure, then compiled beyond `glv1.c` and failed in `hw/express-gpu/egl_window_wgl.c`. Fatal diagnostics: missing `printf` declaration (`<stdio.h>`) and assignment of `GetProcAddress()`'s `FARPROC` result to the custom `WGLproc` type. The log also showed an always-true NULL comparison on the imported `wglGetProcAddress` function, a non-prototype `egl_createContext()` declaration, and pointer-format warnings.
+- Chunk 22 adds explicit `<stdio.h>`/`<stdlib.h>` includes, aliases `WGLproc` to Windows' `FARPROC`, calls imported `wglGetProcAddress()` directly and falls back to `GetProcAddress()` only when the module is loaded and the WGL lookup returns NULL. It also uses a strict `(void)` prototype and corrects pointer/last-error format strings. This is a loader compile/type repair; it does not add GPU selection or change renderer behaviour.
+- Host-contract workflow [47113631002](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47113631002) passed independently; it does not compile the complete QEMU renderer.
+- Configure also logged a non-blocking Python `ModuleNotFoundError: No module named 'pwd'` from optional `tests/docker/docker.py`; configure continued and compilation began. Track this Windows portability issue separately.
+- **Validation pending:** fresh Windows UCRT64 compile/link and host-contract CI for Chunk 22. No full QEMU build success is claimed.
+- Remaining gates: guest-side Express ABI provenance, Android guest boot/ADB, physical Intel/AMD/NVIDIA GPU and display-path validation, runtime renderer integration, and target-application compatibility.
+
+---
+
 ## 0. Current checkpoint — Chunk 21 (2026-12-03)
 
 - Previous confirmed main head: `69c7389f787d3bc67bcca9653f91c29aef6174e0`.
 - Windows QEMU build [47111689565](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47111689565) passed UCRT64 dependency installation, compiler/toolchain checks, binutils aliases and QEMU configure, then compiled beyond `egl_display_wgl.c` and failed in `hw/express-gpu/glv1.c`. The compile errors were: a numeric VBO byte offset passed directly to `glVertexAttribPointer()` instead of a pointer-shaped buffer offset, and two `glShaderSource()` calls passing `char **` where GLAD requires const-qualified GLchar string pointers. The same translation unit also queried GL object names into unsigned `GLuint` outputs despite `glGetIntegerv()` requiring `GLint *`.
 - Chunk 21 adds a local pointer-width-safe VBO offset helper that converts the existing byte offset through `uintptr_t`; the corresponding array buffer remains bound at the call site. It changes the queried VAO/VBO locals to `GLint` and casts them back to `GLuint` only for the GL bind calls. Shader-source storage is now `const GLchar *`, matching the GLAD `glShaderSource` API. The `prepare_draw_texi` declaration is also made a proper `void` prototype.
 - Host-contract workflow [47111689333](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47111689333) passed independently; it does not compile the complete QEMU renderer.
-- **Validation pending:** fresh Windows UCRT64 compile/link and host-contract CI for Chunk 21. No full QEMU build success is claimed.
+- **Chunk 21 source compile was followed by run 47113631014; see the Chunk 22 checkpoint above. Validation pending:** fresh Windows UCRT64 compile/link and host-contract CI for Chunk 21. No full QEMU build success is claimed.
 - Remaining gates: guest-side Express ABI provenance, Android guest boot/ADB, physical Intel/AMD/NVIDIA GPU and display-path validation, runtime renderer integration, and target-application compatibility.
 
 ---
