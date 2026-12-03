@@ -318,10 +318,12 @@ void print_human(const ProbeResult& result)
               << (result.extension_string_available ? "yes" : "no") << "\n"
               << "WGL extensions: " << extension_count(result.extensions) << "\n"
               << "WGL_NV_gpu_affinity advertised: "
-              << (!result.extension_string_available ? "unknown (extension string unavailable)" :\n                  has_extension(result.extensions, "WGL_NV_gpu_affinity") ? "yes" : "no")
+              << (!result.extension_string_available ? "unknown (extension string unavailable)" :
+                  has_extension(result.extensions, "WGL_NV_gpu_affinity") ? "yes" : "no")
               << "\n"
               << "WGL_AMD_gpu_association advertised: "
-              << (!result.extension_string_available ? "unknown (extension string unavailable)" :\n                  has_extension(result.extensions, "WGL_AMD_gpu_association") ? "yes" : "no")
+              << (!result.extension_string_available ? "unknown (extension string unavailable)" :
+                  has_extension(result.extensions, "WGL_AMD_gpu_association") ? "yes" : "no")
               << "\n"
               << "Adapter selection applied: no\n"
               << "Note: GL strings do not provide a DXGI adapter LUID.\n";
