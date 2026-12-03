@@ -357,7 +357,18 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [x] Require a QMP greeting, successful qmp_capabilities negotiation, a QMP quit command and clean QEMU process exit.
 - [x] Capture QEMU SHA-256, selected accelerator, QMP transcript, stderr, exit code and machine-readable/Markdown reports.
 - [x] Add PowerShell parser/contract validation to Windows CI without assuming nested virtualization is available on hosted runners.
-- [ ] Pass a fresh Windows CI parser, full-build, host-preflight and artifact run after Chunk 29.
+- [x] Pass Windows CI parser, full-build, host-preflight and artifact run after Chunk 29 ([run 47145038688](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47145038688)).
 - [ ] Run the WHPX probe on a physical Windows host and retain the report; optionally run TCG as a control.
 - [ ] Complete guest boot/ADB validation with a legally sourced, hash-pinned Android x86_64 disk.
 - [ ] Validate actual renderer identity and presentation on physical Intel, AMD and NVIDIA systems.
+
+
+## WGL driver capability inventory (Chunk 30)
+
+- [x] Add a standalone hidden-window WGL probe that records the default context's GL vendor/renderer/version strings.
+- [x] Detect exact advertisement of `WGL_NV_gpu_affinity` and `WGL_AMD_gpu_association` from the context's WGL extension string, with ARB/EXT extension-string entry-point fallback.
+- [x] Add exact-token parsing self-tests and a Windows CMake/CI workflow that validates the JSON schema.
+- [x] Keep this probe diagnostic-only: it does not choose an adapter, enumerate vendor-specific GPU handles or claim a DXGI LUID.
+- [ ] Pass the new Windows WGL capability-probe workflow.
+- [ ] Run the report on physical Intel, AMD and NVIDIA laptop configurations and compare with DXGI/Vulkan inventory.
+- [ ] Implement any vendor-specific adapter path only after extension availability, adapter enumeration, context creation and actual rendering are independently validated.

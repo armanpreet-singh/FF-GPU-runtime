@@ -1,5 +1,18 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 30 (2026-12-03)
+
+- Starting main head: 8af20960ec62e4ce79c0bb27d4453a4493fdce96 (Chunk 29).
+- Chunk 29 passed Windows CI run [47145038688](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47145038688): both PowerShell parser/contract checks, UCRT64 dependency/toolchain setup, QEMU configure, full QEMU build, CLI smoke tests, Windows runtime preflight and diagnostic artifact upload all succeeded.
+- Chunk 30 adds a standalone `tools/ff-gpu/wgl-capability-probe` utility. It creates a hidden 1x1 Win32 window and a default WGL context, then records GL vendor/renderer/version and checks exact extension tokens for `WGL_NV_gpu_affinity` and `WGL_AMD_gpu_association`. It supports ARB and EXT WGL extension-string entry points.
+- The probe emits a schema-versioned JSON report even when context creation is unavailable, records the failure stage, and always marks adapter selection as not applied with a null render-adapter LUID. A GL renderer string is not a DXGI LUID and is not used as one.
+- Chunk 30 adds an extension-token parser self-test, a Windows CMake workflow, and `docs/ff-gpu-runtime/WGL_CAPABILITY_PROBE.md`.
+- Validation pending: the new WGL workflow must compile, run the token self-test and validate the JSON schema. Physical Intel/AMD/NVIDIA laptop reports remain outstanding. An advertised affinity extension does not yet prove adapter enumeration, context selection or rendering.
+- This probe does not alter the legacy renderer, guest protocol, Android guest image policy, or Free Fire MAX integrity mechanisms.
+
+---
+# FF-GPU Runtime — Development Handoff
+
 ## 0. Current checkpoint — Chunk 29 (2026-12-03)
 
 - Starting main head: f3fd06c490cd2e4a7a44f8de8e9b1dc139582e32 (Chunk 28).

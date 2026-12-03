@@ -1,0 +1,59 @@
+name: FF-GPU WGL capability probe
+
+on:
+  push:
+    paths:
+      - "tools/ff-gpu/wgl-capability-probe/**"
+      - ".github/workflows/ff-gpu-wgl-capability-probe.yml"
+  pull_request:
+    paths:
+      - "tools/ff-gpu/wgl-capability-probe/**"
+      - ".github/workflows/ff-gpu-wgl-capability-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-smoke-test:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Configure WGL capability probe
+        run: cmake -S tools/ff-gpu/wgl-capability-probe -B build/ff-gpu-wgl-capability-probe -A x64
+
+      - name: Build WGL capability probe
+        run: cmake --build build/ff-gpu-wgl-capability-probe --config Release
+
+      - name: Test extension token parsing
+        run: |
+          $exe = ".\build\ff-gpu-wgl-capability-probe\Release\ff-gpu-wgl-capability-probe.exe"
+          & $exe --self-test
+          if ($LASTEXITCODE -ne 0) {
+            throw "WGL extension token self-test failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Run JSON capability smoke test
+        shell: pwsh
+        run: |
+          $exe = ".\build\ff-gpu-wgl-capability-probe\Release\ff-gpu-wgl-capability-probe.exe"
+          $output = & $exe --json
+          if ($LASTEXITCODE -ne 0) {
+            throw "WGL capability probe failed with exit code $LASTEXITCODE"
+          }
+          $report = ($output -join [Environment]::NewLine) | ConvertFrom-Json
+          if ($report.schema_version -ne 1) {
+            throw "Unexpected WGL capability report schema"
+          }
+          if ($null -eq $report.capabilities -or
+              $report.capabilities.wgl_nv_gpu_affinity_advertised -isnot [bool] -or
+              $report.capabilities.wgl_amd_gpu_association_advertised -isnot [bool]) {
+            throw "WGL capability report is missing boolean capability fields"
+          }
+          if ($report.adapter_selection.applied -ne $false -or
+              $null -ne $report.adapter_selection.render_adapter_luid) {
+            throw "Capability-only probe must not claim adapter selection"
+          }
+          Write-Host "WGL context available: $($report.context_available); extensions: $($report.wgl_extension_count)"
