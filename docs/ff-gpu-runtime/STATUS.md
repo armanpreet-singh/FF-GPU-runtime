@@ -1,5 +1,7 @@
 # Project Status
 
+**Development continuity:** See [DEVELOPMENT_HANDOFF.md](DEVELOPMENT_HANDOFF.md) for the full roadmap, implementation history, validated CI runs, local commands, blockers and continuation prompt.
+
 **Status date:** 2026-12-03  
 **Overall state:** source foundation imported; DXGI and Vulkan discovery tools and the DXGI/Vulkan matcher passed Windows CI; the Vulkan probe now supports LUID-directed logical-device creation and graphics-queue verification, with CI covering compilation and CLI validation only; physical GPU and renderer/presentation validation remain outstanding.
 

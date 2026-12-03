@@ -1,5 +1,7 @@
 # Development Roadmap
 
+**Continuation record:** The [development handoff](DEVELOPMENT_HANDOFF.md) contains the complete project context, commit/CI history, current implementation boundaries and a ready-to-paste prompt for continuing in a new chat.
+
 This roadmap is a sequence of engineering gates, not a list of completed features. Items move to Done only after implementation and evidence are recorded. GPU support is vendor-neutral; an RTX 4050 is one possible test device, not a project requirement.
 
 ## Phase 0 — Establish the inherited baseline

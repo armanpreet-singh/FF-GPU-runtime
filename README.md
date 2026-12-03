@@ -37,7 +37,7 @@ Hybrid laptops may render on one GPU and present through another. Windows, drive
 - Free Fire MAX compatibility: not verified.
 - FF-GPU Runtime release binaries: none.
 
-See [project status](docs/ff-gpu-runtime/STATUS.md), [architecture](docs/ff-gpu-runtime/ARCHITECTURE.md), [GPU backend design](docs/ff-gpu-runtime/GPU_BACKENDS.md), [roadmap](docs/ff-gpu-runtime/ROADMAP.md) and [contributing guide](CONTRIBUTING.md).
+See the [development handoff](docs/ff-gpu-runtime/DEVELOPMENT_HANDOFF.md) for the full roadmap, commit/CI history, local validation commands and new-chat continuation instructions. Also see [project status](docs/ff-gpu-runtime/STATUS.md), [architecture](docs/ff-gpu-runtime/ARCHITECTURE.md), [GPU backend design](docs/ff-gpu-runtime/GPU_BACKENDS.md), [roadmap](docs/ff-gpu-runtime/ROADMAP.md) and [contributing guide](CONTRIBUTING.md).
 
 ## Build and development
 
