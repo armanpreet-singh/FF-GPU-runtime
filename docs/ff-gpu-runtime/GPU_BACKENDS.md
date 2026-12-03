@@ -60,6 +60,14 @@ The evaluator never auto-selects a GPU or falls back by name, vendor, enumeratio
 
 For WGL, the result remains wgl_runtime_selection_not_implemented. NVIDIA/AMD affinity extension advertisement is surfaced as a capability signal, not invoked. Unknown WGL extension data remains unknown. Render and presentation adapter identities remain null. Sixteen synthetic unit tests cover exact-match readiness, conflicts, ambiguity, no-preference behavior, graphics-queue gating, NVIDIA/AMD/Intel handling and CLI provenance.
 
+### Chunk 7 — LUID-bound Vulkan device-creation validation runner
+
+The opt-in runner at tools/ff-gpu/vulkan-validation verifies that the standalone Vulkan probe attempts the exact adapter that passed the read-only readiness gate. It checks that the readiness report references the exact supplied inventory bytes, then invokes the built probe with --json and the explicit HIGH:LOW LUID using an argument array without a shell.
+
+The JSON evidence records inventory, readiness and probe executable SHA-256 values, process exit/timeout, stdout/stderr, selected device record, exact LUID, vendor/device IDs, graphics queue and logical-device result. A success requires all checks and a zero process exit. Fourteen mock-driven tests cover success, stale/mismatched readiness, wrong LUID or IDs, no graphics queue, nonzero exit, invalid JSON and timeout.
+
+This is a standalone Vulkan logical-device creation validation only. It does not connect Vulkan to the inherited QEMU renderer, render a frame, present a window or identify the display adapter. QEMU runtime selection remains false and render/presentation LUIDs remain unresolved.
+
 ## Inherited Express graphics path
 
 The current host renderer does not consume Vulkan commands. The host-side path is a custom VirtIO descriptor transport with packed function IDs, an EGL decoder, GL v1/v3 decoders, per-thread OpenGL contexts, graphic-buffer/FBO management, GL synchronization and a separate GLFW/WGL composer/presenter. The source-level call flow and integration requirements are documented in [GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md).

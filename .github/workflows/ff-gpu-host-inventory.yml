@@ -5,6 +5,7 @@ on:
     paths:
       - "tools/ff-gpu/host-inventory/**"
       - "tools/ff-gpu/selection-readiness/**"
+      - "tools/ff-gpu/vulkan-validation/**"
       - "tools/ff-gpu/match-adapters/**"
       - ".github/workflows/ff-gpu-host-inventory.yml"
   pull_request:
@@ -31,7 +32,7 @@ jobs:
 
       - name: Compile host inventory, matcher and selection policy
         run: |
-          python -m compileall -q tools/ff-gpu/host-inventory tools/ff-gpu/match-adapters tools/ff-gpu/selection-readiness
+          python -m compileall -q tools/ff-gpu/host-inventory tools/ff-gpu/match-adapters tools/ff-gpu/selection-readiness tools/ff-gpu/vulkan-validation
 
       - name: Run host inventory assembler tests
         run: |
@@ -44,3 +45,7 @@ jobs:
       - name: Run selection-readiness policy tests
         run: |
           python -m unittest discover -s tools/ff-gpu/selection-readiness/tests -v
+
+      - name: Run Vulkan probe orchestration tests
+        run: |
+          python -m unittest discover -s tools/ff-gpu/vulkan-validation/tests -v

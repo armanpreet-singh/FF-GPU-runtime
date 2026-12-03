@@ -1,5 +1,19 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 33 (2026-12-03)
+
+- Starting main head: `28b3a18f6eb9b43c482c94d24cd850e64805838c` (Chunk 32 documentation checkpoint).
+- Chunk 32 was validated by dedicated Windows workflow [47159308415](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47159308415): compileall, 10 host-inventory tests, 9 matcher regression tests and 16 selection-readiness tests passed.
+- The full Trinity/QEMU Windows build for the same implementation passed every step in [47159654482](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47159654482), including configure, full x86_64 build, CLI smoke, host runtime preflight and diagnostic artifact upload.
+- Chunk 33 adds tools/ff-gpu/vulkan-validation/run_selected_probe.py. It requires the consolidated inventory, a candidate-ready Vulkan readiness report, the exact inventory hash referenced by that report, and the built ff-gpu-vulkan-probe.exe.
+- The runner invokes the probe as an argument array (never through a shell) with --json and the explicit LUID. It records inventory/readiness/probe hashes, command, stdout/stderr, timeout/exit status, and parsed selection result.
+- A success requires successful process exit, Vulkan availability, an exact requested LUID, one matching selected-device record and vendor/device IDs, a graphics queue, logical-device creation, and VkResult 0. Failures/timeouts still produce a JSON failure report.
+- The runner does not auto-select, alter QEMU or Windows graphics preferences, call WGL affinity APIs, or set a runtime adapter. QEMU render/presentation LUIDs remain null.
+- Local validation before commit: Python compilation passed and 14 mock-driven tests passed, including no-launch preflight rejection, exact identity validation, nonzero exit, invalid JSON and timeout handling. CI status is pending.
+- A real success still requires running the built probe on a physical Windows laptop with a Vulkan driver. This validates minimal logical-device/graphics-queue creation only, not rendering, presentation or QEMU integration.
+
+---
+
 ## 0. Current checkpoint — Chunk 32 (2026-12-03)
 
 - Starting main head: `31fd070ee34b2cbd28b6003503be0bb597f7aadb` (Chunk 31).
