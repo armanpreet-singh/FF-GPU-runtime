@@ -221,3 +221,12 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [x] Explicitly cast the packed GLchar metadata cursor when accessing int fields.
 - [ ] Pass a complete Windows UCRT64 QEMU compile and link after Chunk 17.
 - [ ] Validate Android guest boot/ADB separately after the full build passes.
+## EGL translator type repair (Chunk 18)
+
+- [x] Inspect Windows build [47106788635](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47106788635) and isolate five EGL translator type errors.
+- [x] Use pointer-width EGLAttrib storage for eglGetSyncAttrib result values.
+- [x] Parse eglCreateSync EGLAttrib lists with bounds checks and alignment-safe reads/copying.
+- [x] Type the internal queue-buffer helper's Graphic_Buffer ID as uint64_t.
+- [x] Correct d_eglSwapBuffers output parameters to Guest_Mem descriptors and validate the descriptor lengths before dispatch.
+- [ ] Pass a complete Windows UCRT64 QEMU compile and link after Chunk 18.
+- [ ] Validate Android guest boot/ADB separately after the full build passes.

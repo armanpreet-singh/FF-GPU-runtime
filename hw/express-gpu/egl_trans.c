@@ -18,6 +18,31 @@
 #include "express-gpu/egl_sync.h"
 #include "express-gpu/test_trans.h"
 
+/*
+ * EGL 1.5 attribute lists use pointer-width EGLAttrib entries, unlike the
+ * legacy EGLint lists parsed by get_attrib_list_len(). The packed guest call
+ * buffer may not align the list, so inspect each value with memcpy.
+ */
+static size_t get_egl_attrib_list_len(const unsigned char *data, size_t available)
+{
+    size_t offset = 0;
+    if (data == NULL)
+    {
+        return 0;
+    }
+    while (available - offset >= sizeof(EGLAttrib))
+    {
+        EGLAttrib value;
+        memcpy(&value, data + offset, sizeof(value));
+        offset += sizeof(value);
+        if (value == (EGLAttrib)EGL_NONE)
+        {
+            return offset;
+        }
+    }
+    return 0;
+}
+
 void egl_decode_invoke(Render_Thread_Context *context, Direct_Express_Call *call)
 {
     Render_Thread_Context *egl_context = (Render_Thread_Context *)context;
@@ -560,10 +585,14 @@ void egl_decode_invoke(Render_Thread_Context *context, Direct_Express_Call *call
 
         attribute = *(EGLint *)(temp + temp_loc);
         temp_loc += 4;
-        int out_buf_len = all_para[1].data_len;
+        size_t out_buf_len = all_para[1].data_len;
+        const size_t required_out_len = sizeof(EGLAttrib) + sizeof(EGLBoolean);
+        if (out_buf_len < required_out_len)
+        {
+            break;
+        }
 
         unsigned char *ret_buf = NULL;
-
         if (out_buf_len > MAX_OUT_BUF_LEN)
         {
             ret_buf = g_malloc(out_buf_len);
@@ -572,25 +601,12 @@ void egl_decode_invoke(Render_Thread_Context *context, Direct_Express_Call *call
         {
             ret_buf = ret_local_buf;
         }
-        int out_buf_loc = 0;
+        memset(ret_buf, 0, out_buf_len);
 
-        EGLint *value = (EGLint *)(ret_buf + out_buf_loc);
-        out_buf_loc += sizeof(EGLint);
-
-        EGLBoolean *ret_ptr = (EGLBoolean *)(ret_buf + out_buf_loc);
-        out_buf_loc += sizeof(EGLBoolean);
-
-        if (out_buf_loc > out_buf_len)
-        {
-            if (out_buf_len > MAX_OUT_BUF_LEN)
-            {
-                g_free(ret_buf);
-            }
-            break;
-        }
-
-        EGLBoolean ret = d_eglGetSyncAttrib(egl_context, dpy, sync, attribute, value);
-        *ret_ptr = ret;
+        EGLAttrib value = 0;
+        EGLBoolean ret = d_eglGetSyncAttrib(egl_context, dpy, sync, attribute, &value);
+        memcpy(ret_buf, &value, sizeof(value));
+        memcpy(ret_buf + sizeof(value), &ret, sizeof(ret));
 
         guest_read(all_para[1].data, ret_buf, 0, out_buf_len);
 
@@ -1559,16 +1575,25 @@ void egl_decode_invoke(Render_Thread_Context *context, Direct_Express_Call *call
         sync = *(EGLSync *)(temp + temp_loc);
         temp_loc += 8;
 
-        const EGLint *attrib_list = (const EGLint *)(temp + temp_loc);
-        temp_loc += get_attrib_list_len(attrib_list);
-        ;
-
-        if (temp_len < temp_loc)
+        size_t attrib_list_len = get_egl_attrib_list_len(
+            temp + temp_loc, temp_len - temp_loc);
+        if (attrib_list_len == 0)
         {
             break;
         }
 
+        EGLAttrib *attrib_list = g_malloc(attrib_list_len);
+        memcpy(attrib_list, temp + temp_loc, attrib_list_len);
+        temp_loc += (unsigned int)attrib_list_len;
+
+        if (temp_len < temp_loc)
+        {
+            g_free(attrib_list);
+            break;
+        }
+
         d_eglCreateSync(egl_context, dpy, type, attrib_list, sync);
+        g_free(attrib_list);
     }
     break;
 
@@ -1815,7 +1840,7 @@ void egl_decode_invoke(Render_Thread_Context *context, Direct_Express_Call *call
 
     {
 
-        EGLImage gbuffer_id;
+        uint64_t gbuffer_id;
         int is_composer;
 
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
@@ -1932,11 +1957,15 @@ void egl_decode_invoke(Render_Thread_Context *context, Direct_Express_Call *call
         hal_format = *(int *)(temp + temp_loc);
         temp_loc += 4;
 
-        int64_t *ret_invoke_time = all_para[1].data;
+        if (all_para[1].data == NULL || all_para[2].data == NULL ||
+            all_para[1].data_len < sizeof(int64_t) ||
+            all_para[2].data_len < sizeof(int64_t))
+        {
+            break;
+        }
 
-        int64_t *swap_time = all_para[2].data;
-
-        d_eglSwapBuffers(egl_context, dpy, surface, invoke_time, gbuffer_id, width, height, hal_format, ret_invoke_time, swap_time);
+        d_eglSwapBuffers(egl_context, dpy, surface, invoke_time, gbuffer_id,
+                         width, height, hal_format, all_para[1].data, all_para[2].data);
     }
     break;
 

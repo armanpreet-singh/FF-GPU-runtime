@@ -1,5 +1,16 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 18 (2026-12-03)
+
+- Previous confirmed main head: `858ec878b4c61e058e0f4af3c4254f81206321ba`.
+- Windows QEMU build [47106788635](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47106788635) passed UCRT64 dependency setup, toolchain checks, binutils aliases and QEMU configure (SDL/WHPX enabled), then failed in hw/express-gpu/egl_trans.c.
+- The five compiler errors exposed API/transport type mismatches: eglGetSyncAttrib writes EGLAttrib rather than EGLint; eglCreateSync attribute lists use pointer-width EGLAttrib entries, not EGLint entries; eglQueueBuffer carries an opaque uint64_t Graphic_Buffer ID rather than an EGLImage pointer; and d_eglSwapBuffers internally treats its two timing outputs as Guest_Mem scatter/gather descriptors even though its public helper signature declared int64_t pointers.
+- Chunk 18 changes the sync-attrib result buffer to EGLAttrib width; adds bounded EGLAttrib-list scanning with memcpy for the packed (potentially unaligned) argument buffer and an aligned copy for the callee; passes queue-buffer IDs as uint64_t; changes d_eglSwapBuffers declarations/definition to accept Guest_Mem * and uses those descriptors directly; and validates both output descriptor lengths before dispatch.
+- Host contract workflow [47106788746](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47106788746) passed independently; it does not compile the complete QEMU renderer.
+- **Validation pending:** fresh Windows UCRT64 compile/link and host-contract CI for Chunk 18. No full QEMU build success is claimed.
+- Remaining gates: guest-side Express ABI provenance, Android guest boot/ADB, physical Intel/AMD/NVIDIA GPU and display-path validation, runtime renderer integration, and target-application compatibility.
+
+---
 ## 0. Current checkpoint — Chunk 17 (2026-12-03)
 
 - Previous confirmed main head: `f3679a9ed14b4e52ef75a18d2399cbe1f4509959`.
@@ -582,7 +593,7 @@ shows that the inherited renderer is a guest EGL/GL command translation path
 to host OpenGL/WGL with a separate Graphic_Buffer/FBO/sync and GLFW/WGL
 composer; standalone Vulkan probes are not wired into it.
 
-Recommended next work: inspect the fresh Windows UCRT64 run triggered by Chunk 17. Build run [47104927226](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47104927226) advanced beyond glv3_vertex.c and failed in glv3_resource.c and glv3_program.c on a missing program-helper declaration, GLib hash-table callback/key/value types and packed-program cursor pointer assignments. Chunk 17 corrects those exact compiler findings while preserving direct-hash ownership and the existing program metadata layout. Fix only errors demonstrated by the next build; do not claim a full Windows QEMU build until compile and link both pass.
+Recommended next work: inspect the fresh Windows UCRT64 run triggered by Chunk 18. Build run [47106788635](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47106788635) advanced beyond resource/program files and failed in egl_trans.c on EGLAttrib width/signatures, the queue-buffer ID type, and Guest_Mem timing-output descriptors. Chunk 18 corrects those interfaces and parses EGLAttrib lists safely at pointer width. Fix only errors shown by the next log; do not claim a full Windows QEMU build until compile and link both pass.
 ```
 
 

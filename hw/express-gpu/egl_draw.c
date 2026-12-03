@@ -374,7 +374,7 @@ EGLBoolean d_eglSwapBuffers_sync(void *context, EGLDisplay dpy, EGLSurface surfa
     return EGL_TRUE;
 }
 
-void d_eglQueueBuffer(void *context, EGLImage gbuffer_id, int is_composer)
+void d_eglQueueBuffer(void *context, uint64_t gbuffer_id, int is_composer)
 {
     Render_Thread_Context *thread_context = (Render_Thread_Context *)context;
     Process_Context *process_context = thread_context->process_context;
@@ -480,7 +480,7 @@ void d_eglQueueBuffer(void *context, EGLImage gbuffer_id, int is_composer)
     }
 }
 
-EGLBoolean d_eglSwapBuffers(void *context, EGLDisplay dpy, EGLSurface surface, int64_t invoke_time, uint64_t gbuffer_id, int width, int height, int hal_format, int64_t *ret_invoke_time, int64_t *swap_time)
+EGLBoolean d_eglSwapBuffers(void *context, EGLDisplay dpy, EGLSurface surface, int64_t invoke_time, uint64_t gbuffer_id, int width, int height, int hal_format, Guest_Mem *ret_invoke_time, Guest_Mem *swap_time)
 {
     Render_Thread_Context *thread_context = (Render_Thread_Context *)context;
     Process_Context *process_context = thread_context->process_context;
@@ -539,16 +539,12 @@ EGLBoolean d_eglSwapBuffers(void *context, EGLDisplay dpy, EGLSurface surface, i
     if (ret == EGL_TRUE)
     {
 
-        Guest_Mem *guest_mem_invoke = (Guest_Mem *)ret_invoke_time;
-        Guest_Mem *guest_mem_swap = (Guest_Mem *)swap_time;
-
         Thread_Context *thread_context = (Thread_Context *)context;
-        if (thread_context->init != 0)
+        if (thread_context->init != 0 &&
+            ret_invoke_time != NULL && swap_time != NULL)
         {
-
-            guest_read(guest_mem_invoke, &invoke_time, 0, sizeof(int64_t));
-
-            guest_read(guest_mem_swap, &now_avg_swap_time, 0, sizeof(int64_t));
+            guest_read(ret_invoke_time, &invoke_time, 0, sizeof(int64_t));
+            guest_read(swap_time, &now_avg_swap_time, 0, sizeof(int64_t));
         }
     }
 
