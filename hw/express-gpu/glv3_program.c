@@ -136,12 +136,12 @@ int init_program_data(GLuint program)
                 {
                     program_is_external_map = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, NULL);
                 }
-                g_hash_table_insert(program_is_external_map, program, (gpointer)1);
+                g_hash_table_insert(program_is_external_map, GUINT_TO_POINTER(program), GINT_TO_POINTER(1));
                 has_image = 1;
                 continue;
             }
 
-            int_ptr = temp_ptr;
+            int_ptr = (int *)temp_ptr;
 
             *int_ptr = i - has_image;
             *(int_ptr + 1) = size;
@@ -161,7 +161,7 @@ int init_program_data(GLuint program)
 
             location = glGetAttribLocation(program, name_buf);
 
-            int_ptr = temp_ptr;
+            int_ptr = (int *)temp_ptr;
 
             *int_ptr = i;
             *(int_ptr + 1) = size;
@@ -178,7 +178,7 @@ int init_program_data(GLuint program)
         int uniform_block_active_uniforms;
         for (int i = 0; i < uniform_blocks_num; i++)
         {
-            int_ptr = temp_ptr;
+            int_ptr = (int *)temp_ptr;
             glGetActiveUniformBlockiv(program, i, GL_UNIFORM_BLOCK_ACTIVE_UNIFORMS, &uniform_block_active_uniforms);
             glGetActiveUniformBlockiv(program, i, GL_UNIFORM_BLOCK_DATA_SIZE, &size);
             glGetActiveUniformBlockName(program, i, name_len, NULL, name_buf);
@@ -229,7 +229,7 @@ void d_glUseProgram_special(void *context, GLuint program)
     int ret = 0;
     if (program_is_external_map != NULL)
     {
-        ret = g_hash_table_lookup(program_is_external_map, GUINT_TO_POINTER(program));
+        ret = GPOINTER_TO_INT(g_hash_table_lookup(program_is_external_map, GUINT_TO_POINTER(program)));
     }
 
     if (ret == 1)

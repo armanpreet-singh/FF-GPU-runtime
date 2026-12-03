@@ -211,3 +211,13 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [x] Const-qualify the read-only set_indices_data descriptor argument in its declaration and definition.
 - [ ] Pass a complete Windows UCRT64 QEMU compile and link after Chunk 16.
 - [ ] Validate Android guest boot/ADB separately after the full build passes.
+## Express resource/program compile repair (Chunk 17)
+
+- [x] Inspect Windows build [47104927226](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47104927226) and isolate the resource/program translation-unit compile errors.
+- [x] Include the existing glv3_program.h declaration for init_program_data in glv3_resource.c.
+- [x] Match the vao_point_data foreach callback to GLib GHFunc's void signature.
+- [x] Box/unbox GLuint direct-hash keys and callback user data with GLib pointer macros.
+- [x] Store and retrieve the external-program flag using GINT_TO_POINTER/GPOINTER_TO_INT.
+- [x] Explicitly cast the packed GLchar metadata cursor when accessing int fields.
+- [ ] Pass a complete Windows UCRT64 QEMU compile and link after Chunk 17.
+- [ ] Validate Android guest boot/ADB separately after the full build passes.

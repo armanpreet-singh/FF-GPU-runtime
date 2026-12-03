@@ -10,6 +10,7 @@
  */
 
 #include "express-gpu/glv3_resource.h"
+#include "express-gpu/glv3_program.h"
 
 int create_host_map_ids(Resource_Map_Status *status, int n, const unsigned int *guest_ids, unsigned long long *host_ids)
 {
@@ -690,15 +691,15 @@ void d_glGenQueries(void *context, GLsizei n, const GLuint *ids)
             status->host_##type = 0;                   \
     }
 
-static gboolean g_delete_check_vao_ebo(gpointer key, gpointer data, gpointer user_data)
+static void g_delete_check_vao_ebo(gpointer key, gpointer data, gpointer user_data)
 {
-    GLuint buffer = (GLuint)user_data;
+    (void)key;
+    GLuint buffer = GPOINTER_TO_UINT(user_data);
     Attrib_Point *point = data;
     if (point->element_array_buffer == buffer)
     {
         point->element_array_buffer = 0;
     }
-    return true;
 }
 
 void d_glDeleteBuffers(void *context, GLsizei n, const GLuint *buffers)
@@ -714,7 +715,7 @@ void d_glDeleteBuffers(void *context, GLsizei n, const GLuint *buffers)
     glDeleteBuffers(n, host_buffers);
     for (int i = 0; i < n; i++)
     {
-        g_hash_table_foreach(opengl_context->bound_buffer_status.vao_point_data, g_delete_check_vao_ebo, host_buffers[i]);
+        g_hash_table_foreach(opengl_context->bound_buffer_status.vao_point_data, g_delete_check_vao_ebo, GUINT_TO_POINTER(host_buffers[i]));
 
         GL_BUFFER_STATUS_RESTORE(buffer_status, array_buffer, host_buffers[i]);
         GL_BUFFER_STATUS_RESTORE(buffer_status, element_array_buffer, host_buffers[i]);
@@ -919,7 +920,7 @@ void d_glDeleteVertexArrays(void *context, GLsizei n, const GLuint *arrays)
         if (bound_buffer->attrib_point == vao_point)
         {
 
-            bound_buffer->attrib_point = g_hash_table_lookup(bound_buffer->vao_point_data, vao0);
+            bound_buffer->attrib_point = g_hash_table_lookup(bound_buffer->vao_point_data, GUINT_TO_POINTER(vao0));
             glBindVertexArray(vao0);
 
             bound_buffer->buffer_status.host_vao = vao0;

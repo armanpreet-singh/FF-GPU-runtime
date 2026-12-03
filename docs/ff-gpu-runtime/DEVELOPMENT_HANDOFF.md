@@ -1,5 +1,16 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 17 (2026-12-03)
+
+- Previous confirmed main head: `f3679a9ed14b4e52ef75a18d2399cbe1f4509959`.
+- Windows QEMU build [47104927226](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47104927226) checked out Chunk 16 and passed pinned libslirp verification, MSYS2 UCRT64 dependency installation, toolchain/package checks, binutils aliases and QEMU configure (SDL/WHPX enabled). The build advanced beyond glv3_vertex.c and failed in glv3_resource.c and glv3_program.c.
+- Compiler errors: missing init_program_data declaration in glv3_resource.c; incorrect GHFunc return type and integer-as-pointer user_data in the vao_point_data foreach callback; an unboxed GLuint hash lookup key; integer hash key/value arguments and pointer-to-integer lookup in program_is_external_map; and three assignments from GLchar * packed-data cursor to int *.
+- Chunk 17 includes glv3_program.h where init_program_data is called; changes the foreach callback to the GLib GHFunc void signature; boxes/unboxes GLuint values with GUINT_TO_POINTER/GPOINTER_TO_UINT; boxes the external-program hash key and flag with GUINT_TO_POINTER/GINT_TO_POINTER; decodes the flag with GPOINTER_TO_INT; and explicitly casts the packed byte cursor to int * at integer fields.
+- Host contract workflow [47104927239](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47104927239) passed. It is independent of the complete QEMU renderer build.
+- **Validation pending:** fresh Windows UCRT64 compile/link and host-contract workflow for Chunk 17. No full QEMU build success is claimed.
+- Remaining gates: guest-side Express ABI provenance, Android guest boot/ADB, physical Intel/AMD/NVIDIA GPU and display-path validation, runtime renderer integration, and target-application compatibility.
+
+---
 ## 0. Current checkpoint — Chunk 16 (2026-12-03)
 
 - Previous confirmed main head: `2d9396c3b2ea6fdc867e44b3501715d30ceba701`.
@@ -571,7 +582,7 @@ shows that the inherited renderer is a guest EGL/GL command translation path
 to host OpenGL/WGL with a separate Graphic_Buffer/FBO/sync and GLFW/WGL
 composer; standalone Vulkan probes are not wired into it.
 
-Recommended next work: inspect the fresh Windows UCRT64 run triggered by Chunk 16. Run [47102344094](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47102344094) passed setup/configure then failed in glv3_vertex.c on ten integer-to-pointer errors for OpenGL buffer offsets. Chunk 16 adds gl_buffer_offset(GLintptr) via uintptr_t for the legacy pointer-shaped APIs while preserving direct GLintptr use for DSA calls. Fix only errors demonstrated by the new build log. Do not claim a full Windows QEMU build until compile and link both pass; after that move to Android guest boot/ADB and physical GPU validation.
+Recommended next work: inspect the fresh Windows UCRT64 run triggered by Chunk 17. Build run [47104927226](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47104927226) advanced beyond glv3_vertex.c and failed in glv3_resource.c and glv3_program.c on a missing program-helper declaration, GLib hash-table callback/key/value types and packed-program cursor pointer assignments. Chunk 17 corrects those exact compiler findings while preserving direct-hash ownership and the existing program metadata layout. Fix only errors demonstrated by the next build; do not claim a full Windows QEMU build until compile and link both pass.
 ```
 
 
