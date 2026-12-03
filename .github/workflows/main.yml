@@ -49,7 +49,7 @@ jobs:
         run: |
           set -euxo pipefail
           test "$MSYSTEM" = UCRT64
-          pacman -Q mingw-w64-ucrt-x86_64-toolchain
+          pacman -Q mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-binutils mingw-w64-ucrt-x86_64-crt mingw-w64-ucrt-x86_64-headers mingw-w64-ucrt-x86_64-winpthreads
           pacman -Q mingw-w64-ucrt-x86_64-tools
           pacman -Q mingw-w64-ucrt-x86_64-winstorecompat
           pacman -Q mingw-w64-ucrt-x86_64-libmangle

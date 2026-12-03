@@ -468,8 +468,7 @@ consumer and tests justify each new operation.
   to UCRT64. The package manifest now uses the UCRT64 toolchain,
   current `tools`, `winstorecompat`, `libmangle`, SDL2/GLib/Pixman/Capstone
   and GLFW package IDs.
-- Added preflight checks for the UCRT64 system, compiler target, installed
-  package names and pkg-config modules before configure.
+- Added preflight checks for the UCRT64 system, concrete installed GCC/binutils/runtime packages (rather than querying the pacman toolchain group as if it were a package), compiler target, package names and pkg-config modules before configure.
 - Aligned the workflow configure command with the documented Windows target:
   SDL enabled, WHPX enabled and `x86_64-softmmu`. Build parallelism is capped
   at two jobs on the hosted Windows runner.
