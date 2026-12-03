@@ -1,0 +1,164 @@
+# Trinity Express GPU — Guest/Host Graphics Protocol Map
+
+**Inspection basis:** the host-side source in this repository at the current main revision. This document records the implemented path found in source; it is not a claim that the guest-side producer ABI has been fully recovered.
+
+## 1. Executive finding
+
+The inherited Express GPU path is a **custom VirtIO command transport carrying EGL and OpenGL-style API calls**. QEMU receives descriptor chains through the direct-express VirtIO device, assembles calls, routes them to worker contexts, and the express-gpu subsystem decodes the function IDs into host OpenGL calls. EGL-like context and surface handles are mapped to host objects. Rendering occurs into host OpenGL textures/framebuffers, and a separate GLFW/WGL main-window thread composites a selected graphic buffer to the visible window.
+
+The existing GPU probes do not alter this path. Creating a Vulkan logical device or presenting a Vulkan diagnostic frame proves only that the standalone Vulkan probe can use that adapter; it does not make the inherited Express GPU calls execute on Vulkan.
+
+**Integration consequence:** Vulkan cannot be integrated by replacing only the final glfwSwapBuffers call, the opengl_paint routine, or the standalone presentation probe. A backend must account for the command decoder, context/surface semantics, resource identity and lifetime, synchronization, buffer transfer/composition, and the visible-window presentation path.
+
+## 2. Source map
+
+| Responsibility | Main source |
+| --- | --- |
+| VirtIO device and queue realization | [direct_express.c](../../hw/direct-express/direct_express.c), [direct_express_pci.c](../../hw/direct-express/direct_express_pci.c) |
+| Virtqueue call assembly, scatter/gather access and recycling | [direct_express_distribute.c](../../hw/direct-express/direct_express_distribute.c), [direct_express_distribute.h](../../include/direct-express/direct_express_distribute.h) |
+| Per-thread worker queue | [express_handle_thread.c](../../hw/direct-express/express_handle_thread.c) |
+| Device/function ID encoding | [express_device_common.h](../../include/direct-express/express_device_common.h) |
+| GL command IDs and decoder | [glv3_trans.h](../../include/express-gpu/glv3_trans.h), hw/express-gpu/glv3_trans.c, hw/express-gpu/glv1.c |
+| EGL command IDs and decoder | [egl_trans.h](../../include/express-gpu/egl_trans.h), [egl_trans.c](../../hw/express-gpu/egl_trans.c) |
+| Guest-handle to host-context/surface mapping | [offscreen_render_thread.c](../../hw/express-gpu/offscreen_render_thread.c), [offscreen_render_thread.h](../../include/express-gpu/offscreen_render_thread.h) |
+| Host WGL/EGL setup | [egl_display_wgl.c](../../hw/express-gpu/egl_display_wgl.c), [egl_window_wgl.c](../../hw/express-gpu/egl_window_wgl.c) |
+| FBO, surface and graphic-buffer management | [egl_draw.c](../../hw/express-gpu/egl_draw.c), [egl_surface.c](../../hw/express-gpu/egl_surface.c), hw/express-gpu/glv3_resource.c |
+| Visible window, composition and input | [express_gpu_render.c](../../hw/express-gpu/express_gpu_render.c) |
+
+## 3. Transport and call envelope
+
+### Device realization
+
+- direct_express_pci.c exposes the device through the VirtIO PCI wrapper and forces VirtIO 1.0 mode.
+- direct_express.c realizes a VirtIO device named direct-express, with device ID 32.
+- The device adds one VirtQueue with a configured size of 1024 and advertises VIRTIO_RING_F_INDIRECT_DESC.
+- The queue callback starts or wakes the distribution worker. The device is marked as a display-category device and is not hot-pluggable in this implementation.
+
+### Call header and function encoding
+
+The first element in a packaged call is parsed as a Direct_Express_Flag_Buf. Its fields include id, para_num, thread_id, process_id and unique_id, plus flag/timing fields.
+
+express_device_common.h defines the packed ID interpretation:
+
+- GET_DEVICE_ID(id) extracts the high 32 bits and selects the registered Express device handler.
+- GET_FUN_ID(id) extracts the low 24 bits and selects the operation within that handler.
+- Bits around bit 24 are also used by the FUN_NEED_SYNC and FUN_HAS_HOST_SYNC macros.
+
+The following queue elements are packaged as the call's parameter elements. Each element can hold multiple scatter/gather segments through Guest_Mem and Scatter_Data. The packer expects the dispatch/header element and parameter elements to follow different descriptor-direction checks; malformed or incomplete groups are not treated as complete calls.
+
+The data helpers' names are easy to misread: in the current implementation, guest_write() copies bytes from guest descriptor memory into a host buffer, while guest_read() copies host-buffer bytes back into guest descriptor memory. Backend work must preserve the actual byte direction and lifetime, not infer it from the helper names.
+
+### Dispatch and execution
+
+1. call_distribute_thread() polls/pops the VirtQueue and packages the descriptor chain into a Direct_Express_Call.
+2. push_to_thread() uses the device ID in the packed function ID to find the registered Express_Device_Info.
+3. Express_Device_Info.get_context() returns or creates a worker context.
+4. call_push() places the call on that context's bounded ring queue; handle_thread_run() executes the handler on its QEMU worker thread.
+5. Completion callbacks place calls on a recycle queue. The distribution thread returns the descriptor elements to the VirtQueue and notifies the guest according to the existing batching logic.
+
+A Thread_Context is created per unique_id in the renderer's context map; process-level state is shared through a Process_Context indexed by process_id. The process context holds guest-handle maps for contexts and surfaces, a graphic-buffer map and EGL-sync resource bookkeeping.
+
+## 4. Graphics command decoding
+
+offscreen_render_thread.c registers an Express_Device_Info entry named express-gpu with type ID EXPRESS_GPU_FUN_ID (1). Its call handler is decode_invoke().
+
+The current host-side decoder dispatches by GET_FUN_ID(call->id):
+
+| Function ID range/value | Decoder |
+| --- | --- |
+| >= 200000 | Test/diagnostic decoder |
+| > 10000 | EGL decoder |
+| == 9999 | Cluster/batched-call decoder |
+| Otherwise | GL v3 decoder |
+
+The GL decoder is not a generic opaque command-buffer pass-through. It parses operation-specific parameter payloads and invokes host GL wrappers. The function-ID header contains a large set of operations for buffers, textures, shaders/programs, vertex state, draw calls, framebuffers, queries and synchronization. For example, glTexImage2D, glDrawArrays, glBindFramebuffer, glReadPixels and glFenceSync have explicit host-side decode/translation paths. GL v1 operations are also present.
+
+The EGL decoder parses operations including context creation/destruction, surface creation/destruction, make-current, swap, sync and related resource operations. eglMakeCurrent carries guest display/draw/read/context handles and graphic-buffer metadata. eglSwapBuffers_sync carries the surface handle, graphic-buffer ID, dimensions and HAL pixel format.
+
+## 5. Surface, buffer and presentation lifecycle
+
+The inherited implementation has at least two distinct rendering/composition roles:
+
+**Guest-context rendering worker**
+
+- Render_Thread_Context stores the current host OpenGL context, current draw/read surfaces and the process context.
+- Guest EGL handles are mapped to host Opengl_Context and Window_Buffer objects.
+- egl_surface_swap_buffer() resolves or creates a Graphic_Buffer by the guest graphic-buffer ID and HAL format.
+- connect_gbuffer_to_surface() attaches the buffer texture to host framebuffer objects. Window surfaces maintain multiple FBO slots and rotate the active slot; multisample configurations may use separate sampler FBO/renderbuffer resources.
+- GL sync objects are used to coordinate access to shared buffer resources. Context and buffer destruction is delayed/managed through the process maps and main-window events.
+
+**Main-window composer/presenter**
+
+- The first render context starts native_window_thread().
+- That thread creates a GLFW window and current OpenGL context, obtains the WGL context/DC on Windows, initializes the WGL-backed EGL support and loads GL entry points through GLAD.
+- The main loop services buffer/window lifecycle events, polls input, paints the selected display_gbuffer texture and calls glfwSwapBuffers().
+- The paint path waits on the graphic buffer's GL sync object before sampling it and creates a new GL fence after use.
+- GLFW keyboard/mouse callbacks are forwarded into QEMU's input event path.
+
+This separation matters for a Vulkan backend: guest rendering, shared-buffer synchronization, composition and visible-window presentation currently span more than one context/thread role. Any replacement must define the resource-sharing and synchronization contract between them.
+
+## 6. Guest-visible graphics capabilities are virtualized
+
+express_gpu_render.c defines fixed guest-facing values including:
+
+- GL_VENDOR: ARM
+- GL_RENDERER: Mali-G77
+- GLES version prefix: OpenGL ES 3.1 (
+- GLSL version: OpenGL ES GLSL ES 3.10
+
+The static capability builder combines those values with queried host-GL information and filters/constructs the guest extension set using explicit supported/unsupported extension lists. The host GL_VENDOR, GL_RENDERER and GL_VERSION are separately queried for diagnostics; they are not simply copied through as the guest-facing vendor/renderer identity.
+
+Therefore, **do not use the guest-reported ARM / Mali-G77 strings to identify the physical Windows render adapter**. The host GL context and OS/driver telemetry are the relevant evidence for that. The existing Vulkan probe also remains separate from this guest-facing capability layer.
+
+## 7. What is and is not proven by this inspection
+
+**Confirmed from the inspected host source**
+
+- The guest/host graphics path uses a custom VirtIO transport and packed function IDs.
+- The renderer decodes EGL and GL-style operations and calls host OpenGL functions.
+- The Windows host setup uses GLFW and WGL-specific EGL/context helpers.
+- Graphic buffers, FBOs and GL sync resources participate in the render/composition path.
+- The guest-visible GL vendor/renderer strings are fixed constants rather than raw physical-adapter identity.
+
+**Not established by the inspected tree**
+
+- The matching guest-side producer/driver source and its exact ABI/version contract. The current repository tree contains the host QEMU device/decoder files but no corresponding Express guest driver/client source tree.
+- A complete guest-protocol specification or version negotiation mechanism.
+- A Vulkan command stream, Vulkan resource ABI or Vulkan guest driver in this host path.
+- A runtime mechanism that connects the standalone LUID-selected Vulkan device to express-gpu.
+- Physical GPU/display routing for the user's laptop.
+
+The guest-side implementation must be located and version-pinned before changing or claiming compatibility with the transport ABI.
+
+## 8. Backend integration constraints and recommended seam
+
+Do not change the VirtIO transport or guest function IDs as the first renderer task. Keep the direct-express descriptor protocol and the guest API contract stable while defining a host-side renderer boundary.
+
+The boundary must eventually own or explicitly delegate:
+
+1. Host device/adapter initialization and actual-device identity reporting.
+2. Guest-context creation, sharing, current-context transitions and destruction.
+3. Guest-surface creation, dimensions, format selection and swap/surface lifecycle.
+4. Buffer, texture, renderbuffer and framebuffer object identity, storage and import/export.
+5. Shader/program compilation/linking and all translated GL state/draw operations.
+6. Readback paths and guest-visible results for query/get operations.
+7. EGLImage/graphic-buffer sharing, multisample resolve and buffer lifetime.
+8. GL fence/wait semantics and cross-thread/cross-queue synchronization.
+9. The composer path that samples the completed guest buffer and presents to the Win32 window.
+10. Capability reporting so the advertised GLES/extension set never exceeds what the chosen backend can actually implement.
+
+There are two broad implementation strategies to evaluate; neither has been selected:
+
+- **Preserve the guest GL/EGL command contract and use a GL/GLES-to-explicit-API translation layer** behind the host EGL/GL boundary. This could limit changes to the command decoder, but must be checked for the required GLES/EGL extensions, external-buffer semantics, synchronization, licensing and Windows deployment constraints.
+- **Implement a native explicit-API renderer** that translates the existing GL/EGL calls into Vulkan or Direct3D resources/commands. This offers control but is a substantial API implementation: resource/state tracking, shader translation, query/readback behaviour, sync, shared buffers and context semantics all need coverage.
+
+Do not assume a replacement of glfwSwapBuffers() or a Vulkan swapchain alone is a renderer backend. The first implementation step should be a deliberately narrow backend interface with a proof path for one context, one offscreen surface, one texture/buffer and one presentable frame—after the guest ABI and resource ownership are documented.
+
+## 9. Immediate next engineering gates
+
+1. Locate and pin the guest-side Express producer/driver source and compare its structure definitions/function IDs with the host code.
+2. Add tests or a protocol fixture for packed command headers, function-ID decoding, descriptor direction and scatter/gather parameter assembly.
+3. Document the current host GL context/device identity at context creation separately from the synthesized guest strings.
+4. Define a C-compatible host renderer interface that can coexist with the existing renderer while the baseline remains buildable.
+5. Prototype a single EGL context/surface and buffer-composition path behind that interface before expanding to the complete GL operation set.
+6. Evaluate candidate translation layers and explicit backends only against the actual required EGL/GLES extensions and graphic-buffer/sync model.

@@ -52,6 +52,16 @@ It requires `VK_KHR_swapchain` and selects a compatible swapchain usage path fro
 
 The Windows CI workflow passed configuration, compilation and help/invalid-LUID CLI checks ([run 47084440356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47084440356)). It does not run a physical WSI display test; laptop visual/presentation verification remains pending. A surface that lacks transfer-destination usage can use the color-attachment fallback when supported by the surface and selected format. JSON reports the selected `clear_method`. This is capability fallback in a standalone diagnostic, not proof that every driver/display path works.
 
+## Inherited Express graphics path
+
+The current host renderer does not consume Vulkan commands. The host-side path is a custom VirtIO descriptor transport with packed function IDs, an EGL decoder, GL v1/v3 decoders, per-thread OpenGL contexts, graphic-buffer/FBO management, GL synchronization and a separate GLFW/WGL composer/presenter. The source-level call flow and integration requirements are documented in [GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md).
+
+The guest-visible GL vendor/renderer strings are synthesized constants (ARM / Mali-G77) and must not be used as physical render-adapter telemetry. The host source separately queries actual GL vendor/renderer/version strings for logging.
+
+The imported repository contains the host transport and decoder sources, but not the corresponding guest-side Express producer/driver source. Its structure layout, function IDs and ABI version must be located and pinned before transport changes or an integration claim.
+
+The standalone LUID-selected Vulkan probe is not connected to this path. A Vulkan swapchain is only one small piece of a renderer backend; resource identity, GL state translation, EGL contexts/surfaces, graphic-buffer sharing, readback, synchronization and composition must also be handled.
+
 ## Backend choices
 
 | Mechanism | What it provides | Important limitation |
@@ -62,7 +72,9 @@ The Windows CI workflow passed configuration, compilation and help/invalid-LUID 
 | DXGI/Vulkan LUID matcher | Exact adapter identity correlation across the two APIs | Cannot match when Vulkan does not expose a valid LUID |
 | Vulkan device creation | Create a logical device for a selected compatible physical device | Requires renderer integration, features/extensions and a presentation strategy |
 | Direct3D device creation with DXGI | Select a DXGI adapter for a D3D device | Requires a D3D renderer integration; not a drop-in replacement for inherited OpenGL |
-| Existing OpenGL/WGL path | Reuses inherited Trinity renderer and Windows context path | Generic vendor-neutral explicit adapter selection is not demonstrated in this codebase |
+| Existing OpenGL/WGL path | Reuses inherited Trinity renderer and Windows context path | Actual host adapter is not yet controlled/reported by an FF-GPU adapter preference; guest GL identity strings are synthesized |
+| Inherited Direct-Express transport | Preserves the existing guest EGL/GL call contract | Guest-side producer ABI is not present in this source tree; do not change function IDs or descriptor layout without locating it |
+| Standalone Vulkan diagnostic | Proves selected-device logical-device/surface/swapchain operations in isolation | Does not implement the Express GL/EGL renderer or consume its guest command stream |
 
 A Vulkan backend is a candidate for explicit multi-vendor selection, not a predetermined implementation choice. Compare guest graphics compatibility, GLES translation/features, driver quality, performance and presentation costs before deciding. The current OpenGL path may remain useful as a fallback.
 

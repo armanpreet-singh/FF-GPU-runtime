@@ -24,7 +24,8 @@ The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop 
 | Win32 Vulkan presentation probe | Implemented; Windows CI build/CLI validation passed | LUID-selects a device, creates a surface/swapchain, prefers transfer clear and falls back to a color-attachment render pass when supported; physical visual/display verification pending ([run 47084440356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47084440356)) |
 | DXGI/Vulkan matcher | Implemented; Windows CI passed (9 tests) | Python standard-library tool matches exact normalized LUIDs and verifies vendor/device IDs; no name/index fallback |
 | Standalone Vulkan device selection | Implemented; physical validation pending | Unique Windows LUID match, minimal vkCreateDevice and graphics-queue retrieval; does not connect to QEMU |
-| Runtime renderer adapter selection | Not implemented | Requires Vulkan/D3D renderer and presentation integration |
+| Runtime renderer adapter selection | Not implemented | Requires host backend integration, explicit selected-device creation and presentation |
+| Guest-visible GL identity | Synthesized by inherited renderer | ARM / Mali-G77 guest strings are fixed compatibility values; use host GL/OS telemetry to identify physical hardware |
 | Render/presentation adapter diagnostics | Not implemented | Must distinguish actual render device from display routing |
 
 ## Workstream status
@@ -39,7 +40,8 @@ The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop 
 | DXGI/Vulkan adapter matching | Implemented; CI passed | Nine synthetic tests passed; compare physical-device reports from real laptops |
 | Standalone Vulkan logical-device creation | Implemented; physical validation pending | Select exact LUID, create logical device and retrieve graphics queue on the selected physical GPU |
 | Win32 Vulkan surface/swapchain test | Implemented; CI passed, physical validation pending | Select exact LUID, verify graphics/present queues, choose capability-supported transfer or color-attachment clear, acquire/submit/present one swapchain image; see [run 47084440356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47084440356) |
-| QEMU Vulkan renderer integration | Not implemented | Inspect guest/host graphics protocol and define an integration boundary |
+| Host-side Express graphics protocol | Documented from imported source | Custom VirtIO descriptor call envelope, EGL/GL decoders, worker contexts, host FBO/graphic-buffer path and GLFW/WGL presenter mapped in [GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md); matching guest-side producer/driver ABI not present in this repository |
+| QEMU Vulkan/explicit renderer integration | Not implemented | Locate/pin guest-side producer ABI, then define a C-compatible renderer boundary and resource/sync contract |
 | Surface/swapchain and render proof | Implemented as standalone diagnostic; physical validation pending | Win32 surface, present-queue detection, swapchain and one-frame clear/present code; must be run on a physical display |
 | Explicit adapter/device selection | Not implemented | Requires selected-backend device creation and renderer integration |
 | OpenGL/WGL vendor-neutral selection | Not established | Determine constraints of inherited GLFW/WGL path |

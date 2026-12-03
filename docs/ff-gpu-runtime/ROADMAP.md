@@ -31,7 +31,10 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 - [x] Add standalone Win32 Vulkan surface/swapchain diagnostic that clears and presents one swapchain image (Windows CI build/CLI checks passed; physical display validation pending).
 - [ ] Run the Win32 Vulkan presentation probe on physical Intel, AMD and NVIDIA display configurations.
 - [x] Add a color-attachment render-pass fallback when the surface and chosen format support color attachments (Windows CI build/CLI validation passed in run [47084440356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47084440356); physical validation pending).
-- [ ] Evaluate full rendering-device integration with Vulkan and/or Direct3D.
+- [x] Inspect and document the imported host-side Express graphics call flow and backend constraints ([GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md)); matching guest-side producer ABI remains to be located.
+- [ ] Locate and pin the guest-side Express driver/client ABI and compare its function IDs/structures with the host implementation.
+- [ ] Define a C-compatible renderer backend boundary that preserves the existing guest protocol.
+- [ ] Evaluate a Vulkan/Direct3D or GL-to-explicit-API strategy against the required EGL/GLES extensions, graphic-buffer sharing and synchronization.
 - [ ] Document constraints of inherited OpenGL/WGL and determine fallback support.
 - [ ] Define Auto and user-preferred adapter policies with clear fallback/error reporting.
 - [ ] Separate render-device identity from presentation/display-device identity.

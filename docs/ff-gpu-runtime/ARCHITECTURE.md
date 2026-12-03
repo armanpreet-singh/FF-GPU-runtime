@@ -16,7 +16,7 @@ The current repository is based on the Trinity Emulator source tree and reports 
 | `hw/express-gpu` | Host rendering integration and graphics-projection path |
 | GLFW / OpenGL / WGL code | Host window and Windows OpenGL context integration |
 
-The inspected Windows rendering implementation creates a GLFW/OpenGL host context and includes WGL-specific context/surface code. An explicit DXGI adapter-selection or NVIDIA GPU-affinity mechanism has not yet been identified in the inspected path. Consequently, the actual adapter used on a hybrid-graphics laptop remains a runtime question, not an assumption.
+The inspected Windows rendering implementation creates a GLFW/OpenGL host context and includes WGL-specific context/surface code. The host-side graphics call flow is now mapped in [GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md): guest API calls are transported through a custom direct-express VirtIO queue, decoded as EGL/GL operations, rendered into host GL buffers/FBOs and composited by a separate GLFW/WGL thread. An explicit DXGI adapter-selection mechanism has not been identified in this path. The actual adapter used on a hybrid-graphics laptop remains a runtime question, not an assumption.
 
 ## 3. Runtime flow
 
@@ -33,7 +33,7 @@ Windows host
              └─ GLFW / OpenGL / WGL context
 ```
 
-The project must instrument the boundary between the host context and the physical GPU. Guest-side Android properties alone cannot prove which physical GPU performed host rendering.
+The project must instrument the boundary between the host context and the physical GPU. Guest-side Android properties alone cannot prove which physical GPU performed host rendering. The inherited renderer also synthesizes guest-facing GL vendor/renderer strings; those strings must not be treated as physical-host adapter telemetry. See [GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md) for the source trace and integration constraints.
 
 ## 4. Proposed FF-GPU-specific components
 
