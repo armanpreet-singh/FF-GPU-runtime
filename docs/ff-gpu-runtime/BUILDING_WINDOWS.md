@@ -17,20 +17,29 @@ MSYS2's current environment guidance recommends UCRT64 for the GCC-based 64-bit 
 
 From PowerShell:
 
-\`\`\`powershell
+```powershell
 git clone --recurse-submodules https://github.com/armanpreet-singh/FF-GPU-Runtime.git
 cd FF-GPU-Runtime
 git submodule update --init --recursive
 git submodule status --recursive
-\`\`\`
+```
 
-A leading \`-\` in submodule status means a submodule is not initialised. Resolve that before configuring the build.
+A leading `-` in submodule status means a submodule is not initialised. Resolve that before configuring the build.
+
+The imported source snapshot must include the pinned `slirp` gitlink. Verify it explicitly:
+
+```bash
+test -f slirp/Makefile
+git -C slirp rev-parse HEAD
+```
+
+The current source pin is `2faae0f778f818fadc873308f983289df697eb93` from the Trinity/QEMU upstream tree. Its submodule URL is a GitHub mirror at `https://github.com/qemu/libslirp.git`; the SHA is kept unchanged. Do not substitute an arbitrary newer libslirp revision into this QEMU 5.0.50 source snapshot.
 
 ## 2. Install the UCRT64 dependencies
 
 Open **MSYS2 UCRT64** and install the dependency set used by the current Windows CI workflow:
 
-\`\`\`bash
+```bash
 pacman -S --needed \\
   base-devel git \\
   mingw-w64-ucrt-x86_64-toolchain \\
@@ -48,17 +57,17 @@ pacman -S --needed \\
   mingw-w64-ucrt-x86_64-libxml2 \\
   mingw-w64-ucrt-x86_64-libjpeg-turbo \\
   mingw-w64-ucrt-x86_64-libpng
-\`\`\`
+```
 
-The previous package names ending in \`-git\` for the MinGW tools, winstorecompat and libmangle targets are no longer the install names. The current packages are \`mingw-w64-ucrt-x86_64-tools\`, \`mingw-w64-ucrt-x86_64-winstorecompat\` and \`mingw-w64-ucrt-x86_64-libmangle\`. GLFW is installed from the UCRT64 repository as \`mingw-w64-ucrt-x86_64-glfw\`.
+The previous package names ending in `-git` for the MinGW tools, winstorecompat and libmangle targets are no longer the install names. The current packages are `mingw-w64-ucrt-x86_64-tools`, `mingw-w64-ucrt-x86_64-winstorecompat` and `mingw-w64-ucrt-x86_64-libmangle`. GLFW is installed from the UCRT64 repository as `mingw-w64-ucrt-x86_64-glfw`.
 
 For package details, see the [UCRT64 toolchain group](https://packages.msys2.org/groups/mingw-w64-ucrt-x86_64-toolchain), [UCRT64 tools package](https://packages.msys2.org/packages/mingw-w64-ucrt-x86_64-tools), and [UCRT64 GLFW package](https://packages.msys2.org/packages/mingw-w64-ucrt-x86_64-glfw).
 
 ## 3. Prepare cross-prefixed binutils
 
-The QEMU-era configure script is invoked with \`x86_64-w64-mingw32-\` as its cross prefix. Create compatibility aliases for the binutils commands only when the prefixed name is absent:
+The QEMU-era configure script is invoked with `x86_64-w64-mingw32-` as its cross prefix. Create compatibility aliases for the binutils commands only when the prefixed name is absent:
 
-\`\`\`bash
+```bash
 for tool in ar ranlib windres objcopy nm strip; do
   source="/ucrt64/bin/$tool.exe"
   target="/ucrt64/bin/x86_64-w64-mingw32-$tool.exe"
@@ -67,27 +76,27 @@ for tool in ar ranlib windres objcopy nm strip; do
     cp "$source" "$target"
   fi
 done
-\`\`\`
+```
 
-The UCRT64 GCC package provides the \`x86_64-w64-mingw32-gcc\` compiler used by the configure cross prefix.
+The UCRT64 GCC package provides the `x86_64-w64-mingw32-gcc` compiler used by the configure cross prefix.
 
 ## 4. Configure
 
-In the MSYS2 UCRT64 terminal, change to the repository root. MSYS2 uses paths such as \`/c/Users/...\` rather than ordinary PowerShell path syntax.
+In the MSYS2 UCRT64 terminal, change to the repository root. MSYS2 uses paths such as `/c/Users/...` rather than ordinary PowerShell path syntax.
 
-\`\`\`bash
+```bash
 ./configure --cross-prefix=x86_64-w64-mingw32- \\
   --disable-gtk --enable-sdl --enable-whpx \\
   --target-list=x86_64-softmmu --disable-werror
-\`\`\`
+```
 
 ## 5. Compile
 
-\`\`\`bash
+```bash
 make -j"$(nproc)"
-\`\`\`
+```
 
-To install the configured build into the selected prefix, run \`make install\` after a successful compile.
+To install the configured build into the selected prefix, run `make install` after a successful compile.
 
 ## 6. Record the result
 
@@ -96,7 +105,7 @@ For a useful baseline report, record:
 - Windows edition/build and power mode.
 - CPU model and logical-core count.
 - GPU model(s), NVIDIA driver version and laptop display topology.
-- MSYS2 package/toolchain versions and the \`MSYSTEM\` value (expected: \`UCRT64\`).
+- MSYS2 package/toolchain versions and the `MSYSTEM` value (expected: `UCRT64`).
 - Configure output and build result.
 - Guest image version and checksum.
 - Whether WHPX initialised and whether the guest reached a stable boot.

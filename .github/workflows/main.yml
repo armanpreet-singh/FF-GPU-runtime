@@ -21,6 +21,13 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Verify pinned libslirp submodule
+        run: |
+          set -euxo pipefail
+          test -f slirp/Makefile
+          test "$(git -C slirp rev-parse HEAD)" = "2faae0f778f818fadc873308f983289df697eb93"
+          git submodule status slirp
+
       - name: Install MSYS2 UCRT64 build dependencies
         uses: msys2/setup-msys2@v2
         with:

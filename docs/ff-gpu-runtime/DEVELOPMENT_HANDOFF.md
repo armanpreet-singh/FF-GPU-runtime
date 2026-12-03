@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-03  
 **Repository:** https://github.com/armanpreet-singh/FF-GPU-runtime  
 **Active branch:** `main`  
-**Latest implementation commit before this handoff update:** `94027a3bc8489c46a2f3b50f7ab4e2a3ee0813f5`  
+**Latest implementation commit before this handoff update:** `949ad5cd52b1fcd09b1ffdcdeecace0249448556`  
 **Project state:** active engineering prototype; no validated FF-GPU Runtime release binary.
 
 This document is the durable continuation record for work on FF-GPU Runtime. Read it at the start of a new chat before proposing or implementing the next chunk. Also read [GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md) and [PROTOCOL_CONTRACT.md](PROTOCOL_CONTRACT.md) before changing the inherited renderer or transport. Update the handoff whenever implementation state, commit SHA, CI evidence, blockers or roadmap priorities change.
@@ -30,7 +30,7 @@ Long-term goals:
 
 - GitHub repository: [armanpreet-singh/FF-GPU-runtime](https://github.com/armanpreet-singh/FF-GPU-runtime)
 - Main branch: `main`
-- Last confirmed main commit before this handoff update: `94027a3bc8489c46a2f3b50f7ab4e2a3ee0813f5`
+- Last confirmed main commit before this handoff update: `949ad5cd52b1fcd09b1ffdcdeecace0249448556`
 - User's current Windows clone path: `C:\Users\ARMAN-DEV\Downloads\FF-GPU-runtime`
 - Host target: Windows x64. The inherited Trinity build is being migrated to MSYS2 UCRT64 and WHPX; the independent GPU diagnostic probes use Visual Studio 2022/CMake/vcpkg.
 - New FF-GPU-specific modules should generally use C++20; original imported Trinity/QEMU code remains in its upstream language/style. Python tools should prefer the standard library unless a dependency is justified.
@@ -478,6 +478,15 @@ consumer and tests justify each new operation.
   installation, compiler preflight, configure, and full make. No build success
   is claimed until the CI run completes.
 
+### Chunk 11 follow-up — Restore pinned libslirp submodule
+
+- The corrected UCRT64 run [47094329255](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47094329255) passed checkout, package installation, compiler/pkg-config preflight, binutils aliases and configure. Configure reported `SDL support yes` and `WHPX support yes`.
+- The build then failed at `make -C slirp`: `slirp/` had no Makefile. Inspection found that downstream `.gitmodules` declared the `slirp` submodule, but the root Git tree contained no `slirp` gitlink, so checkout did not materialize the dependency.
+- The official Trinity upstream tree at commit `a570269885e296d22e58b14a4a8b100775679b9b` pins `slirp` to `2faae0f778f818fadc873308f983289df697eb93`. That exact SHA is present in the QEMU-maintained GitHub mirror `qemu/libslirp`.
+- Restored the missing mode-160000 gitlink at the original upstream SHA, changed only the submodule URL to `https://github.com/qemu/libslirp.git`, and added a CI step verifying both `slirp/Makefile` and the exact checked-out SHA.
+- The configure log also shows a non-fatal legacy helper diagnostic: `tests/docker/docker.py` imports Python's `pwd` module, which is unavailable in the Windows MSYS2 Python runtime. Configure nevertheless exited successfully. Keep this separate from the fatal missing-slirp Makefile failure; determine whether any later build step relies on the Docker helper before changing upstream Python code.
+- **Validation still pending:** the restored submodule must checkout and the next build must advance past `slirp/all`; this is not yet a successful QEMU build.
+
 ### Ready-to-paste prompt for a new chat
 
 ```text
@@ -515,5 +524,5 @@ shows that the inherited renderer is a guest EGL/GL command translation path
 to host OpenGL/WGL with a separate Graphic_Buffer/FBO/sync and GLFW/WGL
 composer; standalone Vulkan probes are not wired into it.
 
-Recommended next work: check the UCRT64 CI package/preflight/configure/build result and fix the next concrete failure, if any, before claiming the baseline is reproducible. Once the full build passes, document the actual guest EGL surface, Graphic_Buffer/FBO ownership, readback and GL-sync lifecycles before designing resource-level backend operations. Run host GL identity diagnostics on physical Windows laptops and correlate them with DXGI inventory and GPU-engine telemetry, keeping render and presentation adapters distinct. Continue seeking trusted guest-side Express ABI provenance. Do not infer a LUID from GL strings or claim guest compatibility without evidence. Report commit SHAs and ask me to run git pull origin main after remote commits.
+Recommended next work: check the Windows CI run after restoring the upstream-pinned libslirp gitlink; confirm that checkout-time pin verification passes and make advances past slirp. Then fix the next concrete build failure before claiming the baseline is reproducible. Once the full build passes, document the actual guest EGL surface, Graphic_Buffer/FBO ownership, readback and GL-sync lifecycles before designing resource-level backend operations. Run host GL identity diagnostics on physical Windows laptops and correlate them with DXGI inventory and GPU-engine telemetry, keeping render and presentation adapters distinct. Continue seeking trusted guest-side Express ABI provenance. Do not infer a LUID from GL strings or claim guest compatibility without evidence. Report commit SHAs and ask me to run git pull origin main after remote commits.
 ```

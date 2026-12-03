@@ -150,3 +150,12 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [x] Add a package/compiler/pkg-config preflight before configure.
 - [ ] Verify dependency installation, configure with SDL/WHPX, and full QEMU/Trinity compilation on Windows CI.
 - [ ] Resolve any compile/link failures revealed after setup; do not treat package installation as build proof.
+
+
+## libslirp submodule repair addendum (Chunk 11)
+
+- [x] Identify missing `slirp` gitlink in the downstream root tree while retaining the corresponding `.gitmodules` declaration.
+- [x] Restore the upstream-pinned libslirp gitlink at `2faae0f778f818fadc873308f983289df697eb93`, matching Trinity upstream commit `a570269885e296d22e58b14a4a8b100775679b9b`.
+- [x] Switch the submodule URL to the QEMU-maintained GitHub mirror without changing the submodule commit.
+- [x] Add CI assertions that `slirp/Makefile` exists and the checked-out SHA matches the pin.
+- [ ] Re-run the Windows QEMU build and resolve any subsequent compile/link issues.
