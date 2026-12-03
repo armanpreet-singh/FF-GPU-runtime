@@ -2,7 +2,9 @@
 
 ## 1. Design objective
 
-FF-GPU Runtime is a downstream Windows-hosted Android runtime project. The first engineering objective is not to replace the emulator core; it is to make the inherited graphics and guest-runtime path reproducible and observable, then add isolated project-specific components.
+FF-GPU Runtime is a downstream Windows-hosted Android runtime project. Its GPU objective is vendor-neutral: use a compatible NVIDIA, AMD or Intel laptop GPU as the actual rendering device where the selected graphics backend and host driver support explicit selection. The project must distinguish the render adapter from the display/presentation adapter.
+
+The first engineering objective is not to replace the emulator core. It is to make the inherited graphics and guest-runtime path reproducible and observable, then add isolated project-specific components.
 
 ## 2. Inherited baseline
 
@@ -16,7 +18,7 @@ The current repository is based on the Trinity Emulator source tree and reports 
 | `hw/express-gpu` | Host rendering integration and graphics-projection path |
 | GLFW / OpenGL / WGL code | Host window and Windows OpenGL context integration |
 
-The inspected Windows rendering implementation creates a GLFW/OpenGL host context and includes WGL-specific context/surface code. An explicit DXGI adapter-selection or NVIDIA GPU-affinity mechanism has not yet been identified in the inspected path. Consequently, the actual adapter used on a hybrid-graphics laptop remains a runtime question, not an assumption.
+The inspected Windows rendering implementation creates a GLFW/OpenGL host context and includes WGL-specific context/surface code. A generic, vendor-neutral explicit adapter selector has not yet been established in this path. The runtime must measure the selected adapter before claiming acceleration by any vendor.
 
 ## 3. Runtime flow
 
@@ -33,7 +35,20 @@ Windows host
              └─ GLFW / OpenGL / WGL context
 ```
 
-The project must instrument the boundary between the host context and the physical GPU. Guest-side Android properties alone cannot prove which physical GPU performed host rendering.
+The proposed multi-adapter flow is:
+
+```text
+FF-GPU adapter service
+  ├─ enumerate adapters (DXGI / backend APIs)
+  ├─ identify vendor, device, LUID and capabilities
+  ├─ apply user-selected adapter preference
+  └─ validate backend support
+       └─ rendering backend (Vulkan / D3D / OpenGL where supported)
+            ├─ render on selected adapter
+            └─ present or transfer frames to display path
+```
+
+This is an architectural target, not implemented functionality.
 
 ## 4. Proposed FF-GPU-specific components
 
@@ -41,7 +56,7 @@ The following is a proposed separation of concerns. These components are **not y
 
 | Proposed area | Responsibility |
 | --- | --- |
-| `ff-runtime/gpu` | Adapter/renderer diagnostics, capability reporting and GPU-selection experiments |
+| `ff-runtime/gpu` | Adapter discovery, stable device identifiers, capability reporting, user selection and backend initialization |
 | `ff-runtime/monitoring` | FPS, frame-time percentiles, CPU/GPU activity, VRAM and thermal/power telemetry |
 | `ff-runtime/input` | Host input capture and translation to supported guest input events |
 | `ff-runtime/keymapping` | Rebindable keyboard/mouse/controller mappings and coordinate transforms |
@@ -52,19 +67,58 @@ The following is a proposed separation of concerns. These components are **not y
 
 New components should have narrow interfaces and avoid invasive changes to QEMU core code. Existing QEMU device code remains in C unless an integration decision is documented; any new C++ component must be compatible with the inherited build and linking model.
 
-## 5. GPU-selection and diagnostics strategy
+## 5. Vendor-neutral GPU discovery and selection
 
-The initial GPU work should establish evidence before changing selection behaviour:
+### Discovery
 
-1. At context creation, record `GL_VENDOR`, `GL_RENDERER` and `GL_VERSION`.
-2. Record the QEMU executable path, driver version, Windows build, laptop power mode and attached display topology.
-3. Correlate the renderer string with Windows Task Manager GPU-engine reporting and NVIDIA telemetry.
-4. Compare the internal display path with an external-monitor path while holding workload, resolution, refresh rate and frame cap constant.
-5. Only then evaluate Windows high-performance application preferences or more explicit adapter-selection mechanisms.
+Enumerate available adapters through Windows DXGI and the selected rendering backend. Record at minimum:
 
-An application preference cannot override laptop firmware/MUX wiring. A discrete GPU need not show 100% utilization to be correctly selected; workload and CPU limits must be considered.
+- Adapter name, vendor ID, device ID and stable adapter LUID where available.
+- Dedicated/shared memory information when exposed by the API.
+- Driver version and supported API/features.
+- Whether the adapter is integrated, discrete or external where that classification is reliably available.
+- Which device was selected for rendering and which adapter owns the presentation surface.
 
-## 6. Input and configuration strategy
+DXGI enumeration alone does not create an OpenGL context on a chosen adapter. Device creation and selection must be implemented by the renderer backend.
+
+### Backend strategy
+
+The existing implementation uses OpenGL/WGL. WGL context selection is associated with the Windows device context and display path, so it must not be advertised as a universal direct-selection mechanism across vendors.
+
+The project will evaluate an explicitly selectable backend such as Vulkan (physical-device enumeration and device creation) or Direct3D (DXGI adapter selection), and determine whether the existing OpenGL path can be safely retained as a fallback. The final backend decision must follow guest graphics compatibility, performance, driver availability and cross-adapter presentation tests—not assumptions about a single vendor.
+
+### Selection policy
+
+- Offer **Auto** and **Prefer this adapter** modes, with an adapter list populated from actual runtime discovery.
+- Persist a stable device identifier plus a fallback policy; do not rely only on a GPU marketing name.
+- Check required features before device creation.
+- If the selected adapter is unavailable or unsupported, report the reason and offer a documented fallback rather than silently claiming it was used.
+- Log the actual render device after context/device creation.
+- Keep adapter enumeration, device creation, rendering and display presentation as distinct steps.
+
+### Hybrid graphics and physical limits
+
+A laptop may render on a discrete GPU and copy/present through an integrated GPU, or may route an external connector directly to the discrete GPU. Windows graphics preferences, vendor drivers, firmware and a physical MUX influence these paths.
+
+The runtime can request a supported adapter and choose an API/device; it cannot override a hardware MUX, change the laptop's physical display wiring, or guarantee zero-copy presentation across different adapters. Cross-adapter copies can affect performance and must be measured.
+
+The goal is broad support across compatible Intel, AMD and NVIDIA laptop GPUs—not a guarantee that every legacy adapter or driver combination is supported.
+
+## 6. Performance and display-path diagnosis
+
+For each test, record:
+
+- Selected render adapter (vendor/device ID and renderer string).
+- Presentation/display adapter where it can be identified.
+- Graphics backend and API version.
+- Driver and Windows version.
+- Internal panel/external display connection and refresh rate.
+- Resolution, frame cap, guest scene and host power profile.
+- Frame-time percentiles, CPU per-core activity, GPU engine activity and memory use.
+
+A low GPU-utilization reading is not, by itself, proof of a GPU-selection failure. CPU limits, frame caps, synchronization, driver scheduling and workload intensity must also be considered.
+
+## 7. Input and configuration strategy
 
 The planned input layer should separate physical input capture from guest event delivery and mapping configuration.
 
@@ -78,11 +132,11 @@ A proposed mapping profile should include:
 
 Input delivery should use a stable supported device/protocol rather than issuing a shell command for every mouse movement. This is a design objective, not an implemented capability. Any input tool must be assessed against applicable game rules.
 
-## 7. Update and integrity boundaries
+## 8. Update and integrity boundaries
 
 The emulator/runtime and Android applications are separate update domains. The runtime updater must not patch or repackage a game APK. Target applications should be obtained and updated through their official distribution channels. No anti-cheat bypass, process injection or game-integrity evasion is in scope.
 
-## 8. Engineering constraints
+## 9. Engineering constraints
 
 - Preserve upstream attribution, file headers and component licenses.
 - Keep the current baseline buildable before attempting a broad QEMU upgrade.

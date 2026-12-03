@@ -1,6 +1,6 @@
 # Development Roadmap
 
-This roadmap is a sequence of engineering gates, not a list of completed features. Items move to **Done** only after implementation and evidence are recorded.
+This roadmap is a sequence of engineering gates, not a list of completed features. Items move to **Done** only after implementation and evidence are recorded. GPU support is intended to be vendor-neutral; RTX 4050 is one possible test device, not a project requirement.
 
 ## Phase 0 — Establish the inherited baseline
 
@@ -15,17 +15,28 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 
 **Exit criteria:** a reproducible build and stable guest boot, with setup steps and logs recorded.
 
-## Phase 1 — GPU visibility and display-path diagnosis
+## Phase 1 — Multi-vendor GPU discovery and backend decision
 
-- [ ] Add host OpenGL vendor, renderer and version logging.
-- [ ] Record NVIDIA driver, Windows version and host executable identity.
-- [ ] Correlate renderer selection with Windows GPU-engine telemetry.
-- [ ] Document laptop display routing and whether the external output is connected to the dGPU.
-- [ ] Run internal-panel versus external-display comparisons under controlled conditions.
+- [ ] Enumerate compatible Intel, AMD and NVIDIA adapters through DXGI and backend-specific APIs.
+- [ ] Record vendor/device IDs, stable adapter LUIDs where available, drivers and supported features.
+- [ ] Evaluate explicit device selection with Vulkan and/or Direct3D.
+- [ ] Document constraints of the inherited OpenGL/WGL path and decide whether it can be retained as a fallback.
+- [ ] Define Auto and user-preferred adapter policies plus clear fallback/error reporting.
+- [ ] Separate render-device identity from presentation/display-device identity.
 
-**Exit criteria:** a repeatable report that identifies the actual rendering adapter and quantifies display-path differences.
+**Exit criteria:** the runtime can enumerate available adapters, create a renderer on a selected supported device, and log proof of the actual device. Do not claim broad vendor support until Intel, AMD and NVIDIA validation is complete.
 
-## Phase 2 — Performance instrumentation
+## Phase 2 — Hybrid-graphics and display-path diagnosis
+
+- [ ] Identify internal-panel and external-display routing on each test laptop.
+- [ ] Measure render adapter versus presentation adapter.
+- [ ] Test cross-adapter copy/presentation behaviour.
+- [ ] Compare internal-panel and external-monitor runs under controlled conditions.
+- [ ] Document physical MUX limitations and OS/vendor-driver dependencies.
+
+**Exit criteria:** a repeatable report explains which adapter renders, which adapter presents, and how the display path affects performance.
+
+## Phase 3 — Performance instrumentation
 
 - [ ] Define a timestamp and frame-sampling strategy.
 - [ ] Report average FPS and frame-time percentiles, including 1% low methodology.
@@ -35,7 +46,7 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 
 **Exit criteria:** comparable benchmark runs with documented settings and no reliance on a single utilization percentage.
 
-## Phase 3 — Android and target-application compatibility
+## Phase 4 — Android and target-application compatibility
 
 - [ ] Pin a supported guest image and its version/API/ABI.
 - [ ] Validate guest boot, graphics, networking and ADB.
@@ -44,7 +55,7 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 
 **Exit criteria:** a documented compatibility matrix. Compatibility is not assumed from Android boot alone.
 
-## Phase 4 — Input engine and mapping profiles
+## Phase 5 — Input engine and mapping profiles
 
 - [ ] Define the host-to-guest input event contract.
 - [ ] Implement keyboard, mouse and supported controller bindings.
@@ -54,7 +65,7 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 
 **Exit criteria:** repeatable input behaviour across supported window sizes and profiles, subject to applicable game rules.
 
-## Phase 5 — Editor and runtime controls
+## Phase 6 — Editor and runtime controls
 
 - [ ] Choose the desktop UI technology after the input/configuration interfaces stabilise.
 - [ ] Add a visual mapping editor with drag/drop placement.
@@ -64,16 +75,16 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 
 **Exit criteria:** users can edit, validate, save and restore profiles without manually editing JSON.
 
-## Phase 6 — Packaging and maintenance
+## Phase 7 — Packaging and maintenance
 
 - [ ] Complete a file-level and submodule license inventory.
 - [ ] Define independent runtime and guest-application update policies.
 - [ ] Add reproducible packaging and release checks.
-- [ ] Establish a compatibility matrix for host OS, GPU driver and guest image.
+- [ ] Establish a compatibility matrix across GPU vendors, host OS, drivers and guest images.
 - [ ] Evaluate a newer QEMU base in a separate branch after the inherited baseline is reproducible.
 
 **Exit criteria:** documented installation, update, rollback and support procedures.
 
 ## Priority rule
 
-Do not build the editor or updater ahead of the baseline GPU and guest validation. First establish which code path is running, which GPU is rendering, and whether the Android guest is compatible with the target workload.
+Do not build the editor or updater ahead of the baseline GPU and guest validation. First establish which code path is running, enumerate which adapters are available, prove which one renders, and understand how frames reach the display.
