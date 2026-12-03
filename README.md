@@ -1,131 +1,77 @@
-## Trinity: High-Performance Mobile Emulation through Graphics Projection
-![version](https://img.shields.io/badge/Version-Beta-yellow "Beta") ![license](https://img.shields.io/badge/GuestOS-Androidx86-green "Android") ![license](https://img.shields.io/badge/Licence-GPLv2-blue.svg "Apache") ![status](https://github.com/TrinityEmulator/TrinityEmulator/actions/workflows/main.yml/badge.svg) [![DOI](https://zenodo.org/badge/479100313.svg)](https://zenodo.org/badge/latestdoi/479100313)
+# FF-GPU Runtime
 
-This is the Artifact README for Trinity---an Android emulator designed to simultaneously meet the goals of good compatibility, security and efficiency with our novel notion of graphics projection space.
+**A Windows-focused Android runtime engineering project for GPU-rendering diagnostics, input tooling and reproducible performance analysis.**
 
-<p float="left" align="middle">
-<img align="top" src=https://user-images.githubusercontent.com/32576375/209423491-b2e816f2-b641-446d-9b7f-3ff8c29db773.gif width="49%"/>
-<img align="top" src=https://user-images.githubusercontent.com/32576375/209423951-efd6b3d4-5785-4e11-9365-09b90b26c76f.gif width="49%"/>
-</p>
+FF-GPU Runtime is a downstream project built on the **Trinity Emulator / QEMU** source tree. Its goal is to investigate and develop a more observable, configurable Android runtime for Windows laptops with hybrid graphics, with an initial validation target of an NVIDIA RTX 4050 Laptop GPU.
 
+> **Development status:** upstream source snapshot imported; project-specific runtime features and target-device compatibility have not yet been implemented or validated. This repository is not currently a ready-to-use emulator release.
 
-### 1. Getting Started with Trinity
+## Project goals
 
-* **Hardware Requirements**
+- **GPU selection and diagnostics:** identify which physical GPU actually backs the host rendering context, record renderer/driver information, and make hybrid-graphics behaviour measurable.
+- **Performance observability:** collect frame-time distributions, FPS, CPU/GPU activity, VRAM, temperature and power data where the host exposes them.
+- **Input configuration:** develop a configurable mapping layer for keyboard, mouse and supported controllers, with editable, versioned profiles.
+- **Android guest validation:** establish a reproducible guest boot, ADB and application-compatibility baseline before making performance claims.
+- **Maintainable downstream development:** isolate project-specific work from the inherited emulator core and document changes so upstream updates can be evaluated deliberately.
 
-    You should run Trinity on a *WinTel (Windows-x64 on Intel) machine, with an NVIDIA dedicated GPU installed with the latest driver (over version 497.09) if possible* (no dedicated GPU is also acceptable), as this hardware/software combination is much more tested than the others. **Minimal** hardware configurations include:
-    - 4-core CPU
-    - 8 GB memory
-    - 1920x1080 display
-    - 128 GB storage
+## Current baseline
 
-* **Software Prerequisites**
-  1. Ensure that you have turned on Intel VT in the BIOS settings. By default, this is turned on for most PCs.
-  2. Check whether Windows' Hyper-V if it's enabled ([how to determine Hyper-V's state](https://docs.microsoft.com/en-us/troubleshoot/windows-client/application-management/virtualization-apps-not-work-with-hyper-v#determine-whether-the-hyper-v-hypervisor-is-running)).
-  3. If not, install Intel HAXM (recommended version is [v7.6.5](https://github.com/intel/haxm/releases/download/v7.6.5/haxm-windows_v7_6_5.zip). Extract the downloaded ZIP file, and simply double-click `haxm-7.6.5-setup.exe` to install. 
+| Area | Current state |
+| --- | --- |
+| Source foundation | Trinity Emulator source snapshot imported |
+| Emulator core | QEMU-derived baseline; repository VERSION is 5.0.50 |
+| Existing graphics path | Inherited Express GPU / OpenGL implementation |
+| Windows acceleration target | WHPX |
+| Initial GPU validation target | NVIDIA RTX 4050 Laptop GPU |
+| Android guest | Android-x86 lineage inherited from the upstream project; exact image/API baseline still to be pinned |
+| Free Fire MAX compatibility | Not yet verified |
+| FF-GPU-specific runtime modules | Not yet implemented |
+| Release binaries | No FF-GPU Runtime release published |
 
-  * NOTE: Hyper-V generally provides better CPU performance over HAXM. 
-  So we recommend using Hyper-V if possible. Our program is capable of detecting Hyper-V and automatically choosing it when applicable. 
-  Also, on Windows 22H2, HAXM seems to show some buggy behaviors that prevent the guest OS from loading into the virtual memory, in which case it's better you enable Hyper-V instead.
+See [Project status](docs/ff-gpu-runtime/STATUS.md), [Architecture](docs/ff-gpu-runtime/ARCHITECTURE.md) and [Roadmap](docs/ff-gpu-runtime/ROADMAP.md) for the evidence-based status and planned implementation sequence.
 
-* **Running the Released Binary**
+## Architecture at a glance
 
-    We provide a packaged binary [here](https://github.com/TrinityEmulator/TrinityEmulator/releases/tag/Trinity-Release). Download and extract the ZIP file, double-click the executable `Trinity.exe` in the extracted folder to run. Press `Enter` when the boot option is `Run Android-x86 without installation`.
+The current source tree inherits two important Trinity components:
 
-### 2. Detailed Instructions    
-#### 2.1. Guest OS Installation
+- `hw/direct-express` — guest/host data-transfer path.
+- `hw/express-gpu` — host-side graphics projection and rendering integration.
 
-Running without installation allows you to quickly see what is Trinity capable of. But it also makes the virtual storage volatile (i.e., the next boot will erase all data) and small-size (up to only 8 GB available space).
+The Windows renderer path includes GLFW/OpenGL and WGL code. The project will first instrument that existing path and measure the adapter actually selected by Windows; it will not assume that a dedicated GPU is in use merely because the machine has one.
 
-Before you can fully enjoy Trinity, you may want to install the Android-x86 image during system boot. Refer to our [wiki](https://github.com/TrinityEmulator/TrinityEmulator/wiki/Guest-OS-Installation-Guide) for more detailed instructions.  
+Planned project-specific components are documented before implementation so that their responsibilities and acceptance criteria are reviewable. They are not represented as existing features.
 
-#### 2.2. Usages and Problem Resolving
-Use Trinity as you use your mobile phones. Trinity's guest OS is packed with [@OpenGApps](https://github.com/opengapps/opengapps), therefore you can install any apps from the Google Play Store we host, even ARM-based ones! Other important notes are listed below.
+## Build and development
 
-* For establishing `ADB` connection with Trinity, see [here](https://github.com/TrinityEmulator/TrinityEmulator/wiki/Advanced-Usages#adb-connection).
+The inherited Windows build workflow uses **MSYS2 MinGW x64** and the QEMU-era configure/Make build system. Start with [Windows baseline build notes](docs/ff-gpu-runtime/BUILDING_WINDOWS.md).
 
-* If Trinity freezes on certain machines (perhaps during your first boot without installation), see [here](https://github.com/TrinityEmulator/TrinityEmulator/wiki/Advanced-Usages#shutdown-and-force-shutdown). 
+The initial development sequence is:
 
-* If Trinity cannot function properly after installation, see [here](https://github.com/TrinityEmulator/TrinityEmulator/wiki/Advanced-Usages#formatting-the-disk).
+1. Reproduce a clean source build and Android guest boot.
+2. Capture the OpenGL vendor, renderer and version, and correlate them with Windows/NVIDIA GPU activity.
+3. Compare internal-panel and external-monitor behaviour under controlled conditions.
+4. Establish Android guest and application compatibility.
+5. Implement the input/configuration and monitoring components incrementally.
 
-* If Trinity cannot start properly, send us the `log.txt` file in the root directory of the binary.
+## Scope and integrity
 
-#### 2.3. Result Reproducing
+- The target Android application, including Free Fire MAX, must be installed and updated through its official distribution channel.
+- This project does not patch application APKs, bypass anti-cheat, spoof game-integrity signals, or provide mechanisms to evade game restrictions.
+- Any external input-mapping feature must be evaluated against the game publisher's rules before use.
+- FF-GPU Runtime is an independent downstream engineering project. It is **not affiliated with or endorsed by Garena, NVIDIA, Microsoft, QEMU or the Trinity authors**.
 
-We provide 1) our own measurement data and script to reproduce the figures in our paper, and 2) detailed guides and videos for running our experiments independently.
+## Upstream foundation and licensing
 
-Please go to our [wiki page](https://github.com/TrinityEmulator/TrinityEmulator/wiki#reproducing-results) for more details.
+This repository contains substantial inherited code. It is not a clean-room implementation, and the initial snapshot commit does not imply authorship of the imported source.
 
-### 3. Artifact Claims
+The source foundation is [Trinity Emulator](https://github.com/TrinityEmulator/TrinityEmulator), the project described in *Trinity: High-Performance Mobile Emulation through Graphics Projection* (OSDI 2022). Original source headers, copyright statements, license files and third-party submodule notices must be preserved.
 
-* **Reproducibility.** To reproduce results similar to that shown in our paper, hardware configurations of your evaluation machines are of vital importance. This is because our key results of graphics benchmarks test the ***extreme performance*** of the evaluated emulators. In particular, even if the hardware configurations are exactly the same, the running states of the host machines (e.g., CPU/GPU occupation and heat level) can also impact the results. We recommend you check your hardware settings before evaluation as suggested [here](https://github.com/TrinityEmulator/TrinityEmulator/wiki/Graphics-Benchmark#experimental-setup).
+The repository includes QEMU licensing documents and components with their own licensing terms. Do not assume every file or submodule has identical terms; review the relevant file headers and notices before redistributing binaries or modified source. See [Upstream and licensing notes](docs/ff-gpu-runtime/UPSTREAM.md).
 
-* **Stability.** Trinity is not yet stable, especially the version we release is that of the paper submission time to prevent recent fixes/improvements from affecting the evaluation results. Therefore, freezing and crashing can sometimes happen, normally a system reboot can resolve the issues. 
+## Development workflow
 
-The following parts of README are not important to the running of Trinity and result reproducing, feel free to skip them if you do not wish to build Trinity from scratch.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a change. Project-specific work should be small, testable and clearly separated from bulk changes to inherited QEMU code. Benchmarks must include hardware, driver, guest and display configuration so results can be reproduced.
 
+---
 
-### 4. Code Organization
-Trinity is based on QEMU 5.0. Most of the code here remains consistent with the upstream QEMU, while our modifications are mostly decoupled modules. Therefore it's easy to upgrade to higher versions of QEMU (tested also on QEMU 5.1). We detail our modifications as follows:
-
-|  Module  |  Purpose  |
-|  ----  | ----  |
-| `hw/direct-express` | This additional module implements the `data teleporting` mechanism described in our paper, which is a general-purpose data transfering pipeline between the guest and host. Leveraging a specially designed packet protocol, one can realize fast bidirectional data delivering under considerable system and data dynamics. The module here mostly serves the purpose of retrieving data from the guest and dispatches the data to a designated thread specified by the data packet. |
-| `hw/express-gpu` | This module implements the host rendering engine that leverages the shadow contexts and resource handles in the `graphics projection space` to manage real contexts and resources at the host, while drawing actual frames on a window. It also provides host-side hints for realizing `flow control`. |
-
-Other minor changes to the vanilla QEMU includ the general keyboard mapping and input device to achieve cross-platform compatibility.
-
-### 5. Build
-
-We use git submodule to hold some of the essential modules. Thus, after `git clone`, you should also run `git submodule update --init --recursive` at the repo's root directory.
-
-#### Windows
-* **Environment & Dependencies**
-
-    The building of Trinity on Windows (tested on 64-bit Win 10/11 Home/Professional/LTSC) should be performed under the `MSYS2` environment. Your environment setup should include:
-
-   1. Download and install MSYS2 following the instructions at [https://www.msys2.org/](https://www.msys2.org/). ***CRITICAL NOTE*: DO NOT INSTALL MSYS AT PATH THAT CONTAINS A SPACE, e.g., C:/Program Files**.
-   2. Open the **MSYS2 MinGW x64** terminal (***CRITICAL NOTE*: NOT THE MSYS2 MSYS TERMINAL**) and install dependencies using:
-   
-      ``pacman -S base-devel git mingw-w64-x86_64-binutils mingw-w64-x86_64-crt-git mingw-w64-x86_64-headers-git mingw-w64-x86_64-gcc-libs mingw-w64-x86_64-gcc mingw-w64-x86_64-gdb mingw-w64-x86_64-make mingw-w64-x86_64-tools-git mingw-w64-x86_64-pkg-config mingw-w64-x86_64-winpthreads-git mingw-w64-x86_64-libwinpthread-git mingw-w64-x86_64-winstorecompat-git mingw-w64-x86_64-libmangle-git mingw-w64-x86_64-pixman mingw-w64-x86_64-SDL2 mingw-w64-x86_64-glib2 mingw-w64-x86_64-capstone mingw-w64-x86_64-glfw mingw-w64-x86_64-lzo2 mingw-w64-x86_64-libxml2 mingw-w64-x86_64-libjpeg-turbo mingw-w64-x86_64-libpng``
-   3. Additional environmental adjustments (also executed at the MSYS terminal):
-   
-      ``cp /mingw64/bin/ar.exe /mingw64/bin/x86_64-w64-mingw32-ar.exe & cp /mingw64/bin/ranlib.exe /mingw64/bin/x86_64-w64-mingw32-ranlib.exe & cp /mingw64/bin/windres.exe /mingw64/bin/x86_64-w64-mingw32-windres.exe & cp /mingw64/bin/objcopy.exe /mingw64/bin/x86_64-w64-mingw32-objcopy.exe  & cp /mingw64/bin/nm.exe /mingw64/bin/x86_64-w64-mingw32-nm.exe & cp /mingw64/bin/strip.exe /mingw64/bin/x86_64-w64-mingw32-strip.exe``
-* **Configure**
-
-    `cd` to the root directory of the repo at the MSYS terminal (note that you *cannot* use a typical Windows path such as `C:/XXX` for `cd`, instead you can simply drag and drop the repo to the terminal to acquire its path in MSYS), input the following to configure:
-    `./configure --cross-prefix=x86_64-w64-mingw32- --disable-gtk --enable-sdl --enable-whpx --target-list=x86_64-softmmu --disable-werror`
-* **Compile**
-
-    After the configuration, simply type `make install -j$(nproc)`.
-
-* **Run the Built Trinity**
-
-    We provide a proxy executable for running Trinity. Therefore, all you need to do is: 
-    Download the guest system’s images (`Android_x86_64.iso` and `hda.img`) and the executable (`Trinity.exe`) packed in [the Trinity.zip file](https://github.com/TrinityEmulator/TrinityEmulator/releases/tag/Trinity-Release), put them at the root directory of the repo, and execute the executable at the **MSYS2 MinGW x64** terminal (directly click on the file may not work due to missing dlls) to run Trinity.
-    
-    Otherwise, if you wish to run Trinity in terminals rather than the executable, you can run the following command at the root directory of Trinity if you use Hyper-V
-    ```
-    .\\x86_64-softmmu\\qemu-system-x86_64.exe -accel whpx -cpu android64 -m 4096 -smp 4 -machine usb=on -device usb-kbd -device usb-tablet -boot menu=on -soundhw hda -net nic -net user,hostfwd=tcp::5555-:5555 -device direct-express-pci -display sdl -hda hda.img -cdrom android_x86_64.iso
-    ```
-    If you use HAXM, run the following
-    ```
-    .\\x86_64-softmmu\\qemu-system-x86_64.exe -accel hax -cpu android64 -m 4096 -smp 4 -machine usb=on -device usb-kbd -device usb-tablet -boot menu=on -soundhw hda -net nic -net user,hostfwd=tcp::5555-:5555 -device direct-express-pci -display sdl -hda hda.img -cdrom android_x86_64.iso
-    ```
-
-### 6. Developing
-To debug the code, you can use the GDB provided by MSYS2. You may need to examine which GDB is used by checking the output of configuration. The last few lines should contain the location of the used GDB. Normally, it should be `/mingw64/bin/gdb-multiarch.exe` or `/mingw64/bin/gdb.exe`
-### 7. Licensing 
-Our code is under the GPLv2 license.
-
-### 8. Reference
-If you use Trinity in your work, please reference it using
-```
-@inproceedings {gao2022trinity,
-    author = {Gao, Di and Lin, Hao and Li, Zhenhua and Huang, Chengen and Liu, Yunhao and Qian, Feng and Gong, Liangyi and Xu, Tianyin},
-    title = {{Trinity: High-Performance Mobile Emulation through Graphics Projection}},
-    booktitle = {The 16th {USENIX} Symposium on Operating Systems Design and Implementation ({OSDI} 22)},
-    year = {2022},
-    publisher = {{USENIX} Association}
-  }
-```
+**Project direction:** make the inherited Android runtime measurable first, then improve it through independently reviewable GPU, input, configuration and monitoring components.
