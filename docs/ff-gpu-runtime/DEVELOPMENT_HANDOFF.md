@@ -1,5 +1,17 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 29 (2026-12-03)
+
+- Starting main head: f3fd06c490cd2e4a7a44f8de8e9b1dc139582e32 (Chunk 28).
+- Chunk 28 is fully validated by Windows CI run [47142082351](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47142082351): guest smoke harness parser/manifest checks, UCRT64 setup, configure, full QEMU build, CLI smoke tests, Windows host preflight and artifact upload all passed.
+- Chunk 29 adds scripts/windows/ff-gpu-accel-probe.ps1. It starts a minimal q35 machine with the explicitly requested WHPX or TCG accelerator, pauses execution, negotiates QMP capabilities over stdio, sends QMP quit, and records process exit status plus QMP/stderr logs.
+- The probe requires no disk image, firmware download, Android guest, display window or game. It distinguishes QEMU advertising WHPX from actually initializing a minimal machine using that accelerator.
+- A CI parser/contract test validates the PowerShell source and required QMP/exit-code path. CI does not execute WHPX because hosted Windows virtualization availability is not a portable guarantee.
+- Validation pending: fresh CI must pass parser checks, full QEMU build, host preflight and artifact upload. Physical WHPX validation requires running the probe on the user's Windows host with WHPX available. TCG can be run as a control comparison.
+- A successful WHPX probe does not establish GPU adapter selection, graphics rendering, display presentation, Android guest boot/ADB or Free Fire MAX compatibility.
+
+---
+
 ## 0. Current checkpoint — Chunk 28 (2026-12-03)
 
 - Starting main head: 3ff144692acdf97cb270cc0fd0a3bb6cb8294387 (Chunk 27).
@@ -9,7 +21,7 @@
 - The harness verifies the base image SHA-256 and boots a timestamped qcow2 overlay so the original disk is not modified. It captures QEMU/serial/ADB logs, waits for sys.boot_completed=1, verifies the actual release/API/ABI, and records the build fingerprint. It never downloads an image.
 - A deliberately incomplete manifest example and a PowerShell parser/schema test are included. The Windows CI workflow runs the parser/schema test but does not download or boot an Android image because no source/licensed guest image has been selected or pinned.
 - Follow-up hardening corrects runtime DLL PATH setup, checks that the chosen host ADB port is free before starting QEMU, and retries adb connect while waiting for device enumeration.
-- Validation pending: a fresh Windows CI run must pass the guest-harness parser/schema test together with the existing QEMU build and host preflight. A real boot/ADB result requires a legally sourced disk and completed manifest supplied on a physical Windows laptop; none is claimed here.
+- Chunk 28 CI validation passed in [run 47142082351](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47142082351), including guest-harness parser/schema validation, full QEMU build, CLI smoke, host preflight and artifact upload. A real boot/ADB result still requires a legally sourced disk and completed manifest supplied on a physical Windows laptop; none is claimed here.
 - This chunk does not establish WHPX initialization, actual GPU rendering/selection, guest-side Trinity Express ABI compatibility, or Free Fire MAX compatibility.
 
 ---

@@ -344,7 +344,20 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [x] Verify the supplied image hash and create a disposable qcow2 overlay so the source image remains unchanged.
 - [x] Add headless QEMU launch, loopback-only ADB port forwarding, Android boot-complete/property checks and diagnostic report/log output.
 - [x] Add PowerShell parser/manifest validation to Windows CI without downloading or booting a guest image.
-- [ ] Pass a fresh Windows CI build, host preflight and guest-harness parser/schema validation after Chunk 28.
+- [x] Pass Windows CI guest-harness parser/schema validation, full build, CLI smoke, host preflight and artifact upload in [run 47142082351](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47142082351).
 - [ ] Select and pin a legally sourced Android x86_64 disk image, complete its manifest and test boot/ADB on a physical Windows laptop.
 - [ ] Verify the guest-side Trinity Express ABI from a documented source/specification before claiming graphics protocol compatibility.
+- [ ] Validate actual renderer identity and presentation on physical Intel, AMD and NVIDIA systems.
+
+
+## QEMU WHPX initialization diagnostic (Chunk 29)
+
+- [x] Confirm Chunk 28 CI completed successfully, including guest smoke script parser/manifest check and the full QEMU build/host preflight (run [47142082351](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47142082351)).
+- [x] Add an opt-in QEMU accelerator probe for WHPX and TCG using a minimal q35 machine without a disk or guest.
+- [x] Require a QMP greeting, successful qmp_capabilities negotiation, a QMP quit command and clean QEMU process exit.
+- [x] Capture QEMU SHA-256, selected accelerator, QMP transcript, stderr, exit code and machine-readable/Markdown reports.
+- [x] Add PowerShell parser/contract validation to Windows CI without assuming nested virtualization is available on hosted runners.
+- [ ] Pass a fresh Windows CI parser, full-build, host-preflight and artifact run after Chunk 29.
+- [ ] Run the WHPX probe on a physical Windows host and retain the report; optionally run TCG as a control.
+- [ ] Complete guest boot/ADB validation with a legally sourced, hash-pinned Android x86_64 disk.
 - [ ] Validate actual renderer identity and presentation on physical Intel, AMD and NVIDIA systems.

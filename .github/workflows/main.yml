@@ -44,6 +44,11 @@ jobs:
         run: |
           ./tests/windows/validate-guest-smoke.ps1
 
+      - name: Validate QEMU accelerator probe
+        shell: pwsh
+        run: |
+          ./tests/windows/validate-accel-probe.ps1
+
       - name: Install MSYS2 UCRT64 build dependencies
         uses: msys2/setup-msys2@v2
         with:
