@@ -215,3 +215,6 @@ Host-contract workflow [47111689333](https://github.com/armanpreet-singh/FF-GPU-
 ## WGL capability inventory (Chunk 30)
 
 A standalone Windows diagnostic now creates a hidden default WGL context and records its GL vendor, renderer and version strings plus exact advertisement of `WGL_NV_gpu_affinity` and `WGL_AMD_gpu_association`. It emits a JSON report even when a headless host cannot create a context and explicitly reports that no adapter selection was applied and no render-adapter LUID is known. The Windows workflow compiles the utility, tests extension-token parsing and validates the report schema. The new workflow result and physical Intel/AMD/NVIDIA reports are pending. An advertised extension is only a capability signal, not proof of adapter enumeration, selection or rendering.
+
+
+The first hosted Windows run created a WGL context but did not provide an ARB or EXT WGL extension string. The report now carries `wgl_extension_string_available`; when false, the affinity-extension booleans must be read as unknown rather than negative capability evidence. This is a CI-host observation only, not a physical GPU compatibility result.

@@ -28,7 +28,7 @@ A JSON report is emitted even when the host cannot create a WGL context; in that
 
 - `gl_vendor`, `gl_renderer` and `gl_version` describe the diagnostic's default WGL context. They are useful driver strings, not a stable Windows adapter identifier.
 - The report intentionally sets `adapter_selection.applied` to false and `render_adapter_luid` to null. The probe does not prove which DXGI adapter rendered the context.
-- A missing NVIDIA/AMD extension means that extension was not advertised by this WGL context. It does not prove that another API or driver interface cannot select an adapter.
+- When `wgl_extension_string_available` is true, a false NVIDIA/AMD capability flag means the corresponding token was not advertised by this WGL context. When the extension string is unavailable, capability flags are unknown. Neither result proves whether another API or driver interface can select an adapter.
 - An advertised extension is not proof that a particular GPU can be enumerated or successfully selected. A future vendor-specific implementation would need separate enumeration, context creation, rendering and physical-device validation.
 - No extension is assumed for Intel. The default WGL path remains available as the inherited fallback.
 - This probe does not identify the presentation adapter, infer internal/external display wiring, perform Vulkan matching, or validate guest rendering.

@@ -47,6 +47,9 @@ jobs:
           if ($report.schema_version -ne 1) {
             throw "Unexpected WGL capability report schema"
           }
+          if ($report.wgl_extension_string_available -isnot [bool]) {
+            throw "WGL capability report is missing extension-string availability state"
+          }
           if ($null -eq $report.capabilities -or
               $report.capabilities.wgl_nv_gpu_affinity_advertised -isnot [bool] -or
               $report.capabilities.wgl_amd_gpu_association_advertised -isnot [bool]) {
@@ -56,4 +59,4 @@ jobs:
               $null -ne $report.adapter_selection.render_adapter_luid) {
             throw "Capability-only probe must not claim adapter selection"
           }
-          Write-Host "WGL context available: $($report.context_available); extensions: $($report.wgl_extension_count)"
+          Write-Host "WGL context available: $($report.context_available); extension string available: $($report.wgl_extension_string_available); extensions: $($report.wgl_extension_count)"

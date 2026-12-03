@@ -27,6 +27,7 @@ struct ProbeResult {
     bool context_available = false;
     std::string context_error;
     std::string extension_source;
+    bool extension_string_available = false;
     std::string gl_vendor;
     std::string gl_renderer;
     std::string gl_version;
@@ -231,6 +232,7 @@ ProbeResult run_probe()
         if (extensions != nullptr) {
             result.extensions = extensions;
             result.extension_source = "wglGetExtensionsStringARB";
+            result.extension_string_available = true;
         }
     }
 
@@ -243,6 +245,7 @@ ProbeResult run_probe()
             if (extensions != nullptr) {
                 result.extensions = extensions;
                 result.extension_source = "wglGetExtensionsStringEXT";
+                result.extension_string_available = true;
             }
         }
     }
@@ -274,6 +277,8 @@ void print_json(const ProbeResult& result)
     }
     std::cout
         << "  \"extension_source\": \"" << json_escape(result.extension_source) << "\",\n"
+        << "  \"wgl_extension_string_available\": "
+        << (result.extension_string_available ? "true" : "false") << ",\n"
         << "  \"wgl_extension_count\": " << extension_count(result.extensions) << ",\n"
         << "  \"gl_vendor\": \"" << json_escape(result.gl_vendor) << "\",\n"
         << "  \"gl_renderer\": \"" << json_escape(result.gl_renderer) << "\",\n"
@@ -309,6 +314,8 @@ void print_human(const ProbeResult& result)
               << (result.extension_source.empty() ? "unavailable" :
                                                     result.extension_source)
               << "\n"
+              << "WGL extension string available: "
+              << (result.extension_string_available ? "yes" : "no") << "\n"
               << "WGL extensions: " << extension_count(result.extensions) << "\n"
               << "WGL_NV_gpu_affinity advertised: "
               << (has_extension(result.extensions, "WGL_NV_gpu_affinity") ? "yes" : "no")
