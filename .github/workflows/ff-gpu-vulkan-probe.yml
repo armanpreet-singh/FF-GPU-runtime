@@ -50,6 +50,11 @@ jobs:
         run: |
           $exe = ".\build\ff-gpu-vulkan-probe\Release\ff-gpu-vulkan-probe.exe"
           $output = & $exe --help
-          if ($LASTEXITCODE -ne 0 -or ($output -join [Environment]::NewLine) -notmatch "ff-gpu-vulkan-probe") {
+          $helpText = $output -join [Environment]::NewLine
+          if ($LASTEXITCODE -ne 0 -or $helpText -notmatch "ff-gpu-vulkan-probe" -or $helpText -notmatch "--select-luid") {
             throw "Vulkan probe CLI smoke test failed."
+          }
+          & $exe --select-luid invalid-luid 2>$null
+          if ($LASTEXITCODE -ne 2) {
+            throw "Invalid-LUID argument validation did not return exit code 2."
           }
