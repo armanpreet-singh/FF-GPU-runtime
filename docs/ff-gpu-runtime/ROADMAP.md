@@ -370,6 +370,6 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [x] Add exact-token parsing self-tests and a Windows CMake/CI workflow that validates the JSON schema.
 - [x] Keep this probe diagnostic-only: it does not choose an adapter, enumerate vendor-specific GPU handles or claim a DXGI LUID.
 - [x] Distinguish an unavailable WGL extension string from a complete extension list that does not advertise an affinity token; hosted CI exposed this ambiguity and the report now carries an explicit availability flag and uses JSON `null` for unknown capability values.
-- [ ] Pass the new Windows WGL capability-probe workflow.
+- [x] Pass the Windows WGL capability-probe workflow, including its tri-state extension report contract ([run 47150441250](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47150441250)).
 - [ ] Run the report on physical Intel, AMD and NVIDIA laptop configurations and compare with DXGI/Vulkan inventory.
 - [ ] Implement any vendor-specific adapter path only after extension availability, adapter enumeration, context creation and actual rendering are independently validated.

@@ -218,3 +218,6 @@ A standalone Windows diagnostic now creates a hidden default WGL context and rec
 
 
 The first hosted Windows run created a WGL context but did not provide an ARB or EXT WGL extension string. The report now carries `wgl_extension_string_available`; when false, the affinity-extension fields are JSON `null` and must be read as unknown rather than negative capability evidence. This is a CI-host observation only, not a physical GPU compatibility result.
+
+
+The WGL capability probe compiled with MSVC, passed its extension-token self-test and passed its Windows JSON-contract workflow in [run 47150441250](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47150441250). The hosted runner created a WGL context but did not expose an ARB/EXT extension string; the output correctly reports affinity capabilities as unknown. This does not validate any physical Intel, AMD or NVIDIA GPU, nor does it select or identify the render adapter. The full Trinity/QEMU regression workflow on this source revision remains a separate CI gate.
