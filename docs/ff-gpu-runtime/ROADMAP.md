@@ -17,7 +17,10 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 
 ## Phase 1 — Multi-vendor GPU discovery and backend decision
 
-- [ ] Enumerate compatible Intel, AMD and NVIDIA adapters through DXGI and backend-specific APIs.
+- [x] Add a standalone DXGI adapter inventory utility with text and JSON output.
+- [x] Add a Windows CI workflow to compile and smoke-test the DXGI utility (workflow execution pending).
+- [ ] Validate the tool on NVIDIA, AMD and Intel laptops.
+- [ ] Enumerate adapters using backend-specific APIs, including Vulkan physical-device discovery.
 - [ ] Record vendor/device IDs, stable adapter LUIDs where available, drivers and supported features.
 - [ ] Evaluate explicit device selection with Vulkan and/or Direct3D.
 - [ ] Document constraints of the inherited OpenGL/WGL path and decide whether it can be retained as a fallback.

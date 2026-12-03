@@ -1,0 +1,45 @@
+name: FF-GPU DXGI adapter probe
+
+on:
+  push:
+    paths:
+      - "tools/ff-gpu/adapter-probe/**"
+      - ".github/workflows/ff-gpu-adapter-probe.yml"
+  pull_request:
+    paths:
+      - "tools/ff-gpu/adapter-probe/**"
+      - ".github/workflows/ff-gpu-adapter-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-smoke-test:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Configure adapter probe
+        run: cmake -S tools/ff-gpu/adapter-probe -B build/ff-gpu-adapter-probe -A x64
+
+      - name: Build adapter probe
+        run: cmake --build build/ff-gpu-adapter-probe --config Release
+
+      - name: Run JSON smoke test
+        shell: pwsh
+        run: |
+          $exe = ".\build\ff-gpu-adapter-probe\Release\ff-gpu-adapter-probe.exe"
+          $output = & $exe --json
+          if ($LASTEXITCODE -ne 0) {
+            throw "Adapter probe failed with exit code $LASTEXITCODE"
+          }
+          $report = $output | ConvertFrom-Json
+          if ($report.schema_version -ne 1) {
+            throw "Unexpected adapter report schema"
+          }
+          if ($null -eq $report.adapters) {
+            throw "Adapter report is missing the adapters array"
+          }
+          Write-Host "DXGI enumeration completed. Adapter count: $($report.adapters.Count)"

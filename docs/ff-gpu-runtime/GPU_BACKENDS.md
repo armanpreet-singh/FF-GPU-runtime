@@ -14,6 +14,21 @@ FF-GPU Runtime is intended to work with **compatible laptop GPUs from NVIDIA, AM
 
 On hybrid laptops, the render and presentation adapters may differ. Cross-adapter copies or synchronization may be required. An HDMI/USB-C connector's routing depends on the laptop design and cannot be changed by a software preference alone.
 
+## Implemented first chunk: DXGI adapter inventory
+
+A standalone Windows utility now exists at [`tools/ff-gpu/adapter-probe`](../../tools/ff-gpu/adapter-probe/README.md). It uses DXGI `IDXGIFactory1::EnumAdapters1` to enumerate adapters and reports:
+
+- Human-readable adapter description.
+- Vendor ID, device ID, subsystem ID and revision.
+- Adapter LUID.
+- Dedicated/shared memory figures exposed by DXGI.
+- Count of outputs attached to the desktop.
+- Common vendor labels for NVIDIA, AMD, Intel and Microsoft.
+
+It supports human-readable output and a versioned JSON output (`--json`). It intentionally does not infer integrated/discrete status based on memory size, does not create a rendering device and does not claim that an enumerated adapter is used by QEMU.
+
+A Windows GitHub Actions workflow builds the utility and performs a JSON smoke test. The result of that workflow must be checked before treating the code as build-validated.
+
 ## Candidate discovery and backend approaches
 
 | Mechanism | What it provides | Important limitation |
@@ -24,20 +39,6 @@ On hybrid laptops, the render and presentation adapters may differ. Cross-adapte
 | Existing OpenGL/WGL path | Reuses the inherited Trinity renderer and Windows context path | WGL selection is coupled to the window/device context; a generic vendor-neutral explicit adapter selector has not been demonstrated in this codebase |
 
 A Vulkan backend is a candidate for explicit multi-vendor selection, not a predetermined implementation choice. The project must compare guest graphics compatibility, required GLES translation/features, driver quality, performance and presentation costs before deciding. The current OpenGL path may remain useful as a fallback on systems where explicit backend support is unavailable.
-
-## Target hardware matrix
-
-| Adapter class | Planned support target | Validation required |
-| --- | --- | --- |
-| NVIDIA laptop dGPU | Yes | Adapter discovery, device creation, render proof and display presentation |
-| NVIDIA integrated/hybrid graphics, where exposed | Yes | Driver/API feature support and selection behaviour |
-| AMD Radeon laptop dGPU | Yes | Adapter discovery, device creation, render proof and display presentation |
-| AMD integrated Radeon graphics/APU | Yes | Adapter discovery, device creation, render proof and display presentation |
-| Intel integrated graphics | Yes | Adapter discovery, device creation, render proof and display presentation |
-| Intel discrete laptop graphics, where exposed | Yes | Adapter discovery, device creation, render proof and display presentation |
-| eGPU | Evaluate | Connection, hot-plug, driver, API and presentation-path behaviour |
-
-“Planned support” does not mean every GPU generation or driver is guaranteed. The runtime should query required capabilities and provide a clear unsupported-device result.
 
 ## Proposed runtime behaviour
 

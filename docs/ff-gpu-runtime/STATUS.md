@@ -1,11 +1,9 @@
 # Project Status
 
 **Status date:** 2026-12-03  
-**Overall state:** source foundation imported; baseline validation and FF-GPU-specific implementation remain outstanding.
+**Overall state:** source foundation imported; first standalone GPU diagnostic utility implemented; baseline validation and renderer integration remain outstanding.
 
 The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop GPUs, including integrated, discrete and hybrid configurations. No vendor or specific model is currently certified.
-
-This page distinguishes verified repository facts from work that is planned or still needs testing. A source file being present in the imported tree does not mean the corresponding FF-GPU Runtime feature has been implemented.
 
 ## Verified baseline facts
 
@@ -16,6 +14,16 @@ This page distinguishes verified repository facts from work that is planned or s
 - The current source path does not yet contain a verified, general-purpose adapter-selection service for NVIDIA, AMD and Intel.
 - The repository retains upstream QEMU license documents and a `.gitmodules` file for external components.
 
+## FF-GPU-specific implementation
+
+| Component | State | Scope / limitation |
+| --- | --- | --- |
+| DXGI adapter probe | Implemented; build validation pending | Standalone Windows tool enumerates adapters and emits text/JSON; it is not yet wired into QEMU renderer selection |
+| DXGI CI workflow | Added; run result pending | Windows GitHub Actions build and JSON smoke test |
+| Vulkan physical-device discovery | Planned | Next implementation chunk |
+| Runtime adapter preference | Planned | Requires a rendering backend that can create a device on the selected adapter |
+| Render/presentation adapter diagnostics | Planned | Must distinguish actual render device from display routing |
+
 ## Workstream status
 
 | Workstream | State | Evidence / next action |
@@ -24,7 +32,7 @@ This page distinguishes verified repository facts from work that is planned or s
 | Project identity and documentation | Initialised | Documentation establishes scope, provenance and planned work |
 | Reproducible Windows build | Not verified | Build from a clean clone using the documented MSYS2 environment |
 | Android guest boot and ADB | Not verified | Boot the selected image and capture guest properties |
-| Multi-vendor adapter discovery | Not implemented | Enumerate compatible Intel, AMD and NVIDIA adapters |
+| Multi-vendor adapter inventory | First implementation | Build and run the DXGI probe on Windows with NVIDIA, AMD and Intel systems |
 | Explicit adapter/device selection | Not implemented | Evaluate backend-specific device creation; do not equate DXGI enumeration with OpenGL context selection |
 | OpenGL/WGL vendor-neutral selection | Not established | Determine constraints of current GLFW/WGL path and safe fallback behaviour |
 | Hybrid render/presentation path | Not implemented | Identify render adapter and display adapter separately; measure cross-adapter copies |
@@ -45,6 +53,7 @@ This page distinguishes verified repository facts from work that is planned or s
 
 ### Gate 2 — Multi-vendor GPU discovery
 
+- Build and run the DXGI adapter probe on Windows.
 - Enumerate Intel, AMD and NVIDIA adapters exposed by the host.
 - Record vendor/device IDs, adapter LUID where available, driver and supported API features.
 - Show which adapters can create a device in the selected backend.
