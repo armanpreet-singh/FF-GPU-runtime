@@ -64,7 +64,7 @@ For WGL, the result remains wgl_runtime_selection_not_implemented. NVIDIA/AMD af
 
 The opt-in runner at tools/ff-gpu/vulkan-validation verifies that the standalone Vulkan probe attempts the exact adapter that passed the read-only readiness gate. It checks that the readiness report references the exact supplied inventory bytes, then invokes the built probe with --json and the explicit HIGH:LOW LUID using an argument array without a shell.
 
-The JSON evidence records inventory, readiness and probe executable SHA-256 values, process exit/timeout, stdout/stderr, selected device record, exact LUID, vendor/device IDs, graphics queue and logical-device result. A success requires all checks and a zero process exit. Fourteen mock-driven tests cover success, stale/mismatched readiness, wrong LUID or IDs, no graphics queue, nonzero exit, invalid JSON and timeout.
+The JSON evidence records inventory, readiness and probe executable SHA-256 values, process exit/timeout, stdout/stderr, selected device record, exact LUID, vendor/device IDs, graphics queue and logical-device result. A success requires all checks and a zero process exit. Eighteen mock-driven tests pass in Windows CI run [47169091840](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47169091840), covering transfer-clear and color-attachment paths, stale/non-ready readiness, identity mismatch, missing present milestones, invalid metadata, invalid JSON and timeout.
 
 This is a standalone Vulkan logical-device creation validation only. It does not connect Vulkan to the inherited QEMU renderer, render a frame, present a window or identify the display adapter. QEMU runtime selection remains false and render/presentation LUIDs remain unresolved.
 
