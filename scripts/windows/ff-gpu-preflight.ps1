@@ -17,19 +17,71 @@ function Resolve-RequiredFile {
 
 function Invoke-Probe {
     param([string]$Name, [string]$Executable, [string[]]$Arguments, [bool]$Required = $false)
-    $raw = @()
-    $code = -1
+
+    $process = $null
+    $stdoutText = ""
+    $stderrText = ""
+    $code = 9009
+
     try {
-        $raw = @(& $Executable @Arguments 2>&1)
-        $code = $LASTEXITCODE
-    } catch {
-        $raw = @($_.Exception.Message)
+        # Capture native stdout/stderr through .NET rather than PowerShell's
+        # 2>&1 error stream. QEMU can write normal help/version text to stderr;
+        # with ErrorActionPreference=Stop that can throw on a successful exit.
+        $startInfo = [System.Diagnostics.ProcessStartInfo]::new()
+        $startInfo.FileName = $Executable
+        $startInfo.WorkingDirectory = (Get-Location).Path
+        $startInfo.UseShellExecute = $false
+        $startInfo.CreateNoWindow = $true
+        $startInfo.RedirectStandardOutput = $true
+        $startInfo.RedirectStandardError = $true
+
+        foreach ($argument in $Arguments) {
+            [void]$startInfo.ArgumentList.Add([string]$argument)
+        }
+
+        $process = [System.Diagnostics.Process]::new()
+        $process.StartInfo = $startInfo
+        if (-not $process.Start()) {
+            throw "Unable to start executable: $Executable"
+        }
+
+        # Drain both pipes asynchronously to avoid deadlocks on long help output.
+        $stdoutTask = $process.StandardOutput.ReadToEndAsync()
+        $stderrTask = $process.StandardError.ReadToEndAsync()
+        $process.WaitForExit()
+        $stdoutText = $stdoutTask.GetAwaiter().GetResult()
+        $stderrText = $stderrTask.GetAwaiter().GetResult()
+        $code = $process.ExitCode
+    }
+    catch {
+        $stderrText = [string]::Concat($stderrText, $_.Exception.ToString())
         $code = 9009
     }
-    $lines = @($raw | ForEach-Object { [string]$_ })
-    $body = [string]::Join([Environment]::NewLine, [string[]]$lines)
+    finally {
+        if ($null -ne $process) {
+            $process.Dispose()
+        }
+    }
+
+    $stdoutLog = "$Name.stdout.txt"
+    $stderrLog = "$Name.stderr.txt"
     $log = "$Name.txt"
+    [System.IO.File]::WriteAllText((Join-Path $script:OutDir $stdoutLog), $stdoutText, [System.Text.UTF8Encoding]::new($false))
+    [System.IO.File]::WriteAllText((Join-Path $script:OutDir $stderrLog), $stderrText, [System.Text.UTF8Encoding]::new($false))
+
+    $sections = @()
+    if (-not [string]::IsNullOrEmpty($stdoutText)) {
+        $sections += "[stdout]"
+        $sections += $stdoutText.TrimEnd()
+    }
+    if (-not [string]::IsNullOrEmpty($stderrText)) {
+        $sections += "[stderr]"
+        $sections += $stderrText.TrimEnd()
+    }
+    $body = [string]::Join([Environment]::NewLine, [string[]]$sections)
     [System.IO.File]::WriteAllText((Join-Path $script:OutDir $log), $body, [System.Text.UTF8Encoding]::new($false))
+    $lines = @($body -split "\r?\n")
+
     return [pscustomobject]@{
         Name = $Name
         Executable = $Executable
@@ -38,6 +90,8 @@ function Invoke-Probe {
         Required = $Required
         Passed = ($code -eq 0)
         LogFile = $log
+        StdoutLogFile = $stdoutLog
+        StderrLogFile = $stderrLog
         OutputExcerpt = [string]::Join([Environment]::NewLine, [string[]]@($lines | Select-Object -First 24))
     }
 }
@@ -123,13 +177,13 @@ $md = @(
     "",
     "Host OS/CPU/display inventory is in summary.json.",
     "",
-    "| Probe | Exit code | Required | Result | Log |",
+    "| Probe | Exit code | Required | Result | Logs |",
     "| --- | ---: | --- | --- | --- |"
 )
 foreach ($p in $probes) {
     $state = if ($p.Passed) { "PASS" } else { "WARN/FAIL" }
     $required = if ($p.Required) { "yes" } else { "no" }
-    $md += "| $($p.Name) | $($p.ExitCode) | $required | $state | $($p.LogFile) |"
+    $md += "| $($p.Name) | $($p.ExitCode) | $required | $state | $($p.LogFile); $($p.StdoutLogFile); $($p.StderrLogFile) |"
 }
 $md += ""
 $md += $report.Interpretation

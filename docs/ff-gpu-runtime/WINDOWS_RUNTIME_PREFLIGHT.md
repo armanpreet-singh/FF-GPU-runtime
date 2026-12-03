@@ -21,7 +21,7 @@ If the QEMU binaries were extracted from the GitHub Actions diagnostic artifact,
 
 ## Output
 
-The script writes summary.json (machine-readable), summary.md (shareable), and raw logs for QEMU version, machine types, accelerator help, display help, and qemu-img version when provided.
+The script writes summary.json (machine-readable), summary.md (shareable), and combined plus separate stdout/stderr logs for QEMU version, machine types, accelerator help, display help, and qemu-img version when provided. Native process output is captured directly so normal stderr output is not mistaken for a PowerShell exception; each probe is judged by the executable's actual exit code.
 
 The required probes are QEMU --version, QEMU -machine help, and qemu-img --version when a qemu-img path is supplied. Accelerator and display help are diagnostic probes; a non-zero exit from either is reported but does not fail the required preflight.
 

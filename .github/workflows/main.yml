@@ -133,7 +133,7 @@ jobs:
           ./scripts/windows/ff-gpu-preflight.ps1 -QemuPath "./x86_64-softmmu/qemu-system-x86_64.exe" -QemuImgPath "./qemu-img.exe" -OutputDirectory "./ff-gpu-preflight"
 
       - name: Upload Windows QEMU CI diagnostic artifact
-        if: success()
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ff-gpu-qemu-win64-ci-${{ github.sha }}
@@ -146,5 +146,5 @@ jobs:
             qemu-img-version.txt
             ff-gpu-build-manifest.txt
             ff-gpu-preflight/**
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 7

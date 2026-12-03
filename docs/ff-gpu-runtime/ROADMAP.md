@@ -301,3 +301,15 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [ ] Run the preflight on a physical Windows laptop and retain its report.
 - [ ] Select and pin a legal Android x86_64 guest image before implementing guest boot/ADB tests.
 - [ ] Boot the pinned guest and verify ADB; do not infer GPU rendering from guest boot alone.
+
+
+## PowerShell native-process exit-code handling (Chunk 25)
+
+- [x] Inspect Windows run [47121290338](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47121290338): full QEMU build and earlier CLI smoke checks passed; only the PowerShell preflight failed.
+- [x] Capture native stdout and stderr independently with System.Diagnostics.Process rather than merging stderr into PowerShell's error stream.
+- [x] Drain both streams asynchronously and use the real native process ExitCode.
+- [x] Preserve combined and per-stream logs for each probe.
+- [x] Keep QEMU diagnostic artifact upload running on failure where possible, with missing paths treated as warnings.
+- [ ] Pass the Chunk 25 Windows preflight step and artifact upload.
+- [ ] Run the preflight on a physical Windows laptop.
+- [ ] Pin an explicitly sourced/licensed Android x86_64 guest image and implement boot/ADB validation.

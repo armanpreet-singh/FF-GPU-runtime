@@ -1,5 +1,17 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 25 (2026-12-03)
+
+- Previous main head: 4c172f1bdfb60236a93ce7fa9d76f6c6cebe23ca (Chunk 24).
+- Windows build and CLI smoke checks passed in run [47121290338](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47121290338); the newly added host preflight step alone failed. The run successfully completed checkout, pinned libslirp verification, UCRT64 setup, configure, full QEMU build, and version/machine/qemu-img smoke checks.
+- Root cause: the preflight used PowerShell native-command redirection (2>&1) while ErrorActionPreference was Stop. QEMU/qemu-img can write normal version/help text to stderr; PowerShell converted that stream to an error record, the catch path assigned synthetic exit code 9009, and the script marked otherwise successful probes as failures.
+- Chunk 25 replaces shell redirection with System.Diagnostics.Process, redirects stdout and stderr independently, drains both streams asynchronously, and records the real process ExitCode. It retains combined logs and adds separate stdout/stderr files. Required probes now fail only when their process exit code is non-zero or the executable cannot start.
+- The workflow now attempts to upload diagnostics with always() and warns rather than failing when expected artifacts are absent, so a failed preflight can still preserve the QEMU binaries and available reports for diagnosis.
+- Validation pending: a new Windows CI run must verify native process capture, report generation, and artifact upload. No Android guest boot, ADB, WHPX initialization, or actual GPU-rendering proof is claimed.
+- Continue with guest-image selection only after this preflight passes. No Android x86_64 image is currently pinned; record its source, version, license, API, ABI and boot configuration before guest boot automation.
+
+---
+
 ## 0. Current checkpoint — Chunk 24 (2026-12-03)
 
 - Previous confirmed main head: \`46275ac8656f99390598e9c6921435449bbd942c\` (Chunk 23).
@@ -7,7 +19,7 @@
 - Artifact: \`ff-gpu-qemu-win64-ci-46275ac8656f99390598e9c6921435449bbd942c\`, 45,330,609 bytes, retained until 2026-12-10 13:50 UTC. It contains QEMU executables, qemu-img, CLI outputs and build manifest. It is not a self-contained application package.
 - Chunk 24 adds \`scripts/windows/ff-gpu-preflight.ps1\`, a Windows-only host preflight. It verifies QEMU startup and required CLI probes, collects machine/accelerator/display help output, hashes the QEMU executable, and records Windows OS, CPU, and WMI display-adapter inventory in JSON and Markdown reports. It does not launch a guest.
 - The Windows workflow runs the preflight after build smoke checks and adds its reports to the diagnostic artifact.
-- **Validation pending:** Chunk 24's PowerShell script must pass in the next Windows CI run. A clean script run will still not prove WHPX initialization, Android boot/ADB, actual GPU rendering, or target-game compatibility.
+- Chunk 24's Windows run [47121290338](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47121290338) built and smoke-tested QEMU successfully but failed in the PowerShell probe wrapper. Native stderr was treated as a terminating PowerShell error, creating a synthetic failure status; Chunk 25 corrects stream capture and process exit-code handling.
 - No Android image is pinned in the repository. The next dependency is an explicitly selected/legal Android x86_64 guest image and repeatable boot configuration. Do not add a guessed or silent guest download.
 - Remaining gates: actual Windows laptop run, Android boot/ADB, guest-side Express ABI provenance, physical Intel/AMD/NVIDIA GPU and display-path validation, renderer integration, and target-application compatibility.
 
