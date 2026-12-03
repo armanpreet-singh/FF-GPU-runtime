@@ -21,7 +21,7 @@ The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop 
 | --- | --- | --- |
 | DXGI adapter probe | Implemented; Windows CI passed | Enumerates Windows adapters and emits text/JSON; not wired into renderer selection; physical laptop testing pending |
 | Vulkan inventory and logical-device probe | Implemented; Windows CI build/CLI validation | Enumerates physical devices; optional --select-luid creates a minimal logical device and verifies a graphics queue; physical GPU execution pending |
-| Win32 Vulkan presentation probe | Implemented; fallback CI build/CLI validation pending | LUID-selects a device, creates a surface/swapchain, prefers transfer clear and falls back to a color-attachment render pass when supported; physical visual/display verification pending |
+| Win32 Vulkan presentation probe | Implemented; Windows CI build/CLI validation passed | LUID-selects a device, creates a surface/swapchain, prefers transfer clear and falls back to a color-attachment render pass when supported; physical visual/display verification pending ([run 47084440356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47084440356)) |
 | DXGI/Vulkan matcher | Implemented; Windows CI passed (9 tests) | Python standard-library tool matches exact normalized LUIDs and verifies vendor/device IDs; no name/index fallback |
 | Standalone Vulkan device selection | Implemented; physical validation pending | Unique Windows LUID match, minimal vkCreateDevice and graphics-queue retrieval; does not connect to QEMU |
 | Runtime renderer adapter selection | Not implemented | Requires Vulkan/D3D renderer and presentation integration |
@@ -38,7 +38,7 @@ The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop 
 | Vulkan inventory and logical-device probe | Implemented; CI passed | Windows GitHub Actions configure/build and CLI/invalid-LUID smoke tests passed; physical device creation remains untested |
 | DXGI/Vulkan adapter matching | Implemented; CI passed | Nine synthetic tests passed; compare physical-device reports from real laptops |
 | Standalone Vulkan logical-device creation | Implemented; physical validation pending | Select exact LUID, create logical device and retrieve graphics queue on the selected physical GPU |
-| Win32 Vulkan surface/swapchain test | Implemented; physical validation pending | Select exact LUID, verify graphics/present queues, choose capability-supported transfer or color-attachment clear, acquire/submit/present one swapchain image |
+| Win32 Vulkan surface/swapchain test | Implemented; CI passed, physical validation pending | Select exact LUID, verify graphics/present queues, choose capability-supported transfer or color-attachment clear, acquire/submit/present one swapchain image; see [run 47084440356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47084440356) |
 | QEMU Vulkan renderer integration | Not implemented | Inspect guest/host graphics protocol and define an integration boundary |
 | Surface/swapchain and render proof | Implemented as standalone diagnostic; physical validation pending | Win32 surface, present-queue detection, swapchain and one-frame clear/present code; must be run on a physical display |
 | Explicit adapter/device selection | Not implemented | Requires selected-backend device creation and renderer integration |

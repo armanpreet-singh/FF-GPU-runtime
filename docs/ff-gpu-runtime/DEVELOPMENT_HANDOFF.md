@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-03  
 **Repository:** https://github.com/armanpreet-singh/FF-GPU-runtime  
 **Active branch:** `main`  
-**Latest implementation commit before this handoff update:** `792a80061be9c38662913e9c1b5ac94d9d5d6ea4`  
+**Latest implementation commit before this handoff update:** `3c7c3c153db3b348f83cd5c87ec90358cf204f53`  
 **Project state:** active engineering prototype; no validated FF-GPU Runtime release binary.
 
 This document is the durable continuation record for work on FF-GPU Runtime. Read it at the start of a new chat before proposing or implementing the next chunk. Update it whenever implementation state, commit SHA, CI evidence, blockers or roadmap priorities change.
@@ -30,7 +30,7 @@ Long-term goals:
 
 - GitHub repository: [armanpreet-singh/FF-GPU-runtime](https://github.com/armanpreet-singh/FF-GPU-runtime)
 - Main branch: `main`
-- Last confirmed main commit before this handoff: `f9fdd8e210d0f0ed2c553c33ce16508ff0177d78`
+- Last confirmed main commit before this handoff update: `3c7c3c153db3b348f83cd5c87ec90358cf204f53`
 - User's current Windows clone path: `C:\Users\ARMAN-DEV\Downloads\FF-GPU-runtime`
 - Host target: Windows x64. The inherited Trinity build uses MSYS2 MinGW x64 and WHPX; the independent GPU diagnostic probes use Visual Studio 2022/CMake/vcpkg.
 - New FF-GPU-specific modules should generally use C++20; original imported Trinity/QEMU code remains in its upstream language/style. Python tools should prefer the standard library unless a dependency is justified.
@@ -63,11 +63,12 @@ Work has been committed directly to GitHub through the connected GitHub integrat
 | DXGI adapter probe | `tools/ff-gpu/adapter-probe/` | Enumerates Windows adapters; reports IDs, LUID, memory and attached outputs. Windows CI build/JSON smoke test passed. Physical laptop tests pending. |
 | Vulkan probe | `tools/ff-gpu/vulkan-probe/` | Enumerates Vulkan physical devices, capabilities, heaps, UUIDs and optional Windows LUID. Windows CI build/CLI checks passed. |
 | DXGI/Vulkan matcher | `tools/ff-gpu/match-adapters/` | Python standard-library matcher; exact normalized LUID plus vendor/device ID consistency; nine synthetic unit tests passed. No name/index fallback. |
-| Vulkan logical-device selection probe | `tools/ff-gpu/vulkan-probe/vulkan_probe.cpp` | `--select-luid HIGH:LOW` selects a unique physical device, creates a minimal `VkDevice`, obtains a graphics queue and destroys the device. Windows CI compilation and CLI/invalid-argument checks passed. Physical GPU execution is still pending. |
+| Vulkan logical-device selection probe | `tools/ff-gpu/vulkan-probe/vulkan_probe.cpp` | `--select-luid HIGH:LOW` selects a unique physical device, creates a minimal `VkDevice`, obtains a graphics queue and destroys the device. Windows CI compilation and CLI/invalid-argument checks passed; physical GPU execution is pending. |
+| Vulkan surface/presentation probe | `tools/ff-gpu/vulkan-probe/vulkan_present_probe.cpp` | Creates a Win32 surface/swapchain and submits/presents a one-frame clear. Chunk 6 adds capability-driven transfer-clear or color-attachment render-pass paths; CI validation is in progress and physical display validation is pending. |
 
 ### Explicitly not implemented yet
 
-- A standalone Win32 Vulkan surface/swapchain diagnostic is implemented in source. It creates a surface, checks graphics/present queues, acquires and clears one swapchain image, submits and calls present. CI build/CLI validation is pending; physical display verification is outstanding.
+- A standalone Win32 Vulkan surface/swapchain diagnostic is implemented. Chunk 6 adds a color-attachment render-pass fallback when transfer-destination usage is unavailable but the surface and chosen format support color attachments. Windows CI passed in run [47084440356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47084440356); physical display verification remains outstanding.
 - No Vulkan renderer integrated into QEMU/Trinity.
 - No runtime GPU preference UI or Auto/fallback policy.
 - No demonstrated actual render-adapter or presentation-adapter telemetry.
@@ -75,7 +76,7 @@ Work has been committed directly to GitHub through the connected GitHub integrat
 - No validated Free Fire MAX boot/gameplay compatibility.
 - No FF-GPU keymapping editor, profile engine, performance HUD or release package.
 
-Do not describe the current code as a working GPU-accelerated Free Fire emulator. A standalone Win32 one-frame presentation test is now in source, but until the CI build/CLI checks and physical laptop presentation are verified, do not claim WSI is validated. QEMU integration remains unimplemented.
+Do not describe the current code as a working GPU-accelerated Free Fire emulator. CI build/CLI success for the standalone Win32 presentation probe does not establish visual output or physical adapter/display routing. QEMU integration remains unimplemented.
 
 ## 4. Completed development chunks and evidence
 
@@ -119,11 +120,20 @@ Do not describe the current code as a working GPU-accelerated Free Fire emulator
    - `--luid HIGH:LOW` selects exactly one physical device with the requested valid Windows LUID.
    - Creates a Win32 window and `VK_KHR_win32_surface` surface; requires `VK_KHR_surface` and `VK_KHR_swapchain`.
    - Queries graphics and surface-present support independently, prefers one queue family supporting both, and requests two queue families with concurrent swapchain sharing if needed.
-   - Creates a FIFO swapchain, acquires one image, transitions it to transfer destination, clears it, transitions to present layout, submits with semaphores/fence and calls `vkQueuePresentKHR`.
+   - Creates a FIFO swapchain and acquires one image. Chunk 6 makes the clear path capability-driven: transfer destination is preferred, while a color-attachment render-pass clear is used when the surface and selected format support it.
    - Reports surface/swapchain/submit/present stages, queue-family indices, image count and extent.
-   - Requires `VK_IMAGE_USAGE_TRANSFER_DST_BIT`; a color-attachment fallback remains future work.
-   - CI passed after fixing a Win32 Unicode cursor-resource mismatch. Run [47082939737](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47082939737) built both executables and passed CLI help/invalid-LUID checks.
+   - JSON reports `clear_method` as `transfer_clear` or `color_attachment_render_pass`; neither path has been physically tested here.
+   - Initial CI run [47082939737](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47082939737) built both executables and passed CLI help/invalid-LUID checks. The capability-fallback update passed Windows CI run [47084440356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47084440356), including CMake configure, both executable builds and CLI smoke tests.
    - Physical display and visual confirmation remain pending.
+
+6. **Chunk 6 — Vulkan swapchain usage fallback**
+   - `3c7c3c1` — added capability-driven swapchain clear selection to `vulkan_present_probe.cpp`.
+   - Prefer `VK_IMAGE_USAGE_TRANSFER_DST_BIT` and the existing transfer clear.
+   - If transfer destination is unavailable, require `VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT` on the surface and `VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT` for the selected format's optimal tiling, then create a render pass, image view and framebuffer and clear through the render-pass load operation.
+   - JSON reports `clear_method`: `transfer_clear` or `color_attachment_render_pass`.
+   - Cleanup destroys framebuffer, image view and render pass before swapchain/device destruction.
+   - CI run [47084440356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47084440356) is in progress; this is build/CLI coverage only, not physical GPU validation.
+   - Physical testing must verify the selected clear method and visible output on available hardware.
 
 ### Known inherited CI failure
 
@@ -296,16 +306,9 @@ Keep these two tracks distinct:
 
 **First: hardware evidence.** Run the DXGI and Vulkan inventories on the user's laptop, match them by LUID, and test `--select-luid` on each compatible adapter. This is the next highest-value validation because GitHub-hosted CI cannot prove the local GPU driver will create a device. Test on more than one vendor when hardware is available.
 
-**Next coding chunk: Vulkan surface/swapchain diagnostic.** Add a small standalone Windows window/surface path to the Vulkan probe or a separate tool. The intended acceptance test is:
-1. Select the exact Vulkan physical device by LUID.
-2. Create the Win32 Vulkan surface.
-3. Check presentation support for the selected device's queue family.
-4. Choose a compatible swapchain format, present mode and extent.
-5. Create a swapchain and acquire/present a diagnostic frame.
-6. Log requested/render device, queue, surface/presentation support and any adapter mismatch.
-7. Destroy objects in correct Vulkan lifetime order and report errors cleanly.
+**Next validation chunk: run the existing diagnostics on real Windows hardware.** Generate DXGI/Vulkan inventories and a LUID match report, then run logical-device selection and the presentation probe with each unique LUID. Record the JSON output including `clear_method`, visual confirmation, internal/external display connection, GPU driver and Windows build. GitHub CI is not physical Vulkan WSI evidence. Where hardware exposes both usage paths, test both; otherwise record the capabilities returned by the driver.
 
-Do not begin QEMU renderer replacement before the standalone presentation path is understood and the user's physical probe results are recorded. Consider whether the selected GPU can present to the target surface; graphics-queue capability alone does not guarantee presentation support. A graphics queue and a present-capable queue may differ, so the implementation may require two queue families and explicit ownership/synchronization handling.
+After physical WSI validation, inspect Trinity's guest/host graphics protocol, resource-transfer path and synchronization model. Define a narrow backend integration boundary before attempting QEMU renderer changes; do not assume Vulkan can replace the inherited OpenGL/WGL renderer as a drop-in. Keep requested render adapter separate from the adapter that presents to the target display.
 
 After the smoke renderer, evaluate a narrow FF-GPU Vulkan backend integration boundary around the inherited guest graphics protocol. Do not assume that replacing host OpenGL calls with Vulkan is a drop-in change; inspect the guest/host graphics protocol, resource transfer, synchronization and feature requirements first.
 
@@ -342,9 +345,19 @@ When continuing this project in a new chat:
 - [ ] Run the presentation probe with a matched LUID on a physical Windows laptop.
 - [ ] Visually verify that the diagnostic clear frame is displayed.
 - [ ] Repeat on internal and external displays and record routing differences.
-- [ ] Add a color-attachment fallback if transfer-destination swapchain usage is unavailable.
+- [x] Implement capability-driven color-attachment render-pass fallback (Windows CI passed in run 47084440356).
+- [ ] Exercise transfer-clear and color-attachment paths on physical hardware where each is supported.
 - [ ] Validate at least one Intel, one AMD and one NVIDIA system before making a vendor-neutral support claim.
-- [ ] Inspect the guest/host graphics protocol before designing QEMU Vulkan renderer integration.
+
+### Chunk 6 follow-up and acceptance
+
+- [x] Select transfer clear when surface advertises `VK_IMAGE_USAGE_TRANSFER_DST_BIT`.
+- [x] Fall back to a render-pass clear only when surface advertises `VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT` and the format supports optimal-tiling color attachment.
+- [x] Report the selected `clear_method` in JSON.
+- [x] Add destruction of render-pass fallback objects in dependency-safe order.
+- [x] Pass updated Windows CI build/CLI workflow (run 47084440356).
+- [ ] Physically validate swapchain creation, clear submission, presentation and visible output.
+- [ ] Confirm no Vulkan validation-layer errors for both clear paths on representative GPUs.
 
 ### Ready-to-paste prompt for a new chat
 
@@ -365,17 +378,19 @@ hardware tests that are not proven.
 
 Current recorded state: DXGI inventory, Vulkan inventory, LUID matcher
 (9 passing tests), LUID-directed Vulkan logical-device/graphics-queue probe,
-and standalone Win32 Vulkan surface/swapchain clear-and-present probe are
-implemented in source. Device-selection CI passed in run 47080438909.
-The presentation-probe build and CLI workflow passed in run 47082939737.
-No physical GPU/display test, QEMU renderer integration, Android guest boot
-or Free Fire MAX compatibility has been proven.
+and standalone Win32 Vulkan presentation probe are implemented in source.
+The presentation probe supports a transfer-destination clear and a guarded
+color-attachment render-pass fallback, with `clear_method` in JSON. Device-
+selection CI passed in run 47080438909 and the initial presentation-probe CI
+passed in run 47082939737. The fallback update passed Windows CI run 47084440356; physical GPU/display validation is still outstanding. No physical GPU/display
+test, QEMU renderer integration, Android guest boot or Free Fire MAX
+compatibility has been proven.
 
-Recommended next work: finish CI validation, then run the presentation probe
-on a matched physical adapter, visually confirm the clear frame, compare
-internal and external display paths, and add a color-attachment fallback if
-the surface lacks transfer-destination usage. Then inspect the inherited
-guest/host graphics protocol before QEMU renderer integration. Update docs, tests, CI and this handoff
-after each milestone. Report commit SHAs and ask me to run git pull origin
+Recommended next work: confirm the fallback CI result, then run DXGI/Vulkan
+inventory, LUID matching, logical-device selection and presentation on a
+physical Windows laptop. Visually confirm the clear frame, record selected
+`clear_method`, and compare internal/external displays. Afterwards inspect
+the inherited guest/host graphics protocol before planning QEMU renderer
+integration. Update docs, tests, CI and this handoff after each milestone. Report commit SHAs and ask me to run git pull origin
 main after remote commits.
 ```

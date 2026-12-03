@@ -30,7 +30,7 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 - [ ] Validate logical-device creation on physical Intel, AMD and NVIDIA GPUs.
 - [x] Add standalone Win32 Vulkan surface/swapchain diagnostic that clears and presents one swapchain image (Windows CI build/CLI checks passed; physical display validation pending).
 - [ ] Run the Win32 Vulkan presentation probe on physical Intel, AMD and NVIDIA display configurations.
-- [x] Add a color-attachment render-pass fallback when the surface and chosen format support color attachments (Windows CI build/CLI validation pending; physical validation pending).
+- [x] Add a color-attachment render-pass fallback when the surface and chosen format support color attachments (Windows CI build/CLI validation passed in run [47084440356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47084440356); physical validation pending).
 - [ ] Evaluate full rendering-device integration with Vulkan and/or Direct3D.
 - [ ] Document constraints of inherited OpenGL/WGL and determine fallback support.
 - [ ] Define Auto and user-preferred adapter policies with clear fallback/error reporting.

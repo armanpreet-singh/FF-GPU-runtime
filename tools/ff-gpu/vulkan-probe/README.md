@@ -80,4 +80,4 @@ The probe submits the clear operation and calls queue present. Graphics and pres
 
 The window remains visible briefly after the presentation call. The `success` result means Vulkan accepted the submit/present operations and the presentation queue became idle; visual output and actual laptop display routing still need human verification.
 
-Both executables are built by the same CMake project. GitHub CI validates compilation and command-line parsing, but does not perform real window presentation because hosted runners do not provide a guaranteed vendor Vulkan display environment. This remains a standalone WSI diagnostic, not a QEMU renderer integration.
+Both executables are built by the same CMake project. The Windows workflow passed its configure/build and CLI smoke tests in [run 47084440356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47084440356). Hosted CI does not perform real window presentation because runners do not provide a guaranteed vendor Vulkan display environment. This remains a standalone WSI diagnostic, not a QEMU renderer integration.
