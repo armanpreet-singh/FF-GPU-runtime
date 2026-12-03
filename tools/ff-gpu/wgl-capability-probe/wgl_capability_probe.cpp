@@ -285,9 +285,9 @@ void print_json(const ProbeResult& result)
         << "  \"gl_version\": \"" << json_escape(result.gl_version) << "\",\n"
         << "  \"capabilities\": {\n"
         << "    \"wgl_nv_gpu_affinity_advertised\": "
-        << (nv_affinity ? "true" : "false") << ",\n"
+        << (result.extension_string_available ? (nv_affinity ? "true" : "false") : "null") << ",\n"
         << "    \"wgl_amd_gpu_association_advertised\": "
-        << (amd_association ? "true" : "false") << "\n"
+        << (result.extension_string_available ? (amd_association ? "true" : "false") : "null") << "\n"
         << "  },\n"
         << "  \"adapter_selection\": {\n"
         << "    \"applied\": false,\n"
@@ -318,10 +318,10 @@ void print_human(const ProbeResult& result)
               << (result.extension_string_available ? "yes" : "no") << "\n"
               << "WGL extensions: " << extension_count(result.extensions) << "\n"
               << "WGL_NV_gpu_affinity advertised: "
-              << (has_extension(result.extensions, "WGL_NV_gpu_affinity") ? "yes" : "no")
+              << (!result.extension_string_available ? "unknown (extension string unavailable)" :\n                  has_extension(result.extensions, "WGL_NV_gpu_affinity") ? "yes" : "no")
               << "\n"
               << "WGL_AMD_gpu_association advertised: "
-              << (has_extension(result.extensions, "WGL_AMD_gpu_association") ? "yes" : "no")
+              << (!result.extension_string_available ? "unknown (extension string unavailable)" :\n                  has_extension(result.extensions, "WGL_AMD_gpu_association") ? "yes" : "no")
               << "\n"
               << "Adapter selection applied: no\n"
               << "Note: GL strings do not provide a DXGI adapter LUID.\n";

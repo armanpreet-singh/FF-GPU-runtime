@@ -50,10 +50,14 @@ jobs:
           if ($report.wgl_extension_string_available -isnot [bool]) {
             throw "WGL capability report is missing extension-string availability state"
           }
-          if ($null -eq $report.capabilities -or
-              $report.capabilities.wgl_nv_gpu_affinity_advertised -isnot [bool] -or
-              $report.capabilities.wgl_amd_gpu_association_advertised -isnot [bool]) {
-            throw "WGL capability report is missing boolean capability fields"
+          if ($report.wgl_extension_string_available) {
+            if ($report.capabilities.wgl_nv_gpu_affinity_advertised -isnot [bool] -or
+                $report.capabilities.wgl_amd_gpu_association_advertised -isnot [bool]) {
+              throw "Available WGL extension string must produce boolean capability results"
+            }
+          } elseif ($null -ne $report.capabilities.wgl_nv_gpu_affinity_advertised -or
+                    $null -ne $report.capabilities.wgl_amd_gpu_association_advertised) {
+            throw "Unavailable WGL extension string must produce unknown/null capability results"
           }
           if ($report.adapter_selection.applied -ne $false -or
               $null -ne $report.adapter_selection.render_adapter_luid) {
