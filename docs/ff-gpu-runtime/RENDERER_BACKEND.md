@@ -1,4 +1,4 @@
-# Host renderer backend boundary — version 1
+# Host renderer backend boundary — version 2
 
 **Status:** version-2 context-lifecycle and host-GL-identity interface implemented; only the inherited
 OpenGL/WGL backend is connected. This is not a Vulkan/Direct3D backend and
@@ -16,8 +16,9 @@ The inspected Express path has separate execution roles:
 - A separate GLFW/WGL main-window thread composites graphic buffers and
   calls `glfwSwapBuffers()`.
 
-A generic window or swap function would not abstract those roles. Version 2 extracts native context lifecycle and host identity diagnostics. It
-leaves GL command translation and resource bookkeeping on the legacy path.
+A generic window or swap function would not abstract those roles. Version 2
+extracts native context lifecycle and host identity diagnostics. It leaves GL
+command translation and resource bookkeeping on the legacy path.
 
 ## Source files
 
@@ -96,13 +97,12 @@ It verifies ABI/version and vtable-size rejection, callback dispatch for both
 context modes, NULL-context unbind, destruction, invalid-mode rejection,
 make-current error propagation and host-identity record dispatch/error handling.
 
-Windows CI passed the standalone contracts in [run 47091289912](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47091289912); both CTest tests passed. It does not compile the entire inherited QEMU/GL renderer or prove a physical device/driver can create, share, switch or destroy WGL contexts. The local machine and physical
-Intel/AMD/NVIDIA test matrix remain unverified.
+Windows CI passed the host contract workflow in [run 47092704524](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47092704524): both CTest tests passed, including the new ABI-v2 host-identity dispatch cases. This validates the generic dispatcher and mock provider only. It does not compile the complete inherited QEMU/GL renderer or prove that a physical driver reports the expected context strings or creates/shares/switches WGL contexts. Physical Intel/AMD/NVIDIA and display-path tests remain unverified.
 
 ## Next engineering steps
 
-1. Run the new workflow and review the inherited Windows renderer build when
-   the toolchain blocker is resolved.
+1. Repair the inherited MSYS2 build dependencies and run the complete Windows
+   QEMU/GL renderer build.
 2. Run the host GL identity log on physical laptops, compare internal and
    external display routing, and correlate with DXGI/GPU-engine telemetry.
 3. Document surface, graphic-buffer ownership and sync contracts at the

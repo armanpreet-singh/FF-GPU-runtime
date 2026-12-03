@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-03  
 **Repository:** https://github.com/armanpreet-singh/FF-GPU-runtime  
 **Active branch:** `main`  
-**Latest implementation commit before this handoff update:** `f5c4e8ab0f0d2a81e5e59448c53179c3252b1818`  
+**Latest implementation commit before this handoff update:** `f40d64ecacdc372bf45a9fc699a104b24ae7276a`  
 **Project state:** active engineering prototype; no validated FF-GPU Runtime release binary.
 
 This document is the durable continuation record for work on FF-GPU Runtime. Read it at the start of a new chat before proposing or implementing the next chunk. Also read [GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md) and [PROTOCOL_CONTRACT.md](PROTOCOL_CONTRACT.md) before changing the inherited renderer or transport. Update the handoff whenever implementation state, commit SHA, CI evidence, blockers or roadmap priorities change.
@@ -30,7 +30,7 @@ Long-term goals:
 
 - GitHub repository: [armanpreet-singh/FF-GPU-runtime](https://github.com/armanpreet-singh/FF-GPU-runtime)
 - Main branch: `main`
-- Last confirmed main commit before this handoff update: `f5c4e8ab0f0d2a81e5e59448c53179c3252b1818`
+- Last confirmed main commit before this handoff update: `f40d64ecacdc372bf45a9fc699a104b24ae7276a`
 - User's current Windows clone path: `C:\Users\ARMAN-DEV\Downloads\FF-GPU-runtime`
 - Host target: Windows x64. The inherited Trinity build uses MSYS2 MinGW x64 and WHPX; the independent GPU diagnostic probes use Visual Studio 2022/CMake/vcpkg.
 - New FF-GPU-specific modules should generally use C++20; original imported Trinity/QEMU code remains in its upstream language/style. Python tools should prefer the standard library unless a dependency is justified.
@@ -70,7 +70,7 @@ Work has been committed directly to GitHub through the connected GitHub integrat
 | Vulkan surface/presentation probe | `tools/ff-gpu/vulkan-probe/vulkan_present_probe.cpp` | Creates a Win32 surface/swapchain and submits/presents a one-frame clear. Chunk 6 adds capability-driven transfer-clear or color-attachment render-pass paths; Windows CI passed in run [47084440356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47084440356), while physical display validation is pending. |
 | Express graphics protocol map | `docs/ff-gpu-runtime/GRAPHICS_PROTOCOL.md` | Documents the host-side VirtIO call envelope, EGL/GL decode, context/resource/sync lifecycle and GLFW/WGL presentation path. |
 | Host Express protocol contract | `include/direct-express/direct_express_protocol.h`, `tools/ff-gpu/protocol-contract/` | Extracts host function-ID macros and Direct_Express_Flag_Buf; C++20 host-layout/bitfield tests added. The tests do not prove the unpublished guest ABI. |
-| Renderer context-lifecycle seam | `include/express-gpu/express_gpu_backend.h`, `hw/express-gpu/express_gpu_backend*.c` | Versioned C99 vtable; only the legacy OpenGL/WGL provider is connected. Windows mock-backend tests passed (run 47091289912); no resource/surface/presentation abstraction or adapter selection. |
+| Renderer context-lifecycle and identity seam | `include/express-gpu/express_gpu_backend.h`, `hw/express-gpu/express_gpu_backend*.c` | Version-2 C99 vtable; logs bounded current-host GL vendor/renderer/version/GLSL strings; only legacy OpenGL/WGL provider is connected. Windows mock-backend tests passed (run 47092704524); no physical adapter selection or resource/surface/presentation abstraction. |
 
 ### Explicitly not implemented yet
 
@@ -421,6 +421,39 @@ When continuing this project in a new chat:
 
 **Remaining work:** this is only a context-lifecycle seam. Surfaces/configs, GL resources, guest/host resource-ID mapping, graphic-buffer import/export, FBO ownership, readback, fence/wait, cross-thread sharing, composition and presentation are not abstracted. Only the OpenGL/WGL provider is connected; DXGI LUID selection and standalone Vulkan probes remain disconnected.
 
+### Chunk 10 — Host GL context identity diagnostic
+
+- Bumped the backend interface ABI to version 2 and added a bounded
+  `Express_GPU_Renderer_Identity` record for host GL vendor, renderer, GL
+  version and GLSL version.
+- Added `query_identity` to the generic backend vtable and dispatcher. The
+  OpenGL/WGL provider fills the fields from `glGetString` only while a real
+  host context is current; null strings return an explicit identity error.
+- The main renderer thread emits a labelled
+  `[FF-GPU] host GL context identity` log immediately after backend
+  initialization. This is distinct from the inherited synthesized guest
+  `ARM` / `Mali-G77` strings.
+- Extended the C99 mock-backend test for identity dispatch, result fields,
+  cleared output on failure, NULL argument rejection and error propagation.
+- Windows host-contract workflow passed in
+  [run 47092704524](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47092704524):
+  CMake configure, both target builds and both CTest tests passed.
+- The separate full Trinity build failed during legacy MSYS2 setup in
+  [run 47092705144](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47092705144),
+  before QEMU compilation. No full renderer build is claimed.
+- Host GL strings are diagnostic labels only: they do not provide a DXGI LUID,
+  select a physical adapter or identify the presentation GPU. No physical
+  laptop, display-routing, WGL runtime, Android boot or Free Fire MAX test is
+  claimed.
+
+**Next engineering work:** repair the MSYS2 dependency setup and reproduce the
+full Windows baseline. In parallel, inspect and document surface/config,
+Graphic_Buffer/FBO ownership, readback and GL-sync lifecycle at source level.
+Correlate host GL strings with DXGI inventories and Windows GPU-engine reports
+on physical systems, keeping render and presentation adapter identity
+separate. Do not expand the backend vtable until a concrete lifecycle
+consumer and tests justify each new operation.
+
 ### Ready-to-paste prompt for a new chat
 
 ```text
@@ -458,5 +491,5 @@ shows that the inherited renderer is a guest EGL/GL command translation path
 to host OpenGL/WGL with a separate Graphic_Buffer/FBO/sync and GLFW/WGL
 composer; standalone Vulkan probes are not wired into it.
 
-Recommended next work: add truthful host GL identity instrumentation after a real context is current, then define how to correlate those strings with DXGI LUIDs without inventing an adapter mapping. Separately, continue seeking trusted guest-side Express ABI provenance and validate the existing GPU inventory/selection/presentation probes on physical hardware and internal/external displays. Do not expand the renderer vtable to resources, surfaces or synchronization until each contract has a concrete implementation and tests. Update docs, tests, CI and this handoff after each milestone. Report commit SHAs and ask me to run git pull origin main after remote commits.
+Recommended next work: repair the inherited MSYS2 build dependency list and prove a clean Windows QEMU/GL build; then document the actual guest EGL surface, Graphic_Buffer/FBO ownership, readback and GL-sync lifecycles before designing resource-level backend operations. Run the host identity log on physical Windows laptops and correlate it with DXGI inventory and GPU-engine telemetry while keeping render and presentation adapters distinct. Continue seeking trusted guest-side Express ABI provenance. Do not infer a LUID from GL strings or claim guest compatibility without evidence. Report commit SHAs and ask me to run git pull origin main after remote commits.
 ```

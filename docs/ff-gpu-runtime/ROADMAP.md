@@ -135,6 +135,8 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [x] Extend the versioned C99 backend contract with a bounded host GL identity record and bump its ABI version to 2.
 - [x] Query the active context's vendor, renderer, GL version and GLSL version in the OpenGL/WGL provider.
 - [x] Emit a labelled host-context diagnostic separate from the inherited guest ARM/Mali identity strings.
-- [x] Extend C99 mock-backend tests for identity dispatch, cleared output on failure and error propagation.
+- [x] Extend C99 mock-backend tests for identity dispatch, cleared output on failure and error propagation (Windows CI passed in [run 47092704524](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47092704524)).
 - [ ] Run the complete QEMU/GL renderer build and confirm this path executes on a physical Windows laptop.
 - [ ] Correlate the GL strings with DXGI LUID inventories, GPU-engine telemetry and internal/external display routing; GL strings alone do not prove a physical adapter.
+
+- [ ] Repair the inherited MSYS2 dependency/package list and get the complete Windows QEMU/GL renderer build beyond setup (the separate job failed before compilation in [run 47092705144](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47092705144)).
