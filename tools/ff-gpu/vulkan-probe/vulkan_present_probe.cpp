@@ -219,7 +219,7 @@ PresentResult present_on_luid(const std::string& requested_luid) {
     window_class.style = CS_HREDRAW | CS_VREDRAW;
     window_class.lpfnWndProc = window_proc;
     window_class.hInstance = cleanup.module;
-    window_class.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+    window_class.hCursor = LoadCursorW(nullptr, MAKEINTRESOURCEW(32512));
     window_class.lpszClassName = kWindowClassName;
     if (RegisterClassExW(&window_class) != 0) {
         cleanup.owns_window_class = true;
