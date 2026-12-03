@@ -1,9 +1,20 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 13 (2026-12-03)
+
+- Confirmed `main` head at checkpoint: `375e6867918120dc1716d99725a78c19bf63ae31`.
+- Chunk 13 fixes the compiler errors proven by Windows build run [47097084861](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47097084861): the missing file-local helper prototype, four incorrect `glGetIntegerv` array arguments, and integer-valued `GHashTable` pointer conversions.
+- Validation rerun: [Windows Trinity/QEMU build 47098603891](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47098603891) is **in progress**. At the latest check, checkout/submodule verification, MSYS2 UCRT64 dependency installation, compiler/pkg-config preflight, binutils aliases and QEMU configure (SDL and WHPX enabled) had passed. The `Build Trinity/QEMU` step had not completed. No complete compile/link result is available yet.
+- Independent host protocol-contract workflow [47098603965](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47098603965) completed successfully. This is not evidence that the full QEMU renderer compiles or that the guest protocol ABI is compatible.
+- **Immediate next action:** inspect the completed result and build log for run 47098603891. If it fails, fix only compiler/linker errors demonstrated by that log; if it passes, record the full build evidence and proceed to clean-clone/runtime boot and ADB validation. Do not label the Windows QEMU build reproducible until compile and link both succeed.
+- Current blockers remain guest-side Express ABI provenance, Android boot/ADB, physical Intel/AMD/NVIDIA GPU and display-path validation, and application compatibility. No FF-GPU release binary or Free Fire MAX compatibility claim is validated.
+
+---
+
 **Last updated:** 2026-12-03  
 **Repository:** https://github.com/armanpreet-singh/FF-GPU-runtime  
 **Active branch:** `main`  
-**Latest implementation commit before this handoff update:** `16276ebbb09bfaee7d222a1a2aad95fc198362eb`  
+**Latest implementation commit before this handoff update:** `375e6867918120dc1716d99725a78c19bf63ae31`  
 **Project state:** active engineering prototype; no validated FF-GPU Runtime release binary.
 
 This document is the durable continuation record for work on FF-GPU Runtime. Read it at the start of a new chat before proposing or implementing the next chunk. Also read [GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md) and [PROTOCOL_CONTRACT.md](PROTOCOL_CONTRACT.md) before changing the inherited renderer or transport. Update the handoff whenever implementation state, commit SHA, CI evidence, blockers or roadmap priorities change.
@@ -30,7 +41,7 @@ Long-term goals:
 
 - GitHub repository: [armanpreet-singh/FF-GPU-runtime](https://github.com/armanpreet-singh/FF-GPU-runtime)
 - Main branch: `main`
-- Last confirmed main commit before this handoff update: `16276ebbb09bfaee7d222a1a2aad95fc198362eb`
+- Last confirmed main commit before this handoff update: `375e6867918120dc1716d99725a78c19bf63ae31`
 - User's current Windows clone path: `C:\Users\ARMAN-DEV\Downloads\FF-GPU-runtime`
 - Host target: Windows x64. The inherited Trinity build is being migrated to MSYS2 UCRT64 and WHPX; the independent GPU diagnostic probes use Visual Studio 2022/CMake/vcpkg.
 - New FF-GPU-specific modules should generally use C++20; original imported Trinity/QEMU code remains in its upstream language/style. Python tools should prefer the standard library unless a dependency is justified.
