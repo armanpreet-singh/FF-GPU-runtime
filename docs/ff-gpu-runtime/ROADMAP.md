@@ -324,3 +324,13 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [ ] Pass a fresh Windows CI build, preflight and diagnostic artifact upload after Chunk 26.
 - [ ] Run the host preflight on a physical Windows laptop and retain the report.
 - [ ] Pin a sourced/licensed Android x86_64 guest image before boot/ADB automation.
+
+
+## PowerShell executable lookup in UCRT64 preflight step (Chunk 27)
+
+- [x] Inspect failed run [47126867537](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47126867537): build and CLI checks passed; preflight failed before execution with `pwsh: command not found` (exit 127).
+- [x] Keep the preflight step in UCRT64 to inherit runtime DLL paths for QEMU child processes.
+- [x] Invoke PowerShell 7 using the hosted Windows runner's absolute executable path and fail early with a clear diagnostic if it moves.
+- [ ] Pass a fresh Windows build, preflight and artifact upload after Chunk 27.
+- [ ] Run host preflight on a physical Windows laptop.
+- [ ] Pin a sourced/licensed Android x86_64 guest image before boot/ADB automation.

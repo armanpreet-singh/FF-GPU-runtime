@@ -128,10 +128,16 @@ jobs:
           } > ff-gpu-build-manifest.txt
 
       - name: Capture Windows runtime preflight
-        # Keep the UCRT64 PATH for PowerShell and the native QEMU child processes.
+        # Use the runner's absolute PowerShell path because MSYS2's minimal PATH omits PowerShell.
+        # Keep this step in UCRT64 so QEMU child processes inherit the required DLL search path.
         shell: msys2 {0}
         run: |
-          pwsh -NoProfile -File ./scripts/windows/ff-gpu-preflight.ps1 -QemuPath "./x86_64-softmmu/qemu-system-x86_64.exe" -QemuImgPath "./qemu-img.exe" -OutputDirectory "./ff-gpu-preflight"
+          powershell_exe="/c/Program Files/PowerShell/7/pwsh.exe"
+          if [[ ! -x "$powershell_exe" ]]; then
+            echo "PowerShell 7 was not found at the expected GitHub runner path: $powershell_exe" >&2
+            exit 127
+          fi
+          "$powershell_exe" -NoProfile -File ./scripts/windows/ff-gpu-preflight.ps1 -QemuPath "./x86_64-softmmu/qemu-system-x86_64.exe" -QemuImgPath "./qemu-img.exe" -OutputDirectory "./ff-gpu-preflight"
 
       - name: Upload Windows QEMU CI diagnostic artifact
         if: always()

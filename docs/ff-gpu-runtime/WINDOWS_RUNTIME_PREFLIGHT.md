@@ -31,6 +31,11 @@ pwsh -NoProfile -File .\scripts\windows\ff-gpu-preflight.ps1 -QemuPath .\x86_64-
 
 Replace `C:\msys64\ucrt64\bin` with the actual UCRT64 binary directory when MSYS2 is installed elsewhere. Windows status `0xC0000135` means the loader could not locate a dependent DLL; it is distinct from QEMU returning an error for a supported command-line option.
 
+
+## CI shell detail
+
+The GitHub Actions Windows runner installs PowerShell 7 at `C:\Program Files\PowerShell\7\pwsh.exe`. The preflight CI step runs from the MSYS2 UCRT64 shell to preserve the build's runtime DLL path, but calls PowerShell through its absolute executable path because MSYS2's minimal PATH may not contain the PowerShell installation directory.
+
 ## Output
 
 The script writes summary.json (machine-readable), summary.md (shareable), and combined plus separate stdout/stderr logs for QEMU version, machine types, accelerator help, display help, and qemu-img version when provided. Native process output is captured directly so normal stderr output is not mistaken for a PowerShell exception; each probe is judged by the executable's actual exit code.
