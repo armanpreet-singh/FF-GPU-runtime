@@ -45,10 +45,11 @@ jobs:
       - name: Build Vulkan probe
         run: cmake --build build/ff-gpu-vulkan-probe --config Release
 
-      - name: Run CLI smoke test
+      - name: Run CLI smoke tests
         shell: pwsh
         run: |
           $exe = ".\build\ff-gpu-vulkan-probe\Release\ff-gpu-vulkan-probe.exe"
+          $presentExe = ".\build\ff-gpu-vulkan-probe\Release\ff-gpu-vulkan-present-probe.exe"
           $output = & $exe --help
           $helpText = $output -join [Environment]::NewLine
           if ($LASTEXITCODE -ne 0 -or $helpText -notmatch "ff-gpu-vulkan-probe" -or $helpText -notmatch "--select-luid") {
@@ -57,5 +58,14 @@ jobs:
           & $exe --select-luid invalid-luid 2>$null
           if ($LASTEXITCODE -ne 2) {
             throw "Invalid-LUID argument validation did not return exit code 2."
+          }
+          $presentHelp = & $presentExe --help
+          $presentHelpText = $presentHelp -join [Environment]::NewLine
+          if ($LASTEXITCODE -ne 0 -or $presentHelpText -notmatch "--luid") {
+            throw "Vulkan presentation probe help smoke test failed."
+          }
+          & $presentExe --luid invalid-luid 2>$null
+          if ($LASTEXITCODE -ne 2) {
+            throw "Presentation probe invalid-LUID validation did not return exit code 2."
           }
           exit 0

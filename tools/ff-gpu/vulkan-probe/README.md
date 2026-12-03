@@ -64,3 +64,20 @@ The JSON inventory uses schema version 1 and adds a `selection` property when re
 - It does not select the GPU used by the inherited QEMU OpenGL/WGL renderer.
 - Presentation/display-adapter routing is not tested.
 - Build CI validates compilation and CLI parsing only. Physical laptop tests are required for real adapter matching and logical-device creation across Intel, AMD and NVIDIA GPUs.
+
+
+## Win32 Vulkan presentation probe
+
+A second executable, `ff-gpu-vulkan-present-probe.exe`, checks whether a selected Vulkan GPU can present to a Win32 desktop window:
+
+```powershell
+.\\build\\ff-gpu-vulkan-probe\\Release\\ff-gpu-vulkan-present-probe.exe --luid 0x12345678:0x9ABCDEF0 --json
+```
+
+It creates a Win32 window and Vulkan surface, matches the requested LUID, checks graphics-queue and surface-present support, creates a logical device with `VK_KHR_swapchain`, creates a swapchain, acquires one image, clears it through a transfer command, submits the command and calls queue present. Graphics and presentation queue-family indices are reported separately, including when they differ.
+
+The window remains visible briefly after the presentation call. The `success` result means Vulkan accepted the submit/present operations and the presentation queue became idle; visual output and actual laptop display routing still need human verification.
+
+The implementation currently requires the surface to support `VK_IMAGE_USAGE_TRANSFER_DST_BIT`. A surface that does not advertise this capability fails with an explicit diagnostic; a later update can add a color-attachment render-pass fallback. This is a standalone WSI smoke test, not a QEMU renderer integration.
+
+Both executables are built by the same CMake project. GitHub CI validates compilation and command-line parsing, but does not perform real window presentation because hosted runners do not provide a guaranteed vendor Vulkan display environment.
