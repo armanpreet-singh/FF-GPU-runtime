@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-03  
 **Repository:** https://github.com/armanpreet-singh/FF-GPU-runtime  
 **Active branch:** `main`  
-**Latest implementation commit before this handoff update:** `a969c9aeaaa2f3df24959a4e12a8039b19e879a6`  
+**Latest implementation commit before this handoff update:** `16276ebbb09bfaee7d222a1a2aad95fc198362eb`  
 **Project state:** active engineering prototype; no validated FF-GPU Runtime release binary.
 
 This document is the durable continuation record for work on FF-GPU Runtime. Read it at the start of a new chat before proposing or implementing the next chunk. Also read [GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md) and [PROTOCOL_CONTRACT.md](PROTOCOL_CONTRACT.md) before changing the inherited renderer or transport. Update the handoff whenever implementation state, commit SHA, CI evidence, blockers or roadmap priorities change.
@@ -30,7 +30,7 @@ Long-term goals:
 
 - GitHub repository: [armanpreet-singh/FF-GPU-runtime](https://github.com/armanpreet-singh/FF-GPU-runtime)
 - Main branch: `main`
-- Last confirmed main commit before this handoff update: `a969c9aeaaa2f3df24959a4e12a8039b19e879a6`
+- Last confirmed main commit before this handoff update: `16276ebbb09bfaee7d222a1a2aad95fc198362eb`
 - User's current Windows clone path: `C:\Users\ARMAN-DEV\Downloads\FF-GPU-runtime`
 - Host target: Windows x64. The inherited Trinity build is being migrated to MSYS2 UCRT64 and WHPX; the independent GPU diagnostic probes use Visual Studio 2022/CMake/vcpkg.
 - New FF-GPU-specific modules should generally use C++20; original imported Trinity/QEMU code remains in its upstream language/style. Python tools should prefer the standard library unless a dependency is justified.
@@ -525,7 +525,7 @@ shows that the inherited renderer is a guest EGL/GL command translation path
 to host OpenGL/WGL with a separate Graphic_Buffer/FBO/sync and GLFW/WGL
 composer; standalone Vulkan probes are not wired into it.
 
-Recommended next work: rerun the Windows UCRT64 build after the GLFW native-header fix recorded in Chunk 12. The last build passed checkout, the exact libslirp pin assertion, dependency installation, package/compiler preflight, binutils aliases and configure (SDL and WHPX both enabled), then compiled until `hw/express-gpu/express_gpu_backend_gl.c` failed because `GLFW_EXPOSE_NATIVE_WIN32` and `GLFW_EXPOSE_NATIVE_WGL` were not enabled before `glfw3native.h`. Fix only subsequent errors demonstrated by the next build log. Do not mark the QEMU build reproducible until the complete compile/link job passes. After that, proceed to runtime boot/ADB and capture host GL identity plus DXGI/GPU-engine telemetry on real Intel, AMD and NVIDIA systems. Continue to distinguish render and presentation adapters; do not infer a LUID from GL strings or claim guest compatibility without evidence. Report commit SHAs and ask me to run git pull origin main after remote commits.
+Recommended next work: rerun the Windows UCRT64 build after Chunk 13. Run [47097084861](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47097084861) advanced beyond the previously failing GLFW native header and exposed the next compile blockers in `hw/express-gpu/express_gpu_render.c`: the local global-map removal helper lacked a prior declaration; four `glGetIntegerv` calls passed pointer-to-array types instead of `GLint *`; and the global Graphic_Buffer type map incorrectly cast a pointer to `int` and stored an integer through an object-pointer cast. Chunk 13 adds a same-file static prototype, passes array elements through their array expressions, and uses GLib's `GPOINTER_TO_INT` / `GINT_TO_POINTER` value conversions. Review the next CI log and fix only demonstrated subsequent failures. Do not claim a complete Windows build until the full compile and link passes. Then continue with runtime boot/ADB and physical GPU diagnostics, still treating render and presentation adapter identity separately. Report commit SHAs and ask me to run `git pull origin main` after remote commits.
 ```
 
 
@@ -542,3 +542,18 @@ The GLFW native header intentionally gates these declarations on `GLFW_EXPOSE_NA
 The configure log also emitted `ModuleNotFoundError: No module named 'pwd'` from the legacy `tests/docker/docker.py` helper. Configure continued successfully, so this is recorded as a non-fatal Windows helper diagnostic, separate from the compile-stopping GLFW declarations.
 
 **Validation still pending:** the source fix must pass a fresh Windows CI compile/link run. The project does not yet have a verified complete Windows QEMU build, Android guest boot, ADB session, physical GPU validation or Free Fire MAX compatibility evidence.
+
+
+## Express renderer compile fixes (Chunk 13)
+
+Windows build run [47097084861](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47097084861) passed checkout, the exact libslirp pin check, UCRT64 dependency installation/preflight, binutils aliases, configure (SDL and WHPX enabled), and compiled past the Chunk 12 GLFW native-header errors. It failed later in `hw/express-gpu/express_gpu_render.c` with the following compiler errors:
+
+1. `remove_gbuffer_from_global_map` was called before any declaration. Its only call and definition are in this translation unit, so Chunk 13 adds a static forward declaration and makes the definition static rather than exporting an unnecessary symbol.
+2. Four `glGetIntegerv` calls passed the address of an array object (pointer-to-array) where GLAD expects `GLint *`: `compressed_texture_formats`, `program_binary_formats`, `shader_binary_formats` and `max_viewport_dims`. The calls now pass the array expressions, which decay to pointers to their first `GLint` elements and preserve the intended multi-value query buffers.
+3. The global graphic-buffer type table converted a `GHashTable` lookup pointer directly to `int`, and inserted the integer using an object-pointer cast. It now uses GLib's `GPOINTER_TO_INT` and `GINT_TO_POINTER` pair for this integer-valued map.
+
+The same failed run emitted other legacy warnings (including redefinitions in the imported EGL headers, a packed-structure warning and format/prototype warnings), but these were not the reported compile-stopping errors. They are not bundled into this change without evidence that they prevent the build.
+
+The run also logged the previously noted non-fatal `ModuleNotFoundError: No module named 'pwd'` in the configure-time Docker helper. Configure completed successfully.
+
+**Validation pending:** Chunk 13's fixes require a fresh Windows UCRT64 compile/link run. The host Express protocol-contract workflow passed in [run 47097084881](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47097084881), but that independent host-only test does not compile the full QEMU renderer. The project still has no verified full Windows QEMU build, Android boot/ADB evidence, physical GPU/display validation or Free Fire MAX compatibility evidence.

@@ -202,6 +202,7 @@ static const int NOT_SUPPORT_EXTENSION_SIZE = 23;
 static void opengl_paint(Graphic_Buffer *gbuffer);
 
 static void g_queue_event_notify(gpointer data, gpointer user_data);
+static void remove_gbuffer_from_global_map(uint64_t gbuffer_id);
 
 Notifier shutdown_notifier;
 
@@ -839,9 +840,9 @@ static void static_value_prepare()
     preload_static_context_value->aliased_point_size_range[0] = 1.0f;
     preload_static_context_value->aliased_point_size_range[1] = 2047.0f;
 
-    glGetIntegerv(GL_COMPRESSED_TEXTURE_FORMATS, &(preload_static_context_value->compressed_texture_formats));
-    glGetIntegerv(GL_PROGRAM_BINARY_FORMATS, &(preload_static_context_value->program_binary_formats));
-    glGetIntegerv(GL_SHADER_BINARY_FORMATS, &(preload_static_context_value->shader_binary_formats));
+    glGetIntegerv(GL_COMPRESSED_TEXTURE_FORMATS, preload_static_context_value->compressed_texture_formats);
+    glGetIntegerv(GL_PROGRAM_BINARY_FORMATS, preload_static_context_value->program_binary_formats);
+    glGetIntegerv(GL_SHADER_BINARY_FORMATS, preload_static_context_value->shader_binary_formats);
     glGetIntegerv(GL_SUBPIXEL_BITS, &(preload_static_context_value->subpixel_bits));
     glGetIntegerv(GL_MAX_3D_TEXTURE_SIZE, &(preload_static_context_value->max_3d_texture_size));
     glGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS, &(preload_static_context_value->max_combined_texture_image_units));
@@ -909,7 +910,7 @@ static void static_value_prepare()
     glGetIntegerv(GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS, &(preload_static_context_value->max_vertex_texture_image_units));
     glGetIntegerv(GL_MAX_VERTEX_UNIFORM_VECTORS, &(preload_static_context_value->max_vertex_uniform_vectors));
 
-    glGetIntegerv(GL_MAX_VIEWPORT_DIMS, &(preload_static_context_value->max_viewport_dims));
+    glGetIntegerv(GL_MAX_VIEWPORT_DIMS, preload_static_context_value->max_viewport_dims);
     glGetIntegerv(GL_NUM_SHADER_BINARY_FORMATS, &(preload_static_context_value->num_shader_binary_formats));
     glGetIntegerv(GL_NUM_COMPRESSED_TEXTURE_FORMATS, &(preload_static_context_value->num_compressed_texture_formats));
 
@@ -1530,7 +1531,7 @@ void set_display_gbuffer(Graphic_Buffer *gbuffer)
 int get_global_gbuffer_type(uint64_t gbuffer_id)
 {
     ATOMIC_LOCK(gbuffer_global_types_lock);
-    int type = (Graphic_Buffer *)g_hash_table_lookup(gbuffer_global_types, (gpointer)(gbuffer_id));
+    int type = GPOINTER_TO_INT(g_hash_table_lookup(gbuffer_global_types, (gpointer)(gbuffer_id)));
     ATOMIC_UNLOCK(gbuffer_global_types_lock);
     return type;
 }
@@ -1544,7 +1545,7 @@ void set_global_gbuffer_type(uint64_t gbuffer_id, int type)
     }
     else
     {
-        g_hash_table_insert(gbuffer_global_types, (gpointer)(gbuffer_id), (gpointer)type);
+        g_hash_table_insert(gbuffer_global_types, (gpointer)(gbuffer_id), GINT_TO_POINTER(type));
     }
     ATOMIC_UNLOCK(gbuffer_global_types_lock);
     return;
@@ -1570,7 +1571,7 @@ Graphic_Buffer *get_gbuffer_from_global_map(uint64_t gbuffer_id)
     return gbuffer;
 }
 
-void remove_gbuffer_from_global_map(uint64_t gbuffer_id)
+static void remove_gbuffer_from_global_map(uint64_t gbuffer_id)
 {
     ATOMIC_LOCK(gbuffer_global_map_lock);
     g_hash_table_remove(gbuffer_global_map, (gpointer)(gbuffer_id));

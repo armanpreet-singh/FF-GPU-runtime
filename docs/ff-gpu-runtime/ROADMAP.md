@@ -170,5 +170,15 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [x] Use the Windows CI log to isolate the first QEMU compile failure to missing `glfwGetWin32Window` and `glfwGetWGLContext` declarations.
 - [x] Confirm GLFW requires `GLFW_EXPOSE_NATIVE_WIN32` and `GLFW_EXPOSE_NATIVE_WGL` before including `glfw3native.h`.
 - [x] Add the two guarded macro definitions to the legacy Win32/WGL backend translation unit without changing guest protocol or renderer selection.
-- [ ] Pass a complete Windows compile/link CI run after this fix.
+- [ ] Pass a complete Windows compile/link CI run after the GLFW header fix and subsequent renderer fixes.
 - [ ] After the build passes, validate Android guest boot/ADB separately from the build result.
+
+
+## Express renderer compile errors (Chunk 13)
+
+- [x] Capture the completed Windows build log for run [47097084861](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47097084861).
+- [x] Advance past the GLFW native-header failure from Chunk 12.
+- [x] Add a static forward declaration and static definition for the file-local graphic-buffer removal helper.
+- [x] Correct four `glGetIntegerv` array arguments to pass `GLint *` rather than pointer-to-array values.
+- [x] Correct integer-valued GHashTable storage/retrieval with `GINT_TO_POINTER` and `GPOINTER_TO_INT`.
+- [ ] Pass the complete Windows QEMU/Trinity compile and link after these changes.
