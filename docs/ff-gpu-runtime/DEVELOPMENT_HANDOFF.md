@@ -3,10 +3,10 @@
 **Last updated:** 2026-12-03  
 **Repository:** https://github.com/armanpreet-singh/FF-GPU-runtime  
 **Active branch:** `main`  
-**Latest implementation commit before this handoff update:** `3c7c3c153db3b348f83cd5c87ec90358cf204f53`  
+**Latest implementation commit before this handoff update:** `970a44fcf3edc618cf3c788007b96056e6100020`  
 **Project state:** active engineering prototype; no validated FF-GPU Runtime release binary.
 
-This document is the durable continuation record for work on FF-GPU Runtime. Read it at the start of a new chat before proposing or implementing the next chunk. Update it whenever implementation state, commit SHA, CI evidence, blockers or roadmap priorities change.
+This document is the durable continuation record for work on FF-GPU Runtime. Read it at the start of a new chat before proposing or implementing the next chunk. Also read [GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md) before changing the inherited renderer. Update the handoff whenever implementation state, commit SHA, CI evidence, blockers or roadmap priorities change.
 
 ## 1. Project objective and scope
 
@@ -30,7 +30,7 @@ Long-term goals:
 
 - GitHub repository: [armanpreet-singh/FF-GPU-runtime](https://github.com/armanpreet-singh/FF-GPU-runtime)
 - Main branch: `main`
-- Last confirmed main commit before this handoff update: `3c7c3c153db3b348f83cd5c87ec90358cf204f53`
+- Last confirmed main commit before this handoff update: `970a44fcf3edc618cf3c788007b96056e6100020`
 - User's current Windows clone path: `C:\Users\ARMAN-DEV\Downloads\FF-GPU-runtime`
 - Host target: Windows x64. The inherited Trinity build uses MSYS2 MinGW x64 and WHPX; the independent GPU diagnostic probes use Visual Studio 2022/CMake/vcpkg.
 - New FF-GPU-specific modules should generally use C++20; original imported Trinity/QEMU code remains in its upstream language/style. Python tools should prefer the standard library unless a dependency is justified.
@@ -52,6 +52,9 @@ Work has been committed directly to GitHub through the connected GitHub integrat
 - Root `VERSION` file: `5.0.50`.
 - Relevant inherited source areas: `hw/direct-express` and `hw/express-gpu`.
 - Inspected Windows renderer path uses GLFW/OpenGL and WGL-specific EGL support.
+- Host-side guest/host graphics path is documented in [GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md): custom `direct-express` VirtIO descriptor transport, packed function IDs, EGL/GL decoders, per-thread contexts, host graphic buffers/FBOs/GL sync and a separate GLFW/WGL composer/presenter.
+- The imported tree contains the QEMU host-side transport/decoder, but not the matching guest-side Express producer/driver source. Guest ABI/version and matching structure/function-ID definitions must be located and pinned before protocol changes.
+- Guest-visible GL vendor/renderer strings are synthesized (`ARM` / `Mali-G77`) and must not be used to identify the physical Windows render adapter.
 - No verified general-purpose NVIDIA/AMD/Intel explicit adapter-selection service exists in the inherited QEMU renderer path.
 - Windows acceleration target in the inherited build instructions: WHPX.
 - Clean/reproducible QEMU build, guest boot and ADB are not yet verified.
@@ -65,18 +68,20 @@ Work has been committed directly to GitHub through the connected GitHub integrat
 | DXGI/Vulkan matcher | `tools/ff-gpu/match-adapters/` | Python standard-library matcher; exact normalized LUID plus vendor/device ID consistency; nine synthetic unit tests passed. No name/index fallback. |
 | Vulkan logical-device selection probe | `tools/ff-gpu/vulkan-probe/vulkan_probe.cpp` | `--select-luid HIGH:LOW` selects a unique physical device, creates a minimal `VkDevice`, obtains a graphics queue and destroys the device. Windows CI compilation and CLI/invalid-argument checks passed; physical GPU execution is pending. |
 | Vulkan surface/presentation probe | `tools/ff-gpu/vulkan-probe/vulkan_present_probe.cpp` | Creates a Win32 surface/swapchain and submits/presents a one-frame clear. Chunk 6 adds capability-driven transfer-clear or color-attachment render-pass paths; Windows CI passed in run [47084440356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47084440356), while physical display validation is pending. |
+| Express graphics protocol map | `docs/ff-gpu-runtime/GRAPHICS_PROTOCOL.md` | Documents the host-side VirtIO call envelope, EGL/GL decode, context/resource/sync lifecycle and GLFW/WGL presentation path. Guest-side producer/driver ABI is not present in this repository tree. |
 
 ### Explicitly not implemented yet
 
-- A standalone Win32 Vulkan surface/swapchain diagnostic is implemented. Chunk 6 adds a color-attachment render-pass fallback when transfer-destination usage is unavailable but the surface and chosen format support color attachments. Windows CI passed in run [47084440356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47084440356); physical display verification remains outstanding.
-- No Vulkan renderer integrated into QEMU/Trinity.
+- Matching guest-side Express producer/driver source and a verified guest transport ABI/version contract.
+- A C-compatible host renderer backend boundary for the existing Express GPU calls.
+- A Vulkan/D3D renderer integrated into QEMU/Trinity; standalone Vulkan probes remain independent diagnostics.
 - No runtime GPU preference UI or Auto/fallback policy.
 - No demonstrated actual render-adapter or presentation-adapter telemetry.
 - No multi-vendor physical test matrix.
 - No validated Free Fire MAX boot/gameplay compatibility.
 - No FF-GPU keymapping editor, profile engine, performance HUD or release package.
 
-Do not describe the current code as a working GPU-accelerated Free Fire emulator. CI build/CLI success for the standalone Win32 presentation probe does not establish visual output or physical adapter/display routing. QEMU integration remains unimplemented.
+Do not describe the current code as a working GPU-accelerated Free Fire emulator. CI build/CLI success for the standalone Win32 presentation probe does not establish visual output or physical adapter/display routing. The protocol map is a host-source inspection, not proof of guest ABI compatibility or renderer integration. QEMU integration remains unimplemented.
 
 ## 4. Completed development chunks and evidence
 
@@ -132,8 +137,17 @@ Do not describe the current code as a working GPU-accelerated Free Fire emulator
    - If transfer destination is unavailable, require `VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT` on the surface and `VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT` for the selected format's optimal tiling, then create a render pass, image view and framebuffer and clear through the render-pass load operation.
    - JSON reports `clear_method`: `transfer_clear` or `color_attachment_render_pass`.
    - Cleanup destroys framebuffer, image view and render pass before swapchain/device destruction.
-   - CI run [47084440356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47084440356) is in progress; this is build/CLI coverage only, not physical GPU validation.
+   - Windows CI passed in run [47084440356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47084440356), including CMake configure, both executable builds and CLI smoke tests. This is build/CLI coverage only, not physical GPU validation.
    - Physical testing must verify the selected clear method and visible output on available hardware.
+
+7. **Chunk 7 — Inspect and map the inherited Express guest/host graphics path**
+   - `970a44f` — added [GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md) and updated README, architecture, status, roadmap and backend design.
+   - Confirmed host flow: `direct-express` VirtIO PCI device with one 1024-entry queue; packed function IDs and scatter/gather parameter elements; distribution/recycle worker; per-`unique_id` graphics workers and process-level resource maps.
+   - Confirmed `express-gpu` routes function IDs to GL v3/GL v1, EGL, cluster/batched and test decoders. The EGL/GL decoders issue actual host OpenGL calls.
+   - Confirmed host resource/presentation path: guest EGL handles map to host contexts/surfaces; `Graphic_Buffer` textures are attached to FBOs; GL sync objects coordinate producer/composer; a separate GLFW/WGL thread composites the selected buffer and swaps the visible window.
+   - Confirmed guest-visible `ARM` / `Mali-G77` GL vendor/renderer strings are synthesized constants, not physical adapter telemetry.
+   - Confirmed the imported repository contains host QEMU transport/decoder source but no matching Express guest-side producer/driver source. Guest ABI/version remains unknown and must be located/pinned before transport changes.
+   - No renderer implementation changed in this chunk. This was source inspection and architecture documentation; no compile/test run was required for docs-only changes.
 
 ### Known inherited CI failure
 
@@ -230,6 +244,9 @@ The roadmap is split into engineering phases. Completion must be evidence-based;
 - [x] Pass Windows Vulkan configure/build/CLI smoke-test workflow.
 - [x] Add LUID-directed Vulkan logical-device creation and graphics-queue retrieval to the diagnostic probe; Windows CI build/CLI checks passed, physical GPU test pending.
 - [x] Implement DXGI/Vulkan LUID matcher with nine synthetic tests; Windows CI passed.
+- [x] Inspect and document the host-side Express graphics protocol ([GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md)); guest-side producer/driver ABI remains to be located.
+- [ ] Locate/pin the matching guest-side Express producer/driver and verify host/guest structure and function-ID compatibility.
+- [ ] Define a C-compatible host renderer interface that preserves the current guest protocol.
 - [ ] Validate matcher against physical NVIDIA, AMD and Intel laptop reports.
 - [ ] Record device IDs, stable LUID/UUID values, drivers, memory and supported features.
 - [ ] Validate logical-device creation on physical Intel, AMD and NVIDIA GPUs.
@@ -306,11 +323,11 @@ Keep these two tracks distinct:
 
 **First: hardware evidence.** Run the DXGI and Vulkan inventories on the user's laptop, match them by LUID, and test `--select-luid` on each compatible adapter. This is the next highest-value validation because GitHub-hosted CI cannot prove the local GPU driver will create a device. Test on more than one vendor when hardware is available.
 
-**Next validation chunk: run the existing diagnostics on real Windows hardware.** Generate DXGI/Vulkan inventories and a LUID match report, then run logical-device selection and the presentation probe with each unique LUID. Record the JSON output including `clear_method`, visual confirmation, internal/external display connection, GPU driver and Windows build. GitHub CI is not physical Vulkan WSI evidence. Where hardware exposes both usage paths, test both; otherwise record the capabilities returned by the driver.
+**Parallel validation track: physical GPU/display evidence.** Generate DXGI/Vulkan inventories and a LUID match report, then run logical-device selection and the presentation probe with each unique LUID on the user's Windows laptop. Record JSON output including `clear_method`, visual confirmation, display connection, driver and Windows build. GitHub CI is not physical Vulkan WSI evidence. Where hardware exposes both clear paths, test both; otherwise record the capabilities returned by the driver.
 
-After physical WSI validation, inspect Trinity's guest/host graphics protocol, resource-transfer path and synchronization model. Define a narrow backend integration boundary before attempting QEMU renderer changes; do not assume Vulkan can replace the inherited OpenGL/WGL renderer as a drop-in. Keep requested render adapter separate from the adapter that presents to the target display.
+**Next coding chunk: locate and pin the guest-side Express producer/driver ABI.** The current repository contains the host-side decoder only. Find the matching guest-side source/release/commit, compare function IDs, structure layouts, descriptor direction and synchronization expectations, and record the exact compatible revisions. Do not edit the transport or guest function IDs before that comparison.
 
-After the smoke renderer, evaluate a narrow FF-GPU Vulkan backend integration boundary around the inherited guest graphics protocol. Do not assume that replacing host OpenGL calls with Vulkan is a drop-in change; inspect the guest/host graphics protocol, resource transfer, synchronization and feature requirements first.
+Once the ABI is pinned, add protocol fixtures/unit tests for the packed call header, function-ID extraction, descriptor direction and scatter/gather parameter assembly. Then define a C-compatible host renderer interface that can coexist with the legacy OpenGL/WGL backend. Evaluate translation-layer versus native Vulkan/D3D implementation only against the required EGL/GLES operations, graphic-buffer sharing, readback and sync semantics. Keep render-adapter identity separate from display/presentation routing.
 
 ## 8. Design constraints and implementation guardrails
 
@@ -331,7 +348,7 @@ When continuing this project in a new chat:
 
 1. Open this handoff file first: [DEVELOPMENT_HANDOFF.md](DEVELOPMENT_HANDOFF.md).
 2. Check the current GitHub `main` branch head; do not assume the SHA in this document is still the latest after future work.
-3. Read the current README, STATUS, ROADMAP and GPU_BACKENDS docs, plus the README for the component being modified.
+3. Read the current README, STATUS, ROADMAP, GPU_BACKENDS and [GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md) docs, plus the README for the component being modified.
 4. Inspect existing code before editing. Preserve upstream changes and avoid rewriting files wholesale without need.
 5. Continue chunk by chunk. Make real repository commits and update CI/docs/handoff together. Do not merely provide hypothetical code when direct repository tools are available.
 6. After each commit, report the commit SHA, files changed, test outcome, CI run and any unverified hardware behaviour.
@@ -359,15 +376,26 @@ When continuing this project in a new chat:
 - [ ] Physically validate swapchain creation, clear submission, presentation and visible output.
 - [ ] Confirm no Vulkan validation-layer errors for both clear paths on representative GPUs.
 
+### Chunk 7 follow-up and acceptance
+
+- [x] Map the host-side direct-express VirtIO queue, packed call metadata, scatter/gather parameter path and descriptor recycling.
+- [x] Map express-gpu function-ID dispatch, EGL/GL command decoders and per-thread/process context model.
+- [x] Map host GL context/surface, Graphic_Buffer/FBO, sync and GLFW/WGL composer/presenter lifecycle.
+- [x] Record that guest-visible ARM/Mali strings are synthesized and not physical GPU identity.
+- [x] Record that guest-side Express producer/driver source is not present in this repository tree.
+- [ ] Locate and pin the matching guest-side producer/driver source and ABI version.
+- [ ] Add protocol fixture/unit tests for packed headers, IDs, descriptor direction and scatter/gather payloads.
+- [ ] Define a C-compatible host renderer backend boundary before implementing Vulkan/D3D translation.
+
 ### Ready-to-paste prompt for a new chat
 
 ```text
 Continue my FF-GPU Runtime project from the GitHub repository
 armanpreet-singh/FF-GPU-runtime.
 
-First read docs/ff-gpu-runtime/DEVELOPMENT_HANDOFF.md, then inspect the
-current main branch head and the linked README, STATUS, ROADMAP and
-GPU_BACKENDS documents. Treat the handoff as the continuity record, but
+First read docs/ff-gpu-runtime/DEVELOPMENT_HANDOFF.md and
+GRAPHICS_PROTOCOL.md, then inspect the current main branch head and the
+linked README, STATUS, ROADMAP and GPU_BACKENDS documents. Treat the handoff as the continuity record, but
 verify current repository state before making changes.
 
 Continue chunk by chunk and commit implementation directly to my connected
@@ -382,15 +410,24 @@ and standalone Win32 Vulkan presentation probe are implemented in source.
 The presentation probe supports a transfer-destination clear and a guarded
 color-attachment render-pass fallback, with `clear_method` in JSON. Device-
 selection CI passed in run 47080438909 and the initial presentation-probe CI
-passed in run 47082939737. The fallback update passed Windows CI run 47084440356; physical GPU/display validation is still outstanding. No physical GPU/display
-test, QEMU renderer integration, Android guest boot or Free Fire MAX
-compatibility has been proven.
+passed in run 47082939737. The fallback update passed Windows CI run 47084440356.
+No physical GPU/display test, QEMU renderer integration, Android guest boot or
+Free Fire MAX compatibility has been proven.
 
-Recommended next work: confirm the fallback CI result, then run DXGI/Vulkan
-inventory, LUID matching, logical-device selection and presentation on a
-physical Windows laptop. Visually confirm the clear frame, record selected
-`clear_method`, and compare internal/external displays. Afterwards inspect
-the inherited guest/host graphics protocol before planning QEMU renderer
-integration. Update docs, tests, CI and this handoff after each milestone. Report commit SHAs and ask me to run git pull origin
-main after remote commits.
+The host-side Express graphics protocol is documented in
+`docs/ff-gpu-runtime/GRAPHICS_PROTOCOL.md`. The current repository contains
+host VirtIO/decoder sources but no matching guest-side Express producer/driver
+source, so its ABI/version remains to be located and pinned. The protocol map
+shows that the inherited renderer is a guest EGL/GL command translation path
+to host OpenGL/WGL with a separate Graphic_Buffer/FBO/sync and GLFW/WGL
+composer; standalone Vulkan probes are not wired into it.
+
+Recommended next work: locate the matching guest-side Express producer/driver
+source and verify function IDs, descriptor layout/direction, structure ABI
+and synchronization expectations. Add protocol fixtures/tests, then define a
+C-compatible host renderer boundary. In parallel, run the existing GPU
+inventory/selection/presentation probes on physical hardware and compare
+internal/external displays. Update docs, tests, CI and this handoff after each
+milestone. Report commit SHAs and ask me to run git pull origin main after
+remote commits.
 ```
