@@ -109,7 +109,7 @@ First validate DXGI/Vulkan identity correlation on actual laptops. Only then sho
 - [x] Check the official Trinity project documentation and public repositories for guest-side Express producer/driver source; the official project website identifies the guest implementation as proprietary and unpublished.
 - [x] Pin the public host reference snapshot at commit a570269885e296d22e58b14a4a8b100775679b9b and compare the key host protocol files with the imported tree.
 - [x] Extract host function-ID macros and the host-declared Direct_Express_Flag_Buf layout into a QEMU-independent header.
-- [x] Add standalone C++20 tests for host field size/alignment/offsets and ID bitfield extraction.
+- [x] Add standalone C++20 tests for host field size/alignment/offsets and ID bitfield extraction (Windows GitHub Actions passed in [run 47087563234](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47087563234)).
 - [ ] Obtain an author-provided guest source revision or versioned protocol specification and verify the guest structure, descriptor, function-ID and synchronization ABI.
 - [ ] Add end-to-end guest/host protocol fixtures after the matching guest ABI is available.
 

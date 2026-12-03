@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-03  
 **Repository:** https://github.com/armanpreet-singh/FF-GPU-runtime  
 **Active branch:** `main`  
-**Latest implementation commit before this handoff update:** `caeb71841fd214fc995da105ee33882eb98f7b17`  
+**Latest implementation commit before this handoff update:** `574d422eb57d92e9ed22868db3d86708496d0c09`  
 **Project state:** active engineering prototype; no validated FF-GPU Runtime release binary.
 
 This document is the durable continuation record for work on FF-GPU Runtime. Read it at the start of a new chat before proposing or implementing the next chunk. Also read [GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md) and [PROTOCOL_CONTRACT.md](PROTOCOL_CONTRACT.md) before changing the inherited renderer or transport. Update the handoff whenever implementation state, commit SHA, CI evidence, blockers or roadmap priorities change.
@@ -30,7 +30,7 @@ Long-term goals:
 
 - GitHub repository: [armanpreet-singh/FF-GPU-runtime](https://github.com/armanpreet-singh/FF-GPU-runtime)
 - Main branch: `main`
-- Last confirmed main commit before this handoff update: `caeb71841fd214fc995da105ee33882eb98f7b17`
+- Last confirmed main commit before this handoff update: `574d422eb57d92e9ed22868db3d86708496d0c09`
 - User's current Windows clone path: `C:\Users\ARMAN-DEV\Downloads\FF-GPU-runtime`
 - Host target: Windows x64. The inherited Trinity build uses MSYS2 MinGW x64 and WHPX; the independent GPU diagnostic probes use Visual Studio 2022/CMake/vcpkg.
 - New FF-GPU-specific modules should generally use C++20; original imported Trinity/QEMU code remains in its upstream language/style. Python tools should prefer the standard library unless a dependency is justified.
@@ -394,7 +394,7 @@ When continuing this project in a new chat:
 - Checked the current public upstream host branch at commit a570269885e296d22e58b14a4a8b100775679b9b (GitHub commit date 2025-03-02). The imported direct_express_distribute.h and direct_express_distribute.c are exact blob matches. express_device_common.h, egl_trans.h and glv3_trans.h are text-identical after normalizing CRLF/LF.
 - Added include/direct-express/direct_express_protocol.h to isolate the existing host ID macros and Direct_Express_Flag_Buf declaration without intentional semantic changes. The existing include files now import this QEMU-independent definition.
 - Added tools/ff-gpu/protocol-contract with CMake/C++20 tests asserting the host header layout (56 bytes, 8-byte alignment, offsets 0/8/16/24/32/40/48) and function-ID decoding (high 32-bit device, low 24-bit operation, bit 24 sync flag and bit 25 host-sync flag).
-- A local GCC C++20 compile/run of equivalent header/layout/bitfield checks passed. GitHub Actions workflow ff-gpu-protocol-contract.yml is added; CI status must be checked after this handoff commit.
+- A local GCC C++20 compile/run of equivalent header/layout/bitfield checks passed. The Windows workflow configured, built and ran CTest successfully in [run 47087563234](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47087563234).
 - Added PROTOCOL_CONTRACT.md to document the provenance comparison and the strict host-only scope of these tests.
 - No guest protocol, descriptor convention, function ID or renderer implementation was changed. No guest ABI compatibility, QEMU build, Android boot, physical GPU, or end-to-end graphics test is claimed.
 
@@ -402,7 +402,7 @@ When continuing this project in a new chat:
 
 - [x] Confirm official public-source limitation: guest implementation is proprietary/unpublished.
 - [x] Pin the current public host reference commit and compare key transport/function-ID files with the imported source.
-- [x] Extract and test the host call-ID macros and host-declared metadata layout in a QEMU-independent C++20 target.
+- [x] Extract and test the host call-ID macros and host-declared metadata layout in a QEMU-independent C++20 target; Windows CMake/build/CTest passed (run 47087563234).
 - [ ] Obtain an author-provided guest source revision or versioned protocol specification.
 - [ ] Verify guest structure layout, descriptor direction, function IDs, parameter representation and synchronization semantics against the host.
 - [ ] Add an end-to-end guest/host protocol fixture only after a trusted guest ABI source/specification is available.
