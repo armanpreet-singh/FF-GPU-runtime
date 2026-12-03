@@ -82,9 +82,7 @@ It verifies ABI/version and vtable-size rejection, callback dispatch for both
 context modes, NULL-context unbind, destruction, invalid-mode rejection and
 make-current error propagation.
 
-Windows CI validates these standalone tests only. It does not compile the
-entire inherited QEMU/GL renderer or prove a physical device/driver can
-create, share, switch or destroy WGL contexts. The local machine and physical
+Windows CI passed the standalone contracts in [run 47091289912](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47091289912); both CTest tests passed. It does not compile the entire inherited QEMU/GL renderer or prove a physical device/driver can create, share, switch or destroy WGL contexts. The local machine and physical
 Intel/AMD/NVIDIA test matrix remain unverified.
 
 ## Next engineering steps

@@ -32,8 +32,7 @@ They do not prove that an Android guest producer writes this exact structure,
 uses the same descriptor conventions, or implements the same operation IDs.
 
 The renderer test validates only host-side interface dispatch with a mock
-backend. It does not build the full QEMU renderer, prove physical WGL context
-creation on a laptop GPU, or implement Vulkan/Direct3D. No guest ABI
+backend. Both CTest targets passed in Windows CI run [47091289912](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47091289912). It does not build the full QEMU renderer, prove physical WGL context creation on a laptop GPU, or implement Vulkan/Direct3D. No guest ABI
 compatibility or end-to-end rendering claim follows from these tests.
 
 See [the protocol investigation](../../../docs/ff-gpu-runtime/PROTOCOL_CONTRACT.md)

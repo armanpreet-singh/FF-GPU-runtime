@@ -122,7 +122,7 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [x] Wrap existing OpenGL/WGL initialization and the two inherited context modes without changing the guest transport/function IDs.
 - [x] Route Express context creation, make-current/unbind and destruction call sites through the boundary.
 - [x] Add C99 mock-backend tests for dispatch, invalid modes, ABI/version/size rejection and error propagation.
-- [ ] Pass the expanded Windows GitHub Actions build/CTest workflow.
+- [x] Pass the expanded Windows GitHub Actions build/CTest workflow (CMake/build and both CTest tests passed; run [47091289912](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47091289912)).
 - [ ] Build the complete inherited Windows QEMU/GL renderer with a maintained toolchain.
 - [ ] Run actual shared and independent WGL context creation/switch/destruction on physical Intel, AMD and NVIDIA systems.
 - [ ] Add host GL identity diagnostics after current-context creation and correlate them with DXGI adapter telemetry.

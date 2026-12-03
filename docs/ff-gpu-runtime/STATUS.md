@@ -24,7 +24,7 @@ A first versioned C-compatible host renderer context-lifecycle boundary is imple
 | Win32 Vulkan presentation probe | Implemented; Windows CI build/CLI validation passed | LUID-selects a device, creates a surface/swapchain, prefers transfer clear and falls back to a color-attachment render pass when supported; physical visual/display verification pending ([run 47084440356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47084440356)) |
 | DXGI/Vulkan matcher | Implemented; Windows CI passed (9 tests) | Python standard-library tool matches exact normalized LUIDs and verifies vendor/device IDs; no name/index fallback |
 | Standalone Vulkan device selection | Implemented; physical validation pending | Unique Windows LUID match, minimal vkCreateDevice and graphics-queue retrieval; does not connect to QEMU |
-| Versioned renderer context-lifecycle seam | Implemented; C99 mock-backend CI pending | Main initialization, shared WGL pbuffer and independent GLFW context lifecycle dispatch through the legacy GL provider; no adapter selection or full resource/presentation abstraction |
+| Versioned renderer context-lifecycle seam | Implemented; Windows C99 mock-backend CI passed | Main initialization, shared WGL pbuffer and independent GLFW context lifecycle dispatch through the legacy GL provider; no adapter selection or full resource/presentation abstraction ([run 47091289912](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47091289912)) |
 | Runtime renderer adapter selection | Not implemented | Requires actual selected-device creation, identity reporting and presentation integration |
 | Guest-visible GL identity | Synthesized by inherited renderer | ARM / Mali-G77 guest strings are fixed compatibility values; use host GL/OS telemetry to identify physical hardware |
 | Render/presentation adapter diagnostics | Not implemented | Must distinguish actual render device from display routing |
@@ -111,7 +111,7 @@ Do not publish a stable version or multi-vendor compatibility claim until the ac
 
 ## Renderer backend boundary status
 
-Version 1 of a C-compatible host renderer interface is implemented for initialization and native context lifecycle. The inherited OpenGL/WGL backend is the only provider. The Windows host-contract workflow now also builds and runs C99 mock-backend tests; the full inherited QEMU renderer build and physical WGL behaviour remain unverified. See [RENDERER_BACKEND.md](RENDERER_BACKEND.md).
+Version 1 of a C-compatible host renderer interface is implemented for initialization and native context lifecycle. The inherited OpenGL/WGL backend is the only provider. Windows CMake/build/CTest passed for both host contract targets (2/2) in [run 47091289912](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47091289912). The full inherited QEMU renderer build and physical WGL behaviour remain unverified. The separate Trinity build workflow failed during MSYS2 package installation, before QEMU compilation, because four package targets are unavailable (run [47091289917](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47091289917)). See [RENDERER_BACKEND.md](RENDERER_BACKEND.md).
 
 This does not complete the renderer backend architecture: EGL surfaces/configs, GL resource translation, graphic-buffer ownership, synchronization, readback, composition, presentation and actual GPU selection remain in the legacy renderer or unimplemented.
 
