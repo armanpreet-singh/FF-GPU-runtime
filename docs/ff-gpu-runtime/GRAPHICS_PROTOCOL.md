@@ -162,3 +162,28 @@ Do not assume a replacement of glfwSwapBuffers() or a Vulkan swapchain alone is 
 4. Define a C-compatible host renderer interface that can coexist with the existing renderer while the baseline remains buildable.
 5. Prototype a single EGL context/surface and buffer-composition path behind that interface before expanding to the complete GL operation set.
 6. Evaluate candidate translation layers and explicit backends only against the actual required EGL/GLES extensions and graphic-buffer/sync model.
+
+
+## 10. First host renderer boundary (Chunk 9)
+
+The first versioned host backend interface is now present in
+`include/express-gpu/express_gpu_backend.h`. It uses opaque C handles and a
+small vtable for backend initialization, context creation, make-current /
+unbind, and context destruction. The generic dispatcher in
+`hw/express-gpu/express_gpu_backend.c` validates the ABI version and vtable
+size before forwarding operations.
+
+The only implementation is
+`hw/express-gpu/express_gpu_backend_gl.c`, which wraps inherited OpenGL/WGL
+main-context setup, the WGL pbuffer context path and independent GLFW child
+window contexts. Context lifecycle calls in the Express renderer are routed
+through this boundary. The main-window event loop, independent-window
+visibility/resize policy, GL object/resource operations, FBO/graphic-buffer
+management, GL synchronization, composition and `glfwSwapBuffers()` remain
+on the legacy renderer path.
+
+This is an architectural seam, not a new graphics backend. It has no adapter
+selection or LUID plumbing, and it does not connect the standalone Vulkan
+probe to Express GPU. The guest-side producer ABI remains unverified; no
+transport or guest function-ID changes were made. See
+[RENDERER_BACKEND.md](RENDERER_BACKEND.md) for scope and source map.

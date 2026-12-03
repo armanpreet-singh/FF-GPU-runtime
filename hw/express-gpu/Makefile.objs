@@ -1,3 +1,5 @@
+common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_backend.o
+common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_backend_gl.o
 common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_render.o
 common-obj-$(CONFIG_EXPRESS_GPU) += offscreen_render_thread.o
 

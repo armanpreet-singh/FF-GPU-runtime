@@ -93,3 +93,17 @@ The emulator/runtime and Android applications are separate update domains. The r
 ## Protocol ABI availability
 
 The host-side call identifier and guest-memory header expectations are documented in [PROTOCOL_CONTRACT.md](PROTOCOL_CONTRACT.md) and extracted to a small standalone header. The official Trinity project website says the guest-side implementation is proprietary and not published in the public source release. Consequently, the guest-side producer ABI remains unverified. The host-contract fixture checks only the host definitions; it is not an end-to-end transport test.
+
+
+## 9. First renderer backend boundary
+
+A versioned C99 interface now separates the existing host context lifecycle
+from the Express EGL/GL decoder. Version 1 covers main-backend initialization,
+the shared WGL-pbuffer and independent GLFW-window context modes,
+make-current/unbind, and context destruction. The current provider is still
+the inherited OpenGL/WGL implementation only.
+
+This boundary does not abstract surfaces, GL resources, graphic-buffer
+transfer/import, FBOs, sync, readback, composition or window presentation.
+It does not select a DXGI/Vulkan adapter. The direct-express transport and
+guest ABI are unchanged. See [RENDERER_BACKEND.md](RENDERER_BACKEND.md).

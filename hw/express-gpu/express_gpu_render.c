@@ -10,6 +10,7 @@
  */
 
 #include "qemu/osdep.h"
+#include "express-gpu/express_gpu_backend.h"
 #include "qemu/atomic.h"
 
 #include "express-gpu/express_gpu_render.h"
@@ -199,7 +200,6 @@ static const GLubyte *NOT_SUPPORT_EXTENSIONS[] =
 static const int NOT_SUPPORT_EXTENSION_SIZE = 23;
 
 static void opengl_paint(Graphic_Buffer *gbuffer);
-static void *native_window_create(int independ_mode);
 
 static void g_queue_event_notify(gpointer data, gpointer user_data);
 
@@ -585,7 +585,8 @@ static void handle_child_window_event()
                 independ_mode = 1;
             }
 
-            *window_ptr = (void *)native_window_create(independ_mode);
+            *window_ptr = express_gpu_backend_create_context(
+                express_gpu_context_mode_from_independent(independ_mode));
         }
 
         break;
@@ -1235,42 +1236,6 @@ static void APIENTRY gl_debug_output(GLenum source, GLenum type, GLuint id,
 }
 #endif
 
-static void *native_window_create(int independ_mode)
-{
-
-    void *child_window = NULL;
-    static int windows_cnt = 0;
-    int cnt = windows_cnt++;
-
-    if (independ_mode == 1)
-    {
-        char name[100];
-        sprintf(name, "opengl-child-window%d", cnt);
-
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-
-        glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GL_TRUE);
-
-        glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GL_TRUE);
-        child_window = (void *)glfwCreateWindow(1, 1, name, NULL, glfw_window);
-
-        if (child_window == NULL)
-        {
-            char *s;
-            int ret = glfwGetError(&s);
-            express_printf("error code %d detail %s", ret, s);
-        }
-    }
-    else
-    {
-        child_window = egl_createContext();
-    }
-
-    assert(child_window != NULL);
-
-    return child_window;
-}
-
 void *native_window_thread(void *opaque)
 {
     VirtIODevice *vdev = opaque;
@@ -1323,23 +1288,14 @@ void *native_window_thread(void *opaque)
     shutdown_notifier.notify = shutdown_notify_callback;
     qemu_register_shutdown_notifier(&shutdown_notifier);
 
-    glfwMakeContextCurrent(glfw_window);
-
-    HDC dpy_dc = GetDC(glfwGetWin32Window(glfw_window));
-    HGLRC gl_context = glfwGetWGLContext(glfw_window);
-    egl_init(dpy_dc, gl_context);
-
-#ifdef USE_GLFW_AS_WGL
-    dummy_window_for_sync = glfwCreateWindow(1, 1, "sync", NULL, glfw_window);
-#else
-    dummy_window_for_sync = egl_createContext();
-#endif
-
-    if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress))
+    const Express_GPU_Backend *backend = express_gpu_backend_current();
+    if (backend == NULL ||
+        express_gpu_backend_initialize(glfw_window, &dummy_window_for_sync) != 0)
     {
-        express_printf("load glad error\n");
+        express_printf("initialize renderer backend failed\n");
         return NULL;
     }
+    express_printf("renderer backend initialized: %s\n", backend->name);
 
     gbuffer_global_map = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, NULL);
     gbuffer_global_types = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, NULL);
@@ -1481,7 +1437,8 @@ void *native_window_thread(void *opaque)
         }
     }
 
-    glfwMakeContextCurrent(NULL);
+    express_gpu_backend_make_current(
+        NULL, EXPRESS_GPU_CONTEXT_INDEPENDENT_WINDOW);
     glfwDestroyWindow(glfw_window);
 
     printf("native windows close!\n");

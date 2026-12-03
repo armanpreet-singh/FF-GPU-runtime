@@ -10,6 +10,7 @@
  */
 
 #include "express-gpu/glv3_texture.h"
+#include "express-gpu/express_gpu_backend.h"
 #include "express-gpu/glv3_status.h"
 #include "express-gpu/glv3_resource.h"
 
@@ -808,14 +809,10 @@ void d_glGraphicBufferData(void *t_context, EGLContext ctx, uint64_t gbuffer_id,
         }
         else
         {
-            if (opengl_context->independ_mode == 1)
-            {
-                glfwMakeContextCurrent((GLFWwindow *)opengl_context->window);
-            }
-            else
-            {
-                egl_makeCurrent(opengl_context->window);
-            }
+                            express_gpu_backend_make_current(
+                    opengl_context->window,
+                    express_gpu_context_mode_from_independent(
+                        opengl_context->independ_mode));
         }
     }
 
@@ -910,14 +907,10 @@ void d_glGraphicBufferData(void *t_context, EGLContext ctx, uint64_t gbuffer_id,
 
     if (thread_context->opengl_context == NULL)
     {
-        if (opengl_context->independ_mode == 1)
-        {
-            glfwMakeContextCurrent((GLFWwindow *)NULL);
-        }
-        else
-        {
-            egl_makeCurrent(NULL);
-        }
+                    express_gpu_backend_make_current(
+                NULL,
+                express_gpu_context_mode_from_independent(
+                    opengl_context->independ_mode));
     }
 }
 
@@ -946,14 +939,10 @@ void d_glReadGraphicBuffer(void *r_context, EGLContext ctx, uint64_t gbuffer_id,
     if (opengl_context == NULL)
     {
         opengl_context = (Opengl_Context *)g_hash_table_lookup(process_context->context_map, GUINT_TO_POINTER(ctx));
-        if (opengl_context->independ_mode == 1)
-        {
-            glfwMakeContextCurrent((GLFWwindow *)opengl_context->window);
-        }
-        else
-        {
-            egl_makeCurrent(opengl_context->window);
-        }
+                        express_gpu_backend_make_current(
+                    opengl_context->window,
+                    express_gpu_context_mode_from_independent(
+                        opengl_context->independ_mode));
     }
 
     int real_width = width;
@@ -1032,12 +1021,8 @@ void d_glReadGraphicBuffer(void *r_context, EGLContext ctx, uint64_t gbuffer_id,
 
     if (thread_context->opengl_context == NULL)
     {
-#ifdef USE_GLFW_AS_WGL
-
-        glfwMakeContextCurrent((GLFWwindow *)NULL);
-#else
-        egl_makeCurrent(NULL);
-#endif
+        express_gpu_backend_make_current(
+            NULL, EXPRESS_GPU_BACKEND_SYNC_CONTEXT_MODE);
     }
 }
 

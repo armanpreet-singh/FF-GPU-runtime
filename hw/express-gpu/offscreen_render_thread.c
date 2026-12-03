@@ -11,6 +11,7 @@
  */
 
 #include "direct-express/direct_express_distribute.h"
+#include "express-gpu/express_gpu_backend.h"
 
 #include "direct-express/express_log.h"
 
@@ -418,7 +419,10 @@ void render_context_destroy(Thread_Context *context)
         express_printf("render context destroy thread %llx context %llx when current window %llx\n", thread_context, thread_context->opengl_context, thread_context->opengl_context->window);
 
         g_hash_table_remove(process_context->context_map, GUINT_TO_POINTER(thread_context->opengl_context->guest_context));
-        egl_makeCurrent(NULL);
+        express_gpu_backend_make_current(
+            NULL,
+            express_gpu_context_mode_from_independent(
+                thread_context->opengl_context->independ_mode));
 
         thread_context->opengl_context->is_current = 0;
     }

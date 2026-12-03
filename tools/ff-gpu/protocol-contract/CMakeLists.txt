@@ -1,24 +1,21 @@
 cmake_minimum_required(VERSION 3.20)
-
-project(ff_gpu_protocol_contract LANGUAGES CXX)
-
+project(ff_gpu_host_contracts LANGUAGES C CXX)
 enable_testing()
-
-add_executable(ff-gpu-protocol-contract-tests
-    protocol_contract_tests.cpp
-)
-target_include_directories(ff-gpu-protocol-contract-tests PRIVATE
-    "${CMAKE_CURRENT_SOURCE_DIR}/../../../include"
-)
+add_executable(ff-gpu-protocol-contract-tests protocol_contract_tests.cpp)
+target_include_directories(ff-gpu-protocol-contract-tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../../include")
 target_compile_features(ff-gpu-protocol-contract-tests PRIVATE cxx_std_20)
-
 if(MSVC)
-    target_compile_options(ff-gpu-protocol-contract-tests PRIVATE /W4 /permissive-)
+  target_compile_options(ff-gpu-protocol-contract-tests PRIVATE /W4 /permissive-)
 else()
-    target_compile_options(ff-gpu-protocol-contract-tests PRIVATE
-        -Wall -Wextra -Wpedantic
-    )
+  target_compile_options(ff-gpu-protocol-contract-tests PRIVATE -Wall -Wextra -Wpedantic)
 endif()
-
-add_test(NAME ff-gpu-protocol-contract
-         COMMAND ff-gpu-protocol-contract-tests)
+add_test(NAME ff-gpu-protocol-contract COMMAND ff-gpu-protocol-contract-tests)
+add_executable(ff-gpu-renderer-backend-contract-tests renderer_backend_contract_tests.c ../../../hw/express-gpu/express_gpu_backend.c)
+target_include_directories(ff-gpu-renderer-backend-contract-tests PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../../include")
+target_compile_features(ff-gpu-renderer-backend-contract-tests PRIVATE c_std_99)
+if(MSVC)
+  target_compile_options(ff-gpu-renderer-backend-contract-tests PRIVATE /W4)
+else()
+  target_compile_options(ff-gpu-renderer-backend-contract-tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME ff-gpu-renderer-backend-contract COMMAND ff-gpu-renderer-backend-contract-tests)

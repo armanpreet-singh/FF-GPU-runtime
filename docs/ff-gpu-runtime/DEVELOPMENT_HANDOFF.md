@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-03  
 **Repository:** https://github.com/armanpreet-singh/FF-GPU-runtime  
 **Active branch:** `main`  
-**Latest implementation commit before this handoff update:** `574d422eb57d92e9ed22868db3d86708496d0c09`  
+**Latest implementation commit before this handoff update:** `f6182fac53031b02a4f035d79caddee504372688`  
 **Project state:** active engineering prototype; no validated FF-GPU Runtime release binary.
 
 This document is the durable continuation record for work on FF-GPU Runtime. Read it at the start of a new chat before proposing or implementing the next chunk. Also read [GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md) and [PROTOCOL_CONTRACT.md](PROTOCOL_CONTRACT.md) before changing the inherited renderer or transport. Update the handoff whenever implementation state, commit SHA, CI evidence, blockers or roadmap priorities change.
@@ -30,7 +30,7 @@ Long-term goals:
 
 - GitHub repository: [armanpreet-singh/FF-GPU-runtime](https://github.com/armanpreet-singh/FF-GPU-runtime)
 - Main branch: `main`
-- Last confirmed main commit before this handoff update: `574d422eb57d92e9ed22868db3d86708496d0c09`
+- Last confirmed main commit before this handoff update: `f6182fac53031b02a4f035d79caddee504372688`
 - User's current Windows clone path: `C:\Users\ARMAN-DEV\Downloads\FF-GPU-runtime`
 - Host target: Windows x64. The inherited Trinity build uses MSYS2 MinGW x64 and WHPX; the independent GPU diagnostic probes use Visual Studio 2022/CMake/vcpkg.
 - New FF-GPU-specific modules should generally use C++20; original imported Trinity/QEMU code remains in its upstream language/style. Python tools should prefer the standard library unless a dependency is justified.
@@ -74,7 +74,8 @@ Work has been committed directly to GitHub through the connected GitHub integrat
 ### Explicitly not implemented yet
 
 - Matching guest-side Express producer/driver source and a verified guest transport ABI/version contract.
-- A C-compatible host renderer backend boundary for the existing Express GPU calls.
+- A complete host renderer backend boundary for surfaces, GL resources, graphic-buffer sharing, synchronization, composition and presentation.
+- An initial versioned C99 context-lifecycle seam with only the inherited OpenGL/WGL provider (Chunk 9).
 - A Vulkan/D3D renderer integrated into QEMU/Trinity; standalone Vulkan probes remain independent diagnostics.
 - No runtime GPU preference UI or Auto/fallback policy.
 - No demonstrated actual render-adapter or presentation-adapter telemetry.

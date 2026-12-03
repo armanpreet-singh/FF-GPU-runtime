@@ -118,3 +118,17 @@ The standalone logical-device probe must be exercised on physical Intel, AMD and
 The upstream Trinity project website states that the guest-side implementation is proprietary and not included with the public host source release. No guest producer/driver revision or versioned ABI can currently be pinned from public source. The host-side reference and the limits of what can be verified are recorded in [PROTOCOL_CONTRACT.md](PROTOCOL_CONTRACT.md).
 
 A QEMU-independent header now exposes the existing host function-ID macros and the host-declared call metadata structure. C++20 tests assert the host metadata size/alignment/offsets and bitfield extraction. These checks protect against accidental changes to the host's expected contract, but they do not show that the missing guest producer emits identical bytes or follows identical descriptor/synchronization semantics. Do not modify the guest transport or claim guest ABI compatibility on this evidence alone.
+
+
+## Initial host backend seam
+
+The first versioned C99 renderer boundary now wraps the current native context
+lifecycle (initialization, shared WGL pbuffer context, independent GLFW child
+context, make-current/unbind and destruction). Only the existing OpenGL/WGL
+backend is wired. This is a step toward isolation, not a Vulkan or Direct3D
+implementation and not explicit adapter selection.
+
+Surface ownership, GL resource translation, graphic-buffer transfer, FBOs,
+readback, sync, composition and present remain coupled to the legacy GL
+renderer. No DXGI LUID or selected Vulkan device is passed into this backend.
+See [RENDERER_BACKEND.md](RENDERER_BACKEND.md).

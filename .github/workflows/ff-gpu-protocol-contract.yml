@@ -1,11 +1,12 @@
-name: FF-GPU Express protocol contract
-
+name: FF-GPU Express host contracts
 on:
   push:
     paths:
       - "include/direct-express/direct_express_protocol.h"
       - "include/direct-express/direct_express_distribute.h"
       - "include/direct-express/express_device_common.h"
+      - "include/express-gpu/express_gpu_backend.h"
+      - "hw/express-gpu/**"
       - "tools/ff-gpu/protocol-contract/**"
       - ".github/workflows/ff-gpu-protocol-contract.yml"
   pull_request:
@@ -13,25 +14,21 @@ on:
       - "include/direct-express/direct_express_protocol.h"
       - "include/direct-express/direct_express_distribute.h"
       - "include/direct-express/express_device_common.h"
+      - "include/express-gpu/express_gpu_backend.h"
+      - "hw/express-gpu/**"
       - "tools/ff-gpu/protocol-contract/**"
       - ".github/workflows/ff-gpu-protocol-contract.yml"
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   host-contract:
     runs-on: windows-latest
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-
-      - name: Configure host protocol contract tests
+      - uses: actions/checkout@v4
+      - name: Configure host contract tests
         run: cmake -S tools/ff-gpu/protocol-contract -B build/ff-gpu-protocol-contract -A x64
-
-      - name: Build contract tests
+      - name: Build host contract tests
         run: cmake --build build/ff-gpu-protocol-contract --config Release
-
-      - name: Run contract tests
+      - name: Run host contract tests
         run: ctest --test-dir build/ff-gpu-protocol-contract -C Release --output-on-failure

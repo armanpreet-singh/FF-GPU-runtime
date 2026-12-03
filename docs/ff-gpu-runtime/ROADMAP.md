@@ -33,7 +33,7 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 - [x] Add a color-attachment render-pass fallback when the surface and chosen format support color attachments (Windows CI build/CLI validation passed in run [47084440356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47084440356); physical validation pending).
 - [x] Inspect and document the imported host-side Express graphics call flow and backend constraints ([GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md)); matching guest-side producer ABI remains to be located.
 - [ ] Locate and pin the guest-side Express driver/client ABI and compare its function IDs/structures with the host implementation.
-- [ ] Define a C-compatible renderer backend boundary that preserves the existing guest protocol.
+- [x] Define a versioned C99 context-lifecycle boundary while preserving the existing guest protocol (legacy OpenGL/WGL provider only; full renderer abstraction remains pending).
 - [ ] Evaluate a Vulkan/Direct3D or GL-to-explicit-API strategy against the required EGL/GLES extensions, graphic-buffer sharing and synchronization.
 - [ ] Document constraints of inherited OpenGL/WGL and determine fallback support.
 - [ ] Define Auto and user-preferred adapter policies with clear fallback/error reporting.
@@ -114,3 +114,16 @@ First validate DXGI/Vulkan identity correlation on actual laptops. Only then sho
 - [ ] Add end-to-end guest/host protocol fixtures after the matching guest ABI is available.
 
 A passing host-contract test is not guest compatibility evidence. Do not change guest transport structures or claim ABI compatibility until the missing guest-side source/specification or a controlled, versioned end-to-end test is available.
+
+
+## Renderer-boundary addendum (Chunk 9)
+
+- [x] Add a QEMU-independent, versioned C99 backend vtable with opaque handles and ABI/size validation.
+- [x] Wrap existing OpenGL/WGL initialization and the two inherited context modes without changing the guest transport/function IDs.
+- [x] Route Express context creation, make-current/unbind and destruction call sites through the boundary.
+- [x] Add C99 mock-backend tests for dispatch, invalid modes, ABI/version/size rejection and error propagation.
+- [ ] Pass the expanded Windows GitHub Actions build/CTest workflow.
+- [ ] Build the complete inherited Windows QEMU/GL renderer with a maintained toolchain.
+- [ ] Run actual shared and independent WGL context creation/switch/destruction on physical Intel, AMD and NVIDIA systems.
+- [ ] Add host GL identity diagnostics after current-context creation and correlate them with DXGI adapter telemetry.
+- [ ] Abstract and test guest surfaces, GL resources, graphic-buffer transfer, readback and synchronization before considering another graphics API.

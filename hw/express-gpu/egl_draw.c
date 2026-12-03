@@ -10,6 +10,7 @@
  */
 
 #include "express-gpu/egl_draw.h"
+#include "express-gpu/express_gpu_backend.h"
 #include "express-gpu/egl_surface.h"
 #include "express-gpu/egl_context.h"
 #include "express-gpu/glv3_context.h"
@@ -174,14 +175,12 @@ EGLBoolean d_eglMakeCurrent(void *context, EGLDisplay dpy, EGLSurface draw, EGLS
             express_printf("thread %llx context %llx makecurrent window %llx null\n", thread_context, thread_context->opengl_context, thread_context->opengl_context->window);
         }
         express_printf("#%llx makecurrent null read %llx draw %llx\n", real_opengl_context, real_surface_read, real_surface_draw);
-        if (thread_context->opengl_context != NULL && thread_context->opengl_context->independ_mode == 1)
-        {
-            glfwMakeContextCurrent(NULL);
-        }
-        else
-        {
-            egl_makeCurrent(NULL);
-        }
+        express_gpu_backend_make_current(
+            NULL,
+            thread_context->opengl_context != NULL
+                ? express_gpu_context_mode_from_independent(
+                      thread_context->opengl_context->independ_mode)
+                : EXPRESS_GPU_CONTEXT_SHARED_PBUFFER);
 
         thread_context->opengl_context = NULL;
         thread_context->render_double_buffer_draw = NULL;
@@ -190,9 +189,12 @@ EGLBoolean d_eglMakeCurrent(void *context, EGLDisplay dpy, EGLSurface draw, EGLS
         return EGL_TRUE;
     }
 
+    express_gpu_backend_make_current(
+        real_opengl_context->window,
+        express_gpu_context_mode_from_independent(
+            real_opengl_context->independ_mode));
     if (real_opengl_context->independ_mode == 1)
     {
-        glfwMakeContextCurrent((GLFWwindow *)real_opengl_context->window);
         if (real_surface_draw != NULL && real_surface_draw->type == WINDOW_SURFACE && real_surface_draw->width > 10 && real_surface_draw->height > 10)
         {
             glfwSetWindowSize(real_opengl_context->window, real_surface_draw->width, real_surface_draw->height);
@@ -206,8 +208,9 @@ EGLBoolean d_eglMakeCurrent(void *context, EGLDisplay dpy, EGLSurface draw, EGLS
     }
     else
     {
-        express_printf("thread %llx context %llx makecurrent window %llx\n", thread_context, real_opengl_context, real_opengl_context->window);
-        egl_makeCurrent(real_opengl_context->window);
+        express_printf("thread %llx context %llx makecurrent window %llx\n",
+                       thread_context, real_opengl_context,
+                       real_opengl_context->window);
     }
 
 #ifdef ENABLE_OPENGL_DEBUG

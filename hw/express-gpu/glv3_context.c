@@ -9,6 +9,7 @@
  * 
  */
 #include "express-gpu/glv3_context.h"
+#include "express-gpu/express_gpu_backend.h"
 #include "express-gpu/glv3_resource.h"
 
 #include "glad/glad.h"
@@ -240,15 +241,9 @@ void release_native_opengl_context(void *native_context, int independ_mode)
         ATOMIC_UNLOCK(native_context_pool_locker);
     }
 
-    if (independ_mode == 1)
-    {
-        glfwSetWindowShouldClose(native_context, 1);
-        glfwDestroyWindow(native_context);
-    }
-    else
-    {
-        egl_destroyContext(native_context);
-    }
+    express_gpu_backend_destroy_context(
+        native_context,
+        express_gpu_context_mode_from_independent(independ_mode));
 }
 
 Opengl_Context *opengl_context_create(Opengl_Context *share_context, int independ_mode)
@@ -439,14 +434,10 @@ void opengl_context_destroy(Opengl_Context *context)
     g_free(texture_status->guest_current_texture_buffer);
     g_free(texture_status->host_current_texture_buffer);
 
-    if (opengl_context->independ_mode == 1)
-    {
-        glfwMakeContextCurrent((GLFWwindow *)opengl_context->window);
-    }
-    else
-    {
-        egl_makeCurrent(opengl_context->window);
-    }
+        express_gpu_backend_make_current(
+        opengl_context->window,
+        express_gpu_context_mode_from_independent(
+            opengl_context->independ_mode));
 
     g_hash_table_destroy(opengl_context->buffer_map);
 
@@ -483,13 +474,13 @@ void opengl_context_destroy(Opengl_Context *context)
     if (opengl_context->independ_mode == 1)
     {
         glfwHideWindow(opengl_context->window);
-        glfwMakeContextCurrent(NULL);
     }
-    else
-    {
-        express_printf("context %llx windows %llx makecurrent null\n", opengl_context, opengl_context->window);
-        egl_makeCurrent(NULL);
-    }
+    express_printf("context %llx windows %llx makecurrent null\n",
+                   opengl_context, opengl_context->window);
+    express_gpu_backend_make_current(
+        NULL,
+        express_gpu_context_mode_from_independent(
+            opengl_context->independ_mode));
 
     release_native_opengl_context(opengl_context->window, opengl_context->independ_mode);
 }

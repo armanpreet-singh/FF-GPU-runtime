@@ -5,7 +5,7 @@
 **Status date:** 2026-12-03  
 **Overall state:** source foundation imported; DXGI/Vulkan inventory, LUID matching and standalone LUID-directed Vulkan device selection are implemented. A Win32 Vulkan surface/swapchain one-frame presentation diagnostic has been added; Windows CI build/CLI validation passed, while physical display verification and QEMU renderer integration remain outstanding.
 
-The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop GPUs, including integrated, discrete and hybrid configurations. No vendor or specific model is currently certified.
+A first versioned C-compatible host renderer context-lifecycle boundary is implemented with the existing OpenGL/WGL backend as its only provider. It does not provide explicit adapter selection, surface/resource abstraction or Vulkan/Direct3D integration. The target GPU scope remains vendor-neutral: compatible NVIDIA, AMD and Intel laptop GPUs, including integrated, discrete and hybrid configurations. No vendor or specific model is currently certified.
 
 ## Verified baseline facts
 
@@ -24,7 +24,8 @@ The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop 
 | Win32 Vulkan presentation probe | Implemented; Windows CI build/CLI validation passed | LUID-selects a device, creates a surface/swapchain, prefers transfer clear and falls back to a color-attachment render pass when supported; physical visual/display verification pending ([run 47084440356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47084440356)) |
 | DXGI/Vulkan matcher | Implemented; Windows CI passed (9 tests) | Python standard-library tool matches exact normalized LUIDs and verifies vendor/device IDs; no name/index fallback |
 | Standalone Vulkan device selection | Implemented; physical validation pending | Unique Windows LUID match, minimal vkCreateDevice and graphics-queue retrieval; does not connect to QEMU |
-| Runtime renderer adapter selection | Not implemented | Requires host backend integration, explicit selected-device creation and presentation |
+| Versioned renderer context-lifecycle seam | Implemented; C99 mock-backend CI pending | Main initialization, shared WGL pbuffer and independent GLFW context lifecycle dispatch through the legacy GL provider; no adapter selection or full resource/presentation abstraction |
+| Runtime renderer adapter selection | Not implemented | Requires actual selected-device creation, identity reporting and presentation integration |
 | Guest-visible GL identity | Synthesized by inherited renderer | ARM / Mali-G77 guest strings are fixed compatibility values; use host GL/OS telemetry to identify physical hardware |
 | Render/presentation adapter diagnostics | Not implemented | Must distinguish actual render device from display routing |
 
@@ -107,6 +108,12 @@ The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop 
 ## Release policy
 
 Do not publish a stable version or multi-vendor compatibility claim until the acceptance gates, physical GPU matrix, licensing review and documented test matrix are complete. There is no validated FF-GPU Runtime release binary.
+
+## Renderer backend boundary status
+
+Version 1 of a C-compatible host renderer interface is implemented for initialization and native context lifecycle. The inherited OpenGL/WGL backend is the only provider. The Windows host-contract workflow now also builds and runs C99 mock-backend tests; the full inherited QEMU renderer build and physical WGL behaviour remain unverified. See [RENDERER_BACKEND.md](RENDERER_BACKEND.md).
+
+This does not complete the renderer backend architecture: EGL surfaces/configs, GL resource translation, graphic-buffer ownership, synchronization, readback, composition, presentation and actual GPU selection remain in the legacy renderer or unimplemented.
 
 ## Protocol-source and host-contract status
 

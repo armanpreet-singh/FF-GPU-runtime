@@ -12,6 +12,7 @@
 #define STD_DEBUG_LOG
 
 #include "express-gpu/egl_surface.h"
+#include "express-gpu/express_gpu_backend.h"
 #include "express-gpu/egl_display.h"
 
 #include "express-gpu/express_gpu_render.h"
@@ -571,35 +572,22 @@ Graphic_Buffer *create_gbuffer_with_context(int width, int height, int hal_forma
     {
         
         printf("create gbuffer with different context!\n");
-        if(opengl_context->independ_mode == 1)
-        {
-            glfwMakeContextCurrent((GLFWwindow *)opengl_context->window);
-        }
-        else
-        {
-            egl_makeCurrent(opengl_context->window);
-        }
+                express_gpu_backend_make_current(
+            opengl_context->window,
+            express_gpu_context_mode_from_independent(
+                opengl_context->independ_mode));
     }
 
     Graphic_Buffer *gbuffer = create_gbuffer_from_hal(width, height, hal_format, NULL, gbuffer_id);
 
     if(opengl_context != thread_context->opengl_context)
     {
-        if(thread_context->opengl_context == NULL)
-        {
-            egl_makeCurrent(NULL);
-        }
-        else
-        {
-            if(thread_context->opengl_context->independ_mode == 1)
-            {
-                glfwMakeContextCurrent((GLFWwindow *)NULL);
-            }
-            else
-            {
-                egl_makeCurrent(NULL);
-            }
-        }
+                express_gpu_backend_make_current(
+            NULL,
+            thread_context->opengl_context != NULL
+                ? express_gpu_context_mode_from_independent(
+                      thread_context->opengl_context->independ_mode)
+                : EXPRESS_GPU_CONTEXT_SHARED_PBUFFER);
     }
 
     return gbuffer;
@@ -1169,28 +1157,20 @@ EGLint d_eglCreateImage(void *context, EGLDisplay dpy, EGLContext ctx, EGLenum t
         {
             
             printf("create eglImage gbuffer with different context!\n");
-            if(share_opengl_context->independ_mode == 1)
-            {
-                glfwMakeContextCurrent((GLFWwindow *)share_opengl_context->window);
-            }
-            else
-            {
-                egl_makeCurrent(share_opengl_context->window);
-            }
+                        express_gpu_backend_make_current(
+                share_opengl_context->window,
+                express_gpu_context_mode_from_independent(
+                    share_opengl_context->independ_mode));
         }
         gbuffer->data_sync = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
         
 
         if(thread_context->opengl_context == NULL)
         {
-            if(share_opengl_context->independ_mode == 1)
-            {
-                glfwMakeContextCurrent(NULL);
-            }
-            else
-            {
-                egl_makeCurrent(NULL);
-            }
+                        express_gpu_backend_make_current(
+                NULL,
+                express_gpu_context_mode_from_independent(
+                    share_opengl_context->independ_mode));
         }
 
         
