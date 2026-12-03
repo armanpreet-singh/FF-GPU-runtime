@@ -1,15 +1,17 @@
 # FF-GPU Runtime — Development Handoff
 
-## 0. Current checkpoint — Chunk 30 (2026-12-03)
+## 0. Current checkpoint — Chunk 31 (2026-12-03)
 
-- Starting main head: 8af20960ec62e4ce79c0bb27d4453a4493fdce96 (Chunk 29).
-- Chunk 29 passed Windows CI run [47145038688](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47145038688): both PowerShell parser/contract checks, UCRT64 dependency/toolchain setup, QEMU configure, full QEMU build, CLI smoke tests, Windows runtime preflight and diagnostic artifact upload all succeeded.
-- Chunk 30 adds a standalone `tools/ff-gpu/wgl-capability-probe` utility. It creates a hidden 1x1 Win32 window and a default WGL context, then records GL vendor/renderer/version and checks exact extension tokens for `WGL_NV_gpu_affinity` and `WGL_AMD_gpu_association`. It supports ARB and EXT WGL extension-string entry points.
-- The probe emits a schema-versioned JSON report even when context creation is unavailable, records the failure stage, and always marks adapter selection as not applied with a null render-adapter LUID. It separately records whether a WGL extension string was obtained. If unavailable, both affinity fields are JSON `null` (unknown), not evidence those extensions are absent. A GL renderer string is not a DXGI LUID and is not used as one.
-- Chunk 30 adds an extension-token parser self-test, a Windows CMake workflow, and `docs/ff-gpu-runtime/WGL_CAPABILITY_PROBE.md`.
-- The final WGL workflow passed on commit 8c0e57073cccc3a7fe71f39b5af515917ab4583e in [run 47150441250](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47150441250): MSVC configure/build, extension-token self-test and JSON tri-state contract all passed. A first tri-state formatting attempt was caught by run 47150295131 and corrected before this successful run. The hosted runner created a WGL context but exposed no WGL extension string, so affinity capability is unknown in that environment. Physical Intel/AMD/NVIDIA laptop reports remain outstanding; extension advertisement alone would not prove adapter enumeration, context selection or rendering.
-- This probe does not alter the legacy renderer, guest protocol, Android guest image policy, or Free Fire MAX integrity mechanisms.
+- Starting main head: 16aa6218b6040e8dbbc60be927c07c5a82c11349 (Chunk 30 documentation checkpoint).
+- Chunk 30's WGL probe workflow passed in [run 47150441250](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47150441250): MSVC configure/build, exact-token self-test and JSON tri-state contract succeeded. The hosted runner created a WGL context but exposed no ARB/EXT extension string; affinity capability correctly remains unknown there.
+- The complete Windows QEMU build on the Chunk 30 implementation passed in [run 47150884612](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47150884612), including parser/manifest checks, UCRT64 configure/build, CLI smoke, host preflight and diagnostic artifact upload.
+- Chunk 31 adds tools/ff-gpu/host-inventory/assemble_host_report.py. It reads caller-captured DXGI, Vulkan and WGL JSON; calls the existing strict exact-LUID DXGI/Vulkan matcher; records each source filename and SHA-256; and assembles the complete input inventories, correlations and warnings.
+- The report keeps WGL GL strings separate from DXGI/Vulkan LUIDs. It reports DXGI attached-output counts as output inventory, not an HWND/display route. Emulator render-adapter and presentation-adapter LUIDs deliberately remain null.
+- Vulkan-unavailable reports are accepted as partial inventory. WGL affinity flags must be boolean only when the WGL extension string is available and JSON null when unavailable.
+- Chunk 31 adds unit tests for identity separation, unmatched/conflicting records, WGL tri-state data, missing Vulkan, malformed contracts and CLI/source hashes, plus a Windows Python CI workflow.
+- Validation pending: new host-inventory workflow and matcher regression suite. Physical Intel/AMD/NVIDIA capture remains outstanding; no rendering or renderer-adapter selection is claimed.
 
+---
 ---
 # FF-GPU Runtime — Development Handoff
 

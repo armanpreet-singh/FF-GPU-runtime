@@ -221,3 +221,8 @@ The first hosted Windows run created a WGL context but did not provide an ARB or
 
 
 The WGL capability probe compiled with MSVC, passed its extension-token self-test and passed its Windows JSON-contract workflow in [run 47150441250](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47150441250). The hosted runner created a WGL context but did not expose an ARB/EXT extension string; the output correctly reports affinity capabilities as unknown. This does not validate any physical Intel, AMD or NVIDIA GPU, nor does it select or identify the render adapter. The full Trinity/QEMU regression workflow on this source revision remains a separate CI gate.
+
+
+## Consolidated host graphics inventory (Chunk 31)
+
+A Python standard-library assembler now combines the DXGI adapter inventory, Vulkan physical-device inventory and default WGL capability report. It invokes the existing exact-LUID matcher and preserves matched, unmatched, ambiguous and identity-conflict records. Each input is recorded with a filename and SHA-256. DXGI attached-output counts are shown as output inventory only; the WGL GL identity is not guessed onto a DXGI adapter; render-adapter and HWND presentation-adapter LUIDs remain null. The new Windows Python CI run and physical laptop report capture are pending. This is a diagnostics/reporting layer, not renderer selection.

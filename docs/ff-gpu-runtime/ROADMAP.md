@@ -373,3 +373,16 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [x] Pass the Windows WGL capability-probe workflow, including its tri-state extension report contract ([run 47150441250](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47150441250)).
 - [ ] Run the report on physical Intel, AMD and NVIDIA laptop configurations and compare with DXGI/Vulkan inventory.
 - [ ] Implement any vendor-specific adapter path only after extension availability, adapter enumeration, context creation and actual rendering are independently validated.
+
+
+## Consolidated host graphics inventory (Chunk 31)
+
+- [x] Add a standard-library report assembler for DXGI, Vulkan and WGL diagnostic JSON.
+- [x] Reuse the existing exact-LUID matcher; preserve matches, unmatched devices, ambiguous LUIDs and identity conflicts.
+- [x] Record source report filenames and SHA-256 hashes in the aggregate for provenance.
+- [x] Keep default WGL GL identity separate from DXGI/Vulkan identity; do not match by renderer name.
+- [x] Report DXGI attached-output counts separately from the unresolved HWND presentation adapter.
+- [x] Preserve unavailable WGL affinity data as unknown/null and Vulkan-unavailable state as a valid partial inventory.
+- [x] Add Windows Python CI and synthetic tests for identity separation, conflicts, missing APIs and input provenance.
+- [ ] Pass Chunk 31 assembler and matcher regression CI.
+- [ ] Run all three probes on physical Intel, AMD and NVIDIA configurations and retain combined reports.

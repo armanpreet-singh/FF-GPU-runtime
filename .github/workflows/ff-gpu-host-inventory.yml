@@ -1,0 +1,41 @@
+name: FF-GPU host graphics inventory assembler
+
+on:
+  push:
+    paths:
+      - "tools/ff-gpu/host-inventory/**"
+      - "tools/ff-gpu/match-adapters/**"
+      - ".github/workflows/ff-gpu-host-inventory.yml"
+  pull_request:
+    paths:
+      - "tools/ff-gpu/host-inventory/**"
+      - "tools/ff-gpu/match-adapters/**"
+      - ".github/workflows/ff-gpu-host-inventory.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile host inventory and matcher
+        run: |
+          python -m compileall -q tools/ff-gpu/host-inventory tools/ff-gpu/match-adapters
+
+      - name: Run host inventory assembler tests
+        run: |
+          python -m unittest discover -s tools/ff-gpu/host-inventory/tests -v
+
+      - name: Run existing DXGI/Vulkan matcher regression tests
+        run: |
+          python -m unittest discover -s tools/ff-gpu/match-adapters/tests -v
