@@ -1,6 +1,6 @@
 # Development Roadmap
 
-This roadmap is a sequence of engineering gates, not a list of completed features. Items move to **Done** only after implementation and evidence are recorded. GPU support is intended to be vendor-neutral; RTX 4050 is one possible test device, not a project requirement.
+This roadmap is a sequence of engineering gates, not a list of completed features. Items move to **Done** only after implementation and evidence are recorded. GPU support is vendor-neutral; an RTX 4050 is one possible test device, not a project requirement.
 
 ## Phase 0 — Establish the inherited baseline
 
@@ -18,16 +18,18 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 ## Phase 1 — Multi-vendor GPU discovery and backend decision
 
 - [x] Add a standalone DXGI adapter inventory utility with text and JSON output.
-- [x] Add a Windows CI workflow to compile and smoke-test the DXGI utility (GitHub-hosted Windows run passed).
-- [ ] Validate the tool on NVIDIA, AMD and Intel laptops.
-- [ ] Enumerate adapters using backend-specific APIs, including Vulkan physical-device discovery.
-- [ ] Record vendor/device IDs, stable adapter LUIDs where available, drivers and supported features.
-- [ ] Evaluate explicit device selection with Vulkan and/or Direct3D.
-- [ ] Document constraints of the inherited OpenGL/WGL path and decide whether it can be retained as a fallback.
-- [ ] Define Auto and user-preferred adapter policies plus clear fallback/error reporting.
+- [x] Add a Windows CI workflow that compiled and smoke-tested the DXGI utility.
+- [x] Add a standalone Vulkan physical-device inventory utility with text and JSON output.
+- [ ] Build and validate the Vulkan utility in GitHub Actions.
+- [ ] Run DXGI and Vulkan probes on physical NVIDIA, AMD and Intel laptops.
+- [ ] Match devices by valid DXGI/Vulkan adapter LUIDs.
+- [ ] Record device IDs, stable LUID/UUID values, drivers, memory and supported features.
+- [ ] Evaluate explicit rendering-device selection with Vulkan and/or Direct3D.
+- [ ] Document constraints of inherited OpenGL/WGL and determine fallback support.
+- [ ] Define Auto and user-preferred adapter policies with clear fallback/error reporting.
 - [ ] Separate render-device identity from presentation/display-device identity.
 
-**Exit criteria:** the runtime can enumerate available adapters, create a renderer on a selected supported device, and log proof of the actual device. Do not claim broad vendor support until Intel, AMD and NVIDIA validation is complete.
+**Exit criteria:** enumerate available adapters, correlate DXGI and Vulkan records where valid, create a renderer on a selected supported device, and log proof of the actual device. Do not claim broad vendor support until Intel, AMD and NVIDIA validation is complete.
 
 ## Phase 2 — Hybrid-graphics and display-path diagnosis
 
@@ -90,4 +92,4 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 
 ## Priority rule
 
-Do not build the editor or updater ahead of the baseline GPU and guest validation. First establish which code path is running, enumerate which adapters are available, prove which one renders, and understand how frames reach the display.
+First make baseline runtime builds reproducible, then validate the two GPU inventories and their device correlation. Only after those facts are reliable should the project change the actual rendering backend or add runtime adapter preferences.

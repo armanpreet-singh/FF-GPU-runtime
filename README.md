@@ -4,104 +4,62 @@
 
 **A Windows-focused Android runtime engineering project for vendor-neutral laptop GPU discovery, explicit rendering-device selection, input tooling and reproducible performance analysis.**
 
-FF-GPU Runtime is a downstream project built on the **Trinity Emulator / QEMU** source tree. Its goal is to develop a configurable and observable Android runtime that can use a compatible GPU available in a laptop—not just one NVIDIA model. The intended GPU scope includes NVIDIA GeForce, AMD Radeon and Intel graphics, including integrated, discrete and hybrid laptop configurations where the required APIs and drivers are available.
+FF-GPU Runtime is a downstream project built on the **Trinity Emulator / QEMU** source tree. It targets compatible laptop GPUs from NVIDIA, AMD and Intel, including integrated, discrete and hybrid configurations. This is not tied to one GPU model.
 
-> **Development status:** the upstream source snapshot has been imported and the first standalone DXGI adapter-inventory utility has been added. Runtime GPU selection, Vulkan device discovery, renderer integration and target-device compatibility have not yet been implemented or validated. This repository is not currently a ready-to-use emulator release.
+> **Development status:** the upstream source snapshot has been imported. The DXGI inventory utility has passed its Windows CI build and JSON smoke test. A Vulkan physical-device probe is now implemented in source with its own Windows CI workflow; that workflow has not yet been validated. Renderer selection and target-device compatibility remain unimplemented or unverified. This is not a ready-to-use emulator release.
 
 ## Project goals
 
-- **Vendor-neutral GPU support:** detect compatible NVIDIA, AMD and Intel adapters and expose their capabilities.
-- **Explicit rendering-device selection:** select a compatible adapter through a backend that supports explicit device selection, rather than assuming the display-connected GPU is the desired renderer.
-- **Hybrid-graphics awareness:** distinguish the GPU doing the rendering from the GPU driving/presenting to a display; document when Windows, driver policy or laptop MUX wiring controls the path.
-- **Performance observability:** collect frame-time distributions, FPS, CPU/GPU activity, VRAM, temperature and power data where the host exposes them.
-- **Input configuration:** develop a configurable mapping layer for keyboard, mouse and supported controllers, with editable, versioned profiles.
-- **Android guest validation:** establish a reproducible guest boot, ADB and application-compatibility baseline before making performance claims.
-- **Maintainable downstream development:** isolate project-specific work from the inherited emulator core and document changes so upstream updates can be evaluated deliberately.
+- Discover compatible NVIDIA, AMD and Intel adapters.
+- Separate adapter enumeration from actual render-device selection and display presentation.
+- Select a compatible render adapter through a backend that supports explicit device selection.
+- Measure frame times, FPS, CPU/GPU activity and memory.
+- Develop configurable keyboard, mouse and controller mapping profiles.
+- Establish a reproducible Android guest and application-compatibility baseline.
 
-## GPU compatibility direction
+## GPU support direction
 
-The target is **any compatible laptop GPU**, not a particular SKU.
+The target is any compatible laptop GPU, not a particular SKU. Planned validation covers NVIDIA GeForce, AMD Radeon and Intel graphics, including iGPU+dGPU systems. This is an intended scope, not a compatibility guarantee.
 
-| GPU class | Intended scope | Current status |
+A laptop may render on one adapter and present through another. Windows, vendor drivers, firmware and physical MUX/display wiring influence this path; software cannot rewire a connector or bypass a hardware MUX.
+
+## First GPU discovery tools
+
+| Tool | Purpose | Current limitation |
 | --- | --- | --- |
-| NVIDIA GeForce integrated/discrete laptop graphics | Adapter discovery and supported rendering backend | Not yet validated |
-| AMD Radeon integrated graphics / APU | Adapter discovery and supported rendering backend | Not yet validated |
-| AMD Radeon discrete laptop graphics | Adapter discovery and supported rendering backend | Not yet validated |
-| Intel integrated graphics | Adapter discovery and supported rendering backend | Not yet validated |
-| Hybrid iGPU + dGPU systems | Select render adapter where supported and handle presentation/copy paths | Not yet implemented |
-| External GPUs | Consider where the host OS, connection and driver stack expose a usable adapter | Not yet validated |
+| [DXGI adapter probe](tools/ff-gpu/adapter-probe/README.md) | Windows adapter descriptions, vendor/device IDs, LUID, memory and attached outputs | Enumerates adapters; does not select QEMU's renderer |
+| [Vulkan physical-device probe](tools/ff-gpu/vulkan-probe/README.md) | Vulkan physical devices, vendor/device IDs, type, API/driver, heaps, queues, UUIDs and optional Windows LUID | Enumerates devices; does not create a logical device or render |
 
-“Direct GPU selection” means the runtime explicitly identifies and creates a rendering device on a selected compatible adapter when the chosen graphics API permits it. It does **not** mean bypassing Windows, replacing a hardware MUX, or forcing a GPU that the firmware, driver or graphics API cannot expose. GPU rendering and display presentation may occur on different adapters.
-
-## First implementation: DXGI adapter probe
-
-A standalone Windows diagnostic utility is available at [`tools/ff-gpu/adapter-probe`](tools/ff-gpu/adapter-probe/README.md). It enumerates adapters through DXGI and reports vendor/device IDs, adapter LUIDs, memory figures and attached desktop outputs. It supports readable text and versioned JSON output.
-
-This is an inventory tool only. It does not create a rendering device, select QEMU's GPU or prove which adapter the inherited OpenGL renderer uses. Its Windows GitHub Actions build and JSON smoke test have passed on a GitHub-hosted Windows runner. Physical-device validation across Intel, AMD and NVIDIA laptops is still pending.
+The Vulkan probe is built using CMake and the vcpkg Vulkan package. The target machine must also have a Vulkan-capable GPU driver installed. The next chunk will correlate Vulkan and DXGI records using valid device LUIDs; matching by display name or enumeration index is not reliable.
 
 ## Current baseline
 
-| Area | Current state |
-| --- | --- |
-| Source foundation | Trinity Emulator source snapshot imported |
-| Emulator core | QEMU-derived baseline; repository VERSION is 5.0.50 |
-| Existing graphics path | Inherited Express GPU / OpenGL implementation |
-| Windows acceleration target | WHPX |
-| GPU vendor scope | NVIDIA, AMD and Intel compatible laptop adapters |
-| DXGI adapter inventory | Standalone utility implemented; Windows CI build and JSON smoke test passed; physical-device matrix pending |
-| Vulkan device discovery | Planned next implementation chunk |
-| Explicit runtime adapter selection | Not implemented |
-| Android guest | Android-x86 lineage inherited from upstream; exact image/API baseline still to be pinned |
-| Free Fire MAX compatibility | Not yet verified |
-| FF-GPU-specific runtime modules | In progress; most planned modules are not yet implemented |
-| Release binaries | No FF-GPU Runtime release published |
+- Source foundation: Trinity Emulator snapshot.
+- Emulator core: QEMU-derived, root VERSION reports 5.0.50.
+- Existing renderer: inherited Express GPU / OpenGL / Windows WGL path.
+- Windows acceleration target: WHPX.
+- GPU vendor scope: compatible NVIDIA, AMD and Intel laptop adapters.
+- Runtime GPU selection: not implemented.
+- Free Fire MAX compatibility: not verified.
+- Release binaries: none published.
 
 See [Project status](docs/ff-gpu-runtime/STATUS.md), [Architecture](docs/ff-gpu-runtime/ARCHITECTURE.md), [GPU backend design](docs/ff-gpu-runtime/GPU_BACKENDS.md) and [Roadmap](docs/ff-gpu-runtime/ROADMAP.md).
 
-## Architecture at a glance
-
-The current source tree inherits two important Trinity components:
-
-- `hw/direct-express` — guest/host data-transfer path.
-- `hw/express-gpu` — host-side graphics projection and rendering integration.
-
-The inherited Windows renderer path includes GLFW/OpenGL and WGL code. The actual adapter used by this context must be measured. The project will not assume that a laptop's discrete GPU is rendering merely because it is installed, nor that the display-connected iGPU must perform all rendering.
-
 ## Build and development
 
-The inherited Windows build workflow uses **MSYS2 MinGW x64** and the QEMU-era configure/Make build system. Start with [Windows baseline build notes](docs/ff-gpu-runtime/BUILDING_WINDOWS.md).
+The inherited Windows emulator build uses MSYS2 MinGW x64 and the QEMU-era configure/Make build system. See [Windows baseline build notes](docs/ff-gpu-runtime/BUILDING_WINDOWS.md).
 
-The standalone DXGI probe has its own CMake build instructions in [the tool README](tools/ff-gpu/adapter-probe/README.md).
-
-The implementation sequence is:
-
-1. Reproduce a clean source build and Android guest boot.
-2. Build and test DXGI adapter inventory.
-3. Add Vulkan physical-device discovery and correlate it with DXGI adapter identities.
-4. Implement explicit renderer-device selection through a suitable backend.
-5. Compare hybrid-display routing under controlled conditions.
-6. Establish Android guest and application compatibility.
-7. Implement input/configuration and monitoring components incrementally.
+The two GPU diagnostic tools have independent CMake build instructions in their respective tool READMEs. Read [CONTRIBUTING.md](CONTRIBUTING.md) before modifying code.
 
 ## Scope and integrity
 
-- The target Android application, including Free Fire MAX, must be installed and updated through its official distribution channel.
-- This project does not patch application APKs, bypass anti-cheat, spoof game-integrity signals, or provide mechanisms to evade game restrictions.
-- Any external input-mapping feature must be evaluated against the game publisher's rules before use.
-- FF-GPU Runtime is an independent downstream engineering project. It is **not affiliated with or endorsed by Garena, NVIDIA, AMD, Intel, Microsoft, QEMU or the Trinity authors**.
+- Install and update target Android applications through official distribution channels.
+- No APK patching, anti-cheat bypass, game-integrity spoofing or evasion.
+- Any input-mapping feature must be evaluated against the game publisher's rules.
+- FF-GPU Runtime is not affiliated with or endorsed by Garena, NVIDIA, AMD, Intel, Microsoft, QEMU or the Trinity authors.
 
 ## Upstream foundation and licensing
 
 This repository contains substantial inherited code. It is not a clean-room implementation, and the initial snapshot commit does not imply authorship of the imported source.
 
-The source foundation is [Trinity Emulator](https://github.com/TrinityEmulator/TrinityEmulator), the project described in *Trinity: High-Performance Mobile Emulation through Graphics Projection* (OSDI 2022). Original source headers, copyright statements, license files and third-party submodule notices must be preserved.
-
-The repository includes QEMU licensing documents and components with their own licensing terms. Do not assume every file or submodule has identical terms; review the relevant file headers and notices before redistributing binaries or modified source. See [Upstream and licensing notes](docs/ff-gpu-runtime/UPSTREAM.md).
-
-## Development workflow
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a change. Project-specific work should be small, testable and clearly separated from bulk changes to inherited QEMU code. Benchmarks must include GPU vendor/model, driver, API/backend, guest, display topology and power configuration so results can be reproduced.
-
----
-
-**Project direction:** measure the inherited Android runtime first, then build a vendor-neutral GPU adapter layer and the supporting input, configuration and monitoring tools.
+The source foundation is [Trinity Emulator](https://github.com/TrinityEmulator/TrinityEmulator), described in *Trinity: High-Performance Mobile Emulation through Graphics Projection* (OSDI 2022). Preserve original source headers, copyright statements, license files and third-party submodule notices. Review file-level and submodule licensing before redistribution. See [Upstream and licensing notes](docs/ff-gpu-runtime/UPSTREAM.md).

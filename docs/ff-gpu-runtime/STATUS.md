@@ -1,7 +1,7 @@
 # Project Status
 
 **Status date:** 2026-12-03  
-**Overall state:** source foundation imported; first standalone GPU diagnostic utility implemented; baseline validation and renderer integration remain outstanding.
+**Overall state:** source foundation imported; standalone DXGI and Vulkan discovery utilities implemented; renderer integration and physical-device validation remain outstanding.
 
 The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop GPUs, including integrated, discrete and hybrid configurations. No vendor or specific model is currently certified.
 
@@ -11,89 +11,92 @@ The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop 
 - The root `VERSION` file reports `5.0.50`.
 - The inherited source includes `hw/direct-express` and `hw/express-gpu`.
 - The inspected Windows renderer code uses GLFW/OpenGL and has WGL-specific EGL support.
-- The current source path does not yet contain a verified, general-purpose adapter-selection service for NVIDIA, AMD and Intel.
+- The current QEMU source path does not yet contain a verified, general-purpose adapter-selection service for NVIDIA, AMD and Intel.
 - The repository retains upstream QEMU license documents and a `.gitmodules` file for external components.
 
 ## FF-GPU-specific implementation
 
 | Component | State | Scope / limitation |
 | --- | --- | --- |
-| DXGI adapter probe | Implemented; Windows CI build and JSON smoke test passed | Standalone Windows tool enumerates adapters and emits text/JSON; it is not yet wired into QEMU renderer selection; physical laptop testing remains pending |
-| DXGI CI workflow | Passed | GitHub-hosted Windows runner compiled the utility and passed the JSON smoke test ([run](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47076341169)) |
-| Vulkan physical-device discovery | Planned | Next implementation chunk |
-| Runtime adapter preference | Planned | Requires a rendering backend that can create a device on the selected adapter |
-| Render/presentation adapter diagnostics | Planned | Must distinguish actual render device from display routing |
+| DXGI adapter probe | Implemented; Windows CI build and JSON smoke test passed | Enumerates Windows adapters and emits text/JSON; not wired into QEMU renderer selection; physical laptop testing pending |
+| Vulkan physical-device probe | Implemented; CI build pending | Enumerates Vulkan physical devices and reports properties, queues, heaps and optional device LUID; does not create a logical device or render |
+| Vulkan probe dependency | Added | Uses vcpkg Vulkan package for headers/loader; target machine also needs a Vulkan-capable GPU driver |
+| DXGI/Vulkan LUID matching | Planned next chunk | Requires valid Vulkan device LUID and exact comparison to DXGI adapter LUID |
+| Runtime adapter preference | Not implemented | Requires a rendering backend that can create a device on the selected adapter |
+| Render/presentation adapter diagnostics | Not implemented | Must distinguish actual render device from display routing |
 
 ## Workstream status
 
 | Workstream | State | Evidence / next action |
 | --- | --- | --- |
-| Import source baseline | Complete | Source snapshot and submodule references are present in this repository |
-| Project identity and documentation | Initialised | Documentation establishes scope, provenance and planned work |
-| Reproducible Windows build | Not verified | Build from a clean clone using the documented MSYS2 environment |
-| Android guest boot and ADB | Not verified | Boot the selected image and capture guest properties |
-| Multi-vendor adapter inventory | First implementation | Build and run the DXGI probe on Windows with NVIDIA, AMD and Intel systems |
-| Explicit adapter/device selection | Not implemented | Evaluate backend-specific device creation; do not equate DXGI enumeration with OpenGL context selection |
-| OpenGL/WGL vendor-neutral selection | Not established | Determine constraints of current GLFW/WGL path and safe fallback behaviour |
-| Hybrid render/presentation path | Not implemented | Identify render adapter and display adapter separately; measure cross-adapter copies |
-| Performance telemetry | Not implemented as an FF-GPU feature | Define collection and reporting for FPS, frame times, CPU/GPU and VRAM |
-| Free Fire MAX compatibility | Not verified | Test only an official installation; record guest API/ABI and observed behaviour |
-| Keymapping/input editor | Not implemented | Design and test a policy-compliant input path and editor |
-| Versioned keymapping profiles | Not implemented | Define a JSON schema, validation and migration policy |
-| Independent updater/release packaging | Not implemented | Design only after runtime baseline and licensing review |
+| Import source baseline | Complete | Source snapshot and submodule references are present |
+| Project identity and documentation | Initialised | Scope, provenance and planned work are documented |
+| Reproducible Windows QEMU build | Not verified | Legacy MSYS2 package names prevent inherited workflow from reaching QEMU compilation |
+| Android guest boot and ADB | Not verified | Boot selected image and capture guest properties |
+| DXGI adapter inventory | Implemented | Windows GitHub Actions build and JSON smoke test passed |
+| Vulkan physical-device inventory | Implemented; CI pending | Build using CMake/vcpkg; run on a machine with Vulkan drivers |
+| DXGI/Vulkan adapter matching | Not implemented | Match valid LUIDs; do not use device name or list index as identity |
+| Explicit adapter/device selection | Not implemented | Requires selected-backend device creation and renderer integration |
+| OpenGL/WGL vendor-neutral selection | Not established | Determine constraints of inherited GLFW/WGL path |
+| Hybrid render/presentation path | Not implemented | Identify render and display adapters separately |
+| Performance telemetry | Not implemented as FF-GPU feature | Define FPS, frame-time, CPU/GPU and VRAM collection |
+| Free Fire MAX compatibility | Not verified | Test official install only; record guest API/ABI |
+| Keymapping/input editor | Not implemented | Design policy-compliant input path and editor |
+| Versioned keymapping profiles | Not implemented | Define JSON schema, validation and migration |
+| Independent updater/release packaging | Not implemented | Design after runtime baseline and licensing review |
 
 ## Immediate acceptance gates
 
 ### Gate 1 — Reproducible baseline
 
-- Clean clone with all required submodules initialised.
-- Successful Windows x64 build using the documented toolchain.
-- Android guest reaches a stable boot state.
+- Clean clone with required submodules initialised.
+- Successful Windows x64 QEMU build using a maintained toolchain.
+- Android guest reaches stable boot.
 - ADB connection works and guest properties are recorded.
 
-### Gate 2 — Multi-vendor GPU discovery
+### Gate 2 — Multi-vendor adapter discovery
 
-- [x] Build and smoke-test the DXGI adapter probe on a GitHub-hosted Windows runner.
-- [ ] Run the probe on physical Intel, AMD and NVIDIA laptop systems.
+- Build and run both DXGI and Vulkan probes on Windows.
 - Enumerate Intel, AMD and NVIDIA adapters exposed by the host.
-- Record vendor/device IDs, adapter LUID where available, driver and supported API features.
-- Show which adapters can create a device in the selected backend.
-- Report unsupported devices clearly; do not infer compatibility from a display name.
+- Record vendor/device IDs, adapter LUIDs where available, driver and supported API features.
+- Treat Vulkan LUID validity as optional; record when unavailable.
+- Report unsupported devices clearly.
 
-### Gate 3 — Actual render-device selection
+### Gate 3 — DXGI/Vulkan correlation
+
+- Match devices by valid adapter LUID, not name or enumeration order.
+- Flag missing/ambiguous matches.
+- Compare vendor/device IDs as a diagnostic consistency check.
+- Add tests for duplicate GPU models and unavailable LUIDs.
+
+### Gate 4 — Actual render-device selection
 
 - User can request Auto or a listed compatible adapter.
-- Runtime logs confirm the actual render device after context/device creation.
+- Runtime logs confirm actual render device after context/device creation.
 - Validate at least one Intel, one AMD and one NVIDIA configuration before claiming multi-vendor support.
-- Identify display/presentation adapter separately where possible.
-- Test fallback behaviour if a requested adapter disappears or cannot initialize.
+- Identify presentation adapter separately where possible.
+- Test fallback if a requested adapter cannot initialize.
 
-### Gate 4 — Hybrid display-path comparison
+### Gate 5 — Hybrid display path and guest compatibility
 
-- Internal-panel and external-monitor tests use the same guest image, scene, resolution, refresh rate, frame cap and power profile.
-- Capture frame-time percentiles, CPU per-core activity, GPU engine activity, VRAM, temperature and power where available.
-- Record whether the external output is physically routed to the dGPU; do not infer this from the connector label alone.
-- Document copy/presentation behaviour when rendering and display are on different adapters.
-
-### Gate 5 — Guest/application compatibility
-
-- Record Android release, SDK/API level, ABI list and build fingerprint.
-- Use only the official application distribution path.
-- Record installation, launch, login and gameplay outcomes separately.
-- Stop and document incompatibilities rather than modifying the APK or weakening game-integrity controls.
+- Compare internal and external displays with fixed workload and power settings.
+- Capture frame-time percentiles, CPU/GPU activity, memory, temperature and power where available.
+- Record display wiring and MUX limitations.
+- Record Android release, SDK/API, ABI and fingerprint.
+- Test target applications only through official distribution; do not modify APKs or weaken game-integrity controls.
 
 ## Known risks
 
-- The inherited QEMU 5.0.50 baseline is old and may require compatibility work with current host toolchains.
-- The inherited Trinity/QEMU Windows CI workflow currently fails during MSYS2 setup because several legacy package names cannot be resolved; its QEMU build stage was not reached. This is separate from the passing DXGI utility workflow and needs a dedicated build-system maintenance task.
+- The inherited QEMU 5.0.50 baseline and CI dependency names are old.
 - OpenGL/WGL does not currently provide a proven generic explicit adapter-selection path in this codebase.
-- Vulkan/Direct3D backends may have different feature support and performance across GPUs and drivers.
-- Windows hybrid-graphics routing and laptop MUX wiring are platform dependent.
-- Cross-adapter rendering/presentation may require copies and reduce performance.
-- A low GPU-utilization reading is not, by itself, proof of a GPU-selection failure; CPU limits, frame caps, synchronization and workload intensity must also be ruled out.
-- Android guest version and ABI translation can determine whether a target application installs or runs.
-- Third-party input tooling may be restricted by the game publisher even when it does not modify the APK.
+- Vulkan enumeration depends on a loader and a compatible vendor GPU driver/ICD.
+- Vulkan LUID properties are optional and depend on physical-device/API support exposed by the driver.
+- Vulkan device enumeration does not prove successful device creation, rendering or presentation.
+- Hybrid routing and cross-adapter copies are laptop/driver dependent.
+- Low GPU utilization alone does not prove a GPU-selection failure.
+- Android guest version and ABI translation can determine target-app compatibility.
+- Third-party input tooling may be restricted by the game publisher.
 
 ## Release policy
 
-Do not publish a stable version or multi-vendor compatibility claim until the acceptance gates, licensing review and documented test matrix are complete. At this stage, there is no validated FF-GPU Runtime release binary.
+Do not publish a stable version or multi-vendor compatibility claim until the acceptance gates, physical GPU matrix, licensing review and documented test matrix are complete. There is no validated FF-GPU Runtime release binary.

@@ -1,0 +1,5 @@
+{
+  "name": "ff-gpu-vulkan-probe",
+  "version-string": "0.1.0",
+  "dependencies": ["vulkan"]
+}

@@ -1,0 +1,55 @@
+name: FF-GPU Vulkan physical-device probe
+
+on:
+  push:
+    paths:
+      - "tools/ff-gpu/vulkan-probe/**"
+      - ".github/workflows/ff-gpu-vulkan-probe.yml"
+  pull_request:
+    paths:
+      - "tools/ff-gpu/vulkan-probe/**"
+      - ".github/workflows/ff-gpu-vulkan-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-smoke-test:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Locate vcpkg
+        shell: pwsh
+        run: |
+          $root = $env:VCPKG_INSTALLATION_ROOT
+          if (-not $root -or -not (Test-Path "$root/scripts/buildsystems/vcpkg.cmake")) {
+            $root = $env:VCPKG_ROOT
+          }
+          if (-not $root -or -not (Test-Path "$root/scripts/buildsystems/vcpkg.cmake")) {
+            $root = "C:\vcpkg"
+          }
+          if (-not (Test-Path "$root/scripts/buildsystems/vcpkg.cmake")) {
+            throw "Could not locate vcpkg toolchain on this runner."
+          }
+          "VCPKG_ROOT=$root" | Out-File -FilePath $env:GITHUB_ENV -Append
+          Write-Host "Using vcpkg at $root"
+
+      - name: Configure Vulkan probe
+        shell: pwsh
+        run: |
+          cmake -S tools/ff-gpu/vulkan-probe -B build/ff-gpu-vulkan-probe -A x64 "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows
+
+      - name: Build Vulkan probe
+        run: cmake --build build/ff-gpu-vulkan-probe --config Release
+
+      - name: Run CLI smoke test
+        shell: pwsh
+        run: |
+          $exe = ".\build\ff-gpu-vulkan-probe\Release\ff-gpu-vulkan-probe.exe"
+          $output = & $exe --help
+          if ($LASTEXITCODE -ne 0 -or ($output -join [Environment]::NewLine) -notmatch "ff-gpu-vulkan-probe") {
+            throw "Vulkan probe CLI smoke test failed."
+          }
