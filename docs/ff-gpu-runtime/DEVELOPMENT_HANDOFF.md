@@ -1,5 +1,16 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 19 (2026-12-03)
+
+- Previous confirmed main head: `68f8312b51cf8cf52357e214bd460cf1221e15c2`.
+- Windows QEMU build [47108729672](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47108729672) passed UCRT64 dependency setup, compiler/toolchain checks, binutils aliases and QEMU configure (SDL/WHPX enabled), then compiled through `egl_trans.c` and failed in `hw/express-gpu/egl_surface.c`. The compile-stopping error was a bare `return;` inside non-void `d_eglCreateImage()`; the same function already returns `-1` for a null attribute list.
+- Chunk 19 returns `-1` for the missing shared-context failure path, matching the existing error sentinel. It also declares all `glGetIntegerv` binding-query outputs as `GLint` (the API's required output type), then converts them to `GLuint` at the `glBind*` restore calls. No guest transport, function IDs, GPU selection policy or renderer semantics are changed.
+- Host-contract workflow [47108729340](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47108729340) passed independently; it does not compile the complete QEMU renderer.
+- **Validation pending:** a fresh Windows UCRT64 compile/link and host-contract workflow for Chunk 19. No full QEMU build success is claimed.
+- Remaining gates: guest-side Express ABI provenance, Android guest boot/ADB, physical Intel/AMD/NVIDIA GPU and display-path validation, runtime renderer integration, and target-application compatibility.
+
+---
+
 ## 0. Current checkpoint — Chunk 18 (2026-12-03)
 
 - Previous confirmed main head: `858ec878b4c61e058e0f4af3c4254f81206321ba`.
@@ -7,7 +18,7 @@
 - The five compiler errors exposed API/transport type mismatches: eglGetSyncAttrib writes EGLAttrib rather than EGLint; eglCreateSync attribute lists use pointer-width EGLAttrib entries, not EGLint entries; eglQueueBuffer carries an opaque uint64_t Graphic_Buffer ID rather than an EGLImage pointer; and d_eglSwapBuffers internally treats its two timing outputs as Guest_Mem scatter/gather descriptors even though its public helper signature declared int64_t pointers.
 - Chunk 18 changes the sync-attrib result buffer to EGLAttrib width; adds bounded EGLAttrib-list scanning with memcpy for the packed (potentially unaligned) argument buffer and an aligned copy for the callee; passes queue-buffer IDs as uint64_t; changes d_eglSwapBuffers declarations/definition to accept Guest_Mem * and uses those descriptors directly; and validates both output descriptor lengths before dispatch.
 - Host contract workflow [47106788746](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47106788746) passed independently; it does not compile the complete QEMU renderer.
-- **Validation pending:** fresh Windows UCRT64 compile/link and host-contract CI for Chunk 18. No full QEMU build success is claimed.
+- Windows build [47108729672](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47108729672) checked the Chunk 18 tree, passed UCRT64 setup/configure and advanced beyond `egl_trans.c`; the next compiler blocker was in `egl_surface.c` and is recorded under Chunk 19 above. Host-contract run [47108729340](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47108729340) passed independently. The complete QEMU build remains unverified.
 - Remaining gates: guest-side Express ABI provenance, Android guest boot/ADB, physical Intel/AMD/NVIDIA GPU and display-path validation, runtime renderer integration, and target-application compatibility.
 
 ---

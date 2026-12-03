@@ -694,21 +694,21 @@ Graphic_Buffer *create_gbuffer(int width, int height, int sampler_num,
     gbuffer->usage_type = GBUFFER_TYPE_WINDOW;
     gbuffer->gbuffer_id = gbuffer_id;
 
-    GLuint pre_vbo = 0;
-    GLuint pre_texture = 0;
-    GLuint pre_fbo_draw = 0;
-    GLuint pre_fbo_read = 0;
-    GLuint pre_rbo = 0;
-    GLuint pre_unpack_buffer = 0;
+    GLint pre_vbo = 0;
+    GLint pre_texture = 0;
+    GLint pre_fbo_draw = 0;
+    GLint pre_fbo_read = 0;
+    GLint pre_rbo = 0;
+    GLint pre_unpack_buffer = 0;
 
-    glGetIntegerv(GL_ARRAY_BUFFER_BINDING, (GLuint *)&pre_vbo);
-    glGetIntegerv(GL_TEXTURE_BINDING_2D, (GLint *)&pre_texture);
-    glGetIntegerv(GL_RENDERBUFFER_BINDING, (GLint *)&pre_rbo);
+    glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &pre_vbo);
+    glGetIntegerv(GL_TEXTURE_BINDING_2D, &pre_texture);
+    glGetIntegerv(GL_RENDERBUFFER_BINDING, &pre_rbo);
 
-    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, (GLint *)&pre_fbo_draw);
-    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, (GLint *)&pre_fbo_read);
+    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &pre_fbo_draw);
+    glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &pre_fbo_read);
     
-    glGetIntegerv(GL_PIXEL_UNPACK_BUFFER_BINDING, (GLint *)&pre_unpack_buffer);
+    glGetIntegerv(GL_PIXEL_UNPACK_BUFFER_BINDING, &pre_unpack_buffer);
 
 
     glGenTextures(1, &(gbuffer->data_texture));
@@ -803,11 +803,11 @@ Graphic_Buffer *create_gbuffer(int width, int height, int sampler_num,
 
 
 
-    glBindTexture(GL_TEXTURE_2D, pre_texture);
-    glBindBuffer(GL_ARRAY_BUFFER, pre_vbo);
-    glBindRenderbuffer(GL_RENDERBUFFER, pre_rbo);
+    glBindTexture(GL_TEXTURE_2D, (GLuint)pre_texture);
+    glBindBuffer(GL_ARRAY_BUFFER, (GLuint)pre_vbo);
+    glBindRenderbuffer(GL_RENDERBUFFER, (GLuint)pre_rbo);
 
-    glBindBuffer(GL_PIXEL_UNPACK_BUFFER, pre_unpack_buffer);
+    glBindBuffer(GL_PIXEL_UNPACK_BUFFER, (GLuint)pre_unpack_buffer);
 
 
 
@@ -1141,7 +1141,7 @@ EGLint d_eglCreateImage(void *context, EGLDisplay dpy, EGLContext ctx, EGLenum t
         if(share_opengl_context == NULL)
         {
             printf("error! glCreateImage with null share_context\n");
-            return;
+            return -1;
         }
 
         

@@ -230,3 +230,12 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [x] Correct d_eglSwapBuffers output parameters to Guest_Mem descriptors and validate the descriptor lengths before dispatch.
 - [ ] Pass a complete Windows UCRT64 QEMU compile and link after Chunk 18.
 - [ ] Validate Android guest boot/ADB separately after the full build passes.
+
+## EGL surface return and GL query type repair (Chunk 19)
+
+- [x] Inspect Windows build [47108729672](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47108729672) and isolate the non-void `d_eglCreateImage()` bare-return error in `egl_surface.c`.
+- [x] Return the existing `-1` failure sentinel when the requested shared GL context is missing.
+- [x] Use `GLint` storage for `glGetIntegerv` binding queries and cast at the corresponding `GLuint` binding calls.
+- [x] Confirm the independent host-contract workflow [47108729340](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47108729340) passed.
+- [ ] Pass a fresh complete Windows UCRT64 QEMU compile and link after Chunk 19.
+- [ ] Validate Android guest boot/ADB separately after the full build passes.
