@@ -103,3 +103,42 @@ jobs:
         run: |
           set -euxo pipefail
           make -j2
+
+      - name: Smoke-test Windows QEMU binaries
+        run: |
+          set -euxo pipefail
+          qemu=./x86_64-softmmu/qemu-system-x86_64.exe
+          qemu_console=./x86_64-softmmu/qemu-system-x86_64w.exe
+
+          test -s "$qemu"
+          test -s "$qemu_console"
+          test -s qemu-img.exe
+
+          "$qemu" --version | tee qemu-version.txt
+          "$qemu" -machine help > qemu-machine-help.txt 2>&1
+          grep -Eiq 'pc-q35|pc-i440fx' qemu-machine-help.txt
+          ./qemu-img.exe --version | tee qemu-img-version.txt
+
+          {
+            printf 'commit=%s\n' "$GITHUB_SHA"
+            printf 'target=x86_64-softmmu\n'
+            printf 'configure_flags=--enable-whpx,--enable-sdl\n'
+            printf 'gcc_version=%s\n' "$(x86_64-w64-mingw32-gcc -dumpfullversion -dumpversion)"
+            printf 'artifact_scope=CI diagnostic binaries; not a standalone distribution\n'
+          } > ff-gpu-build-manifest.txt
+
+      - name: Upload Windows QEMU CI diagnostic artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ff-gpu-qemu-win64-ci-${{ github.sha }}
+          path: |
+            x86_64-softmmu/qemu-system-x86_64.exe
+            x86_64-softmmu/qemu-system-x86_64w.exe
+            qemu-img.exe
+            qemu-version.txt
+            qemu-machine-help.txt
+            qemu-img-version.txt
+            ff-gpu-build-manifest.txt
+          if-no-files-found: error
+          retention-days: 7

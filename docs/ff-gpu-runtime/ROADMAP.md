@@ -6,12 +6,12 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 
 ## Phase 0 — Establish the inherited baseline
 
-**Status: source snapshot imported; runtime validation pending.**
+**Status: clean Windows x64 QEMU build reproduced in CI; Android guest/runtime validation pending.**
 
 - [x] Import the Trinity/QEMU source snapshot into the FF-GPU Runtime repository.
 - [x] Preserve upstream license and source files in the imported tree.
-- [ ] Verify submodule checkout from a clean clone.
-- [ ] Reproduce the Windows MSYS2 UCRT64 build with current package names and confirm configure/compile.
+- [x] Verify pinned libslirp submodule checkout and revision from a clean CI clone.
+- [x] Reproduce the Windows MSYS2 UCRT64 build with current package names and confirm the full x86_64-softmmu compile/link in CI (run [47115884918](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47115884918)); CLI smoke checks and artifact upload added in Chunk 23.
 - [ ] Boot the Android guest and establish ADB access.
 - [ ] Record the exact guest image, API level, ABI list and fingerprint.
 
@@ -274,3 +274,15 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [x] Confirm independent host-contract workflow [47113631002](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47113631002) passed.
 - [ ] Pass a fresh complete Windows UCRT64 QEMU compile and link after Chunk 22.
 - [ ] Validate Android guest boot/ADB separately after the full build passes.
+
+
+## Windows QEMU CLI smoke tests and diagnostic artifact (Chunk 23)
+
+- [x] Verify from CI logs that the full x86_64-softmmu Windows build links and generates `qemu-system-x86_64.exe` (run [47115884918](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47115884918)).
+- [x] Confirm host Express protocol-contract tests pass independently (run [47115884785](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47115884785)).
+- [x] Add CI checks for both generated QEMU executable variants, QEMU version output, machine-list output and qemu-img version output.
+- [x] Add a seven-day GitHub Actions diagnostic artifact with binaries, smoke-test outputs and a build manifest; it is explicitly not a self-contained release package.
+- [ ] Pass the new Windows CLI smoke tests and artifact upload on the Chunk 23 commit.
+- [ ] Validate launching QEMU on a physical Windows laptop with its runtime DLLs and firmware assets.
+- [ ] Boot a pinned Android guest and establish ADB.
+- [ ] Correlate actual renderer identity with DXGI/Vulkan adapter inventory; no GPU-render proof is established by this build.

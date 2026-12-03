@@ -1,5 +1,18 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 23 (2026-12-03)
+
+- Previous confirmed main head: `30b650d5051dd859510374d85a75478dcf966488` (Chunk 22).
+- **First complete Windows QEMU build passed:** [run 47115884918](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47115884918) completed all setup, submodule, UCRT64, configure and build steps successfully. Its log confirms `LINK x86_64-softmmu/qemu-system-x86_64w.exe` followed by generation of `x86_64-softmmu/qemu-system-x86_64.exe`.
+- Host protocol-contract tests passed in [run 47115884785](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47115884785). These remain host-only tests and do not establish the unavailable proprietary guest Express ABI.
+- Chunk 23 extends `.github/workflows/main.yml` with runtime CLI smoke checks for the generated QEMU binary (`--version` and `-machine help`) and `qemu-img --version`. It checks both Windows executable variants and uploads a seven-day CI diagnostic artifact containing the binaries, smoke output and build manifest.
+- The uploaded artifact is intentionally **not** an installable or self-contained runtime distribution: this workflow does not bundle and validate all Windows DLL dependencies, firmware/BIOS assets, an Android guest image, or a UI/installer.
+- **Validation pending:** the Chunk 23 smoke checks and artifact upload will be confirmed by the CI runs for this commit. Physical Windows execution, Android guest boot/ADB, and physical Intel/AMD/NVIDIA GPU rendering remain separate gates.
+- Non-blocking configure issue still recorded for follow-up: `tests/docker/docker.py` imports the POSIX-only `pwd` module under Windows and emits a traceback; configure continues and the current full build succeeds.
+- Next milestone after the smoke run: establish a reproducible local launch/boot test with a selected Android guest image and collect QEMU startup/ADB evidence. Do not claim GPU rendering from build or CLI checks.
+
+---
+
 ## 0. Current checkpoint — Chunk 22 (2026-12-03)
 
 - Previous confirmed main head: `7b537e159be81396ea9f54041f5b06649644be41` (Chunk 21).
@@ -7,7 +20,7 @@
 - Chunk 22 adds explicit `<stdio.h>`/`<stdlib.h>` includes, aliases `WGLproc` to Windows' `FARPROC`, calls imported `wglGetProcAddress()` directly and falls back to `GetProcAddress()` only when the module is loaded and the WGL lookup returns NULL. It also uses a strict `(void)` prototype and corrects pointer/last-error format strings. This is a loader compile/type repair; it does not add GPU selection or change renderer behaviour.
 - Host-contract workflow [47113631002](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47113631002) passed independently; it does not compile the complete QEMU renderer.
 - Configure also logged a non-blocking Python `ModuleNotFoundError: No module named 'pwd'` from optional `tests/docker/docker.py`; configure continued and compilation began. Track this Windows portability issue separately.
-- **Validation pending:** fresh Windows UCRT64 compile/link and host-contract CI for Chunk 22. No full QEMU build success is claimed.
+- Windows QEMU build [47115884918](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47115884918) completed successfully, including the final link and generated Windows x86_64 executable. Host-contract tests [47115884785](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47115884785) also passed. Chunk 22 is validated; CLI execution/diagnostic artifact retention are being added in Chunk 23.
 - Remaining gates: guest-side Express ABI provenance, Android guest boot/ADB, physical Intel/AMD/NVIDIA GPU and display-path validation, runtime renderer integration, and target-application compatibility.
 
 ---
