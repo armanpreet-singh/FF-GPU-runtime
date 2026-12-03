@@ -11,7 +11,9 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 - [x] Import the Trinity/QEMU source snapshot into the FF-GPU Runtime repository.
 - [x] Preserve upstream license and source files in the imported tree.
 - [x] Verify pinned libslirp submodule checkout and revision from a clean CI clone.
-- [x] Reproduce the Windows MSYS2 UCRT64 build with current package names and confirm the full x86_64-softmmu compile/link in CI (run [47115884918](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47115884918)); CLI smoke checks and artifact upload added in Chunk 23.
+- [x] Reproduce the Windows MSYS2 UCRT64 build with current package names and confirm the full x86_64-softmmu compile/link in CI (run [47115884918](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47115884918)).
+- [x] Run QEMU version, machine-list, and qemu-img CLI smoke checks and upload the seven-day diagnostic artifact (run [47118116320](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47118116320)).
+- [ ] Pass the Chunk 24 local/CI Windows host preflight report.
 - [ ] Boot the Android guest and establish ADB access.
 - [ ] Record the exact guest image, API level, ABI list and fingerprint.
 
@@ -286,3 +288,16 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [ ] Validate launching QEMU on a physical Windows laptop with its runtime DLLs and firmware assets.
 - [ ] Boot a pinned Android guest and establish ADB.
 - [ ] Correlate actual renderer identity with DXGI/Vulkan adapter inventory; no GPU-render proof is established by this build.
+
+
+## Windows host runtime preflight (Chunk 24)
+
+- [x] Add a Windows-only PowerShell preflight that accepts explicit QEMU/qemu-img paths and writes JSON and Markdown reports.
+- [x] Record QEMU SHA-256, OS/CPU details, WMI display-adapter inventory, and raw version/machine/accelerator/display command outputs.
+- [x] Treat QEMU version and machine help as required probes; record accelerator/display help as optional diagnostics.
+- [x] Clarify that WHPX advertisement and WMI device enumeration do not prove initialized acceleration or actual rendered-GPU identity.
+- [x] Integrate the preflight into Windows CI and add the report to the seven-day diagnostic artifact.
+- [ ] Pass the Chunk 24 Windows PowerShell preflight CI step.
+- [ ] Run the preflight on a physical Windows laptop and retain its report.
+- [ ] Select and pin a legal Android x86_64 guest image before implementing guest boot/ADB tests.
+- [ ] Boot the pinned guest and verify ADB; do not infer GPU rendering from guest boot alone.

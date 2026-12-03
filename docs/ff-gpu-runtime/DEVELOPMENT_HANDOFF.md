@@ -1,5 +1,18 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 24 (2026-12-03)
+
+- Previous confirmed main head: \`46275ac8656f99390598e9c6921435449bbd942c\` (Chunk 23).
+- Chunk 23 is fully validated by Windows build/smoke/artifact run [47118116320](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47118116320). All job steps completed successfully, including full QEMU build, QEMU version, machine-list checks, qemu-img version, and diagnostic artifact upload.
+- Artifact: \`ff-gpu-qemu-win64-ci-46275ac8656f99390598e9c6921435449bbd942c\`, 45,330,609 bytes, retained until 2026-12-10 13:50 UTC. It contains QEMU executables, qemu-img, CLI outputs and build manifest. It is not a self-contained application package.
+- Chunk 24 adds \`scripts/windows/ff-gpu-preflight.ps1\`, a Windows-only host preflight. It verifies QEMU startup and required CLI probes, collects machine/accelerator/display help output, hashes the QEMU executable, and records Windows OS, CPU, and WMI display-adapter inventory in JSON and Markdown reports. It does not launch a guest.
+- The Windows workflow runs the preflight after build smoke checks and adds its reports to the diagnostic artifact.
+- **Validation pending:** Chunk 24's PowerShell script must pass in the next Windows CI run. A clean script run will still not prove WHPX initialization, Android boot/ADB, actual GPU rendering, or target-game compatibility.
+- No Android image is pinned in the repository. The next dependency is an explicitly selected/legal Android x86_64 guest image and repeatable boot configuration. Do not add a guessed or silent guest download.
+- Remaining gates: actual Windows laptop run, Android boot/ADB, guest-side Express ABI provenance, physical Intel/AMD/NVIDIA GPU and display-path validation, renderer integration, and target-application compatibility.
+
+---
+
 ## 0. Current checkpoint — Chunk 23 (2026-12-03)
 
 - Previous confirmed main head: `30b650d5051dd859510374d85a75478dcf966488` (Chunk 22).
@@ -7,7 +20,7 @@
 - Host protocol-contract tests passed in [run 47115884785](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47115884785). These remain host-only tests and do not establish the unavailable proprietary guest Express ABI.
 - Chunk 23 extends `.github/workflows/main.yml` with runtime CLI smoke checks for the generated QEMU binary (`--version` and `-machine help`) and `qemu-img --version`. It checks both Windows executable variants and uploads a seven-day CI diagnostic artifact containing the binaries, smoke output and build manifest.
 - The uploaded artifact is intentionally **not** an installable or self-contained runtime distribution: this workflow does not bundle and validate all Windows DLL dependencies, firmware/BIOS assets, an Android guest image, or a UI/installer.
-- **Validation pending:** the Chunk 23 smoke checks and artifact upload will be confirmed by the CI runs for this commit. Physical Windows execution, Android guest boot/ADB, and physical Intel/AMD/NVIDIA GPU rendering remain separate gates.
+- Chunk 23 validation passed in [run 47118116320](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47118116320): QEMU build, version/machine/qemu-img smoke checks, and upload of the 45.3 MB seven-day diagnostic artifact all succeeded. Physical Windows laptop execution, Android guest boot/ADB, and physical Intel/AMD/NVIDIA GPU rendering remain separate gates.
 - Non-blocking configure issue still recorded for follow-up: `tests/docker/docker.py` imports the POSIX-only `pwd` module under Windows and emits a traceback; configure continues and the current full build succeeds.
 - Next milestone after the smoke run: establish a reproducible local launch/boot test with a selected Android guest image and collect QEMU startup/ADB evidence. Do not claim GPU rendering from build or CLI checks.
 

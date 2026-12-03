@@ -127,6 +127,11 @@ jobs:
             printf 'artifact_scope=CI diagnostic binaries; not a standalone distribution\n'
           } > ff-gpu-build-manifest.txt
 
+      - name: Capture Windows runtime preflight
+        shell: pwsh
+        run: |
+          ./scripts/windows/ff-gpu-preflight.ps1 -QemuPath "./x86_64-softmmu/qemu-system-x86_64.exe" -QemuImgPath "./qemu-img.exe" -OutputDirectory "./ff-gpu-preflight"
+
       - name: Upload Windows QEMU CI diagnostic artifact
         if: success()
         uses: actions/upload-artifact@v4
@@ -140,5 +145,6 @@ jobs:
             qemu-machine-help.txt
             qemu-img-version.txt
             ff-gpu-build-manifest.txt
+            ff-gpu-preflight/**
           if-no-files-found: error
           retention-days: 7
