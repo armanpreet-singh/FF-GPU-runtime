@@ -74,10 +74,10 @@ A second executable, `ff-gpu-vulkan-present-probe.exe`, checks whether a selecte
 .\\build\\ff-gpu-vulkan-probe\\Release\\ff-gpu-vulkan-present-probe.exe --luid 0x12345678:0x9ABCDEF0 --json
 ```
 
-It creates a Win32 window and Vulkan surface, matches the requested LUID, checks graphics-queue and surface-present support, creates a logical device with `VK_KHR_swapchain`, creates a swapchain, acquires one image, clears it through a transfer command, submits the command and calls queue present. Graphics and presentation queue-family indices are reported separately, including when they differ.
+It creates a Win32 window and Vulkan surface, matches the requested LUID, checks graphics-queue and surface-present support, creates a logical device with `VK_KHR_swapchain`, creates a swapchain and acquires one image. It prefers a transfer-destination clear when `VK_IMAGE_USAGE_TRANSFER_DST_BIT` is supported. Otherwise, it uses a Vulkan render pass with `VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT` when both the surface usage flags and the selected format's optimal-tiling features allow color attachment. If neither path is supported, it fails with a capability-specific diagnostic.
+
+The probe submits the clear operation and calls queue present. Graphics and presentation queue-family indices are reported separately, including when they differ. JSON output includes `clear_method` with either `transfer_clear` or `color_attachment_render_pass`.
 
 The window remains visible briefly after the presentation call. The `success` result means Vulkan accepted the submit/present operations and the presentation queue became idle; visual output and actual laptop display routing still need human verification.
 
-The implementation currently requires the surface to support `VK_IMAGE_USAGE_TRANSFER_DST_BIT`. A surface that does not advertise this capability fails with an explicit diagnostic; a later update can add a color-attachment render-pass fallback. This is a standalone WSI smoke test, not a QEMU renderer integration.
-
-Both executables are built by the same CMake project. GitHub CI validates compilation and command-line parsing, but does not perform real window presentation because hosted runners do not provide a guaranteed vendor Vulkan display environment.
+Both executables are built by the same CMake project. GitHub CI validates compilation and command-line parsing, but does not perform real window presentation because hosted runners do not provide a guaranteed vendor Vulkan display environment. This remains a standalone WSI diagnostic, not a QEMU renderer integration.

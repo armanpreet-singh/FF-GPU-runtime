@@ -61,8 +61,8 @@ jobs:
           }
           $presentHelp = & $presentExe --help
           $presentHelpText = $presentHelp -join [Environment]::NewLine
-          if ($LASTEXITCODE -ne 0 -or $presentHelpText -notmatch "--luid") {
-            throw "Vulkan presentation probe help smoke test failed."
+          if ($LASTEXITCODE -ne 0 -or $presentHelpText -notmatch "--luid" -or $presentHelpText -notmatch "color-attachment render pass") {
+            throw "Vulkan presentation probe help/capability smoke test failed."
           }
           & $presentExe --luid invalid-luid 2>$null
           if ($LASTEXITCODE -ne 2) {

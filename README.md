@@ -22,7 +22,7 @@ The matcher does not guess from GPU names or enumeration order. If a driver does
 
 ## Runtime development
 
-The current inherited renderer uses the Trinity Express GPU path with OpenGL/Windows WGL integration. Adapter inventory and identity correlation do not themselves select the renderer's physical GPU. The standalone device probe creates a logical device on a unique LUID-matched Vulkan adapter. A second diagnostic now creates a Win32 surface/swapchain, clears one image and calls present on the selected GPU. Physical visual/display verification and QEMU integration remain outstanding.
+The current inherited renderer uses the Trinity Express GPU path with OpenGL/Windows WGL integration. Adapter inventory and identity correlation do not themselves select the renderer's physical GPU. The standalone device probe creates a logical device on a unique LUID-matched Vulkan adapter. A second diagnostic now creates a Win32 surface/swapchain, clears one image and calls present on the selected GPU. It prefers transfer clear and falls back to a color-attachment render pass when surface and format capabilities permit; JSON identifies the selected path. Physical visual/display verification and QEMU integration remain outstanding.
 
 Hybrid laptops may render on one GPU and present through another. Windows, drivers, firmware and physical MUX/display wiring constrain this behaviour; software cannot rewire a connector or bypass a hardware MUX.
 

@@ -43,6 +43,7 @@ struct PresentResult {
     std::uint32_t width = 0;
     std::uint32_t height = 0;
     std::int32_t image_format = 0;
+    std::string clear_method;
     std::int32_t vk_result = VK_SUCCESS;
     bool surface_created = false;
     bool swapchain_created = false;
@@ -134,6 +135,9 @@ struct Cleanup {
     VkSurfaceKHR surface = VK_NULL_HANDLE;
     VkDevice device = VK_NULL_HANDLE;
     VkSwapchainKHR swapchain = VK_NULL_HANDLE;
+    VkRenderPass render_pass = VK_NULL_HANDLE;
+    VkImageView image_view = VK_NULL_HANDLE;
+    VkFramebuffer framebuffer = VK_NULL_HANDLE;
     VkCommandPool command_pool = VK_NULL_HANDLE;
     VkSemaphore acquired = VK_NULL_HANDLE;
     VkSemaphore rendered = VK_NULL_HANDLE;
@@ -148,6 +152,9 @@ struct Cleanup {
             if (submitted != VK_NULL_HANDLE) vkDestroyFence(device, submitted, nullptr);
             if (acquired != VK_NULL_HANDLE) vkDestroySemaphore(device, acquired, nullptr);
             if (rendered != VK_NULL_HANDLE) vkDestroySemaphore(device, rendered, nullptr);
+            if (framebuffer != VK_NULL_HANDLE) vkDestroyFramebuffer(device, framebuffer, nullptr);
+            if (image_view != VK_NULL_HANDLE) vkDestroyImageView(device, image_view, nullptr);
+            if (render_pass != VK_NULL_HANDLE) vkDestroyRenderPass(device, render_pass, nullptr);
             if (command_pool != VK_NULL_HANDLE) vkDestroyCommandPool(device, command_pool, nullptr);
             if (swapchain != VK_NULL_HANDLE) vkDestroySwapchainKHR(device, swapchain, nullptr);
             vkDestroyDevice(device, nullptr);
@@ -351,9 +358,10 @@ PresentResult present_on_luid(const std::string& requested_luid) {
     result = vkGetPhysicalDeviceSurfaceCapabilitiesKHR(
         selected, cleanup.surface, &capabilities);
     if (result != VK_SUCCESS) return fail("Surface capability query failed.", result);
-    if ((capabilities.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_DST_BIT) == 0) {
-        return fail("This surface does not support transfer-destination swapchain images required by this probe.");
-    }
+    const bool supports_transfer_destination =
+        (capabilities.supportedUsageFlags & VK_IMAGE_USAGE_TRANSFER_DST_BIT) != 0;
+    const bool supports_color_attachment =
+        (capabilities.supportedUsageFlags & VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT) != 0;
 
     std::uint32_t format_count = 0;
     result = vkGetPhysicalDeviceSurfaceFormatsKHR(
@@ -378,6 +386,28 @@ PresentResult present_on_luid(const std::string& requested_luid) {
         chosen_format.format = VK_FORMAT_B8G8R8A8_UNORM;
     }
     report.image_format = static_cast<std::int32_t>(chosen_format.format);
+
+    // Prefer the simple transfer clear. If the surface cannot use transfer
+    // destinations, fall back to a render pass only when both the surface and
+    // the selected swapchain format support color-attachment usage.
+    const bool use_transfer_clear = supports_transfer_destination;
+    VkImageUsageFlags swapchain_usage = VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+    if (use_transfer_clear) {
+        report.clear_method = "transfer_clear";
+    } else {
+        if (!supports_color_attachment) {
+            return fail("The surface supports neither transfer-destination nor color-attachment swapchain images.");
+        }
+        VkFormatProperties format_properties{};
+        vkGetPhysicalDeviceFormatProperties(selected, chosen_format.format,
+                                             &format_properties);
+        if ((format_properties.optimalTilingFeatures &
+             VK_FORMAT_FEATURE_COLOR_ATTACHMENT_BIT) == 0) {
+            return fail("The selected surface format does not support optimal-tiling color attachments.");
+        }
+        swapchain_usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+        report.clear_method = "color_attachment_render_pass";
+    }
 
     std::uint32_t mode_count = 0;
     result = vkGetPhysicalDeviceSurfacePresentModesKHR(
@@ -482,7 +512,7 @@ PresentResult present_on_luid(const std::string& requested_luid) {
     swapchain_info.imageColorSpace = chosen_format.colorSpace;
     swapchain_info.imageExtent = extent;
     swapchain_info.imageArrayLayers = 1;
-    swapchain_info.imageUsage = VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+    swapchain_info.imageUsage = swapchain_usage;
     if (graphics_family != present_family) {
         swapchain_info.imageSharingMode = VK_SHARING_MODE_CONCURRENT;
         swapchain_info.queueFamilyIndexCount = 2;
@@ -556,51 +586,137 @@ PresentResult present_on_luid(const std::string& requested_luid) {
     result = vkBeginCommandBuffer(command_buffer, &begin_info);
     if (result != VK_SUCCESS) return fail("vkBeginCommandBuffer failed.", result);
 
-    VkImageMemoryBarrier to_transfer{};
-    to_transfer.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
-    to_transfer.srcAccessMask = 0;
-    to_transfer.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
-    to_transfer.oldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-    to_transfer.newLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
-    to_transfer.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-    to_transfer.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-    to_transfer.image = images[image_index];
-    to_transfer.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-    to_transfer.subresourceRange.baseMipLevel = 0;
-    to_transfer.subresourceRange.levelCount = 1;
-    to_transfer.subresourceRange.baseArrayLayer = 0;
-    to_transfer.subresourceRange.layerCount = 1;
-    vkCmdPipelineBarrier(command_buffer, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
-        VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, nullptr, 0, nullptr,
-        1, &to_transfer);
+    const VkClearColorValue clear_color{{0.08F, 0.32F, 0.68F, 1.0F}};
+    if (use_transfer_clear) {
+        VkImageMemoryBarrier to_transfer{};
+        to_transfer.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
+        to_transfer.srcAccessMask = 0;
+        to_transfer.dstAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+        to_transfer.oldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+        to_transfer.newLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+        to_transfer.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+        to_transfer.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+        to_transfer.image = images[image_index];
+        to_transfer.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+        to_transfer.subresourceRange.baseMipLevel = 0;
+        to_transfer.subresourceRange.levelCount = 1;
+        to_transfer.subresourceRange.baseArrayLayer = 0;
+        to_transfer.subresourceRange.layerCount = 1;
+        vkCmdPipelineBarrier(command_buffer, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
+            VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, nullptr, 0, nullptr,
+            1, &to_transfer);
 
-    VkClearColorValue clear_color{{0.08F, 0.32F, 0.68F, 1.0F}};
-    VkImageSubresourceRange color_range{};
-    color_range.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
-    color_range.baseMipLevel = 0;
-    color_range.levelCount = 1;
-    color_range.baseArrayLayer = 0;
-    color_range.layerCount = 1;
-    vkCmdClearColorImage(command_buffer, images[image_index],
-        VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &clear_color, 1, &color_range);
+        VkImageSubresourceRange color_range{};
+        color_range.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+        color_range.baseMipLevel = 0;
+        color_range.levelCount = 1;
+        color_range.baseArrayLayer = 0;
+        color_range.layerCount = 1;
+        vkCmdClearColorImage(command_buffer, images[image_index],
+            VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &clear_color, 1, &color_range);
 
-    VkImageMemoryBarrier to_present{};
-    to_present.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
-    to_present.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
-    to_present.dstAccessMask = 0;
-    to_present.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
-    to_present.newLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
-    to_present.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-    to_present.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-    to_present.image = images[image_index];
-    to_present.subresourceRange = color_range;
-    vkCmdPipelineBarrier(command_buffer, VK_PIPELINE_STAGE_TRANSFER_BIT,
-        VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, 0, 0, nullptr, 0, nullptr,
-        1, &to_present);
+        VkImageMemoryBarrier to_present{};
+        to_present.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
+        to_present.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
+        to_present.dstAccessMask = 0;
+        to_present.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
+        to_present.newLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+        to_present.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+        to_present.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+        to_present.image = images[image_index];
+        to_present.subresourceRange = color_range;
+        vkCmdPipelineBarrier(command_buffer, VK_PIPELINE_STAGE_TRANSFER_BIT,
+            VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, 0, 0, nullptr, 0, nullptr,
+            1, &to_present);
+    } else {
+        VkAttachmentDescription color_attachment{};
+        color_attachment.format = chosen_format.format;
+        color_attachment.samples = VK_SAMPLE_COUNT_1_BIT;
+        color_attachment.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR;
+        color_attachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+        color_attachment.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+        color_attachment.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
+        color_attachment.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+        color_attachment.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+
+        VkAttachmentReference color_reference{};
+        color_reference.attachment = 0;
+        color_reference.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+
+        VkSubpassDescription subpass{};
+        subpass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
+        subpass.colorAttachmentCount = 1;
+        subpass.pColorAttachments = &color_reference;
+
+        VkSubpassDependency dependency{};
+        dependency.srcSubpass = VK_SUBPASS_EXTERNAL;
+        dependency.dstSubpass = 0;
+        dependency.srcStageMask = VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT;
+        dependency.dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+        dependency.srcAccessMask = 0;
+        dependency.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+
+        VkRenderPassCreateInfo render_pass_info{};
+        render_pass_info.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
+        render_pass_info.attachmentCount = 1;
+        render_pass_info.pAttachments = &color_attachment;
+        render_pass_info.subpassCount = 1;
+        render_pass_info.pSubpasses = &subpass;
+        render_pass_info.dependencyCount = 1;
+        render_pass_info.pDependencies = &dependency;
+        result = vkCreateRenderPass(cleanup.device, &render_pass_info, nullptr,
+                                    &cleanup.render_pass);
+        if (result != VK_SUCCESS) return fail("vkCreateRenderPass for color-attachment fallback failed.", result);
+
+        VkImageViewCreateInfo view_info{};
+        view_info.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+        view_info.image = images[image_index];
+        view_info.viewType = VK_IMAGE_VIEW_TYPE_2D;
+        view_info.format = chosen_format.format;
+        view_info.components.r = VK_COMPONENT_SWIZZLE_IDENTITY;
+        view_info.components.g = VK_COMPONENT_SWIZZLE_IDENTITY;
+        view_info.components.b = VK_COMPONENT_SWIZZLE_IDENTITY;
+        view_info.components.a = VK_COMPONENT_SWIZZLE_IDENTITY;
+        view_info.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+        view_info.subresourceRange.baseMipLevel = 0;
+        view_info.subresourceRange.levelCount = 1;
+        view_info.subresourceRange.baseArrayLayer = 0;
+        view_info.subresourceRange.layerCount = 1;
+        result = vkCreateImageView(cleanup.device, &view_info, nullptr,
+                                   &cleanup.image_view);
+        if (result != VK_SUCCESS) return fail("Creating the swapchain image view for color-attachment fallback failed.", result);
+
+        VkFramebufferCreateInfo framebuffer_info{};
+        framebuffer_info.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
+        framebuffer_info.renderPass = cleanup.render_pass;
+        framebuffer_info.attachmentCount = 1;
+        framebuffer_info.pAttachments = &cleanup.image_view;
+        framebuffer_info.width = extent.width;
+        framebuffer_info.height = extent.height;
+        framebuffer_info.layers = 1;
+        result = vkCreateFramebuffer(cleanup.device, &framebuffer_info, nullptr,
+                                     &cleanup.framebuffer);
+        if (result != VK_SUCCESS) return fail("Creating the fallback framebuffer failed.", result);
+
+        VkClearValue clear_value{};
+        clear_value.color = clear_color;
+        VkRenderPassBeginInfo render_begin{};
+        render_begin.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
+        render_begin.renderPass = cleanup.render_pass;
+        render_begin.framebuffer = cleanup.framebuffer;
+        render_begin.renderArea.offset = {0, 0};
+        render_begin.renderArea.extent = extent;
+        render_begin.clearValueCount = 1;
+        render_begin.pClearValues = &clear_value;
+        vkCmdBeginRenderPass(command_buffer, &render_begin, VK_SUBPASS_CONTENTS_INLINE);
+        vkCmdEndRenderPass(command_buffer);
+    }
     result = vkEndCommandBuffer(command_buffer);
     if (result != VK_SUCCESS) return fail("vkEndCommandBuffer failed.", result);
 
-    const VkPipelineStageFlags wait_stage = VK_PIPELINE_STAGE_TRANSFER_BIT;
+    const VkPipelineStageFlags wait_stage = use_transfer_clear
+        ? VK_PIPELINE_STAGE_TRANSFER_BIT
+        : VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
     VkSubmitInfo submit_info{};
     submit_info.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
     submit_info.waitSemaphoreCount = 1;
@@ -653,7 +769,8 @@ void print_usage() {
               << "Usage: ff-gpu-vulkan-present-probe --luid HIGH:LOW [--json] [--help]\n\n"
               << "  --luid HIGH:LOW  Select the Vulkan physical device by its Windows LUID.\n"
               << "  --json           Emit a machine-readable result.\n"
-              << "  --help           Show help without loading Vulkan.\n";
+              << "  --help           Show help without loading Vulkan.\n"
+              << "  Clear path: transfer clear when supported; otherwise color-attachment render pass.\n";
 }
 
 void print_report(const PresentResult& report, bool json) {
@@ -679,6 +796,7 @@ void print_report(const PresentResult& report, bool json) {
                   << "  \"swapchain_image_count\": " << report.swapchain_image_count << ",\n"
                   << "  \"extent\": {\"width\": " << report.width << ", \"height\": " << report.height << "},\n"
                   << "  \"image_format\": " << report.image_format << ",\n"
+                  << "  \"clear_method\": \"" << json_escape(report.clear_method) << "\",\n"
                   << "  \"vk_result\": " << report.vk_result << ",\n"
                   << "  \"error\": \"" << json_escape(report.error) << "\"\n"
                   << "}\n";
@@ -696,7 +814,8 @@ void print_report(const PresentResult& report, bool json) {
         std::cout << "Surface: " << (report.surface_created ? "created" : "not created") << "\n"
                   << "Swapchain: " << (report.swapchain_created ? "created" : "not created") << "\n"
                   << "Frame submitted: " << (report.frame_submitted ? "yes" : "no") << "\n"
-                  << "Frame presented: " << (report.frame_presented ? "yes" : "no") << "\n";
+                  << "Frame presented: " << (report.frame_presented ? "yes" : "no") << "\n"
+                  << "Clear method: " << (report.clear_method.empty() ? "not selected" : report.clear_method) << "\n";
         if (report.success) {
             std::cout << "Diagnostic clear frame was presented successfully.\n"
                       << "Extent: " << report.width << "x" << report.height << "\n"

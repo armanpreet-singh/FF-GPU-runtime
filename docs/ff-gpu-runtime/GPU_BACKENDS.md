@@ -48,9 +48,9 @@ This proves selection and minimal device/queue initialization in the standalone 
 
 The `ff-gpu-vulkan-present-probe` executable creates a native Win32 window and Vulkan surface, selects one physical device by exact Windows LUID, queries graphics and present support independently, and prefers a queue family that supports both. If distinct queue families are needed, it requests both and uses a concurrent-sharing swapchain.
 
-It requires `VK_KHR_swapchain` and a surface that supports transfer-destination swapchain images. It creates a FIFO swapchain, acquires an image, records layout transitions and a clear operation, submits with acquire/render semaphores and a fence, then calls `vkQueuePresentKHR`. The result reports surface/swapchain/submit/present milestones and the two queue-family indices.
+It requires `VK_KHR_swapchain` and selects a compatible swapchain usage path from actual surface/format capabilities. It prefers transfer-destination images; when unavailable, it falls back to a color-attachment render pass only if the surface advertises `VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT` and the selected format supports optimal-tiling color attachment. If neither mode is valid, it reports the missing capability instead of guessing. It creates a FIFO swapchain, acquires an image, records layout transitions and a clear operation, submits with acquire/render semaphores and a fence, then calls `vkQueuePresentKHR`. The result reports surface/swapchain/submit/present milestones and the two queue-family indices.
 
-The Windows CI workflow builds this executable and validates help/invalid-LUID parsing. It does not run a physical WSI display test; laptop visual/presentation verification remains pending. A surface that lacks `VK_IMAGE_USAGE_TRANSFER_DST_BIT` fails with an explicit error; a color-attachment fallback is future work.
+The Windows CI workflow builds this executable and validates help/invalid-LUID parsing. It does not run a physical WSI display test; laptop visual/presentation verification remains pending. A surface that lacks transfer-destination usage can use the color-attachment fallback when supported by the surface and selected format. JSON reports the selected `clear_method`. This is capability fallback in a standalone diagnostic, not proof that every driver/display path works.
 
 ## Backend choices
 
@@ -91,7 +91,7 @@ For each validated GPU configuration, record laptop/CPU, GPU vendor/model and ID
 
 The initial multi-vendor claim requires at least one Intel, one AMD and one NVIDIA test configuration. Hybrid configurations need separate validation.
 
-The standalone logical-device probe must be exercised on physical Intel, AMD and NVIDIA configurations. Successful device creation must be followed by surface/swapchain and actual render/presentation validation before it is treated as a runtime backend.
+The standalone logical-device probe must be exercised on physical Intel, AMD and NVIDIA configurations. Successful device creation must be followed by surface/swapchain and actual render/presentation validation before it is treated as a runtime backend. Exercise both the transfer-clear and color-attachment paths where supported and record the JSON `clear_method`.
 
 ## Non-goals
 
