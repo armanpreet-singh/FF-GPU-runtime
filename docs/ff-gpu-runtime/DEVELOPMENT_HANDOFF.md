@@ -1,12 +1,22 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 21 (2026-12-03)
+
+- Previous confirmed main head: `69c7389f787d3bc67bcca9653f91c29aef6174e0`.
+- Windows QEMU build [47111689565](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47111689565) passed UCRT64 dependency installation, compiler/toolchain checks, binutils aliases and QEMU configure, then compiled beyond `egl_display_wgl.c` and failed in `hw/express-gpu/glv1.c`. The compile errors were: a numeric VBO byte offset passed directly to `glVertexAttribPointer()` instead of a pointer-shaped buffer offset, and two `glShaderSource()` calls passing `char **` where GLAD requires const-qualified GLchar string pointers. The same translation unit also queried GL object names into unsigned `GLuint` outputs despite `glGetIntegerv()` requiring `GLint *`.
+- Chunk 21 adds a local pointer-width-safe VBO offset helper that converts the existing byte offset through `uintptr_t`; the corresponding array buffer remains bound at the call site. It changes the queried VAO/VBO locals to `GLint` and casts them back to `GLuint` only for the GL bind calls. Shader-source storage is now `const GLchar *`, matching the GLAD `glShaderSource` API. The `prepare_draw_texi` declaration is also made a proper `void` prototype.
+- Host-contract workflow [47111689333](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47111689333) passed independently; it does not compile the complete QEMU renderer.
+- **Validation pending:** fresh Windows UCRT64 compile/link and host-contract CI for Chunk 21. No full QEMU build success is claimed.
+- Remaining gates: guest-side Express ABI provenance, Android guest boot/ADB, physical Intel/AMD/NVIDIA GPU and display-path validation, runtime renderer integration, and target-application compatibility.
+
+---
 ## 0. Current checkpoint — Chunk 20 (2026-12-03)
 
 - Previous confirmed main head: `8689789d41a4387033b4310b1eaab5be3608797d`.
 - Windows QEMU build [47110503483](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47110503483) passed UCRT64 dependency installation, toolchain verification, binutils aliases and QEMU configure, then compiled through `egl_surface.c` and failed in `hw/express-gpu/egl_display_wgl.c`. Two compile errors came from assigning the address of the enclosing `Egl_Display_WGL` object to an `Egl_Display *`, and passing an `Egl_Display_WGL *` to `init_wgl_extension(Egl_Display *)`. The type layout embeds `Egl_Display` as the first member of `Egl_Display_WGL`.
 - Chunk 20 now obtains the base pointer from `&default_wgl_display.display`, returns that exact pointer through `display_point`, and passes the existing base `display` argument into `init_wgl_extension()`. It also changes `add_window_independent_config()` to accept `const EGLint *`, because the helper only reads the candidate values and WGL's static candidate arrays are const-qualified. This removes the associated discarded-qualifier warnings without changing configuration generation.
 - Host-contract workflow [47110503549](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47110503549) passed independently; it does not compile the complete QEMU renderer.
-- **Validation pending:** fresh Windows UCRT64 compile/link and host-contract CI for Chunk 20. No full QEMU build success is claimed.
+- Windows build [47111689565](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47111689565) checked Chunk 20, passed UCRT64 setup/configure and advanced beyond `egl_display_wgl.c`; the next compile blocker was in `glv1.c` and is recorded under Chunk 21 above. Host-contract run [47111689333](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47111689333) passed independently. The complete QEMU build remains unverified.
 - Remaining gates: guest-side Express ABI provenance, Android guest boot/ADB, physical Intel/AMD/NVIDIA GPU and display-path validation, runtime renderer integration, and target-application compatibility.
 
 ---

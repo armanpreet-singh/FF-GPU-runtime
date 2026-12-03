@@ -11,6 +11,12 @@
 
 #include "express-gpu/glv1.h"
 #include "express-gpu/glv3_status.h"
+#include <stdint.h>
+
+static const void *glv1_buffer_offset(GLintptr offset)
+{
+    return (const void *)(uintptr_t)offset;
+}
 
 static GLuint draw_texi_program = 0;
 static GLint draw_texi_texture_id_loc = 0;
@@ -71,8 +77,8 @@ void d_glShadeModel_special(void *context, GLenum mode)
 void d_glDrawTexiOES_special(void *context, GLint x, GLint y, GLint z, GLint width, GLint height, GLfloat left_x, GLfloat right_x, GLfloat bottom_y, GLfloat top_y)
 {
     Opengl_Context *opengl_context = (Opengl_Context *)context;
-    GLuint pre_vbo;
-    GLuint pre_vao;
+    GLint pre_vbo = 0;
+    GLint pre_vao = 0;
 
     float fz = z >= 1 ? 1.0f : z;
     fz = z <= 0 ? 0.0f : z;
@@ -158,7 +164,7 @@ void d_glDrawTexiOES_special(void *context, GLint x, GLint y, GLint z, GLint wid
     else
     {
 
-        glGetIntegerv(GL_ARRAY_BUFFER_BINDING, (GLint *)&pre_vbo);
+        glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &pre_vbo);
 
         glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &pre_vao);
 
@@ -178,7 +184,8 @@ void d_glDrawTexiOES_special(void *context, GLint x, GLint y, GLint z, GLint wid
 
             glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 0, 0);
             glEnableVertexAttribArray(0);
-            glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 0, 12 * sizeof(float));
+            glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 0,
+                                  glv1_buffer_offset((GLintptr)(12 * sizeof(float))));
             glEnableVertexAttribArray(1);
         }
 
@@ -198,17 +205,17 @@ void d_glDrawTexiOES_special(void *context, GLint x, GLint y, GLint z, GLint wid
         glViewport(opengl_context->view_x, opengl_context->view_y, opengl_context->view_w, opengl_context->view_h);
 
         glUseProgram(0);
-        glBindVertexArray(pre_vao);
-        glBindBuffer(GL_ARRAY_BUFFER, pre_vbo);
+        glBindVertexArray((GLuint)pre_vao);
+        glBindBuffer(GL_ARRAY_BUFFER, (GLuint)pre_vbo);
     }
 }
 
-void prepare_draw_texi()
+void prepare_draw_texi(void)
 {
     if (draw_texi_program == 0)
     {
 
-        char *vShaderCode = "#version 300 es\n"
+        const GLchar *vShaderCode = "#version 300 es\n"
                             "layout(location = 0) in vec3 a_pos;\n"
                             "layout(location = 1) in vec2 atex_coord;\n"
                             "out vec2 tex_coord;\n"
@@ -218,7 +225,7 @@ void prepare_draw_texi()
                             "    tex_coord = atex_coord;\n"
                             "}\n";
 
-        char *fShaderCode = "#version 300 es\n"
+        const GLchar *fShaderCode = "#version 300 es\n"
                             "precision mediump float;\n"
                             "out vec4 frag_color;\n"
                             "in vec2 tex_coord;\n"

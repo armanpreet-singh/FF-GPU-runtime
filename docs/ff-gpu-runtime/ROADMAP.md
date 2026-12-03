@@ -250,3 +250,15 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [x] Confirm the independent host-contract workflow [47110503549](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47110503549) passed.
 - [ ] Pass a fresh complete Windows UCRT64 QEMU compile and link after Chunk 20.
 - [ ] Validate Android guest boot/ADB separately after the full build passes.
+
+
+## GLES1 texture-rectangle GL type repair (Chunk 21)
+
+- [x] Inspect Windows build [47111689565](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47111689565) and isolate the `glv1.c` pointer-offset and shader-source type errors.
+- [x] Add a `uintptr_t`-based conversion for the VBO byte offset passed to `glVertexAttribPointer()`.
+- [x] Use `GLint` outputs for `glGetIntegerv()` and cast at GL object-binding restoration calls.
+- [x] Declare the GLSL source strings as `const GLchar *` to match `glShaderSource()`.
+- [x] Correct the `prepare_draw_texi` declaration to a proper `(void)` prototype.
+- [x] Confirm the independent host-contract workflow [47111689333](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47111689333) passed.
+- [ ] Pass a fresh complete Windows UCRT64 QEMU compile and link after Chunk 21.
+- [ ] Validate Android guest boot/ADB separately after the full build passes.
