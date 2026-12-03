@@ -1,5 +1,17 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 14 (2026-12-03)
+
+- Previous confirmed main head: \`4a9b49dbc081ccac0f286b351c559b211e339f8c\`.
+- Chunk 13 Windows build run [47098603891](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47098603891) completed with failure. Checkout, pinned libslirp, MSYS2 UCRT64 dependencies, compiler/pkg-config preflight, binutils aliases and QEMU configure (SDL and WHPX enabled) all passed. Compilation advanced to \`hw/express-gpu/glv3_trans.c\` before failing.
+- The actual compile log reported: incompatible string-array pointer types at \`glTestString\`, \`glGetUniformIndices\`, shader-source/program-creation and transform-feedback calls; direct assignment of \`Guest_Mem *\` to \`GLint *\` in the \`glTestPointer3\` test path; and undeclared \`d_gl*program/shader helper\` functions because \`glv3_program.h\` was not included.
+- Chunk 14 changes: include the existing program helper declarations; use const-qualified GL string pointer arrays for read-only OpenGL string APIs; type the \`glTestPointer3\` transport arguments as \`Guest_Mem *\` from the call site through its helper declaration/definition; validate the requested transfer length, bound the diagnostic output, and release the temporary allocation.
+- Host Express protocol-contract workflow [47098603965](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47098603965) passed. It is independent of the full QEMU compile and is not guest ABI evidence.
+- **Validation pending:** the Chunk 14 source change needs a fresh full Windows UCRT64 build and compile/link result. Do not describe the inherited Windows QEMU build as reproducible until the complete job succeeds.
+- Remaining gates: Android guest boot/ADB, guest-side Express ABI provenance, physical Intel/AMD/NVIDIA GPU and display-path testing, runtime renderer integration, and official target-application compatibility checks.
+
+---
+
 ## 0. Current checkpoint — Chunk 13 (2026-12-03)
 
 - Confirmed `main` head at checkpoint: `375e6867918120dc1716d99725a78c19bf63ae31`.
@@ -536,7 +548,7 @@ shows that the inherited renderer is a guest EGL/GL command translation path
 to host OpenGL/WGL with a separate Graphic_Buffer/FBO/sync and GLFW/WGL
 composer; standalone Vulkan probes are not wired into it.
 
-Recommended next work: rerun the Windows UCRT64 build after Chunk 13. Run [47097084861](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47097084861) advanced beyond the previously failing GLFW native header and exposed the next compile blockers in `hw/express-gpu/express_gpu_render.c`: the local global-map removal helper lacked a prior declaration; four `glGetIntegerv` calls passed pointer-to-array types instead of `GLint *`; and the global Graphic_Buffer type map incorrectly cast a pointer to `int` and stored an integer through an object-pointer cast. Chunk 13 adds a same-file static prototype, passes array elements through their array expressions, and uses GLib's `GPOINTER_TO_INT` / `GINT_TO_POINTER` value conversions. Review the next CI log and fix only demonstrated subsequent failures. Do not claim a complete Windows build until the full compile and link passes. Then continue with runtime boot/ADB and physical GPU diagnostics, still treating render and presentation adapter identity separately. Report commit SHAs and ask me to run `git pull origin main` after remote commits.
+Recommended next work: inspect the Windows UCRT64 build triggered by Chunk 14. The previous completed run [47098603891](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47098603891) reached \`hw/express-gpu/glv3_trans.c\` and failed on string pointer qualification, the incorrectly typed \`Guest_Mem\` parameters in the \`glTestPointer3\` helper, and missing declarations from \`glv3_program.h\`. Chunk 14 addresses those exact compiler errors using the existing helper declarations and explicit scatter/gather descriptor types. Review the new build log and fix only demonstrated errors. Do not claim a full Windows QEMU build until compile and link both pass. If it passes, proceed to clean-clone/runtime boot and ADB; continue to distinguish actual render adapter from presentation/display adapter. Report commit SHAs and ask me to run \`git pull origin main\` after remote commits.
 ```
 
 
@@ -568,3 +580,12 @@ The same failed run emitted other legacy warnings (including redefinitions in th
 The run also logged the previously noted non-fatal `ModuleNotFoundError: No module named 'pwd'` in the configure-time Docker helper. Configure completed successfully.
 
 **Validation pending:** Chunk 13's fixes require a fresh Windows UCRT64 compile/link run. The host Express protocol-contract workflow passed in [run 47097084881](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47097084881), but that independent host-only test does not compile the full QEMU renderer. The project still has no verified full Windows QEMU build, Android boot/ADB evidence, physical GPU/display validation or Free Fire MAX compatibility evidence.
+
+
+## Express translator compile fixes (Chunk 14)
+
+The build for Chunk 13, run [47098603891](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47098603891), advanced past the previous \`express_gpu_render.c\` blockers and failed in \`hw/express-gpu/glv3_trans.c\`. The compiler reported incorrect pointer qualification for string arrays passed to \`glTestString\`, \`glGetUniformIndices\`, \`d_glCreateShaderProgramv_special\`, \`d_glShaderSource_special\` and \`glTransformFeedbackVaryings\`; a \`Guest_Mem *\` assigned to a \`GLint *\` local in the diagnostic \`glTestPointer3\` bridge; and implicit declarations for program/shader helpers declared in \`glv3_program.h\`.
+
+Chunk 14 includes \`glv3_program.h\`, changes the string pointer arrays to const-qualified element pointers compatible with the existing read-only APIs, and changes the diagnostic bridge contract to accept \`Guest_Mem *\` descriptors explicitly. The bridge checks positive element count and descriptor lengths, copies through \`guest_write\` / \`guest_read\`, bounds its diagnostic output and frees its temporary buffer. No guest transport structures, function IDs or wire format were changed.
+
+**Validation pending:** fresh Windows UCRT64 compile/link CI after Chunk 14. The previous host-only contract workflow passed in [47098603965](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47098603965); it does not compile the entire inherited renderer. Android boot/ADB, physical GPU validation and guest ABI compatibility remain unverified.

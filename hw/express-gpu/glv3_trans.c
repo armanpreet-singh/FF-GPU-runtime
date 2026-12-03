@@ -16,6 +16,7 @@
 #include "express-gpu/glv3_texture.h"
 #include "express-gpu/glv3_vertex.h"
 #include "express-gpu/glv3_resource.h"
+#include "express-gpu/glv3_program.h"
 #include "express-gpu/glv3_status.h"
 
 #include "express-gpu/glv3_context.h"
@@ -971,7 +972,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         buf_len = *(GLint *)(temp + temp_loc);
         temp_loc += 4;
 
-        GLchar **strings = g_malloc(count * sizeof(const GLchar *));
+        const GLchar **strings = g_malloc(count * sizeof(*strings));
         int *strings_flag = g_malloc(count * sizeof(int *));
         int strings_null_flag;
 
@@ -1025,7 +1026,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         {
             if (strings_flag[i] == 1)
             {
-                g_free(strings[i]);
+                g_free((gpointer)strings[i]);
             }
         }
 
@@ -5986,7 +5987,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         uniformCount = *(GLsizei *)(temp + temp_loc);
         temp_loc += 4;
 
-        GLchar **uniformNames = g_malloc(uniformCount * sizeof(const GLchar *));
+        const GLchar **uniformNames = g_malloc(uniformCount * sizeof(*uniformNames));
         int *uniformNames_flag = g_malloc(uniformCount * sizeof(int *));
         int uniformNames_null_flag;
 
@@ -6040,7 +6041,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         {
             if (uniformNames_flag[i] == 1)
             {
-                g_free(uniformNames[i]);
+                g_free((gpointer)uniformNames[i]);
             }
         }
 
@@ -7307,9 +7308,9 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         a = *(GLint *)(temp + temp_loc);
         temp_loc += 4;
 
-        void *b = all_para[1].data;
+        Guest_Mem *b = all_para[1].data;
 
-        GLint *c = all_para[2].data;
+        Guest_Mem *c = all_para[2].data;
 
         GLint ret = d_glTestPointer3(opengl_context, a, b, c);
 
@@ -10198,7 +10199,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         program = *(GLuint *)(temp + temp_loc);
         temp_loc += 4;
 
-        GLchar **strings = g_malloc(count * sizeof(const GLchar *));
+        const GLchar **strings = g_malloc(count * sizeof(*strings));
 
         for (int i = 0; i < count; i++)
         {
@@ -11521,7 +11522,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         const GLint *length = (const GLint *)(temp + temp_loc);
         temp_loc += count * sizeof(GLint);
 
-        GLchar **string = g_malloc(count * sizeof(const GLchar *));
+        const GLchar **string = g_malloc(count * sizeof(*string));
 
         for (int i = 0; i < count; i++)
         {
@@ -19026,7 +19027,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         bufferMode = *(GLenum *)(temp + temp_loc);
         temp_loc += 4;
 
-        GLchar **varyings = g_malloc(count * sizeof(const GLchar *));
+        const GLchar **varyings = g_malloc(count * sizeof(*varyings));
 
         for (int i = 0; i < count; i++)
         {

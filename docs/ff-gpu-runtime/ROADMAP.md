@@ -182,3 +182,13 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [x] Correct four `glGetIntegerv` array arguments to pass `GLint *` rather than pointer-to-array values.
 - [x] Correct integer-valued GHashTable storage/retrieval with `GINT_TO_POINTER` and `GPOINTER_TO_INT`.
 - [ ] Pass the complete Windows QEMU/Trinity compile and link after these changes.
+
+
+## Express translator compile errors (Chunk 14)
+
+- [x] Inspect completed Windows UCRT64 build log [47098603891](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47098603891) and confirm setup/configure passed before the compile failure.
+- [x] Include \`glv3_program.h\` in the translation unit using the declared special program/shader helper functions.
+- [x] Make OpenGL string pointer arrays const-correct for \`glTestString\`, \`glGetUniformIndices\`, shader-source, shader-program and transform-feedback calls.
+- [x] Change the \`glTestPointer3\` diagnostic helper contract to use \`Guest_Mem *\` scatter/gather descriptors instead of misrepresenting them as raw GL arrays.
+- [x] Add descriptor-length validation and release the temporary buffer in the diagnostic helper.
+- [ ] Pass a complete Windows UCRT64 QEMU compile and link after Chunk 14.

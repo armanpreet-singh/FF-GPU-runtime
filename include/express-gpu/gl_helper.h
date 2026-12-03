@@ -1,6 +1,7 @@
 #ifndef GL_HELPER_H
 #define GL_HELPER_H
 
+#include "direct-express/direct_express_distribute.h"
 #include "direct-express/express_device_common.h"
 #include "direct-express/express_log.h"
 #include "express-gpu/express_gpu_render.h"
@@ -51,7 +52,7 @@ void glTestPointer1(GLint a, const GLint *b);
 
 void glTestPointer2(GLint a, const GLint *b, GLint *c);
 
-GLint d_glTestPointer3(void *context, GLint a, const GLint *b, GLint *c);
+GLint d_glTestPointer3(void *context, GLint a, Guest_Mem *b, Guest_Mem *c);
 
 GLint glTestPointer4(GLint a, const GLint *b, GLint *c);
 

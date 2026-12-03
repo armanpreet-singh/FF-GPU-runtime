@@ -991,29 +991,43 @@ GLint glTestPointer4(GLint a, const GLint *b, GLint *c)
     return 12456687;
 }
 
-GLint d_glTestPointer3(void *context, GLint a, const GLint *b, GLint *c)
+GLint d_glTestPointer3(void *context, GLint a, Guest_Mem *b, Guest_Mem *c)
 {
-
-    int len;
-    char *temp = g_malloc(a * sizeof(int));
-    memset(temp, 0, a * sizeof(int));
-    printf("glTestPointer3 %d\n", a);
-    guest_write((Guest_Mem *)b, temp, 0, a * sizeof(int));
-
-    char *temp_s[100];
-    int loc = 0;
-    for (int i = a / 2; i < a / 2 + 10; i++)
+    if (a <= 0 || b == NULL || c == NULL)
     {
-        loc += sprintf(temp_s + loc, "%d ", temp[i]);
+        return 0;
     }
+
+    size_t byte_len = (size_t)a * sizeof(GLint);
+    if ((size_t)b->all_len < byte_len || (size_t)c->all_len < byte_len)
+    {
+        printf("glTestPointer3 buffer too small: count %d input %d output %d\n", a, b->all_len, c->all_len);
+        return 0;
+    }
+
+    GLint *temp = g_malloc0(byte_len);
+    guest_write(b, temp, 0, byte_len);
+
+    char temp_s[160] = {0};
+    size_t loc = 0;
+    for (int i = a / 2; i < a && i < a / 2 + 10; i++)
+    {
+        int written = g_snprintf(temp_s + loc, sizeof(temp_s) - loc, "%d ", temp[i]);
+        if (written < 0 || (size_t)written >= sizeof(temp_s) - loc)
+        {
+            break;
+        }
+        loc += (size_t)written;
+    }
+    printf("glTestPointer3 %d\n", a);
     printf("glTestPointer3 %s\n", temp_s);
 
-    guest_read((Guest_Mem *)c, temp, 0, a * sizeof(int));
+    guest_read(c, temp, 0, byte_len);
+    g_free(temp);
 
     fflush(stdout);
     return 12456687;
 }
-
 void glTestString(GLint a, GLint count, const GLchar *const *strings, GLint buf_len, GLchar *char_buf)
 {
     printf("glTestString %d %d %d\nString:\n", a, count, buf_len);
