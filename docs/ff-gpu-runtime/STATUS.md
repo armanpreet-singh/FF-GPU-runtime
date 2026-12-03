@@ -120,3 +120,15 @@ This does not complete the renderer backend architecture: EGL surfaces/configs, 
 The official Trinity project website identifies the guest-side implementation as proprietary and not included in the public host source release. No public guest-side Express producer/driver source revision or versioned ABI could be pinned. See [PROTOCOL_CONTRACT.md](PROTOCOL_CONTRACT.md).
 
 The host-side contract is now isolated in [direct_express_protocol.h](../../include/direct-express/direct_express_protocol.h) and checked by [tools/ff-gpu/protocol-contract](../../tools/ff-gpu/protocol-contract/README.md). The tests assert the host's 56-byte, 8-byte-aligned Direct_Express_Flag_Buf layout and function-ID bit extraction. The Windows CMake/build/CTest workflow passed in [run 47087563234](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47087563234). These tests do not prove that the unavailable guest producer uses the same layout or descriptor semantics.
+
+
+## Host GL identity diagnostic
+
+The version-2 renderer boundary exposes a bounded query for the current host
+GL context's vendor, renderer, version and shading-language strings. The main
+renderer thread emits a labelled `[FF-GPU] host GL context identity` record
+after GLAD/WGL initialization. Guest-facing ARM/Mali strings remain separate.
+This does not select a DXGI adapter, produce a stable LUID, or prove which
+physical GPU performs rendering; physical laptop and display-routing
+validation remain pending. The C99 mock-backend test checks identity dispatch
+and error propagation in the host-contract CI workflow.

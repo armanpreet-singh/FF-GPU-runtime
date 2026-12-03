@@ -1,6 +1,6 @@
 # Host renderer backend boundary — version 1
 
-**Status:** initial context-lifecycle seam implemented; only the inherited
+**Status:** version-2 context-lifecycle and host-GL-identity interface implemented; only the inherited
 OpenGL/WGL backend is connected. This is not a Vulkan/Direct3D backend and
 does not yet abstract the renderer's resource or presentation model.
 
@@ -16,8 +16,7 @@ The inspected Express path has separate execution roles:
 - A separate GLFW/WGL main-window thread composites graphic buffers and
   calls `glfwSwapBuffers()`.
 
-A generic window or swap function would not abstract those roles. Version 1
-therefore extracts only initialization and native context lifecycle. It
+A generic window or swap function would not abstract those roles. Version 2 extracts native context lifecycle and host identity diagnostics. It
 leaves GL command translation and resource bookkeeping on the legacy path.
 
 ## Source files
@@ -26,17 +25,17 @@ leaves GL command translation and resource bookkeeping on the legacy path.
 | --- | --- |
 | `include/express-gpu/express_gpu_backend.h` | Public C99-compatible opaque-handle vtable and context-mode enum |
 | `hw/express-gpu/express_gpu_backend.c` | Backend validation and lifecycle dispatch |
-| `hw/express-gpu/express_gpu_backend_gl.c` | Current OpenGL/WGL implementation |
+| `hw/express-gpu/express_gpu_backend_gl.c` | Current OpenGL/WGL implementation and bounded host `glGetString` query |
 | `tools/ff-gpu/protocol-contract/renderer_backend_contract_tests.c` | Mock-backend ABI and dispatch tests |
 | `hw/express-gpu/Makefile.objs` | Registers dispatcher and GL implementation |
 
-## Version-1 contract
+## Version-2 contract
 
 The public vtable carries ABI version and struct size, a stable backend name,
 initialization of the main native window and sync context, context creation
-for two context modes, make-current/explicit unbind, and context destruction.
-All native handles are opaque `void *` values. Existing `independ_mode` state
-is mapped to the typed context-mode enum at the call site.
+for two context modes, make-current/explicit unbind, context destruction, and
+a bounded host identity query. All native handles are opaque `void *` values.
+Existing `independ_mode` state is mapped to the typed context-mode enum.
 
 ### Context modes
 
@@ -46,18 +45,33 @@ is mapped to the typed context-mode enum at the call site.
 | `EXPRESS_GPU_CONTEXT_INDEPENDENT_WINDOW` | Hidden GLFW child window sharing main context | `glfwCreateWindow`, `glfwMakeContextCurrent`, `glfwDestroyWindow` |
 
 The main GLFW window, callbacks/input, independent-window resize/show/hide
-policy and `glfwSwapBuffers()` remain in the existing presenter. Version 1
-does not abstract those presentation responsibilities.
+policy and `glfwSwapBuffers()` remain in the existing presenter. Version 2 does not abstract those presentation responsibilities.
 
 ## Current backend selection
 
 `express_gpu_backend_current()` currently returns the legacy OpenGL/WGL
 backend unconditionally. The vtable is an architectural boundary, not a user
-selectable backend registry. No DXGI LUID is passed into WGL creation, no
-actual GPU identity is reported, and standalone Vulkan diagnostics remain
-disconnected.
+selectable backend registry. After initialization, the renderer emits a
+labelled `[FF-GPU] host GL context identity` record containing `GL_VENDOR`,
+`GL_RENDERER`, `GL_VERSION` and `GL_SHADING_LANGUAGE_VERSION`. No DXGI LUID is
+passed into WGL creation and no adapter selection is performed.
 
-## Explicitly outside version 1
+GL strings identify the implementation exposed by the current GL context.
+They may represent a vendor driver, translation layer, software renderer or
+other implementation; they are not a stable DXGI adapter key and do not prove
+which physical GPU or display adapter is active. Correlate them separately
+with DXGI inventory and Windows GPU-engine telemetry.
+
+## Host GL identity record
+
+The backend returns four bounded, NUL-terminated strings from the current host
+context: `GL_VENDOR`, `GL_RENDERER`, `GL_VERSION` and
+`GL_SHADING_LANGUAGE_VERSION`. The renderer logs them after GLAD and the main
+WGL context are initialized. A query failure is reported explicitly instead
+of emitting uninitialised data. The record does not alter the guest's
+synthesized ARM/Mali GLES identity or advertised extensions.
+
+## Explicitly outside version 2
 
 - Adapter enumeration, adapter preference, DXGI LUID selection or render /
   presentation adapter identity.
@@ -79,8 +93,8 @@ simply swapping the implementation behind `make_current()`.
 
 The C99 contract test compiles the generic dispatcher with a mock backend.
 It verifies ABI/version and vtable-size rejection, callback dispatch for both
-context modes, NULL-context unbind, destruction, invalid-mode rejection and
-make-current error propagation.
+context modes, NULL-context unbind, destruction, invalid-mode rejection,
+make-current error propagation and host-identity record dispatch/error handling.
 
 Windows CI passed the standalone contracts in [run 47091289912](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47091289912); both CTest tests passed. It does not compile the entire inherited QEMU/GL renderer or prove a physical device/driver can create, share, switch or destroy WGL contexts. The local machine and physical
 Intel/AMD/NVIDIA test matrix remain unverified.
@@ -89,8 +103,8 @@ Intel/AMD/NVIDIA test matrix remain unverified.
 
 1. Run the new workflow and review the inherited Windows renderer build when
    the toolchain blocker is resolved.
-2. Add truthful host GL renderer identity diagnostics after a real context is
-   current; distinguish host GL strings from synthesized guest strings.
+2. Run the host GL identity log on physical laptops, compare internal and
+   external display routing, and correlate with DXGI/GPU-engine telemetry.
 3. Document surface, graphic-buffer ownership and sync contracts at the
    implementation level before changing those paths.
 4. Extend the vtable only when a real consumer and mock/implementation tests

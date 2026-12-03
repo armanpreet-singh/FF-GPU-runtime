@@ -69,10 +69,33 @@ static void gl_destroy_context(void *context, Express_GPU_Context_Mode mode)
     }
 }
 
+static int copy_gl_string(char *destination, GLenum name)
+{
+    const GLubyte *value = glGetString(name);
+    if (value == NULL || value[0] == '\0') {
+        destination[0] = '\0';
+        return EXPRESS_GPU_BACKEND_ERROR_IDENTITY;
+    }
+    g_snprintf(destination, EXPRESS_GPU_BACKEND_IDENTITY_STRING_CAPACITY,
+               "%s", (const char *)value);
+    return EXPRESS_GPU_BACKEND_OK;
+}
+
+static int gl_query_identity(Express_GPU_Renderer_Identity *identity)
+{
+    if (identity == NULL) return EXPRESS_GPU_BACKEND_ERROR_ARGUMENT;
+    if (copy_gl_string(identity->gl_vendor, GL_VENDOR) != EXPRESS_GPU_BACKEND_OK ||
+        copy_gl_string(identity->gl_renderer, GL_RENDERER) != EXPRESS_GPU_BACKEND_OK ||
+        copy_gl_string(identity->gl_version, GL_VERSION) != EXPRESS_GPU_BACKEND_OK ||
+        copy_gl_string(identity->glsl_version, GL_SHADING_LANGUAGE_VERSION) != EXPRESS_GPU_BACKEND_OK)
+        return EXPRESS_GPU_BACKEND_ERROR_IDENTITY;
+    return EXPRESS_GPU_BACKEND_OK;
+}
+
 static const Express_GPU_Backend backend = {
     EXPRESS_GPU_BACKEND_ABI_VERSION, (uint32_t)sizeof(Express_GPU_Backend),
     "OpenGL/WGL (legacy Trinity renderer)", gl_initialize, gl_create_context,
-    gl_make_current, gl_destroy_context
+    gl_make_current, gl_destroy_context, gl_query_identity
 };
 
 const Express_GPU_Backend *express_gpu_backend_gl(void) { return &backend; }

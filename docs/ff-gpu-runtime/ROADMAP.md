@@ -125,5 +125,16 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [x] Pass the expanded Windows GitHub Actions build/CTest workflow (CMake/build and both CTest tests passed; run [47091289912](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47091289912)).
 - [ ] Build the complete inherited Windows QEMU/GL renderer with a maintained toolchain.
 - [ ] Run actual shared and independent WGL context creation/switch/destruction on physical Intel, AMD and NVIDIA systems.
-- [ ] Add host GL identity diagnostics after current-context creation and correlate them with DXGI adapter telemetry.
+- [x] Add host GL context identity query/log output through the versioned backend boundary (C99 mock-dispatch test; physical validation remains pending).
+- [ ] Correlate the host GL identity with DXGI inventory and Windows GPU-engine telemetry on physical laptops.
 - [ ] Abstract and test guest surfaces, GL resources, graphic-buffer transfer, readback and synchronization before considering another graphics API.
+
+
+## Host GL identity addendum (Chunk 10)
+
+- [x] Extend the versioned C99 backend contract with a bounded host GL identity record and bump its ABI version to 2.
+- [x] Query the active context's vendor, renderer, GL version and GLSL version in the OpenGL/WGL provider.
+- [x] Emit a labelled host-context diagnostic separate from the inherited guest ARM/Mali identity strings.
+- [x] Extend C99 mock-backend tests for identity dispatch, cleared output on failure and error propagation.
+- [ ] Run the complete QEMU/GL renderer build and confirm this path executes on a physical Windows laptop.
+- [ ] Correlate the GL strings with DXGI LUID inventories, GPU-engine telemetry and internal/external display routing; GL strings alone do not prove a physical adapter.
