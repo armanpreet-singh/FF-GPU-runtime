@@ -10,8 +10,6 @@ add_executable(ff-gpu-adapter-probe adapter_probe.cpp)
 
 target_compile_features(ff-gpu-adapter-probe PRIVATE cxx_std_20)
 target_compile_definitions(ff-gpu-adapter-probe PRIVATE
-    WIN32_LEAN_AND_MEAN
-    NOMINMAX
     UNICODE
     _UNICODE
 )
