@@ -1,0 +1,33 @@
+name: FF-GPU DXGI and Vulkan adapter matching
+
+on:
+  push:
+    paths:
+      - "tools/ff-gpu/match-adapters/**"
+      - ".github/workflows/ff-gpu-match-adapters.yml"
+  pull_request:
+    paths:
+      - "tools/ff-gpu/match-adapters/**"
+      - ".github/workflows/ff-gpu-match-adapters.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile Python module
+        run: python -m compileall -q tools/ff-gpu/match-adapters
+
+      - name: Run matching tests
+        run: python -m unittest discover -s tools/ff-gpu/match-adapters/tests -v

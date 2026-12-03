@@ -1,28 +1,26 @@
 # Project Status
 
 **Status date:** 2026-12-03  
-**Overall state:** source foundation imported; standalone DXGI and Vulkan discovery utilities implemented; renderer integration and physical-device validation remain outstanding.
+**Overall state:** source foundation imported; DXGI and Vulkan discovery tools implemented and their Windows CI build/smoke tests passed; DXGI/Vulkan matching utility and tests added; renderer integration and physical-device validation remain outstanding.
 
 The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop GPUs, including integrated, discrete and hybrid configurations. No vendor or specific model is currently certified.
 
 ## Verified baseline facts
 
 - The repository contains a snapshot of the Trinity Emulator source tree.
-- The root `VERSION` file reports `5.0.50`.
-- The inherited source includes `hw/direct-express` and `hw/express-gpu`.
+- The root VERSION file reports 5.0.50.
+- The inherited source includes hw/direct-express and hw/express-gpu.
 - The inspected Windows renderer code uses GLFW/OpenGL and has WGL-specific EGL support.
 - The current QEMU source path does not yet contain a verified, general-purpose adapter-selection service for NVIDIA, AMD and Intel.
-- The repository retains upstream QEMU license documents and a `.gitmodules` file for external components.
 
 ## FF-GPU-specific implementation
 
 | Component | State | Scope / limitation |
 | --- | --- | --- |
-| DXGI adapter probe | Implemented; Windows CI build and JSON smoke test passed | Enumerates Windows adapters and emits text/JSON; not wired into QEMU renderer selection; physical laptop testing pending |
-| Vulkan physical-device probe | Implemented; CI build pending | Enumerates Vulkan physical devices and reports properties, queues, heaps and optional device LUID; does not create a logical device or render |
-| Vulkan probe dependency | Added | Uses vcpkg Vulkan package for headers/loader; target machine also needs a Vulkan-capable GPU driver |
-| DXGI/Vulkan LUID matching | Planned next chunk | Requires valid Vulkan device LUID and exact comparison to DXGI adapter LUID |
-| Runtime adapter preference | Not implemented | Requires a rendering backend that can create a device on the selected adapter |
+| DXGI adapter probe | Implemented; Windows CI passed | Enumerates Windows adapters and emits text/JSON; not wired into renderer selection; physical laptop testing pending |
+| Vulkan physical-device probe | Implemented; Windows CI passed | Enumerates physical devices and reports properties, queues, heaps and optional LUID; does not create a logical device or render |
+| DXGI/Vulkan matcher | Implemented; CI pending | Python standard-library tool matches exact normalized LUIDs and verifies vendor/device IDs; includes synthetic unit tests |
+| Runtime adapter preference | Not implemented | Requires a rendering backend that creates a device on the selected adapter |
 | Render/presentation adapter diagnostics | Not implemented | Must distinguish actual render device from display routing |
 
 ## Workstream status
@@ -30,12 +28,11 @@ The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop 
 | Workstream | State | Evidence / next action |
 | --- | --- | --- |
 | Import source baseline | Complete | Source snapshot and submodule references are present |
-| Project identity and documentation | Initialised | Scope, provenance and planned work are documented |
 | Reproducible Windows QEMU build | Not verified | Legacy MSYS2 package names prevent inherited workflow from reaching QEMU compilation |
 | Android guest boot and ADB | Not verified | Boot selected image and capture guest properties |
 | DXGI adapter inventory | Implemented | Windows GitHub Actions build and JSON smoke test passed |
-| Vulkan physical-device inventory | Implemented; CI pending | Build using CMake/vcpkg; run on a machine with Vulkan drivers |
-| DXGI/Vulkan adapter matching | Not implemented | Match valid LUIDs; do not use device name or list index as identity |
+| Vulkan physical-device inventory | Implemented | Windows GitHub Actions configure/build/CLI smoke test passed |
+| DXGI/Vulkan adapter matching | Implemented; CI pending | Run synthetic matching suite; then compare physical-device reports |
 | Explicit adapter/device selection | Not implemented | Requires selected-backend device creation and renderer integration |
 | OpenGL/WGL vendor-neutral selection | Not established | Determine constraints of inherited GLFW/WGL path |
 | Hybrid render/presentation path | Not implemented | Identify render and display adapters separately |
@@ -44,6 +41,14 @@ The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop 
 | Keymapping/input editor | Not implemented | Design policy-compliant input path and editor |
 | Versioned keymapping profiles | Not implemented | Define JSON schema, validation and migration |
 | Independent updater/release packaging | Not implemented | Design after runtime baseline and licensing review |
+
+## Matching policy
+
+- Only valid normalized Windows adapter LUIDs are used as cross-API identity.
+- Vendor ID and device ID must also agree.
+- Duplicate LUIDs are reported as ambiguous.
+- Missing or invalid Vulkan LUIDs remain unmatched.
+- Names and enumeration indices are never used as fallback identity.
 
 ## Immediate acceptance gates
 
@@ -54,22 +59,14 @@ The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop 
 - Android guest reaches stable boot.
 - ADB connection works and guest properties are recorded.
 
-### Gate 2 — Multi-vendor adapter discovery
+### Gate 2 — Multi-vendor adapter discovery and correlation
 
-- Build and run both DXGI and Vulkan probes on Windows.
-- Enumerate Intel, AMD and NVIDIA adapters exposed by the host.
-- Record vendor/device IDs, adapter LUIDs where available, driver and supported API features.
-- Treat Vulkan LUID validity as optional; record when unavailable.
-- Report unsupported devices clearly.
+- DXGI and Vulkan probes build and run on Windows.
+- Synthetic tests cover exact matches, missing LUIDs, duplicate LUIDs and vendor/device mismatches.
+- Run both probes on physical Intel, AMD and NVIDIA laptops.
+- Match by valid LUID and report unavailable/ambiguous identity without guessing.
 
-### Gate 3 — DXGI/Vulkan correlation
-
-- Match devices by valid adapter LUID, not name or enumeration order.
-- Flag missing/ambiguous matches.
-- Compare vendor/device IDs as a diagnostic consistency check.
-- Add tests for duplicate GPU models and unavailable LUIDs.
-
-### Gate 4 — Actual render-device selection
+### Gate 3 — Actual render-device selection
 
 - User can request Auto or a listed compatible adapter.
 - Runtime logs confirm actual render device after context/device creation.
@@ -77,7 +74,7 @@ The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop 
 - Identify presentation adapter separately where possible.
 - Test fallback if a requested adapter cannot initialize.
 
-### Gate 5 — Hybrid display path and guest compatibility
+### Gate 4 — Hybrid display path and guest compatibility
 
 - Compare internal and external displays with fixed workload and power settings.
 - Capture frame-time percentiles, CPU/GPU activity, memory, temperature and power where available.
@@ -91,7 +88,7 @@ The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop 
 - OpenGL/WGL does not currently provide a proven generic explicit adapter-selection path in this codebase.
 - Vulkan enumeration depends on a loader and a compatible vendor GPU driver/ICD.
 - Vulkan LUID properties are optional and depend on physical-device/API support exposed by the driver.
-- Vulkan device enumeration does not prove successful device creation, rendering or presentation.
+- Vulkan enumeration and LUID matching do not prove successful device creation, rendering or presentation.
 - Hybrid routing and cross-adapter copies are laptop/driver dependent.
 - Low GPU utilization alone does not prove a GPU-selection failure.
 - Android guest version and ABI translation can determine target-app compatibility.

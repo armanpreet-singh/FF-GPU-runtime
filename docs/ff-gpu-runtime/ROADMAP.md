@@ -1,6 +1,6 @@
 # Development Roadmap
 
-This roadmap is a sequence of engineering gates, not a list of completed features. Items move to **Done** only after implementation and evidence are recorded. GPU support is vendor-neutral; an RTX 4050 is one possible test device, not a project requirement.
+This roadmap is a sequence of engineering gates, not a list of completed features. Items move to Done only after implementation and evidence are recorded. GPU support is vendor-neutral; an RTX 4050 is one possible test device, not a project requirement.
 
 ## Phase 0 — Establish the inherited baseline
 
@@ -18,11 +18,11 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 ## Phase 1 — Multi-vendor GPU discovery and backend decision
 
 - [x] Add a standalone DXGI adapter inventory utility with text and JSON output.
-- [x] Add a Windows CI workflow that compiled and smoke-tested the DXGI utility.
+- [x] Add and pass the Windows DXGI utility build/JSON smoke-test workflow.
 - [x] Add a standalone Vulkan physical-device inventory utility with text and JSON output.
-- [ ] Build and validate the Vulkan utility in GitHub Actions.
-- [ ] Run DXGI and Vulkan probes on physical NVIDIA, AMD and Intel laptops.
-- [ ] Match devices by valid DXGI/Vulkan adapter LUIDs.
+- [x] Add and pass the Windows Vulkan utility configure/build/CLI smoke-test workflow.
+- [x] Implement a DXGI/Vulkan LUID matcher with synthetic tests (CI pending).
+- [ ] Validate the matcher against physical NVIDIA, AMD and Intel laptop reports.
 - [ ] Record device IDs, stable LUID/UUID values, drivers, memory and supported features.
 - [ ] Evaluate explicit rendering-device selection with Vulkan and/or Direct3D.
 - [ ] Document constraints of inherited OpenGL/WGL and determine fallback support.
@@ -92,4 +92,4 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 
 ## Priority rule
 
-First make baseline runtime builds reproducible, then validate the two GPU inventories and their device correlation. Only after those facts are reliable should the project change the actual rendering backend or add runtime adapter preferences.
+First validate DXGI/Vulkan identity correlation on actual laptops. Only then should the project add a GPU preference UI or change the emulator's rendering backend.
