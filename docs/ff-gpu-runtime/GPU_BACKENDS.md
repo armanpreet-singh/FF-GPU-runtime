@@ -68,6 +68,14 @@ The JSON evidence records inventory, readiness and probe executable SHA-256 valu
 
 This is a standalone Vulkan logical-device creation validation only. It does not connect Vulkan to the inherited QEMU renderer, render a frame, present a window or identify the display adapter. QEMU runtime selection remains false and render/presentation LUIDs remain unresolved.
 
+### Chunk 8 — LUID-bound Win32 Vulkan presentation validation runner
+
+The opt-in wrapper at tools/ff-gpu/vulkan-validation/run_present_probe.py reuses the same inventory hash and explicit LUID readiness gate as the device-creation runner. It invokes ff-gpu-vulkan-present-probe.exe with --json and --luid HIGH:LOW, without a shell.
+
+A successful report requires the returned LUID and PCI vendor/device IDs to match the candidate; surface and swapchain creation; frame submission and queue-present success; valid graphics and present queue-family indices (which may differ); a positive swapchain image count and extent; a known transfer_clear or color_attachment_render_pass clear path; zero VkResult and a zero process exit. Provenance includes hashes of inventory, readiness and executable plus stdout/stderr and timeout status.
+
+This still does not prove the frame was visibly displayed to a human or identify the physical monitor's presentation adapter. The result sets visual_output_human_verified=false, display_routing_identity=unresolved and QEMU runtime adapter selection=false. It does not connect the probe device to the inherited QEMU OpenGL/WGL renderer.
+
 ## Inherited Express graphics path
 
 The current host renderer does not consume Vulkan commands. The host-side path is a custom VirtIO descriptor transport with packed function IDs, an EGL decoder, GL v1/v3 decoders, per-thread OpenGL contexts, graphic-buffer/FBO management, GL synchronization and a separate GLFW/WGL composer/presenter. The source-level call flow and integration requirements are documented in [GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md).

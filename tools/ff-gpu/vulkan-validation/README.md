@@ -36,3 +36,15 @@ The executable is called with an argument array and no shell. The report include
 Success establishes that the standalone Vulkan probe created and retrieved a graphics queue from the physical device matching the requested Windows LUID on the machine where it ran. It does not make that device the QEMU renderer; no QEMU renderer switch, WGL affinity call, frame rendering, swapchain presentation or display routing is performed by this wrapper. Presentation-adapter identity remains unresolved.
 
 CI uses a mocked process response to verify orchestration and failure handling. It does not execute Vulkan or certify a physical GPU. Run the command on physical Windows laptops with their installed vendor drivers for Intel, AMD and NVIDIA coverage.
+
+## LUID-bound Win32 presentation validation runner
+
+After capturing the host inventory and creating a candidate-ready Vulkan readiness report (instructions above), invoke the native Win32 presentation probe through the provenance-checking wrapper:
+
+~~~powershell
+python tools/ff-gpu/vulkan-validation/run_present_probe.py --inventory ff-gpu-host-inventory.json --readiness ff-gpu-selection-readiness.json --probe .\build\ff-gpu-vulkan-probe\Release\ff-gpu-vulkan-present-probe.exe --output ff-gpu-vulkan-presentation-validation.json
+~~~
+
+The wrapper requires the exact inventory SHA-256 stored in the readiness file and an explicit LUID. It checks the native probe's returned LUID and vendor/device IDs, surface/swapchain creation, submitted/presented frame flags, both queue-family indices, swapchain image count and extent, clear method, VkResult and process exit status. It records SHA-256 provenance, stdout/stderr, timeout information and each verification result in JSON.
+
+Success means the standalone probe reported a successful Vulkan clear/submit/present path to its Win32 surface and the presentation queue became idle. It does not prove a human-visible frame on the intended monitor, physical MUX wiring, presentation-adapter identity or QEMU renderer integration. The report intentionally keeps visual verification false and display routing unresolved. CI mocks the native process; run on real Windows laptops for physical driver/display evidence.

@@ -33,6 +33,7 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 - [ ] Record device IDs, stable LUID/UUID values, drivers, memory and supported features.
 - [ ] Validate logical-device creation on physical Intel, AMD and NVIDIA GPUs.
 - [x] Add standalone Win32 Vulkan surface/swapchain diagnostic that clears and presents one swapchain image (Windows CI build/CLI checks passed; physical display validation pending).
+- [x] Add an opt-in LUID-bound wrapper for the native Win32 Vulkan presentation probe; mock-driven CI validates its output contract, while physical visual/display verification remains outstanding.
 - [ ] Run the Win32 Vulkan presentation probe on physical Intel, AMD and NVIDIA display configurations.
 - [x] Add a color-attachment render-pass fallback when the surface and chosen format support color attachments (Windows CI build/CLI validation passed in run [47084440356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47084440356); physical validation pending).
 - [x] Inspect and document the imported host-side Express graphics call flow and backend constraints ([GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md)); matching guest-side producer ABI remains to be located.

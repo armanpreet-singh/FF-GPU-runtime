@@ -1,5 +1,18 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 34 (2026-12-03)
+
+- Starting main head: `ad08deb2d17282b14b3e8d3a95a36c6eb8ddd0e9` (Chunk 33 documentation checkpoint).
+- Chunk 33 was validated by dedicated Windows workflow [47164175894](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47164175894): compileall, 10 host-inventory tests, 9 matcher tests, 16 selection-readiness tests and 14 LUID-bound Vulkan device-creation runner tests passed.
+- The full Windows QEMU build and host preflight for Chunk 33 passed in [47164514699](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47164514699); the Python test workflow also passed on the subsequent docs commit in [47164514736](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47164514736).
+- Chunk 34 adds tools/ff-gpu/vulkan-validation/run_present_probe.py. It reuses Chunk 33's readiness/inventory hash preflight, then invokes ff-gpu-vulkan-present-probe.exe --json --luid HIGH:LOW using an argument array (no shell).
+- The runner checks process exit and JSON schema, exact requested LUID, vendor/device IDs against the readiness candidate, surface/swapchain creation, submitted/presented frame flags, both graphics/present queue-family indices, positive swapchain image count and extent, supported clear method, and VkResult success.
+- It records inventory/readiness/probe hashes, process output and timeout status. Result metadata deliberately keeps QEMU runtime selection false, QEMU render/presentation LUIDs null, display routing unresolved and visual output human verification false.
+- Mock-driven tests cover transfer-clear and color-attachment paths, stale/non-ready readiness, identity mismatch, required presentation milestones, missing queue/extent/image evidence, invalid JSON, nonzero exit and timeout. CI pending.
+- A real pass must be run on physical Windows laptops with installed Intel/AMD/NVIDIA Vulkan drivers. Even a successful probe validates only the standalone diagnostic present path and does not prove human-visible output on the intended monitor, laptop MUX routing or QEMU renderer integration.
+
+---
+
 ## 0. Current checkpoint — Chunk 33 (2026-12-03)
 
 - Starting main head: `28b3a18f6eb9b43c482c94d24cd850e64805838c` (Chunk 32 documentation checkpoint).
