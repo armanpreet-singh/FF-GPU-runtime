@@ -39,6 +39,11 @@ jobs:
             throw "Unable to verify the libslirp submodule status."
           }
 
+      - name: Validate Android guest smoke harness
+        shell: pwsh
+        run: |
+          ./tests/windows/validate-guest-smoke.ps1
+
       - name: Install MSYS2 UCRT64 build dependencies
         uses: msys2/setup-msys2@v2
         with:

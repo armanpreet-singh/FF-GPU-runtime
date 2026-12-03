@@ -334,3 +334,17 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [ ] Pass a fresh Windows build, preflight and artifact upload after Chunk 27.
 - [ ] Run host preflight on a physical Windows laptop.
 - [ ] Pin a sourced/licensed Android x86_64 guest image before boot/ADB automation.
+
+
+## Android x86_64 guest boot and ADB smoke harness (Chunk 28)
+
+- [x] Confirm the Chunk 27 Windows build, CLI smoke tests, host preflight and artifact upload passed in [run 47137358393](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47137358393).
+- [x] Add a Windows-only guest smoke script requiring explicit QEMU, qemu-img, Android disk, manifest and ADB paths.
+- [x] Require image source/version/license, SHA-256, Android release/API, x86_64 ABI, disk format/interface and ADB TCP port in the guest manifest.
+- [x] Verify the supplied image hash and create a disposable qcow2 overlay so the source image remains unchanged.
+- [x] Add headless QEMU launch, loopback-only ADB port forwarding, Android boot-complete/property checks and diagnostic report/log output.
+- [x] Add PowerShell parser/manifest validation to Windows CI without downloading or booting a guest image.
+- [ ] Pass a fresh Windows CI build, host preflight and guest-harness parser/schema validation after Chunk 28.
+- [ ] Select and pin a legally sourced Android x86_64 disk image, complete its manifest and test boot/ADB on a physical Windows laptop.
+- [ ] Verify the guest-side Trinity Express ABI from a documented source/specification before claiming graphics protocol compatibility.
+- [ ] Validate actual renderer identity and presentation on physical Intel, AMD and NVIDIA systems.

@@ -1,5 +1,19 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 28 (2026-12-03)
+
+- Starting main head: 3ff144692acdf97cb270cc0fd0a3bb6cb8294387 (Chunk 27).
+- Chunk 27 is fully validated by Windows CI run [47137358393](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47137358393): checkout, pinned libslirp verification, UCRT64 package/toolchain setup, configure, full QEMU build, CLI smoke tests, Windows runtime preflight and diagnostic artifact upload all passed.
+- Run artifact [15743435651](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47137358393/artifacts/15743435651) is a seven-day CI diagnostic package (45,336,998 bytes); it is not a self-contained release distribution.
+- Chunk 28 adds scripts/windows/ff-gpu-guest-smoke.ps1, an opt-in headless boot and ADB-over-TCP harness for a caller-supplied, already installed Android x86_64 raw/qcow2 disk. It requires a completed manifest with official HTTPS source, version/license information, exact SHA-256, Android release/API, ABI, disk format/interface and ADB TCP port.
+- The harness verifies the base image SHA-256 and boots a timestamped qcow2 overlay so the original disk is not modified. It captures QEMU/serial/ADB logs, waits for sys.boot_completed=1, verifies the actual release/API/ABI, and records the build fingerprint. It never downloads an image.
+- A deliberately incomplete manifest example and a PowerShell parser/schema test are included. The Windows CI workflow runs the parser/schema test but does not download or boot an Android image because no source/licensed guest image has been selected or pinned.
+- Follow-up hardening corrects runtime DLL PATH setup, checks that the chosen host ADB port is free before starting QEMU, and retries adb connect while waiting for device enumeration.
+- Validation pending: a fresh Windows CI run must pass the guest-harness parser/schema test together with the existing QEMU build and host preflight. A real boot/ADB result requires a legally sourced disk and completed manifest supplied on a physical Windows laptop; none is claimed here.
+- This chunk does not establish WHPX initialization, actual GPU rendering/selection, guest-side Trinity Express ABI compatibility, or Free Fire MAX compatibility.
+
+---
+
 ## 0. Current checkpoint — Chunk 27 (2026-12-03)
 
 - Starting main head: d33b6425ce4831b8eb9345ee530ef941e628e120 (Chunk 26).

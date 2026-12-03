@@ -105,7 +105,8 @@ try {
         if (-not (Test-Path -LiteralPath $RuntimeLibraryDirectory -PathType Container)) {
             throw "Runtime DLL directory not found: $RuntimeLibraryDirectory"
         }
-        $env:Path = "$(Resolve-Path -LiteralPath $RuntimeLibraryDirectory).Path$([IO.Path]::PathSeparator)$env:Path"
+        $runtimeDir = (Resolve-Path -LiteralPath $RuntimeLibraryDirectory).Path
+        $env:Path = "$runtimeDir$([IO.Path]::PathSeparator)$env:Path"
     }
 
     $m = Get-Content -LiteralPath $manifestPathResolved -Raw | ConvertFrom-Json
@@ -175,6 +176,10 @@ try {
         ExitCode = $null
     }
 
+    if (Test-LocalPort $HostAdbPort) {
+        throw "Host ADB port $HostAdbPort is already in use. Choose another -HostAdbPort value."
+    }
+
     $si = [System.Diagnostics.ProcessStartInfo]::new()
     $si.FileName = $qemuPathResolved
     $si.WorkingDirectory = (Get-Location).Path
@@ -208,12 +213,18 @@ try {
     $deviceSeen = $false
     $deviceDeadline = [DateTime]::UtcNow.AddSeconds(30)
     $endpointPattern = [Regex]::Escape($endpoint)
+    $devicePoll = 0
     while ([DateTime]::UtcNow -lt $deviceDeadline) {
         if ($qemu.HasExited) { throw "QEMU exited while waiting for ADB device enumeration." }
+        if (($devicePoll % 3) -eq 0) {
+            $retryConnect = Invoke-Native $adbPathResolved @("connect",$endpoint) 15000
+            [void]$adbLog.Add("adb connect retry: $($retryConnect.StdOut.Trim()) $($retryConnect.StdErr.Trim())")
+        }
         $devices = Invoke-Native $adbPathResolved @("devices","-l") 15000
         [void]$adbLog.Add($devices.StdOut)
         [void]$adbLog.Add($devices.StdErr)
         if ($devices.ExitCode -eq 0 -and $devices.StdOut -match "(?m)^$endpointPattern\s+device\b") { $deviceSeen = $true; break }
+        $devicePoll++
         Start-Sleep -Seconds 2
     }
     if (-not $deviceSeen) { throw "ADB did not report $endpoint as a device. Configure adbd for TCP port $guestPort in the supplied guest image." }
