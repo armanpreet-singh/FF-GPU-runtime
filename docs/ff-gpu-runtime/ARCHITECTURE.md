@@ -89,3 +89,7 @@ The emulator/runtime and Android applications are separate update domains. The r
 - Prefer instrumentation and small adapters before invasive renderer rewrites.
 - Store benchmark conditions with every result.
 - Mark proposed behaviour as planned until code and tests demonstrate it.
+
+## Protocol ABI availability
+
+The host-side call identifier and guest-memory header expectations are documented in [PROTOCOL_CONTRACT.md](PROTOCOL_CONTRACT.md) and extracted to a small standalone header. The official Trinity project website says the guest-side implementation is proprietary and not published in the public source release. Consequently, the guest-side producer ABI remains unverified. The host-contract fixture checks only the host definitions; it is not an end-to-end transport test.

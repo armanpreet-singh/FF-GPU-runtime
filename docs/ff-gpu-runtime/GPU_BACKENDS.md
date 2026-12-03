@@ -112,3 +112,9 @@ The standalone logical-device probe must be exercised on physical Intel, AMD and
 - Claiming the installed dGPU is used without runtime evidence.
 - Treating enumeration or identity matching as proof of rendering.
 - Modifying target application APKs or bypassing game-integrity systems.
+
+## Guest ABI availability and host-side contract checks
+
+The upstream Trinity project website states that the guest-side implementation is proprietary and not included with the public host source release. No guest producer/driver revision or versioned ABI can currently be pinned from public source. The host-side reference and the limits of what can be verified are recorded in [PROTOCOL_CONTRACT.md](PROTOCOL_CONTRACT.md).
+
+A QEMU-independent header now exposes the existing host function-ID macros and the host-declared call metadata structure. C++20 tests assert the host metadata size/alignment/offsets and bitfield extraction. These checks protect against accidental changes to the host's expected contract, but they do not show that the missing guest producer emits identical bytes or follows identical descriptor/synchronization semantics. Do not modify the guest transport or claim guest ABI compatibility on this evidence alone.

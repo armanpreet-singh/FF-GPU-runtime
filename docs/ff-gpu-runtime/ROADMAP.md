@@ -103,3 +103,14 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 ## Priority rule
 
 First validate DXGI/Vulkan identity correlation on actual laptops. Only then should the project add a GPU preference UI or change the emulator's rendering backend.
+
+## Protocol-contract addendum
+
+- [x] Check the official Trinity project documentation and public repositories for guest-side Express producer/driver source; the official project website identifies the guest implementation as proprietary and unpublished.
+- [x] Pin the public host reference snapshot at commit a570269885e296d22e58b14a4a8b100775679b9b and compare the key host protocol files with the imported tree.
+- [x] Extract host function-ID macros and the host-declared Direct_Express_Flag_Buf layout into a QEMU-independent header.
+- [x] Add standalone C++20 tests for host field size/alignment/offsets and ID bitfield extraction.
+- [ ] Obtain an author-provided guest source revision or versioned protocol specification and verify the guest structure, descriptor, function-ID and synchronization ABI.
+- [ ] Add end-to-end guest/host protocol fixtures after the matching guest ABI is available.
+
+A passing host-contract test is not guest compatibility evidence. Do not change guest transport structures or claim ABI compatibility until the missing guest-side source/specification or a controlled, versioned end-to-end test is available.

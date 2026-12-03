@@ -3,6 +3,7 @@
 [![DXGI adapter probe CI](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/workflows/ff-gpu-adapter-probe.yml/badge.svg)](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/workflows/ff-gpu-adapter-probe.yml)
 [![Vulkan probe CI](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/workflows/ff-gpu-vulkan-probe.yml/badge.svg)](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/workflows/ff-gpu-vulkan-probe.yml)
 [![DXGI/Vulkan matcher CI](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/workflows/ff-gpu-match-adapters.yml/badge.svg)](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/workflows/ff-gpu-match-adapters.yml)
+[![Express protocol contract CI](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/workflows/ff-gpu-protocol-contract.yml/badge.svg)](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/workflows/ff-gpu-protocol-contract.yml)
 
 **A Windows-focused Android runtime engineering project for vendor-neutral laptop GPU discovery, explicit rendering-device selection, input tooling and reproducible performance analysis.**
 
@@ -37,9 +38,9 @@ Hybrid laptops may render on one GPU and present through another. Windows, drive
 - Free Fire MAX compatibility: not verified.
 - FF-GPU Runtime release binaries: none.
 
-The inherited host renderer is not a raw Vulkan path: the inspected source transports EGL/GL calls through a custom VirtIO device, translates them to host OpenGL and composites guest graphic buffers through GLFW/WGL. See the [graphics protocol map](docs/ff-gpu-runtime/GRAPHICS_PROTOCOL.md) before changing renderer code.
+The inherited host renderer is not a raw Vulkan path: the inspected source transports EGL/GL calls through a custom VirtIO device, translates them to host OpenGL and composites guest graphic buffers through GLFW/WGL. See the [graphics protocol map](docs/ff-gpu-runtime/GRAPHICS_PROTOCOL.md) and [host protocol contract status](docs/ff-gpu-runtime/PROTOCOL_CONTRACT.md) before changing renderer code.
 
-See the [development handoff](docs/ff-gpu-runtime/DEVELOPMENT_HANDOFF.md) for the full roadmap, commit/CI history, local validation commands and new-chat continuation instructions. Also see [project status](docs/ff-gpu-runtime/STATUS.md), [architecture](docs/ff-gpu-runtime/ARCHITECTURE.md), [GPU backend design](docs/ff-gpu-runtime/GPU_BACKENDS.md), [roadmap](docs/ff-gpu-runtime/ROADMAP.md) and [contributing guide](CONTRIBUTING.md).
+See the [development handoff](docs/ff-gpu-runtime/DEVELOPMENT_HANDOFF.md) for the full roadmap, commit/CI history, local validation commands and new-chat continuation instructions. Also see [project status](docs/ff-gpu-runtime/STATUS.md), [architecture](docs/ff-gpu-runtime/ARCHITECTURE.md), [graphics protocol map](docs/ff-gpu-runtime/GRAPHICS_PROTOCOL.md), [host protocol contract](docs/ff-gpu-runtime/PROTOCOL_CONTRACT.md), [GPU backend design](docs/ff-gpu-runtime/GPU_BACKENDS.md), [roadmap](docs/ff-gpu-runtime/ROADMAP.md) and [contributing guide](CONTRIBUTING.md).
 
 ## Build and development
 

@@ -3,10 +3,10 @@
 **Last updated:** 2026-12-03  
 **Repository:** https://github.com/armanpreet-singh/FF-GPU-runtime  
 **Active branch:** `main`  
-**Latest implementation commit before this handoff update:** `970a44fcf3edc618cf3c788007b96056e6100020`  
+**Latest implementation commit before this handoff update:** `caeb71841fd214fc995da105ee33882eb98f7b17`  
 **Project state:** active engineering prototype; no validated FF-GPU Runtime release binary.
 
-This document is the durable continuation record for work on FF-GPU Runtime. Read it at the start of a new chat before proposing or implementing the next chunk. Also read [GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md) before changing the inherited renderer. Update the handoff whenever implementation state, commit SHA, CI evidence, blockers or roadmap priorities change.
+This document is the durable continuation record for work on FF-GPU Runtime. Read it at the start of a new chat before proposing or implementing the next chunk. Also read [GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md) and [PROTOCOL_CONTRACT.md](PROTOCOL_CONTRACT.md) before changing the inherited renderer or transport. Update the handoff whenever implementation state, commit SHA, CI evidence, blockers or roadmap priorities change.
 
 ## 1. Project objective and scope
 
@@ -30,7 +30,7 @@ Long-term goals:
 
 - GitHub repository: [armanpreet-singh/FF-GPU-runtime](https://github.com/armanpreet-singh/FF-GPU-runtime)
 - Main branch: `main`
-- Last confirmed main commit before this handoff update: `970a44fcf3edc618cf3c788007b96056e6100020`
+- Last confirmed main commit before this handoff update: `caeb71841fd214fc995da105ee33882eb98f7b17`
 - User's current Windows clone path: `C:\Users\ARMAN-DEV\Downloads\FF-GPU-runtime`
 - Host target: Windows x64. The inherited Trinity build uses MSYS2 MinGW x64 and WHPX; the independent GPU diagnostic probes use Visual Studio 2022/CMake/vcpkg.
 - New FF-GPU-specific modules should generally use C++20; original imported Trinity/QEMU code remains in its upstream language/style. Python tools should prefer the standard library unless a dependency is justified.
@@ -68,7 +68,8 @@ Work has been committed directly to GitHub through the connected GitHub integrat
 | DXGI/Vulkan matcher | `tools/ff-gpu/match-adapters/` | Python standard-library matcher; exact normalized LUID plus vendor/device ID consistency; nine synthetic unit tests passed. No name/index fallback. |
 | Vulkan logical-device selection probe | `tools/ff-gpu/vulkan-probe/vulkan_probe.cpp` | `--select-luid HIGH:LOW` selects a unique physical device, creates a minimal `VkDevice`, obtains a graphics queue and destroys the device. Windows CI compilation and CLI/invalid-argument checks passed; physical GPU execution is pending. |
 | Vulkan surface/presentation probe | `tools/ff-gpu/vulkan-probe/vulkan_present_probe.cpp` | Creates a Win32 surface/swapchain and submits/presents a one-frame clear. Chunk 6 adds capability-driven transfer-clear or color-attachment render-pass paths; Windows CI passed in run [47084440356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47084440356), while physical display validation is pending. |
-| Express graphics protocol map | `docs/ff-gpu-runtime/GRAPHICS_PROTOCOL.md` | Documents the host-side VirtIO call envelope, EGL/GL decode, context/resource/sync lifecycle and GLFW/WGL presentation path. Guest-side producer/driver ABI is not present in this repository tree. |
+| Express graphics protocol map | `docs/ff-gpu-runtime/GRAPHICS_PROTOCOL.md` | Documents the host-side VirtIO call envelope, EGL/GL decode, context/resource/sync lifecycle and GLFW/WGL presentation path. |
+| Host Express protocol contract | `include/direct-express/direct_express_protocol.h`, `tools/ff-gpu/protocol-contract/` | Extracts host function-ID macros and Direct_Express_Flag_Buf; C++20 host-layout/bitfield tests added. The tests do not prove the unpublished guest ABI. |
 
 ### Explicitly not implemented yet
 
@@ -348,7 +349,7 @@ When continuing this project in a new chat:
 
 1. Open this handoff file first: [DEVELOPMENT_HANDOFF.md](DEVELOPMENT_HANDOFF.md).
 2. Check the current GitHub `main` branch head; do not assume the SHA in this document is still the latest after future work.
-3. Read the current README, STATUS, ROADMAP, GPU_BACKENDS and [GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md) docs, plus the README for the component being modified.
+3. Read the current README, STATUS, ROADMAP, GPU_BACKENDS, [GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md) and [PROTOCOL_CONTRACT.md](PROTOCOL_CONTRACT.md) docs, plus the README for the component being modified.
 4. Inspect existing code before editing. Preserve upstream changes and avoid rewriting files wholesale without need.
 5. Continue chunk by chunk. Make real repository commits and update CI/docs/handoff together. Do not merely provide hypothetical code when direct repository tools are available.
 6. After each commit, report the commit SHA, files changed, test outcome, CI run and any unverified hardware behaviour.
@@ -387,6 +388,25 @@ When continuing this project in a new chat:
 - [ ] Add protocol fixture/unit tests for packed headers, IDs, descriptor direction and scatter/gather payloads.
 - [ ] Define a C-compatible host renderer backend boundary before implementing Vulkan/D3D translation.
 
+### Chunk 8 — Guest-source availability and host-side contract tests
+
+- Official Trinity documentation identifies the guest-side implementation as proprietary and not included in the public host source release. The project Codebase page is the source for this limitation: https://github.com/TrinityEmulator/TrinityEmulator.github.io/blob/main/index.md. No public guest-side producer/driver revision or versioned ABI could be pinned.
+- Checked the current public upstream host branch at commit a570269885e296d22e58b14a4a8b100775679b9b (GitHub commit date 2025-03-02). The imported direct_express_distribute.h and direct_express_distribute.c are exact blob matches. express_device_common.h, egl_trans.h and glv3_trans.h are text-identical after normalizing CRLF/LF.
+- Added include/direct-express/direct_express_protocol.h to isolate the existing host ID macros and Direct_Express_Flag_Buf declaration without intentional semantic changes. The existing include files now import this QEMU-independent definition.
+- Added tools/ff-gpu/protocol-contract with CMake/C++20 tests asserting the host header layout (56 bytes, 8-byte alignment, offsets 0/8/16/24/32/40/48) and function-ID decoding (high 32-bit device, low 24-bit operation, bit 24 sync flag and bit 25 host-sync flag).
+- A local GCC C++20 compile/run of equivalent header/layout/bitfield checks passed. GitHub Actions workflow ff-gpu-protocol-contract.yml is added; CI status must be checked after this handoff commit.
+- Added PROTOCOL_CONTRACT.md to document the provenance comparison and the strict host-only scope of these tests.
+- No guest protocol, descriptor convention, function ID or renderer implementation was changed. No guest ABI compatibility, QEMU build, Android boot, physical GPU, or end-to-end graphics test is claimed.
+
+### Chunk 8 follow-up and acceptance
+
+- [x] Confirm official public-source limitation: guest implementation is proprietary/unpublished.
+- [x] Pin the current public host reference commit and compare key transport/function-ID files with the imported source.
+- [x] Extract and test the host call-ID macros and host-declared metadata layout in a QEMU-independent C++20 target.
+- [ ] Obtain an author-provided guest source revision or versioned protocol specification.
+- [ ] Verify guest structure layout, descriptor direction, function IDs, parameter representation and synchronization semantics against the host.
+- [ ] Add an end-to-end guest/host protocol fixture only after a trusted guest ABI source/specification is available.
+
 ### Ready-to-paste prompt for a new chat
 
 ```text
@@ -403,6 +423,8 @@ GitHub repository. Keep support vendor-neutral for compatible NVIDIA, AMD
 and Intel laptop GPUs (integrated/discrete/hybrid), do not assume RTX 4050
 only. Preserve Trinity/QEMU attribution/licensing. Do not claim features or
 hardware tests that are not proven.
+
+Current finding: official Trinity project docs say the guest-side implementation is proprietary and is not published in the host source repository. The host-side protocol expectations are extracted into include/direct-express/direct_express_protocol.h and tested in tools/ff-gpu/protocol-contract. These C++20 tests cover host layout and ID bits only; they are not guest compatibility evidence. Do not change transport structures or claim guest ABI compatibility without author-provided guest source, a versioned specification or controlled end-to-end evidence.
 
 Current recorded state: DXGI inventory, Vulkan inventory, LUID matcher
 (9 passing tests), LUID-directed Vulkan logical-device/graphics-queue probe,

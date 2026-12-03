@@ -1,6 +1,7 @@
 #ifndef QEMU_DIRECT_EXPRESS_DISTRIBUTE_H
 #define QEMU_DIRECT_EXPRESS_DISTRIBUTE_H
 #include "direct-express/direct_express.h"
+#include "direct-express/direct_express_protocol.h"
 
 #define CALL_BUF_SIZE 512
 
@@ -99,25 +100,6 @@ typedef struct Call_Para
     Guest_Mem *data;
     size_t data_len;
 } Call_Para;
-
-typedef struct Direct_Express_Flag_Buf
-{
-
-    uint64_t flag;
-
-    int64_t mem_spend_time;
-
-    uint64_t id;
-
-    uint64_t para_num;
-
-    uint64_t thread_id;
-
-    uint64_t process_id;
-
-    uint64_t unique_id;
-
-} Direct_Express_Flag_Buf;
 
 typedef struct Thread_Context
 {
