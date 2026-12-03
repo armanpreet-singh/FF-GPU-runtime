@@ -3,7 +3,7 @@
 **Development continuity:** See [DEVELOPMENT_HANDOFF.md](DEVELOPMENT_HANDOFF.md) for the full roadmap, implementation history, validated CI runs, local commands, blockers and continuation prompt.
 
 **Status date:** 2026-12-03  
-**Overall state:** source foundation imported; DXGI/Vulkan inventory, LUID matching and standalone LUID-directed Vulkan device selection are implemented. A Win32 Vulkan surface/swapchain one-frame presentation diagnostic has been added; CI build/CLI validation is pending, while physical display verification and QEMU renderer integration remain outstanding.
+**Overall state:** source foundation imported; DXGI/Vulkan inventory, LUID matching and standalone LUID-directed Vulkan device selection are implemented. A Win32 Vulkan surface/swapchain one-frame presentation diagnostic has been added; Windows CI build/CLI validation passed, while physical display verification and QEMU renderer integration remain outstanding.
 
 The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop GPUs, including integrated, discrete and hybrid configurations. No vendor or specific model is currently certified.
 
@@ -21,7 +21,7 @@ The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop 
 | --- | --- | --- |
 | DXGI adapter probe | Implemented; Windows CI passed | Enumerates Windows adapters and emits text/JSON; not wired into renderer selection; physical laptop testing pending |
 | Vulkan inventory and logical-device probe | Implemented; Windows CI build/CLI validation | Enumerates physical devices; optional --select-luid creates a minimal logical device and verifies a graphics queue; physical GPU execution pending |
-| Win32 Vulkan presentation probe | Implemented; CI build/CLI validation pending | LUID-selects a device, creates a surface/swapchain, clears one acquired image and calls present; physical visual/display verification pending |
+| Win32 Vulkan presentation probe | Implemented; Windows CI build/CLI validation passed | LUID-selects a device, creates a surface/swapchain, clears one acquired image and calls present; physical visual/display verification pending |
 | DXGI/Vulkan matcher | Implemented; Windows CI passed (9 tests) | Python standard-library tool matches exact normalized LUIDs and verifies vendor/device IDs; no name/index fallback |
 | Standalone Vulkan device selection | Implemented; physical validation pending | Unique Windows LUID match, minimal vkCreateDevice and graphics-queue retrieval; does not connect to QEMU |
 | Runtime renderer adapter selection | Not implemented | Requires Vulkan/D3D renderer and presentation integration |

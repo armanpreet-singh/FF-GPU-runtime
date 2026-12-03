@@ -122,7 +122,8 @@ Do not describe the current code as a working GPU-accelerated Free Fire emulator
    - Creates a FIFO swapchain, acquires one image, transitions it to transfer destination, clears it, transitions to present layout, submits with semaphores/fence and calls `vkQueuePresentKHR`.
    - Reports surface/swapchain/submit/present stages, queue-family indices, image count and extent.
    - Requires `VK_IMAGE_USAGE_TRANSFER_DST_BIT`; a color-attachment fallback remains future work.
-   - Physical display and visual confirmation are pending. The first CI compile caught a Win32 Unicode cursor-resource mismatch; a follow-up source fix is committed and the workflow is rerunning.
+   - CI passed after fixing a Win32 Unicode cursor-resource mismatch. Run [47082939737](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47082939737) built both executables and passed CLI help/invalid-LUID checks.
+   - Physical display and visual confirmation remain pending.
 
 ### Known inherited CI failure
 
@@ -337,7 +338,7 @@ When continuing this project in a new chat:
 
 ### Chunk 5 follow-up and acceptance
 
-- [ ] Confirm the Windows CI build and CLI smoke tests for the presentation executable pass.
+- [x] Confirm the Windows CI build and CLI smoke tests for the presentation executable pass (run 47082939737).
 - [ ] Run the presentation probe with a matched LUID on a physical Windows laptop.
 - [ ] Visually verify that the diagnostic clear frame is displayed.
 - [ ] Repeat on internal and external displays and record routing differences.
@@ -366,7 +367,7 @@ Current recorded state: DXGI inventory, Vulkan inventory, LUID matcher
 (9 passing tests), LUID-directed Vulkan logical-device/graphics-queue probe,
 and standalone Win32 Vulkan surface/swapchain clear-and-present probe are
 implemented in source. Device-selection CI passed in run 47080438909.
-The presentation-probe build/CLI workflow is being re-run after a compiler fix.
+The presentation-probe build and CLI workflow passed in run 47082939737.
 No physical GPU/display test, QEMU renderer integration, Android guest boot
 or Free Fire MAX compatibility has been proven.
 
