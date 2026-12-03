@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "name": "REPLACE_WITH_OFFICIAL_GUEST_IMAGE_NAME",
+  "sourceUrl": "https://example.invalid/REPLACE_WITH_OFFICIAL_RELEASE_URL",
+  "version": "REPLACE_WITH_EXACT_IMAGE_VERSION",
+  "license": "REPLACE_WITH_IMAGE_LICENSE_AND_NOTICES",
+  "androidRelease": "REPLACE_WITH_ANDROID_RELEASE",
+  "apiLevel": 0,
+  "abi": "x86_64",
+  "imageFormat": "qcow2",
+  "diskInterface": "ide",
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "adbTcpPort": 5555,
+  "bootMode": "disk"
+}
