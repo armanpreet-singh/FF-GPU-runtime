@@ -28,7 +28,9 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 - [ ] Validate the matcher against physical NVIDIA, AMD and Intel laptop reports.
 - [ ] Record device IDs, stable LUID/UUID values, drivers, memory and supported features.
 - [ ] Validate logical-device creation on physical Intel, AMD and NVIDIA GPUs.
-- [ ] Add a Vulkan surface/swapchain smoke renderer and verify the selected device can present to the target window.
+- [x] Add standalone Win32 Vulkan surface/swapchain diagnostic that clears and presents one swapchain image (CI build/CLI validation pending; physical display validation pending).
+- [ ] Run the Win32 Vulkan presentation probe on physical Intel, AMD and NVIDIA display configurations.
+- [ ] Add a color-attachment render-pass fallback for surfaces without transfer-destination swapchain support.
 - [ ] Evaluate full rendering-device integration with Vulkan and/or Direct3D.
 - [ ] Document constraints of inherited OpenGL/WGL and determine fallback support.
 - [ ] Define Auto and user-preferred adapter policies with clear fallback/error reporting.

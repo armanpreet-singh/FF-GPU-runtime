@@ -42,7 +42,15 @@ The Vulkan probe now accepts `--select-luid HIGH:LOW`. It normalizes the supplie
 
 The tool emits a machine-readable `selection` result with `--json`; unsuccessful selection returns exit code 1. Invalid LUID syntax is rejected before loading Vulkan. Windows CI validates compilation and CLI parsing. CI does not guarantee a physical Vulkan GPU/driver, so it does not claim successful real-hardware device creation.
 
-This proves selection and minimal device/queue initialization in the standalone probe only. It does not create a surface or swapchain, render a frame, test presentation, or connect the device to QEMU.
+This proves selection and minimal device/queue initialization in the standalone probe only. The [Win32 Vulkan presentation probe](../../tools/ff-gpu/vulkan-probe/README.md) now also exercises surface creation, graphics/present queue-family support, swapchain creation, transfer-clear submission and a one-frame present attempt on an LUID-selected device. This remains a standalone diagnostic, not a QEMU renderer integration. Physical laptop/display verification is outstanding.
+
+### Chunk 5 — Win32 surface, swapchain and diagnostic present
+
+The `ff-gpu-vulkan-present-probe` executable creates a native Win32 window and Vulkan surface, selects one physical device by exact Windows LUID, queries graphics and present support independently, and prefers a queue family that supports both. If distinct queue families are needed, it requests both and uses a concurrent-sharing swapchain.
+
+It requires `VK_KHR_swapchain` and a surface that supports transfer-destination swapchain images. It creates a FIFO swapchain, acquires an image, records layout transitions and a clear operation, submits with acquire/render semaphores and a fence, then calls `vkQueuePresentKHR`. The result reports surface/swapchain/submit/present milestones and the two queue-family indices.
+
+The Windows CI workflow builds this executable and validates help/invalid-LUID parsing. It does not run a physical WSI display test; laptop visual/presentation verification remains pending. A surface that lacks `VK_IMAGE_USAGE_TRANSFER_DST_BIT` fails with an explicit error; a color-attachment fallback is future work.
 
 ## Backend choices
 

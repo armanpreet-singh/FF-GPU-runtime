@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-03  
 **Repository:** https://github.com/armanpreet-singh/FF-GPU-runtime  
 **Active branch:** `main`  
-**Last confirmed base commit before this handoff:** `f9fdd8e210d0f0ed2c553c33ce16508ff0177d78`  
+**Latest implementation commit before this handoff update:** `792a80061be9c38662913e9c1b5ac94d9d5d6ea4`  
 **Project state:** active engineering prototype; no validated FF-GPU Runtime release binary.
 
 This document is the durable continuation record for work on FF-GPU Runtime. Read it at the start of a new chat before proposing or implementing the next chunk. Update it whenever implementation state, commit SHA, CI evidence, blockers or roadmap priorities change.
@@ -67,8 +67,7 @@ Work has been committed directly to GitHub through the connected GitHub integrat
 
 ### Explicitly not implemented yet
 
-- No Vulkan surface or swapchain.
-- No diagnostic frame rendered or presented.
+- A standalone Win32 Vulkan surface/swapchain diagnostic is implemented in source. It creates a surface, checks graphics/present queues, acquires and clears one swapchain image, submits and calls present. CI build/CLI validation is pending; physical display verification is outstanding.
 - No Vulkan renderer integrated into QEMU/Trinity.
 - No runtime GPU preference UI or Auto/fallback policy.
 - No demonstrated actual render-adapter or presentation-adapter telemetry.
@@ -76,7 +75,7 @@ Work has been committed directly to GitHub through the connected GitHub integrat
 - No validated Free Fire MAX boot/gameplay compatibility.
 - No FF-GPU keymapping editor, profile engine, performance HUD or release package.
 
-Do not describe the current code as a working GPU-accelerated Free Fire emulator. The current proof stops at standalone Vulkan logical-device and graphics-queue creation code; only compilation/CLI validation has been executed in GitHub CI.
+Do not describe the current code as a working GPU-accelerated Free Fire emulator. A standalone Win32 one-frame presentation test is now in source, but until the CI build/CLI checks and physical laptop presentation are verified, do not claim WSI is validated. QEMU integration remains unimplemented.
 
 ## 4. Completed development chunks and evidence
 
@@ -115,6 +114,16 @@ Do not describe the current code as a working GPU-accelerated Free Fire emulator
    - Build, `--help` and invalid-LUID syntax/exit-code smoke tests passed.
    - An earlier attempt failed in the PowerShell smoke-test wrapper after the C++ build succeeded; the wrapper was corrected and the later run passed.
 
+5. **Chunk 5 — Win32 Vulkan surface/swapchain diagnostic present**
+   - Added `tools/ff-gpu/vulkan-probe/vulkan_present_probe.cpp` and `ff-gpu-vulkan-present-probe.exe`.
+   - `--luid HIGH:LOW` selects exactly one physical device with the requested valid Windows LUID.
+   - Creates a Win32 window and `VK_KHR_win32_surface` surface; requires `VK_KHR_surface` and `VK_KHR_swapchain`.
+   - Queries graphics and surface-present support independently, prefers one queue family supporting both, and requests two queue families with concurrent swapchain sharing if needed.
+   - Creates a FIFO swapchain, acquires one image, transitions it to transfer destination, clears it, transitions to present layout, submits with semaphores/fence and calls `vkQueuePresentKHR`.
+   - Reports surface/swapchain/submit/present stages, queue-family indices, image count and extent.
+   - Requires `VK_IMAGE_USAGE_TRANSFER_DST_BIT`; a color-attachment fallback remains future work.
+   - Physical display and visual confirmation are pending. The first CI compile caught a Win32 Unicode cursor-resource mismatch; a follow-up source fix is committed and the workflow is rerunning.
+
 ### Known inherited CI failure
 
 The separate inherited Trinity/QEMU CI job has failed during MSYS2 environment setup, before QEMU compilation. Previous logs identified legacy package names unavailable in the current MSYS2 repositories (including `mingw-w64-x86_64-tools-git`, `mingw-w64-x86_64-winstorecompat-git`, `mingw-w64-x86_64-libmangle-git` and `mingw-w64-x86_64-glfw`). Do not confuse this old upstream build-system/environment failure with the passing FF-GPU diagnostic tool workflows. The QEMU build must be repaired or migrated as a separate engineering task.
@@ -138,6 +147,16 @@ Set `VCPKG_ROOT` to your vcpkg installation if not already set:
 cmake -S tools/ff-gpu/vulkan-probe -B build/ff-gpu-vulkan-probe -A x64 -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
 cmake --build build/ff-gpu-vulkan-probe --config Release
 ```
+
+### Run the Win32 Vulkan presentation probe
+
+Use the exact LUID from the matched report:
+
+```powershell
+.\\build\\ff-gpu-vulkan-probe\\Release\\ff-gpu-vulkan-present-probe.exe --luid 0x12345678:0x9ABCDEF0 --json
+```
+
+The command opens a temporary Win32 window and attempts one clear-and-present frame. A zero exit code means Vulkan accepted the submit/present operations; visually confirm the clear frame appeared on the intended screen. Repeat with internal and external displays separately.
 
 ### Capture same-session inventories and match adapters
 
@@ -203,7 +222,7 @@ The roadmap is split into engineering phases. Completion must be evidence-based;
 - [ ] Validate matcher against physical NVIDIA, AMD and Intel laptop reports.
 - [ ] Record device IDs, stable LUID/UUID values, drivers, memory and supported features.
 - [ ] Validate logical-device creation on physical Intel, AMD and NVIDIA GPUs.
-- [ ] Add a Vulkan surface/swapchain smoke renderer and verify selected device can present to the target window.
+- [x] Add a standalone Win32 Vulkan surface/swapchain clear-and-present diagnostic to the probe project (CI build/CLI validation pending; physical display test pending).
 - [ ] Evaluate full rendering-device integration with Vulkan and/or Direct3D.
 - [ ] Document inherited OpenGL/WGL constraints and determine fallback support.
 - [ ] Define Auto and user-preferred adapter policies with clear fallback/error reporting.
@@ -316,6 +335,16 @@ When continuing this project in a new chat:
 8. Never say local hardware tests passed unless the user has supplied evidence. Keep incomplete work clearly marked.
 9. Update this handoff after every meaningful milestone, including the new main SHA, commit history, CI results, completed checklist items, blockers and next step.
 
+### Chunk 5 follow-up and acceptance
+
+- [ ] Confirm the Windows CI build and CLI smoke tests for the presentation executable pass.
+- [ ] Run the presentation probe with a matched LUID on a physical Windows laptop.
+- [ ] Visually verify that the diagnostic clear frame is displayed.
+- [ ] Repeat on internal and external displays and record routing differences.
+- [ ] Add a color-attachment fallback if transfer-destination swapchain usage is unavailable.
+- [ ] Validate at least one Intel, one AMD and one NVIDIA system before making a vendor-neutral support claim.
+- [ ] Inspect the guest/host graphics protocol before designing QEMU Vulkan renderer integration.
+
 ### Ready-to-paste prompt for a new chat
 
 ```text
@@ -334,16 +363,18 @@ only. Preserve Trinity/QEMU attribution/licensing. Do not claim features or
 hardware tests that are not proven.
 
 Current recorded state: DXGI inventory, Vulkan inventory, LUID matcher
-(9 passing tests), and standalone LUID-directed Vulkan logical-device /
-graphics-queue probe are implemented. The Vulkan Windows CI build and CLI
-smoke tests passed in run 47080438909. No surface/swapchain render, QEMU
-renderer integration, physical GPU validation, guest boot or Free Fire MAX
-compatibility has been proven yet.
+(9 passing tests), LUID-directed Vulkan logical-device/graphics-queue probe,
+and standalone Win32 Vulkan surface/swapchain clear-and-present probe are
+implemented in source. Device-selection CI passed in run 47080438909.
+The presentation-probe build/CLI workflow is being re-run after a compiler fix.
+No physical GPU/display test, QEMU renderer integration, Android guest boot
+or Free Fire MAX compatibility has been proven.
 
-Recommended next work: obtain/record physical DXGI/Vulkan/LUID selection
-results where possible, then implement a standalone Win32 Vulkan
-surface/swapchain diagnostic that verifies presentation support and renders
-a simple frame on the selected GPU. Update docs, tests, CI and this handoff
+Recommended next work: finish CI validation, then run the presentation probe
+on a matched physical adapter, visually confirm the clear frame, compare
+internal and external display paths, and add a color-attachment fallback if
+the surface lacks transfer-destination usage. Then inspect the inherited
+guest/host graphics protocol before QEMU renderer integration. Update docs, tests, CI and this handoff
 after each milestone. Report commit SHAs and ask me to run git pull origin
 main after remote commits.
 ```
