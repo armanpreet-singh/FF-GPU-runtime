@@ -9,7 +9,7 @@
 - The runner invokes the probe as an argument array (never through a shell) with --json and the explicit LUID. It records inventory/readiness/probe hashes, command, stdout/stderr, timeout/exit status, and parsed selection result.
 - A success requires successful process exit, Vulkan availability, an exact requested LUID, one matching selected-device record and vendor/device IDs, a graphics queue, logical-device creation, and VkResult 0. Failures/timeouts still produce a JSON failure report.
 - The runner does not auto-select, alter QEMU or Windows graphics preferences, call WGL affinity APIs, or set a runtime adapter. QEMU render/presentation LUIDs remain null.
-- Local validation before commit: Python compilation passed and 14 mock-driven tests passed, including no-launch preflight rejection, exact identity validation, nonzero exit, invalid JSON and timeout handling. CI status is pending.
+- Validation: dedicated Windows workflow [47164175894](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47164175894) passed compileall, 10 host-inventory tests, 9 matcher regression tests, 16 selection-readiness tests and all 14 Vulkan orchestration tests. The full Windows QEMU workflow [47164175719](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47164175719) is still running at MSYS2 dependency installation; its build/smoke/preflight/artifact result is not yet confirmed.
 - A real success still requires running the built probe on a physical Windows laptop with a Vulkan driver. This validates minimal logical-device/graphics-queue creation only, not rendering, presentation or QEMU integration.
 
 ---

@@ -11,6 +11,7 @@ on:
   pull_request:
     paths:
       - "tools/ff-gpu/host-inventory/**"
+      - "tools/ff-gpu/selection-readiness/**"
       - "tools/ff-gpu/match-adapters/**"
       - ".github/workflows/ff-gpu-host-inventory.yml"
   workflow_dispatch:

@@ -28,7 +28,7 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 - [x] Add LUID-directed Vulkan logical-device creation and graphics-queue retrieval to the diagnostic probe (Windows CI build/CLI validation passed; physical GPU test pending).
 - [x] Implement a DXGI/Vulkan LUID matcher with synthetic tests (Windows CI passed; nine tests).
 - [x] Add a read-only selection-readiness evaluator for explicit, exact-LUID Vulkan candidates; runtime selection remains unimplemented.
-- [x] Add an opt-in LUID-bound runner that invokes the standalone Vulkan probe and verifies its selected device/queue report; mock-driven CI validation pending, physical GPU run outstanding.
+- [x] Add an opt-in LUID-bound runner that invokes the standalone Vulkan probe and verifies its selected device/queue report; mock-driven Windows CI passed in run [47164175894](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47164175894), physical GPU run outstanding.
 - [ ] Validate the matcher against physical NVIDIA, AMD and Intel laptop reports.
 - [ ] Record device IDs, stable LUID/UUID values, drivers, memory and supported features.
 - [ ] Validate logical-device creation on physical Intel, AMD and NVIDIA GPUs.
