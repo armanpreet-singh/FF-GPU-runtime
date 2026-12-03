@@ -11,12 +11,6 @@
 #include "express-gpu/egl_sync.h"
 #include "express-gpu/express_gpu_backend.h"
 
-#ifdef USE_GLFW_AS_WGL
-#define EXPRESS_GPU_BACKEND_SYNC_CONTEXT_MODE EXPRESS_GPU_CONTEXT_INDEPENDENT_WINDOW
-#else
-#define EXPRESS_GPU_BACKEND_SYNC_CONTEXT_MODE EXPRESS_GPU_CONTEXT_SHARED_PBUFFER
-#endif
-
 #include "express-gpu/glv3_resource.h"
 
 EGLBoolean d_eglWaitGL(void *context)
@@ -63,7 +57,7 @@ EGLBoolean d_eglGetSyncAttrib(void *context, EGLDisplay dpy, EGLSync sync, EGLin
     {
         printf("eglGetSyncAttrib with null opengl context");
             express_gpu_backend_make_current(
-                dummy_window_for_sync, EXPRESS_GPU_BACKEND_SYNC_CONTEXT_MODE);
+                dummy_window_for_sync, express_gpu_sync_context_mode());
     }
 
     GLint now_status = 0;
@@ -73,7 +67,7 @@ EGLBoolean d_eglGetSyncAttrib(void *context, EGLDisplay dpy, EGLSync sync, EGLin
     if (thread_context->opengl_context == NULL)
     {
             express_gpu_backend_make_current(
-                NULL, EXPRESS_GPU_BACKEND_SYNC_CONTEXT_MODE);
+                NULL, express_gpu_sync_context_mode());
     }
 
     if (now_status == GL_SIGNALED)
@@ -99,7 +93,7 @@ void d_eglCreateSync(void *context, EGLDisplay dpy, EGLenum type, const EGLAttri
     {
         printf("eglCreateSync with null opengl context");
             express_gpu_backend_make_current(
-                dummy_window_for_sync, EXPRESS_GPU_BACKEND_SYNC_CONTEXT_MODE);
+                dummy_window_for_sync, express_gpu_sync_context_mode());
     }
 
     GLsync host_sync = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
@@ -107,7 +101,7 @@ void d_eglCreateSync(void *context, EGLDisplay dpy, EGLenum type, const EGLAttri
     if (thread_context->opengl_context == NULL)
     {
             express_gpu_backend_make_current(
-                NULL, EXPRESS_GPU_BACKEND_SYNC_CONTEXT_MODE);
+                NULL, express_gpu_sync_context_mode());
     }
 
     Resource_Map_Status *status = thread_context->process_context->egl_sync_resource;
@@ -163,13 +157,13 @@ EGLBoolean d_eglWaitSync(void *context, EGLDisplay dpy, EGLSync sync, EGLint fla
         {
             printf("eglWaitSync with null opengl context");
             express_gpu_backend_make_current(
-                dummy_window_for_sync, EXPRESS_GPU_BACKEND_SYNC_CONTEXT_MODE);
+                dummy_window_for_sync, express_gpu_sync_context_mode());
         }
         glWaitSync(host_sync, 0, GL_TIMEOUT_IGNORED);
         if (thread_context->opengl_context == NULL)
         {
             express_gpu_backend_make_current(
-                NULL, EXPRESS_GPU_BACKEND_SYNC_CONTEXT_MODE);
+                NULL, express_gpu_sync_context_mode());
         }
         return EGL_TRUE;
     }
@@ -192,7 +186,7 @@ EGLint d_eglClientWaitSync(void *context, EGLDisplay dpy, EGLSync sync, EGLint f
         {
             printf("eglClientWaitSync with null opengl context\n");
             express_gpu_backend_make_current(
-                dummy_window_for_sync, EXPRESS_GPU_BACKEND_SYNC_CONTEXT_MODE);
+                dummy_window_for_sync, express_gpu_sync_context_mode());
         }
         if ((flags & EGL_SYNC_FLUSH_COMMANDS_BIT) != 0)
         {
@@ -202,7 +196,7 @@ EGLint d_eglClientWaitSync(void *context, EGLDisplay dpy, EGLSync sync, EGLint f
         if (thread_context->opengl_context == NULL)
         {
             express_gpu_backend_make_current(
-                NULL, EXPRESS_GPU_BACKEND_SYNC_CONTEXT_MODE);
+                NULL, express_gpu_sync_context_mode());
         }
         if (ret == GL_TIMEOUT_EXPIRED)
         {

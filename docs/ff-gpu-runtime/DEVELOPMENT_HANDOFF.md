@@ -1,11 +1,23 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 15 (2026-12-03)
+
+- Previous confirmed main head: `aba1cccf947f5a2fa3a16ec5df2686549fe7e075`.
+- Chunk 14 build run [47100756677](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47100756677) completed with failure after the UCRT64 setup, compiler preflight, binutils aliases and QEMU configure all passed. The build failed compiling `hw/express-gpu/glv3_texture.c`.
+- The blocking compiler error was `EXPRESS_GPU_BACKEND_SYNC_CONTEXT_MODE` undeclared at the backend `make_current` call in texture readback. The mode policy had been defined privately in `egl_sync.c` but was also referenced by `glv3_texture.c`.
+- Chunk 15 moves the sync-context mode policy into the shared `express_gpu_backend.h` as `express_gpu_sync_context_mode()`; both EGL sync and texture readback use the same helper. The policy remains identical: hidden independent window with `USE_GLFW_AS_WGL`, shared pbuffer otherwise. The GL texture-binding query now uses `GLint`, the type required by `glGetIntegerv`, and casts at the GLuint comparison/bind boundary.
+- Host Express protocol-contract workflow [47100756839](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47100756839) passed on the Chunk 14 commit. It does not compile the complete QEMU renderer.
+- **Validation pending:** a fresh full Windows UCRT64 build and host-contract workflow will run for Chunk 15. Do not mark the inherited QEMU build reproducible until compile and link both pass.
+- Remaining gates: guest-side Express ABI provenance, Android guest boot/ADB, physical Intel/AMD/NVIDIA GPU and display-path validation, runtime renderer integration, and target-application compatibility.
+
+---
+
 ## 0. Current checkpoint — Chunk 14 (2026-12-03)
 
-- Previous confirmed main head: \`4a9b49dbc081ccac0f286b351c559b211e339f8c\`.
-- Chunk 13 Windows build run [47098603891](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47098603891) completed with failure. Checkout, pinned libslirp, MSYS2 UCRT64 dependencies, compiler/pkg-config preflight, binutils aliases and QEMU configure (SDL and WHPX enabled) all passed. Compilation advanced to \`hw/express-gpu/glv3_trans.c\` before failing.
-- The actual compile log reported: incompatible string-array pointer types at \`glTestString\`, \`glGetUniformIndices\`, shader-source/program-creation and transform-feedback calls; direct assignment of \`Guest_Mem *\` to \`GLint *\` in the \`glTestPointer3\` test path; and undeclared \`d_gl*program/shader helper\` functions because \`glv3_program.h\` was not included.
-- Chunk 14 changes: include the existing program helper declarations; use const-qualified GL string pointer arrays for read-only OpenGL string APIs; type the \`glTestPointer3\` transport arguments as \`Guest_Mem *\` from the call site through its helper declaration/definition; validate the requested transfer length, bound the diagnostic output, and release the temporary allocation.
+- Previous confirmed main head: `4a9b49dbc081ccac0f286b351c559b211e339f8c`.
+- Chunk 13 Windows build run [47098603891](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47098603891) completed with failure. Checkout, pinned libslirp, MSYS2 UCRT64 dependencies, compiler/pkg-config preflight, binutils aliases and QEMU configure (SDL and WHPX enabled) all passed. Compilation advanced to `hw/express-gpu/glv3_trans.c` before failing.
+- The actual compile log reported: incompatible string-array pointer types at `glTestString`, `glGetUniformIndices`, shader-source/program-creation and transform-feedback calls; direct assignment of `Guest_Mem *` to `GLint *` in the `glTestPointer3` test path; and undeclared `d_gl*program/shader helper` functions because `glv3_program.h` was not included.
+- Chunk 14 changes: include the existing program helper declarations; use const-qualified GL string pointer arrays for read-only OpenGL string APIs; type the `glTestPointer3` transport arguments as `Guest_Mem *` from the call site through its helper declaration/definition; validate the requested transfer length, bound the diagnostic output, and release the temporary allocation.
 - Host Express protocol-contract workflow [47098603965](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47098603965) passed. It is independent of the full QEMU compile and is not guest ABI evidence.
 - **Validation pending:** the Chunk 14 source change needs a fresh full Windows UCRT64 build and compile/link result. Do not describe the inherited Windows QEMU build as reproducible until the complete job succeeds.
 - Remaining gates: Android guest boot/ADB, guest-side Express ABI provenance, physical Intel/AMD/NVIDIA GPU and display-path testing, runtime renderer integration, and official target-application compatibility checks.
@@ -548,7 +560,7 @@ shows that the inherited renderer is a guest EGL/GL command translation path
 to host OpenGL/WGL with a separate Graphic_Buffer/FBO/sync and GLFW/WGL
 composer; standalone Vulkan probes are not wired into it.
 
-Recommended next work: inspect the Windows UCRT64 build triggered by Chunk 14. The previous completed run [47098603891](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47098603891) reached \`hw/express-gpu/glv3_trans.c\` and failed on string pointer qualification, the incorrectly typed \`Guest_Mem\` parameters in the \`glTestPointer3\` helper, and missing declarations from \`glv3_program.h\`. Chunk 14 addresses those exact compiler errors using the existing helper declarations and explicit scatter/gather descriptor types. Review the new build log and fix only demonstrated errors. Do not claim a full Windows QEMU build until compile and link both pass. If it passes, proceed to clean-clone/runtime boot and ADB; continue to distinguish actual render adapter from presentation/display adapter. Report commit SHAs and ask me to run \`git pull origin main\` after remote commits.
+Recommended next work: inspect the Windows UCRT64 run triggered by Chunk 15. The previous completed build [47100756677](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47100756677) passed setup/configure then failed in `glv3_texture.c` because `EXPRESS_GPU_BACKEND_SYNC_CONTEXT_MODE` was defined only inside `egl_sync.c`. Chunk 15 centralizes the compile-time context mode choice in `express_gpu_backend.h`, uses the shared helper in both source files, and corrects the `glGetIntegerv` output type. Fix only errors demonstrated by the fresh build log. Do not claim a full Windows QEMU build until compile and link both pass; after a complete build, move to Android guest boot/ADB and physical GPU verification.
 ```
 
 
@@ -584,8 +596,17 @@ The run also logged the previously noted non-fatal `ModuleNotFoundError: No modu
 
 ## Express translator compile fixes (Chunk 14)
 
-The build for Chunk 13, run [47098603891](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47098603891), advanced past the previous \`express_gpu_render.c\` blockers and failed in \`hw/express-gpu/glv3_trans.c\`. The compiler reported incorrect pointer qualification for string arrays passed to \`glTestString\`, \`glGetUniformIndices\`, \`d_glCreateShaderProgramv_special\`, \`d_glShaderSource_special\` and \`glTransformFeedbackVaryings\`; a \`Guest_Mem *\` assigned to a \`GLint *\` local in the diagnostic \`glTestPointer3\` bridge; and implicit declarations for program/shader helpers declared in \`glv3_program.h\`.
+The build for Chunk 13, run [47098603891](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47098603891), advanced past the previous `express_gpu_render.c` blockers and failed in `hw/express-gpu/glv3_trans.c`. The compiler reported incorrect pointer qualification for string arrays passed to `glTestString`, `glGetUniformIndices`, `d_glCreateShaderProgramv_special`, `d_glShaderSource_special` and `glTransformFeedbackVaryings`; a `Guest_Mem *` assigned to a `GLint *` local in the diagnostic `glTestPointer3` bridge; and implicit declarations for program/shader helpers declared in `glv3_program.h`.
 
-Chunk 14 includes \`glv3_program.h\`, changes the string pointer arrays to const-qualified element pointers compatible with the existing read-only APIs, and changes the diagnostic bridge contract to accept \`Guest_Mem *\` descriptors explicitly. The bridge checks positive element count and descriptor lengths, copies through \`guest_write\` / \`guest_read\`, bounds its diagnostic output and frees its temporary buffer. No guest transport structures, function IDs or wire format were changed.
+Chunk 14 includes `glv3_program.h`, changes the string pointer arrays to const-qualified element pointers compatible with the existing read-only APIs, and changes the diagnostic bridge contract to accept `Guest_Mem *` descriptors explicitly. The bridge checks positive element count and descriptor lengths, copies through `guest_write` / `guest_read`, bounds its diagnostic output and frees its temporary buffer. No guest transport structures, function IDs or wire format were changed.
 
 **Validation pending:** fresh Windows UCRT64 compile/link CI after Chunk 14. The previous host-only contract workflow passed in [47098603965](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47098603965); it does not compile the entire inherited renderer. Android boot/ADB, physical GPU validation and guest ABI compatibility remain unverified.
+
+
+## Shared sync-context policy and texture-query type fix (Chunk 15)
+
+The Chunk 14 Windows build [47100756677](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47100756677) passed setup and QEMU configure, then failed during compilation in `hw/express-gpu/glv3_texture.c`. The missing symbol was `EXPRESS_GPU_BACKEND_SYNC_CONTEXT_MODE`: it was defined locally in `egl_sync.c` but used from a second translation unit.
+
+Chunk 15 moves this compile-time policy into the shared host backend header as `express_gpu_sync_context_mode()`. Both `egl_sync.c` and `glv3_texture.c` now call the helper. It preserves the existing policy: `USE_GLFW_AS_WGL` selects the independent-window context; otherwise the shared-pbuffer context is selected. The texture-binding query in `glv3_texture.c` now supplies a `GLint *` to `glGetIntegerv`, and explicitly converts the retrieved name at the GLuint compare/bind sites.
+
+**Validation pending:** fresh full Windows UCRT64 build and host-contract CI for Chunk 15. Warnings in the previous log were not treated as build-stopping errors; only the undeclared mode macro was fatal. No full-build success is claimed.

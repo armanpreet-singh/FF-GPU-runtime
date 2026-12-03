@@ -187,8 +187,17 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 ## Express translator compile errors (Chunk 14)
 
 - [x] Inspect completed Windows UCRT64 build log [47098603891](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47098603891) and confirm setup/configure passed before the compile failure.
-- [x] Include \`glv3_program.h\` in the translation unit using the declared special program/shader helper functions.
-- [x] Make OpenGL string pointer arrays const-correct for \`glTestString\`, \`glGetUniformIndices\`, shader-source, shader-program and transform-feedback calls.
-- [x] Change the \`glTestPointer3\` diagnostic helper contract to use \`Guest_Mem *\` scatter/gather descriptors instead of misrepresenting them as raw GL arrays.
+- [x] Include `glv3_program.h` in the translation unit using the declared special program/shader helper functions.
+- [x] Make OpenGL string pointer arrays const-correct for `glTestString`, `glGetUniformIndices`, shader-source, shader-program and transform-feedback calls.
+- [x] Change the `glTestPointer3` diagnostic helper contract to use `Guest_Mem *` scatter/gather descriptors instead of misrepresenting them as raw GL arrays.
 - [x] Add descriptor-length validation and release the temporary buffer in the diagnostic helper.
 - [ ] Pass a complete Windows UCRT64 QEMU compile and link after Chunk 14.
+
+
+## Shared sync-context policy (Chunk 15)
+
+- [x] Inspect Windows build log [47100756677](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47100756677) and isolate the compile-stopping undeclared sync-context-mode macro.
+- [x] Move the existing WGL-versus-pbuffer context mode policy into the shared backend header as `express_gpu_sync_context_mode()`.
+- [x] Replace all local macro call sites in EGL sync and texture readback with the shared helper.
+- [x] Correct the texture-binding query output type to `GLint` for `glGetIntegerv`.
+- [ ] Pass a complete Windows UCRT64 QEMU compile and link after Chunk 15.

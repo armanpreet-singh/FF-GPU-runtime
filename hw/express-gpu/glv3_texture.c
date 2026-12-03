@@ -970,16 +970,16 @@ void d_glReadGraphicBuffer(void *r_context, EGLContext ctx, uint64_t gbuffer_id,
     }
     else
     {
-        GLuint pre_texture = 0;
+        GLint pre_texture = 0;
         glGetIntegerv(GL_TEXTURE_BINDING_2D, &pre_texture);
 
         glBindTexture(GL_TEXTURE_2D, gbuffer->data_texture);
 
         glGetTexImage(GL_TEXTURE_2D, 0, gbuffer->format, gbuffer->pixel_type, 0);
 
-        if (pre_texture != gbuffer->data_texture)
+        if ((GLuint)pre_texture != gbuffer->data_texture)
         {
-            glBindTexture(GL_TEXTURE_2D, pre_texture);
+            glBindTexture(GL_TEXTURE_2D, (GLuint)pre_texture);
         }
     }
 
@@ -1022,7 +1022,7 @@ void d_glReadGraphicBuffer(void *r_context, EGLContext ctx, uint64_t gbuffer_id,
     if (thread_context->opengl_context == NULL)
     {
         express_gpu_backend_make_current(
-            NULL, EXPRESS_GPU_BACKEND_SYNC_CONTEXT_MODE);
+            NULL, express_gpu_sync_context_mode());
     }
 }
 

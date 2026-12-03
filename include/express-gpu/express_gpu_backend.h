@@ -16,6 +16,20 @@ typedef enum Express_GPU_Context_Mode {
     EXPRESS_GPU_CONTEXT_INDEPENDENT_WINDOW = 1
 } Express_GPU_Context_Mode;
 
+/*
+ * The sync context is a hidden GLFW window in WGL mode and a shared pbuffer
+ * in the alternate EGL path. Keep this policy in the shared backend contract
+ * so every translation unit makes the same choice.
+ */
+static inline Express_GPU_Context_Mode express_gpu_sync_context_mode(void)
+{
+#ifdef USE_GLFW_AS_WGL
+    return EXPRESS_GPU_CONTEXT_INDEPENDENT_WINDOW;
+#else
+    return EXPRESS_GPU_CONTEXT_SHARED_PBUFFER;
+#endif
+}
+
 enum {
     EXPRESS_GPU_BACKEND_OK = 0,
     EXPRESS_GPU_BACKEND_ERROR_ARGUMENT = -1,
