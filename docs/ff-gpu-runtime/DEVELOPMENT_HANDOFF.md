@@ -1,5 +1,19 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 32 (2026-12-03)
+
+- Starting main head: `31fd070ee34b2cbd28b6003503be0bb597f7aadb` (Chunk 31).
+- Chunk 31 validation is fully green: host inventory assembler and matcher regression workflow [47153884040](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47153884040), plus full Windows Trinity/QEMU build, CLI smoke, host preflight and artifact upload [47153883942](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47153883942).
+- Chunk 32 adds the read-only selection-readiness evaluator under tools/ff-gpu/selection-readiness. It accepts an explicit preferred render-adapter LUID and evaluates only a unique exact DXGI/Vulkan correlation with matching vendor/device IDs and a reported Vulkan graphics queue.
+- The evaluator refuses implicit default/best-GPU selection, enumeration-order and name-based fallback. Without an explicit LUID it lists candidates and returns explicit_preference_required.
+- For Vulkan it can mark a device as a candidate for the existing standalone Vulkan probe; it does not create a Vulkan device. The standalone probe must still perform and report the actual device-creation attempt.
+- For WGL it always reports wgl_runtime_selection_not_implemented. It preserves NVIDIA/AMD extension advertisement as a capability signal only; unavailable extension data stays unknown. No Intel selection mechanism is inferred.
+- All output reports keep runtime_adapter_selection_applied=false and render/presentation LUIDs null. The inherited QEMU/WGL renderer is not changed.
+- Local verification: Python compilation and all 16 evaluator tests passed. The host-inventory workflow now compiles and tests the evaluator; CI result pending.
+- Physical Intel/AMD/NVIDIA laptop capture and adapter creation/rendering remain outstanding. This chunk does not claim runtime GPU selection, actual rendering, presentation routing, Android boot or game compatibility.
+
+---
+
 ## 0. Current checkpoint — Chunk 31 (2026-12-03)
 
 - Starting main head: 16aa6218b6040e8dbbc60be927c07c5a82c11349 (Chunk 30 documentation checkpoint).

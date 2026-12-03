@@ -52,6 +52,14 @@ It requires `VK_KHR_swapchain` and selects a compatible swapchain usage path fro
 
 The Windows CI workflow passed configuration, compilation and help/invalid-LUID CLI checks ([run 47084440356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47084440356)). It does not run a physical WSI display test; laptop visual/presentation verification remains pending. A surface that lacks transfer-destination usage can use the color-attachment fallback when supported by the surface and selected format. JSON reports the selected `clear_method`. This is capability fallback in a standalone diagnostic, not proof that every driver/display path works.
 
+### Chunk 6 — Read-only selection-readiness evaluation
+
+The standard-library tool in tools/ff-gpu/selection-readiness evaluates an explicit render-adapter LUID against the combined host inventory. It accepts a Vulkan candidate only when a unique exact DXGI/Vulkan LUID match exists, vendor/device IDs agree, the Vulkan LUID is valid and a graphics queue is reported.
+
+The evaluator never auto-selects a GPU or falls back by name, vendor, enumeration order, memory size or display-output count. A ready result only authorizes an attempt with the standalone Vulkan probe; it does not establish that vkCreateDevice succeeds.
+
+For WGL, the result remains wgl_runtime_selection_not_implemented. NVIDIA/AMD affinity extension advertisement is surfaced as a capability signal, not invoked. Unknown WGL extension data remains unknown. Render and presentation adapter identities remain null. Sixteen synthetic unit tests cover exact-match readiness, conflicts, ambiguity, no-preference behavior, graphics-queue gating, NVIDIA/AMD/Intel handling and CLI provenance.
+
 ## Inherited Express graphics path
 
 The current host renderer does not consume Vulkan commands. The host-side path is a custom VirtIO descriptor transport with packed function IDs, an EGL decoder, GL v1/v3 decoders, per-thread OpenGL contexts, graphic-buffer/FBO management, GL synchronization and a separate GLFW/WGL composer/presenter. The source-level call flow and integration requirements are documented in [GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md).

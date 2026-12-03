@@ -27,6 +27,7 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 - [x] Add and pass the Windows Vulkan utility configure/build/CLI smoke-test workflow.
 - [x] Add LUID-directed Vulkan logical-device creation and graphics-queue retrieval to the diagnostic probe (Windows CI build/CLI validation passed; physical GPU test pending).
 - [x] Implement a DXGI/Vulkan LUID matcher with synthetic tests (Windows CI passed; nine tests).
+- [x] Add a read-only selection-readiness evaluator for explicit, exact-LUID Vulkan candidates; runtime selection remains unimplemented.
 - [ ] Validate the matcher against physical NVIDIA, AMD and Intel laptop reports.
 - [ ] Record device IDs, stable LUID/UUID values, drivers, memory and supported features.
 - [ ] Validate logical-device creation on physical Intel, AMD and NVIDIA GPUs.
@@ -42,6 +43,8 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 - [ ] Separate render-device identity from presentation/display-device identity.
 
 **Exit criteria:** enumerate available adapters, correlate DXGI and Vulkan records where valid, create a renderer on a selected supported device, and log proof of the actual device. Do not claim broad vendor support until Intel, AMD and NVIDIA validation is complete.
+
+**Selection policy checkpoint:** the read-only evaluator can identify a candidate for the standalone Vulkan probe only. It does not define a runtime Auto policy, choose a default GPU, select the inherited WGL renderer, or resolve presentation routing.
 
 ## Phase 2 — Hybrid-graphics and display-path diagnosis
 

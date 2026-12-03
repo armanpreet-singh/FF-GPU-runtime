@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "tools/ff-gpu/host-inventory/**"
+      - "tools/ff-gpu/selection-readiness/**"
       - "tools/ff-gpu/match-adapters/**"
       - ".github/workflows/ff-gpu-host-inventory.yml"
   pull_request:
@@ -28,9 +29,9 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Compile host inventory and matcher
+      - name: Compile host inventory, matcher and selection policy
         run: |
-          python -m compileall -q tools/ff-gpu/host-inventory tools/ff-gpu/match-adapters
+          python -m compileall -q tools/ff-gpu/host-inventory tools/ff-gpu/match-adapters tools/ff-gpu/selection-readiness
 
       - name: Run host inventory assembler tests
         run: |
@@ -39,3 +40,7 @@ jobs:
       - name: Run existing DXGI/Vulkan matcher regression tests
         run: |
           python -m unittest discover -s tools/ff-gpu/match-adapters/tests -v
+
+      - name: Run selection-readiness policy tests
+        run: |
+          python -m unittest discover -s tools/ff-gpu/selection-readiness/tests -v
