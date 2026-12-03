@@ -58,3 +58,4 @@ jobs:
           if ($LASTEXITCODE -ne 2) {
             throw "Invalid-LUID argument validation did not return exit code 2."
           }
+          exit 0
