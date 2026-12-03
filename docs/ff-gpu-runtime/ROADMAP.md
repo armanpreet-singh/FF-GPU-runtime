@@ -159,3 +159,6 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [x] Switch the submodule URL to the QEMU-maintained GitHub mirror without changing the submodule commit.
 - [x] Add CI assertions that `slirp/Makefile` exists and the checked-out SHA matches the pin.
 - [ ] Re-run the Windows QEMU build and resolve any subsequent compile/link issues.
+
+- [x] Verify CI cloned the exact libslirp submodule; adjust the checkout-time assertion to use PowerShell before MSYS2 setup.
+- [ ] Confirm the corrected checkout assertion and continue the Windows QEMU build beyond the `slirp/all` prerequisite.

@@ -22,11 +22,22 @@ jobs:
           submodules: recursive
 
       - name: Verify pinned libslirp submodule
+        shell: pwsh
         run: |
-          set -euxo pipefail
-          test -f slirp/Makefile
-          test "$(git -C slirp rev-parse HEAD)" = "2faae0f778f818fadc873308f983289df697eb93"
+          if (-not (Test-Path -LiteralPath "slirp/Makefile")) {
+            throw "The pinned libslirp submodule Makefile was not checked out."
+          }
+          $slirpHead = (git -C slirp rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0) {
+            throw "Unable to read the checked-out libslirp commit."
+          }
+          if ($slirpHead -ne "2faae0f778f818fadc873308f983289df697eb93") {
+            throw "Unexpected libslirp revision: $slirpHead"
+          }
           git submodule status slirp
+          if ($LASTEXITCODE -ne 0) {
+            throw "Unable to verify the libslirp submodule status."
+          }
 
       - name: Install MSYS2 UCRT64 build dependencies
         uses: msys2/setup-msys2@v2

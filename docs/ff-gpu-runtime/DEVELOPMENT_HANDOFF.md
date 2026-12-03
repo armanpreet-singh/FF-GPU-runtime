@@ -485,7 +485,8 @@ consumer and tests justify each new operation.
 - The official Trinity upstream tree at commit `a570269885e296d22e58b14a4a8b100775679b9b` pins `slirp` to `2faae0f778f818fadc873308f983289df697eb93`. That exact SHA is present in the QEMU-maintained GitHub mirror `qemu/libslirp`.
 - Restored the missing mode-160000 gitlink at the original upstream SHA, changed only the submodule URL to `https://github.com/qemu/libslirp.git`, and added a CI step verifying both `slirp/Makefile` and the exact checked-out SHA.
 - The configure log also shows a non-fatal legacy helper diagnostic: `tests/docker/docker.py` imports Python's `pwd` module, which is unavailable in the Windows MSYS2 Python runtime. Configure nevertheless exited successfully. Keep this separate from the fatal missing-slirp Makefile failure; determine whether any later build step relies on the Docker helper before changing upstream Python code.
-- **Validation still pending:** the restored submodule must checkout and the next build must advance past `slirp/all`; this is not yet a successful QEMU build.
+- The next run [47095099205](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47095099205) confirmed that checkout fetched the libslirp submodule from the GitHub mirror at the exact pinned SHA and that `slirp/Makefile` exists. Its verification step then failed because the job-wide `msys2 {0}` shell was applied before the MSYS2 setup action had run (`msys2: command not found`). The check is now explicitly assigned the runner's PowerShell shell so it can safely run immediately after checkout and before MSYS2 setup.
+- **Validation still pending:** the restored submodule must pass the explicit preflight, then the next build must advance past `slirp/all`; this is not yet a successful QEMU build.
 
 ### Ready-to-paste prompt for a new chat
 
