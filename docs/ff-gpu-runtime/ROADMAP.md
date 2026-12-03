@@ -239,3 +239,14 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [x] Confirm the independent host-contract workflow [47108729340](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47108729340) passed.
 - [ ] Pass a fresh complete Windows UCRT64 QEMU compile and link after Chunk 19.
 - [ ] Validate Android guest boot/ADB separately after the full build passes.
+
+
+## WGL display base-pointer and config const-correctness repair (Chunk 20)
+
+- [x] Inspect Windows build [47110503483](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47110503483) and isolate the incompatible `Egl_Display_WGL *` / `Egl_Display *` assignments and call arguments.
+- [x] Use the address of the embedded `Egl_Display` member as the base display pointer returned by `init_display()`.
+- [x] Pass the base `Egl_Display *` to `init_wgl_extension()` from pixel-format parsing.
+- [x] Const-qualify the read-only candidate-value parameter in the display config helper declaration and definition.
+- [x] Confirm the independent host-contract workflow [47110503549](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47110503549) passed.
+- [ ] Pass a fresh complete Windows UCRT64 QEMU compile and link after Chunk 20.
+- [ ] Validate Android guest boot/ADB separately after the full build passes.

@@ -1,12 +1,23 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 20 (2026-12-03)
+
+- Previous confirmed main head: `8689789d41a4387033b4310b1eaab5be3608797d`.
+- Windows QEMU build [47110503483](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47110503483) passed UCRT64 dependency installation, toolchain verification, binutils aliases and QEMU configure, then compiled through `egl_surface.c` and failed in `hw/express-gpu/egl_display_wgl.c`. Two compile errors came from assigning the address of the enclosing `Egl_Display_WGL` object to an `Egl_Display *`, and passing an `Egl_Display_WGL *` to `init_wgl_extension(Egl_Display *)`. The type layout embeds `Egl_Display` as the first member of `Egl_Display_WGL`.
+- Chunk 20 now obtains the base pointer from `&default_wgl_display.display`, returns that exact pointer through `display_point`, and passes the existing base `display` argument into `init_wgl_extension()`. It also changes `add_window_independent_config()` to accept `const EGLint *`, because the helper only reads the candidate values and WGL's static candidate arrays are const-qualified. This removes the associated discarded-qualifier warnings without changing configuration generation.
+- Host-contract workflow [47110503549](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47110503549) passed independently; it does not compile the complete QEMU renderer.
+- **Validation pending:** fresh Windows UCRT64 compile/link and host-contract CI for Chunk 20. No full QEMU build success is claimed.
+- Remaining gates: guest-side Express ABI provenance, Android guest boot/ADB, physical Intel/AMD/NVIDIA GPU and display-path validation, runtime renderer integration, and target-application compatibility.
+
+---
+
 ## 0. Current checkpoint — Chunk 19 (2026-12-03)
 
 - Previous confirmed main head: `68f8312b51cf8cf52357e214bd460cf1221e15c2`.
 - Windows QEMU build [47108729672](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47108729672) passed UCRT64 dependency setup, compiler/toolchain checks, binutils aliases and QEMU configure (SDL/WHPX enabled), then compiled through `egl_trans.c` and failed in `hw/express-gpu/egl_surface.c`. The compile-stopping error was a bare `return;` inside non-void `d_eglCreateImage()`; the same function already returns `-1` for a null attribute list.
 - Chunk 19 returns `-1` for the missing shared-context failure path, matching the existing error sentinel. It also declares all `glGetIntegerv` binding-query outputs as `GLint` (the API's required output type), then converts them to `GLuint` at the `glBind*` restore calls. No guest transport, function IDs, GPU selection policy or renderer semantics are changed.
 - Host-contract workflow [47108729340](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47108729340) passed independently; it does not compile the complete QEMU renderer.
-- **Validation pending:** a fresh Windows UCRT64 compile/link and host-contract workflow for Chunk 19. No full QEMU build success is claimed.
+- Windows build [47110503483](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47110503483) checked Chunk 19, passed UCRT64 setup/configure and advanced beyond `egl_surface.c`; the next compile blocker was in `egl_display_wgl.c` and is recorded under Chunk 20 above. Host-contract run [47110503549](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47110503549) passed independently. The complete QEMU build remains unverified.
 - Remaining gates: guest-side Express ABI provenance, Android guest boot/ADB, physical Intel/AMD/NVIDIA GPU and display-path validation, runtime renderer integration, and target-application compatibility.
 
 ---

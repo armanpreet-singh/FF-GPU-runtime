@@ -16,10 +16,10 @@ Egl_Display_WGL default_wgl_display;
 
 void init_display(Egl_Display **display_point)
 {
-    Egl_Display *display = (Egl_Display *)&default_wgl_display;
-    *display_point = &default_wgl_display;
+    Egl_Display *display = &default_wgl_display.display;
+    *display_point = display;
 
-    Egl_Display_WGL *wgl_display = (Egl_Display_WGL *)display;
+    Egl_Display_WGL *wgl_display = &default_wgl_display;
     ZeroMemory(wgl_display, sizeof(Egl_Display_WGL));
 
     express_printf("init display\n");
@@ -150,7 +150,7 @@ void parse_pixel_format(Egl_Display *display, HDC dummy_ctx, PIXELFORMATDESCRIPT
     Egl_Display_WGL *wgl_display = (Egl_Display_WGL *)display;
     if (wgl_display->wgl_ext == NULL)
     {
-        init_wgl_extension(wgl_display);
+        init_wgl_extension(display);
     }
 
     if (!wgl_display->wgl_ext->wglGetPixelFormatAttribivARB)
