@@ -15,14 +15,14 @@ FF-GPU Runtime is a downstream project based on the Trinity Emulator / QEMU sour
 | Tool | Purpose | Validation |
 | --- | --- | --- |
 | [DXGI adapter probe](tools/ff-gpu/adapter-probe/README.md) | Windows adapter description, vendor/device IDs, LUID, memory and attached outputs | Windows CI passed |
-| [Vulkan physical-device probe](tools/ff-gpu/vulkan-probe/README.md) | Vulkan physical devices, type, API/driver, memory heaps, queues, UUID and optional Windows LUID | Windows CI passed |
+| [Vulkan device-selection probe](tools/ff-gpu/vulkan-probe/README.md) | Vulkan inventory plus optional LUID-directed logical-device creation and graphics-queue verification | Windows CI build/CLI validation passed; physical GPU validation pending |
 | [DXGI/Vulkan matcher](tools/ff-gpu/match-adapters/README.md) | Correlate inventories by exact normalized LUID and verify vendor/device IDs | Windows CI passed; 9 tests |
 
-The matcher does not guess from GPU names or enumeration order. If a driver does not expose a valid Vulkan device LUID, the record remains unmatched and is reported as such.
+The matcher does not guess from GPU names or enumeration order. If a driver does not expose a valid Vulkan device LUID, the record remains unmatched and is reported as such. The Vulkan probe can now accept an exact LUID, create a minimal logical device on the unique matching physical GPU, and verify a graphics queue; it still does not render or alter QEMU's renderer.
 
 ## Runtime development
 
-The current inherited renderer uses the Trinity Express GPU path with OpenGL/Windows WGL integration. Adapter inventory and identity correlation do not themselves select the renderer's physical GPU. The next stage is to create a rendering device on a selected compatible Vulkan physical device and design the presentation path.
+The current inherited renderer uses the Trinity Express GPU path with OpenGL/Windows WGL integration. Adapter inventory and identity correlation do not themselves select the renderer's physical GPU. The standalone probe now creates a logical device on a unique LUID-matched Vulkan adapter and verifies its graphics queue. Surface/swapchain creation, actual rendering, presentation and QEMU integration remain future work.
 
 Hybrid laptops may render on one GPU and present through another. Windows, drivers, firmware and physical MUX/display wiring constrain this behaviour; software cannot rewire a connector or bypass a hardware MUX.
 

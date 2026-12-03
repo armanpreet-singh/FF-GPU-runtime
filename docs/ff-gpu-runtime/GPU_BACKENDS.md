@@ -34,7 +34,15 @@ The Python standard-library utility at [match-adapters](../../tools/ff-gpu/match
 
 It explicitly reports unique matches, unmatched devices, invalid/missing LUIDs, duplicate/ambiguous LUIDs and identity conflicts. It never falls back to names or enumeration order. Nine synthetic unit tests and a Windows CI workflow are included; all nine tests passed on a GitHub-hosted Windows runner ([run](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47078838344)).
 
-This is identity correlation only. It does not create a Vulkan logical device, render a frame or switch QEMU to that GPU.
+This is identity correlation only. It does not itself create a Vulkan logical device, render a frame or switch QEMU to that GPU.
+
+### Chunk 4 — Explicit Vulkan logical-device creation
+
+The Vulkan probe now accepts `--select-luid HIGH:LOW`. It normalizes the supplied Windows LUID, requires exactly one Vulkan physical-device match, rejects missing/ambiguous identity, selects a graphics-capable queue family, calls `vkCreateDevice` with one queue and verifies `vkGetDeviceQueue` returns a non-null queue. The logical device is then destroyed.
+
+The tool emits a machine-readable `selection` result with `--json`; unsuccessful selection returns exit code 1. Invalid LUID syntax is rejected before loading Vulkan. Windows CI validates compilation and CLI parsing. CI does not guarantee a physical Vulkan GPU/driver, so it does not claim successful real-hardware device creation.
+
+This proves selection and minimal device/queue initialization in the standalone probe only. It does not create a surface or swapchain, render a frame, test presentation, or connect the device to QEMU.
 
 ## Backend choices
 
@@ -42,6 +50,7 @@ This is identity correlation only. It does not create a Vulkan logical device, r
 | --- | --- | --- |
 | DXGI adapter enumeration | Windows adapter inventory, vendor/device IDs and adapter LUIDs | Enumeration alone does not create a rendering device |
 | Vulkan physical-device enumeration | Devices visible through installed Vulkan ICDs, properties, queues, memory and optional LUID | Enumeration alone does not create a logical device |
+| Standalone Vulkan logical-device probe | Selects a unique LUID-matched physical device, creates a minimal logical device and verifies a graphics queue | No surface, swapchain, rendering or QEMU integration yet |
 | DXGI/Vulkan LUID matcher | Exact adapter identity correlation across the two APIs | Cannot match when Vulkan does not expose a valid LUID |
 | Vulkan device creation | Create a logical device for a selected compatible physical device | Requires renderer integration, features/extensions and a presentation strategy |
 | Direct3D device creation with DXGI | Select a DXGI adapter for a D3D device | Requires a D3D renderer integration; not a drop-in replacement for inherited OpenGL |
@@ -73,6 +82,8 @@ A Vulkan backend is a candidate for explicit multi-vendor selection, not a prede
 For each validated GPU configuration, record laptop/CPU, GPU vendor/model and IDs, driver, Windows build, graphics API/backend, requested and actual render adapter, presentation adapter, guest image, workload, resolution, refresh rate, power mode, thermal state, FPS, frame-time percentiles, CPU/GPU activity and memory use.
 
 The initial multi-vendor claim requires at least one Intel, one AMD and one NVIDIA test configuration. Hybrid configurations need separate validation.
+
+The standalone logical-device probe must be exercised on physical Intel, AMD and NVIDIA configurations. Successful device creation must be followed by surface/swapchain and actual render/presentation validation before it is treated as a runtime backend.
 
 ## Non-goals
 

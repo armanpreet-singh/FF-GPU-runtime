@@ -1,7 +1,7 @@
 # Project Status
 
 **Status date:** 2026-12-03  
-**Overall state:** source foundation imported; DXGI and Vulkan discovery tools implemented and their Windows CI build/smoke tests passed; DXGI/Vulkan matching utility implemented and its nine-test Windows CI suite passed; renderer integration and physical-device validation remain outstanding.
+**Overall state:** source foundation imported; DXGI and Vulkan discovery tools and the DXGI/Vulkan matcher passed Windows CI; the Vulkan probe now supports LUID-directed logical-device creation and graphics-queue verification, with CI covering compilation and CLI validation only; physical GPU and renderer/presentation validation remain outstanding.
 
 The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop GPUs, including integrated, discrete and hybrid configurations. No vendor or specific model is currently certified.
 
@@ -18,9 +18,10 @@ The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop 
 | Component | State | Scope / limitation |
 | --- | --- | --- |
 | DXGI adapter probe | Implemented; Windows CI passed | Enumerates Windows adapters and emits text/JSON; not wired into renderer selection; physical laptop testing pending |
-| Vulkan physical-device probe | Implemented; Windows CI passed | Enumerates physical devices and reports properties, queues, heaps and optional LUID; does not create a logical device or render |
+| Vulkan inventory and logical-device probe | Implemented; Windows CI build/CLI validation | Enumerates physical devices; optional --select-luid creates a minimal logical device and verifies a graphics queue; physical GPU execution pending; no rendering/presentation |
 | DXGI/Vulkan matcher | Implemented; Windows CI passed (9 tests) | Python standard-library tool matches exact normalized LUIDs and verifies vendor/device IDs; no name/index fallback |
-| Runtime adapter preference | Not implemented | Requires a rendering backend that creates a device on the selected adapter |
+| Standalone Vulkan device selection | Implemented; physical validation pending | Unique Windows LUID match, minimal vkCreateDevice and graphics-queue retrieval; does not connect to QEMU |
+| Runtime renderer adapter selection | Not implemented | Requires Vulkan/D3D renderer and presentation integration |
 | Render/presentation adapter diagnostics | Not implemented | Must distinguish actual render device from display routing |
 
 ## Workstream status
@@ -31,8 +32,10 @@ The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop 
 | Reproducible Windows QEMU build | Not verified | Legacy MSYS2 package names prevent inherited workflow from reaching QEMU compilation |
 | Android guest boot and ADB | Not verified | Boot selected image and capture guest properties |
 | DXGI adapter inventory | Implemented | Windows GitHub Actions build and JSON smoke test passed |
-| Vulkan physical-device inventory | Implemented | Windows GitHub Actions configure/build/CLI smoke test passed |
-| DXGI/Vulkan adapter matching | Implemented; CI passed | Nine synthetic tests passed; next compare physical-device reports from real laptops |
+| Vulkan inventory and logical-device probe | Implemented; CI passed | Windows GitHub Actions configure/build and CLI/invalid-LUID smoke tests passed; physical device creation remains untested |
+| DXGI/Vulkan adapter matching | Implemented; CI passed | Nine synthetic tests passed; compare physical-device reports from real laptops |
+| Standalone Vulkan logical-device creation | Implemented; physical validation pending | Select exact LUID, create logical device and retrieve graphics queue on the selected physical GPU |
+| Surface/swapchain and render proof | Not implemented | Add presentation-surface support and render a diagnostic frame on the selected device |
 | Explicit adapter/device selection | Not implemented | Requires selected-backend device creation and renderer integration |
 | OpenGL/WGL vendor-neutral selection | Not established | Determine constraints of inherited GLFW/WGL path |
 | Hybrid render/presentation path | Not implemented | Identify render and display adapters separately |
