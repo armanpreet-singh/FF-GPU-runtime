@@ -2,12 +2,13 @@
 
 [![DXGI adapter probe CI](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/workflows/ff-gpu-adapter-probe.yml/badge.svg)](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/workflows/ff-gpu-adapter-probe.yml)
 [![Vulkan probe CI](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/workflows/ff-gpu-vulkan-probe.yml/badge.svg)](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/workflows/ff-gpu-vulkan-probe.yml)
+[![DXGI/Vulkan matcher CI](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/workflows/ff-gpu-match-adapters.yml/badge.svg)](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/workflows/ff-gpu-match-adapters.yml)
 
 **A Windows-focused Android runtime engineering project for vendor-neutral laptop GPU discovery, explicit rendering-device selection, input tooling and reproducible performance analysis.**
 
 FF-GPU Runtime is a downstream project based on the Trinity Emulator / QEMU source tree. Its intended GPU scope includes compatible NVIDIA, AMD and Intel laptop graphics, including integrated, discrete and hybrid configurations.
 
-> **Development status:** DXGI and Vulkan discovery utilities have passed their Windows CI build/smoke tests. A DXGI/Vulkan LUID-matching utility and synthetic tests have now been added; matching CI is pending. The emulator renderer is not yet connected to selected-device creation. This is not a ready-to-use emulator release.
+> **Development status:** DXGI and Vulkan discovery utilities have passed their Windows CI build/smoke tests. A DXGI/Vulkan LUID-matching utility and nine synthetic unit tests have passed Windows CI. The emulator renderer is not yet connected to selected-device creation. This is not a ready-to-use emulator release.
 
 ## GPU discovery tools
 
@@ -15,7 +16,7 @@ FF-GPU Runtime is a downstream project based on the Trinity Emulator / QEMU sour
 | --- | --- | --- |
 | [DXGI adapter probe](tools/ff-gpu/adapter-probe/README.md) | Windows adapter description, vendor/device IDs, LUID, memory and attached outputs | Windows CI passed |
 | [Vulkan physical-device probe](tools/ff-gpu/vulkan-probe/README.md) | Vulkan physical devices, type, API/driver, memory heaps, queues, UUID and optional Windows LUID | Windows CI passed |
-| [DXGI/Vulkan matcher](tools/ff-gpu/match-adapters/README.md) | Correlate inventories by exact normalized LUID and verify vendor/device IDs | Synthetic tests added; CI pending |
+| [DXGI/Vulkan matcher](tools/ff-gpu/match-adapters/README.md) | Correlate inventories by exact normalized LUID and verify vendor/device IDs | Windows CI passed; 9 tests |
 
 The matcher does not guess from GPU names or enumeration order. If a driver does not expose a valid Vulkan device LUID, the record remains unmatched and is reported as such.
 

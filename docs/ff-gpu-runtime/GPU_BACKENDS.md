@@ -32,7 +32,7 @@ On Vulkan 1.1 devices, it also queries VkPhysicalDeviceIDProperties and reports 
 
 The Python standard-library utility at [match-adapters](../../tools/ff-gpu/match-adapters/README.md) reads both probe JSON files and joins records only on an exact normalized adapter LUID. It then checks vendor_id and device_id for consistency.
 
-It explicitly reports unique matches, unmatched devices, invalid/missing LUIDs, duplicate/ambiguous LUIDs and identity conflicts. It never falls back to names or enumeration order. Synthetic unit tests and a Windows CI workflow are included.
+It explicitly reports unique matches, unmatched devices, invalid/missing LUIDs, duplicate/ambiguous LUIDs and identity conflicts. It never falls back to names or enumeration order. Nine synthetic unit tests and a Windows CI workflow are included; all nine tests passed on a GitHub-hosted Windows runner ([run](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47078838344)).
 
 This is identity correlation only. It does not create a Vulkan logical device, render a frame or switch QEMU to that GPU.
 

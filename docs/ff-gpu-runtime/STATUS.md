@@ -1,7 +1,7 @@
 # Project Status
 
 **Status date:** 2026-12-03  
-**Overall state:** source foundation imported; DXGI and Vulkan discovery tools implemented and their Windows CI build/smoke tests passed; DXGI/Vulkan matching utility and tests added; renderer integration and physical-device validation remain outstanding.
+**Overall state:** source foundation imported; DXGI and Vulkan discovery tools implemented and their Windows CI build/smoke tests passed; DXGI/Vulkan matching utility implemented and its nine-test Windows CI suite passed; renderer integration and physical-device validation remain outstanding.
 
 The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop GPUs, including integrated, discrete and hybrid configurations. No vendor or specific model is currently certified.
 
@@ -19,7 +19,7 @@ The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop 
 | --- | --- | --- |
 | DXGI adapter probe | Implemented; Windows CI passed | Enumerates Windows adapters and emits text/JSON; not wired into renderer selection; physical laptop testing pending |
 | Vulkan physical-device probe | Implemented; Windows CI passed | Enumerates physical devices and reports properties, queues, heaps and optional LUID; does not create a logical device or render |
-| DXGI/Vulkan matcher | Implemented; CI pending | Python standard-library tool matches exact normalized LUIDs and verifies vendor/device IDs; includes synthetic unit tests |
+| DXGI/Vulkan matcher | Implemented; Windows CI passed (9 tests) | Python standard-library tool matches exact normalized LUIDs and verifies vendor/device IDs; no name/index fallback |
 | Runtime adapter preference | Not implemented | Requires a rendering backend that creates a device on the selected adapter |
 | Render/presentation adapter diagnostics | Not implemented | Must distinguish actual render device from display routing |
 
@@ -32,7 +32,7 @@ The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop 
 | Android guest boot and ADB | Not verified | Boot selected image and capture guest properties |
 | DXGI adapter inventory | Implemented | Windows GitHub Actions build and JSON smoke test passed |
 | Vulkan physical-device inventory | Implemented | Windows GitHub Actions configure/build/CLI smoke test passed |
-| DXGI/Vulkan adapter matching | Implemented; CI pending | Run synthetic matching suite; then compare physical-device reports |
+| DXGI/Vulkan adapter matching | Implemented; CI passed | Nine synthetic tests passed; next compare physical-device reports from real laptops |
 | Explicit adapter/device selection | Not implemented | Requires selected-backend device creation and renderer integration |
 | OpenGL/WGL vendor-neutral selection | Not established | Determine constraints of inherited GLFW/WGL path |
 | Hybrid render/presentation path | Not implemented | Identify render and display adapters separately |

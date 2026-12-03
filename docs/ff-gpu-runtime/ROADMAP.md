@@ -21,7 +21,7 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 - [x] Add and pass the Windows DXGI utility build/JSON smoke-test workflow.
 - [x] Add a standalone Vulkan physical-device inventory utility with text and JSON output.
 - [x] Add and pass the Windows Vulkan utility configure/build/CLI smoke-test workflow.
-- [x] Implement a DXGI/Vulkan LUID matcher with synthetic tests (CI pending).
+- [x] Implement a DXGI/Vulkan LUID matcher with synthetic tests (Windows CI passed; nine tests).
 - [ ] Validate the matcher against physical NVIDIA, AMD and Intel laptop reports.
 - [ ] Record device IDs, stable LUID/UUID values, drivers, memory and supported features.
 - [ ] Evaluate explicit rendering-device selection with Vulkan and/or Direct3D.
