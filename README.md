@@ -1,5 +1,7 @@
 # FF-GPU Runtime
 
+[![DXGI adapter probe CI](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/workflows/ff-gpu-adapter-probe.yml/badge.svg)](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/workflows/ff-gpu-adapter-probe.yml)
+
 **A Windows-focused Android runtime engineering project for vendor-neutral laptop GPU discovery, explicit rendering-device selection, input tooling and reproducible performance analysis.**
 
 FF-GPU Runtime is a downstream project built on the **Trinity Emulator / QEMU** source tree. Its goal is to develop a configurable and observable Android runtime that can use a compatible GPU available in a laptop—not just one NVIDIA model. The intended GPU scope includes NVIDIA GeForce, AMD Radeon and Intel graphics, including integrated, discrete and hybrid laptop configurations where the required APIs and drivers are available.
@@ -35,7 +37,7 @@ The target is **any compatible laptop GPU**, not a particular SKU.
 
 A standalone Windows diagnostic utility is available at [`tools/ff-gpu/adapter-probe`](tools/ff-gpu/adapter-probe/README.md). It enumerates adapters through DXGI and reports vendor/device IDs, adapter LUIDs, memory figures and attached desktop outputs. It supports readable text and versioned JSON output.
 
-This is an inventory tool only. It does not create a rendering device, select QEMU's GPU or prove which adapter the inherited OpenGL renderer uses. A Windows GitHub Actions workflow has been added to build and smoke-test it; check the Actions result before treating the source as build-validated.
+This is an inventory tool only. It does not create a rendering device, select QEMU's GPU or prove which adapter the inherited OpenGL renderer uses. Its Windows GitHub Actions build and JSON smoke test have passed on a GitHub-hosted Windows runner. Physical-device validation across Intel, AMD and NVIDIA laptops is still pending.
 
 ## Current baseline
 
@@ -46,7 +48,7 @@ This is an inventory tool only. It does not create a rendering device, select QE
 | Existing graphics path | Inherited Express GPU / OpenGL implementation |
 | Windows acceleration target | WHPX |
 | GPU vendor scope | NVIDIA, AMD and Intel compatible laptop adapters |
-| DXGI adapter inventory | Standalone utility implemented; build validation pending |
+| DXGI adapter inventory | Standalone utility implemented; Windows CI build and JSON smoke test passed; physical-device matrix pending |
 | Vulkan device discovery | Planned next implementation chunk |
 | Explicit runtime adapter selection | Not implemented |
 | Android guest | Android-x86 lineage inherited from upstream; exact image/API baseline still to be pinned |

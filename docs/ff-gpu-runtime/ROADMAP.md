@@ -18,7 +18,7 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 ## Phase 1 — Multi-vendor GPU discovery and backend decision
 
 - [x] Add a standalone DXGI adapter inventory utility with text and JSON output.
-- [x] Add a Windows CI workflow to compile and smoke-test the DXGI utility (workflow execution pending).
+- [x] Add a Windows CI workflow to compile and smoke-test the DXGI utility (GitHub-hosted Windows run passed).
 - [ ] Validate the tool on NVIDIA, AMD and Intel laptops.
 - [ ] Enumerate adapters using backend-specific APIs, including Vulkan physical-device discovery.
 - [ ] Record vendor/device IDs, stable adapter LUIDs where available, drivers and supported features.

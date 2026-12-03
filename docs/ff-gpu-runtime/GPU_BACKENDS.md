@@ -27,7 +27,7 @@ A standalone Windows utility now exists at [`tools/ff-gpu/adapter-probe`](../../
 
 It supports human-readable output and a versioned JSON output (`--json`). It intentionally does not infer integrated/discrete status based on memory size, does not create a rendering device and does not claim that an enumerated adapter is used by QEMU.
 
-A Windows GitHub Actions workflow builds the utility and performs a JSON smoke test. The result of that workflow must be checked before treating the code as build-validated.
+A Windows GitHub Actions workflow builds the utility and performs a JSON smoke test. That workflow has passed on a GitHub-hosted Windows runner; physical laptop validation across Intel, AMD and NVIDIA hardware remains pending.
 
 ## Candidate discovery and backend approaches
 

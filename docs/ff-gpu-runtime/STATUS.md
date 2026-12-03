@@ -18,8 +18,8 @@ The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop 
 
 | Component | State | Scope / limitation |
 | --- | --- | --- |
-| DXGI adapter probe | Implemented; build validation pending | Standalone Windows tool enumerates adapters and emits text/JSON; it is not yet wired into QEMU renderer selection |
-| DXGI CI workflow | Added; run result pending | Windows GitHub Actions build and JSON smoke test |
+| DXGI adapter probe | Implemented; Windows CI build and JSON smoke test passed | Standalone Windows tool enumerates adapters and emits text/JSON; it is not yet wired into QEMU renderer selection; physical laptop testing remains pending |
+| DXGI CI workflow | Passed | GitHub-hosted Windows runner compiled the utility and passed the JSON smoke test ([run](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47076341169)) |
 | Vulkan physical-device discovery | Planned | Next implementation chunk |
 | Runtime adapter preference | Planned | Requires a rendering backend that can create a device on the selected adapter |
 | Render/presentation adapter diagnostics | Planned | Must distinguish actual render device from display routing |
@@ -53,7 +53,8 @@ The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop 
 
 ### Gate 2 — Multi-vendor GPU discovery
 
-- Build and run the DXGI adapter probe on Windows.
+- [x] Build and smoke-test the DXGI adapter probe on a GitHub-hosted Windows runner.
+- [ ] Run the probe on physical Intel, AMD and NVIDIA laptop systems.
 - Enumerate Intel, AMD and NVIDIA adapters exposed by the host.
 - Record vendor/device IDs, adapter LUID where available, driver and supported API features.
 - Show which adapters can create a device in the selected backend.
@@ -84,6 +85,7 @@ The target GPU scope is vendor-neutral: compatible NVIDIA, AMD and Intel laptop 
 ## Known risks
 
 - The inherited QEMU 5.0.50 baseline is old and may require compatibility work with current host toolchains.
+- The inherited Trinity/QEMU Windows CI workflow currently fails during MSYS2 setup because several legacy package names cannot be resolved; its QEMU build stage was not reached. This is separate from the passing DXGI utility workflow and needs a dedicated build-system maintenance task.
 - OpenGL/WGL does not currently provide a proven generic explicit adapter-selection path in this codebase.
 - Vulkan/Direct3D backends may have different feature support and performance across GPUs and drivers.
 - Windows hybrid-graphics routing and laptop MUX wiring are platform dependent.
