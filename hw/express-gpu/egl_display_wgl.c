@@ -9,6 +9,7 @@
  *
  */
 #include "express-gpu/egl_display_wgl.h"
+#include "express-gpu/express_gpu_wgl_capabilities.h"
 #include "direct-express/express_log.h"
 #include <wingdi.h>
 
@@ -128,12 +129,16 @@ void init_wgl_extension(Egl_Display *display)
         return;
     }
 
-#define LOAD_WGL_EXT_FUNCS(return_type, func_name, param)                                                               \
-    wgl_display->wgl_ext->func_name = (return_type(WINAPI *) param)wgl_display->wgl_ext->wglGetProcAddress(#func_name); \
-    if (!(wgl_display->wgl_ext->func_name))                                                                             \
-    {                                                                                                                   \
-        express_printf("Fail to load %s\n", #func_name);                                                                \
-    }
+#define LOAD_WGL_EXT_FUNCS(return_type, func_name, param)                              \
+    do {                                                                                \
+        PROC resolved_proc = wgl_display->wgl_ext->wglGetProcAddress(#func_name);       \
+        if (express_gpu_wgl_proc_address_is_valid((uintptr_t)resolved_proc)) {          \
+            wgl_display->wgl_ext->func_name = (return_type(WINAPI *) param)resolved_proc; \
+        } else {                                                                        \
+            wgl_display->wgl_ext->func_name = NULL;                                    \
+            express_printf("Unavailable WGL extension procedure %s\\n", #func_name); \
+        }                                                                               \
+    } while (0)
     LIST_WGL_EXT_FUNCTIONS(LOAD_WGL_EXT_FUNCS);
 
     wglMakeCurrent(pdc, prc);

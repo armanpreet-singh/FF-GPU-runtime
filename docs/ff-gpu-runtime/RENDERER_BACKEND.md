@@ -128,9 +128,10 @@ QEMU process log.
 ## WGL runtime bootstrap capability contract (Chunk 50)
 
 The runtime validates the main WGL HDC/HGLRC pair before loading optional
-procedures. Its loader rejects the documented `wglGetProcAddress` failure
-sentinels `1`, `2`, `3` and `-1`, then checks `opengl32.dll` exports
-as a fallback. A non-NULL result alone is not treated as a callable function.
+procedures. Both inherited WGL extension loaders reject the documented
+`wglGetProcAddress` failure sentinels `1`, `2`, `3` and `-1`; the
+pbuffer loader also checks `opengl32.dll` exports as a fallback. A non-NULL
+result alone is not treated as a callable function.
 
 The bootstrap queries `wglGetExtensionsStringARB` and falls back to
 `wglGetExtensionsStringEXT`. Extension names are matched as exact,
