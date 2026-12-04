@@ -46,7 +46,8 @@ jobs:
           if ($report.capture_source -ne "QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS)") {
             throw "Unexpected display topology capture source"
           }
-          if ($report.active_path_count -isnot [int] -or $report.active_path_count -lt 0) {
+          if (($report.active_path_count -isnot [int] -and $report.active_path_count -isnot [long]) -or
+              $report.active_path_count -lt 0) {
             throw "active_path_count must be a non-negative integer"
           }
           if ($report.paths.Count -ne $report.active_path_count) {
