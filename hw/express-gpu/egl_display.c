@@ -9,6 +9,9 @@
  *
  */
 #include "express-gpu/egl_display.h"
+#include "express-gpu/express_gpu_config_payload.h"
+
+#include <stdlib.h>
 
 Egl_Display *default_egl_display;
 
@@ -28,19 +31,55 @@ EGLBoolean add_config(Egl_Display *display, eglConfig *config)
 }
 
 
-void add_window_independent_config(Egl_Display *display, EGLint attr_enum, const EGLint *vals, EGLint val_size)
+void add_window_independent_config(
+    Egl_Display *display,
+    EGLint attr_enum,
+    const EGLint *vals,
+    EGLint val_size,
+    size_t pixel_format_size)
 {
-    int config_set_size = g_hash_table_size(display->egl_config_set);
-    for (int i = 0; i < config_set_size; i++)
-    {
-        eglConfig *config = (eglConfig *)g_hash_table_lookup(default_egl_display->egl_config_set, GUINT_TO_POINTER(i + 1));
-        for (int j = 0; j < val_size; j++)
-        {
-            eglConfig *new_config = (eglConfig *)g_malloc(sizeof(eglConfig));
-            memcpy(new_config, config, sizeof(eglConfig));
+    int config_set_size;
+
+    if (display == NULL || display->egl_config_set == NULL ||
+        default_egl_display == NULL ||
+        default_egl_display->egl_config_set == NULL ||
+        vals == NULL || val_size <= 0) {
+        return;
+    }
+
+    config_set_size = g_hash_table_size(default_egl_display->egl_config_set);
+    for (int i = 0; i < config_set_size; i++) {
+        eglConfig *config = (eglConfig *)g_hash_table_lookup(
+            default_egl_display->egl_config_set, GUINT_TO_POINTER(i + 1));
+        if (config == NULL) {
+            continue;
+        }
+
+        for (int j = 0; j < val_size; j++) {
+            eglConfig *new_config = (eglConfig *)g_try_malloc(sizeof(*new_config));
+            if (new_config == NULL) {
+                continue;
+            }
+            memcpy(new_config, config, sizeof(*new_config));
+
+            /*
+             * Config variants own their pixel-format payload independently.
+             * A shallow struct copy here would make display cleanup free the
+             * same PIXELFORMATDESCRIPTOR once for every generated variant.
+             */
+            new_config->pixel_format = NULL;
+            if (config->pixel_format != NULL) {
+                new_config->pixel_format = express_gpu_config_payload_copy(
+                    config->pixel_format, pixel_format_size);
+                if (new_config->pixel_format == NULL) {
+                    g_free(new_config);
+                    continue;
+                }
+            }
+
             set_val_by_enum(new_config, vals[j], attr_enum);
-            if (!add_config(display, new_config))
-            {
+            if (!add_config(display, new_config)) {
+                free(new_config->pixel_format);
                 g_free(new_config);
             }
         }
