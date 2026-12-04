@@ -494,7 +494,8 @@ No function IDs, descriptor ordering, transport layout or asserted guest ABI are
 - [x] Validate `glGetAttachedShaders` result capacity using fixed `GLsizei` metadata plus `maxCount * sizeof(GLuint)`.
 - [x] Check complete scatter/gather descriptor capacity and use aligned, zero-initialized host buffers.
 - [x] Expand the existing C99 counted-array contract with fixed-prefix, negative-count, short-descriptor and overflow tests.
-- [ ] Pass PR host-contract and full Windows Trinity/QEMU CI.
+- [x] Pass the eleven-executable PR host-contract workflow [47387215236](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47387215236), with 17/17 standalone counted-array helper checks under strict warnings, ASan and UBSan.
+- [ ] Pass full Windows Trinity/QEMU PR workflow [47387214847](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47387214847); it remains in progress before QEMU configure/build.
 - [ ] Validate these calls against a pinned Android guest producer ABI once the matching guest-side source/specification is available.
 
 No function IDs, parameter ordering, transport layout or asserted guest ABI changes are made.

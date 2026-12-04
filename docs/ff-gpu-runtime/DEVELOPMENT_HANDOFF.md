@@ -7,7 +7,7 @@
 - Chunk 59 hardens the count-driven GL output paths `glGetProgramResourceiv` and `glGetAttachedShaders`. Signed counts are checked before multiplication or pointer formation, output sizing includes the fixed `GLsizei` result prefix, and complete output descriptor scatter capacity is verified before the host GL call.
 - `glGetProgramResourceiv` also validates the `propCount`/ `GLenum` input array, copies it into aligned host storage, and handles a zero-property request without dereferencing an unused descriptor.
 - The existing QEMU-independent C99 counted-array helper now supports a fixed metadata prefix; its existing CTest target is expanded with 17 boundary/overflow checks. Result buffers are checked-zero-allocated, and only bounded descriptors are copied back to guest memory.
-- Chunk 59 is submitted in [PR #12](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/12); PR CI validation is pending.
+- Standalone C99 helper/test compiled with strict warnings, ASan and UBSan: 17/17 checks passed. PR host-contract workflow [47387215236](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47387215236) passed all eleven CTest executables. PR Windows Trinity/QEMU workflow [47387214847](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47387214847) is still running at UCRT64 dependency installation and has not yet reached the full build. Chunk 59 is submitted in [PR #12](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/12).
 - No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 - Android boot/ADB, guest producer ABI verification, physical Intel/AMD/NVIDIA rendering, display-route validation and Free Fire MAX behavior remain unverified.
 
