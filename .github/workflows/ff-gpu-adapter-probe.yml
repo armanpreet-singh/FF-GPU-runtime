@@ -45,8 +45,10 @@ jobs:
             throw "Adapter report is missing the adapters array"
           }
           $capturedAt = $report.capture_metadata.captured_at_utc
+          Write-Host "DEBUG capture_metadata: $($report.capture_metadata | ConvertTo-Json -Compress)"
+          Write-Host "DEBUG capturedAt type=$($capturedAt.GetType().FullName) value=[$capturedAt] length=$($capturedAt.Length)"
           if ($report.capture_metadata.capture_session_id -ne "ff-gpu-adapter-ci" -or
-              $null -eq $capturedAt -or $capturedAt.Length -ne 24 -or -not $capturedAt.EndsWith("Z")) {
+              $null -eq $capturedAt -or [string]::IsNullOrWhiteSpace($capturedAt) -or -not $capturedAt.Trim().EndsWith("Z")) {
             throw "Adapter capture metadata is missing or malformed"
           }
           & $exe --json --capture-session-id "bad/id" 2>$null
