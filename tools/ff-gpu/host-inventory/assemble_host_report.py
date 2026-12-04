@@ -154,6 +154,8 @@ def _validate_wgl(report: dict[str, Any]) -> dict[str, Any]:
 
 
 def _validate_display_topology(report: dict[str, Any]) -> list[dict[str, Any]]:
+    if report.get("capture_source") != "QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS)":
+        raise HostReportError("display topology capture_source must be QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS)")
     if report.get("report_kind") != "ff-gpu-display-topology":
         raise HostReportError("display topology report_kind must be ff-gpu-display-topology")
     paths = report.get("paths")
@@ -168,8 +170,8 @@ def _validate_display_topology(report: dict[str, Any]) -> list[dict[str, Any]]:
         if path.get("active") is not True:
             raise HostReportError(f"display topology paths[{index}] must be an active path")
         flags = path.get("path_flags")
-        if isinstance(flags, bool) or not isinstance(flags, int) or flags < 0:
-            raise HostReportError(f"display topology paths[{index}].path_flags must be a non-negative integer")
+        if isinstance(flags, bool) or not isinstance(flags, int) or flags < 0 or (flags & 0x1) == 0:
+            raise HostReportError(f"display topology paths[{index}].path_flags must include DISPLAYCONFIG_PATH_ACTIVE")
         source = path.get("source")
         target = path.get("target")
         if not isinstance(source, dict) or not isinstance(target, dict):
