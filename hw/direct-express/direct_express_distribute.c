@@ -412,6 +412,7 @@ static Direct_Express_Call *pack_call_from_queue(VirtQueue *vq)
                     unsigned int failed_out_num = elem->elem.out_num;
                     VIRTIO_ELEM_PUSH_ALL(vq, Direct_Express_Queue_Elem, elem, 1, next);
                     DIRECT_EXPRESS_QUEUE_ELEMS_FREE(elem);
+                    elem = NULL;
                     printf(YELLOW("fill para error %u,%u\n"), failed_in_num, failed_out_num);
                 }
                 break;
