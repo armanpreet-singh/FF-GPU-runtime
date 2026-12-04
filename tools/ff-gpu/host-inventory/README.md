@@ -70,3 +70,6 @@ python -m unittest discover -s tools/ff-gpu/host-inventory/tests -v
 
 
 When `--display-topology` is supplied, the assembler validates the active path records and joins both source and target adapter LUIDs to DXGI records using exact normalized LUIDs only. Duplicate DXGI LUIDs are marked ambiguous; unmatched values remain unresolved. This describes Windows' active desktop topology, not the actual adapter used to render or present a particular QEMU window. The report therefore continues to leave emulator render/presentation LUIDs unset.
+
+
+The expanded Windows host-inventory workflow passed in [run 47268225355](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47268225355): 17 host-inventory tests, 9 matcher tests, 16 readiness tests and 48 Vulkan validation tests. The 17 host-inventory tests include exact LUID display-path joins, unmatched targets, duplicate-LUID ambiguity, malformed paths, optional-input compatibility and CLI input hashing.

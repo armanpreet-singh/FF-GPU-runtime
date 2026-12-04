@@ -88,7 +88,7 @@ The new native C++20 tool at tools/ff-gpu/display-topology-probe uses `GetDispla
 
 The host inventory assembler accepts an optional `--display-topology` report and correlates both endpoint LUIDs against DXGI using exact normalized LUIDs. It reports matched, unmatched and ambiguous outcomes without name/index fallback. The existing QEMU render/presentation adapter identity fields remain unresolved because active desktop topology is not an HWND-specific render/present trace.
 
-Windows native build/JSON smoke and host-inventory Python tests are pending at this checkpoint. Physical internal-panel/external-monitor tests remain outstanding. The API may require an interactive console desktop and WDDM driver; query errors and unavailable monitor friendly names are retained rather than inferred. This work does not reveal physical MUX wiring or guarantee QEMU's window uses the source adapter.
+The Windows native MSVC build and JSON smoke passed in [47268339642](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47268339642), and host-inventory Python CI passed 17 tests in [47268225355](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47268225355). Physical internal-panel/external-monitor tests remain outstanding. The API may require an interactive console desktop and WDDM driver; query errors and unavailable monitor friendly names are retained rather than inferred. This work does not reveal physical MUX wiring or guarantee QEMU's window uses the source adapter.
 
 ## Inherited Express graphics path
 
