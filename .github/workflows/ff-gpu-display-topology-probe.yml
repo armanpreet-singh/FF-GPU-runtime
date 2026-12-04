@@ -3,10 +3,12 @@ name: FF-GPU Windows display topology probe
 on:
   push:
     paths:
+      - "tools/ff-gpu/common/**"
       - "tools/ff-gpu/display-topology-probe/**"
       - ".github/workflows/ff-gpu-display-topology-probe.yml"
   pull_request:
     paths:
+      - "tools/ff-gpu/common/**"
       - "tools/ff-gpu/display-topology-probe/**"
       - ".github/workflows/ff-gpu-display-topology-probe.yml"
   workflow_dispatch:
@@ -31,7 +33,7 @@ jobs:
         shell: pwsh
         run: |
           $exe = ".\\build\\ff-gpu-display-topology-probe\\Release\\ff-gpu-display-topology-probe.exe"
-          $selfTestOutput = & $exe --self-test --json
+          $selfTestOutput = & $exe --self-test --json --capture-session-id ff-gpu-topology-ci
           if ($LASTEXITCODE -ne 0) {
             throw "Window targeting API self-test failed with exit code $LASTEXITCODE"
           }
@@ -48,6 +50,11 @@ jobs:
               $window.qemu_render_adapter_identity -ne "unresolved") {
             throw "Window targeting self-test must not claim a rendering adapter"
           }
+          $selfTestCapturedAt = $selfTestReport.capture_metadata.captured_at_utc
+          if ($selfTestReport.capture_metadata.capture_session_id -ne "ff-gpu-topology-ci" -or
+              $null -eq $selfTestCapturedAt -or $selfTestCapturedAt.Length -ne 24 -or -not $selfTestCapturedAt.EndsWith("Z")) {
+            throw "Display-topology self-test capture metadata is missing or malformed"
+          }
 
       - name: Run help and JSON smoke tests
         shell: pwsh
@@ -57,11 +64,16 @@ jobs:
           if ($LASTEXITCODE -ne 0) {
             throw "Display topology help failed with exit code $LASTEXITCODE"
           }
-          $output = & $exe --json
+          $output = & $exe --json --capture-session-id ff-gpu-topology-ci
           if ($LASTEXITCODE -ne 0) {
             throw "Display topology probe failed with exit code $LASTEXITCODE"
           }
           $report = ($output -join [Environment]::NewLine) | ConvertFrom-Json
+          $capturedAt = $report.capture_metadata.captured_at_utc
+          if ($report.capture_metadata.capture_session_id -ne "ff-gpu-topology-ci" -or
+              $null -eq $capturedAt -or $capturedAt.Length -ne 24 -or -not $capturedAt.EndsWith("Z")) {
+            throw "Display-topology capture metadata is missing or malformed"
+          }
           if ($report.schema_version -ne 1 -or $report.report_kind -ne "ff-gpu-display-topology") {
             throw "Unexpected display topology report schema"
           }

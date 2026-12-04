@@ -70,6 +70,121 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+_CAPTURE_SESSION_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+_CAPTURE_TIMESTAMP_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
+
+
+def _read_capture_metadata(report: dict[str, Any], label: str) -> dict[str, Any] | None:
+    """Read optional probe capture metadata without inferring provenance for legacy reports."""
+    if "capture_metadata" not in report:
+        return None
+    metadata = report.get("capture_metadata")
+    if not isinstance(metadata, dict):
+        raise HostReportError(f"{label}.capture_metadata must be an object")
+    captured_at = metadata.get("captured_at_utc")
+    if not isinstance(captured_at, str) or _CAPTURE_TIMESTAMP_RE.fullmatch(captured_at) is None:
+        raise HostReportError(
+            f"{label}.capture_metadata.captured_at_utc must be UTC ISO-8601 with millisecond precision"
+        )
+    try:
+        captured_at_value = datetime.strptime(
+            captured_at, "%Y-%m-%dT%H:%M:%S.%fZ"
+        ).replace(tzinfo=timezone.utc)
+    except ValueError as exc:
+        raise HostReportError(
+            f"{label}.capture_metadata.captured_at_utc is not a valid calendar timestamp"
+        ) from exc
+
+    session_id = metadata.get("capture_session_id")
+    if session_id is not None and (
+        not isinstance(session_id, str)
+        or _CAPTURE_SESSION_ID_RE.fullmatch(session_id) is None
+    ):
+        raise HostReportError(
+            f"{label}.capture_metadata.capture_session_id must be null or a valid 1-64 character session ID"
+        )
+    return {
+        "captured_at_utc": captured_at,
+        "capture_session_id": session_id,
+        "_captured_at_value": captured_at_value,
+    }
+
+
+def _build_probe_capture_consistency(
+    reports: dict[str, dict[str, Any]],
+    *,
+    emulator_log_included: bool,
+) -> dict[str, Any]:
+    metadata_by_input: dict[str, dict[str, Any] | None] = {
+        name: _read_capture_metadata(report, name)
+        for name, report in reports.items()
+    }
+    present = {
+        name: value for name, value in metadata_by_input.items()
+        if value is not None
+    }
+    if not present:
+        status = "legacy_capture_metadata_missing"
+    elif len(present) != len(reports):
+        status = "capture_metadata_incomplete"
+    else:
+        session_ids = [value["capture_session_id"] for value in present.values()]
+        if all(value is None for value in session_ids):
+            status = "capture_session_id_not_provided"
+        elif any(value is None for value in session_ids):
+            status = "capture_session_id_incomplete"
+        elif len(set(session_ids)) > 1:
+            status = "mixed_capture_sessions"
+        else:
+            status = "consistent_capture_session"
+
+    capture_times = [value["_captured_at_value"] for value in present.values()]
+    complete_times = len(capture_times) == len(reports)
+    if complete_times and capture_times:
+        earliest = min(capture_times)
+        latest = max(capture_times)
+        span_ms = int((latest - earliest).total_seconds() * 1000)
+        earliest_text = earliest.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+        latest_text = latest.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    else:
+        span_ms = None
+        earliest_text = None
+        latest_text = None
+
+    normalized_inputs = {
+        name: (
+            {
+                "captured_at_utc": value["captured_at_utc"],
+                "capture_session_id": value["capture_session_id"],
+            }
+            if value is not None else None
+        )
+        for name, value in metadata_by_input.items()
+    }
+    return {
+        "status": status,
+        "capture_session_id": (
+            next(iter(present.values()))["capture_session_id"]
+            if status == "consistent_capture_session" and present else None
+        ),
+        "inputs": normalized_inputs,
+        "capture_time_span_ms": span_ms,
+        "earliest_capture_at_utc": earliest_text,
+        "latest_capture_at_utc": latest_text,
+        "capture_times_complete": complete_times,
+        "emulator_log_included_in_session_check": False,
+        "emulator_log_provenance": (
+            "raw bytes are SHA-256 hashed, but the QEMU startup log does not yet emit "
+            "capture-session metadata"
+            if emulator_log_included else "not supplied"
+        ),
+        "meaning": (
+            "Session IDs are operator-supplied labels; matching IDs and capture timestamps "
+            "improve collection provenance but do not prove hardware identity or a GPU render route."
+        ),
+    }
+
+
 def _require_bool(record: dict[str, Any], key: str, label: str) -> bool:
     value = record.get(key)
     if not isinstance(value, bool):
@@ -569,6 +684,14 @@ def build_host_report(
             raise HostReportError("display topology report must have schema_version=1")
         display_paths = _validate_display_topology(display_topology)
 
+    probe_reports = {"dxgi": dxgi, "vulkan": vulkan, "wgl": wgl}
+    if display_topology is not None:
+        probe_reports["display_topology"] = display_topology
+    probe_capture_consistency = _build_probe_capture_consistency(
+        probe_reports,
+        emulator_log_included=bool(input_hashes and "emulator_log" in input_hashes),
+    )
+
     emulator_context_mapping = None
     if emulator_context is not None:
         if not isinstance(emulator_context, dict) or emulator_context.get("schema_version") != 1:
@@ -675,6 +798,26 @@ def build_host_report(
         "DXGI attached_output_count is an output inventory signal; it does not identify which adapter presents the emulator window or establish physical display wiring.",
         "No emulator render-adapter selection or presentation-adapter selection is asserted by this report.",
     ]
+    if probe_capture_consistency["status"] == "mixed_capture_sessions":
+        warnings.append(
+            "Probe reports carry different capture_session_id values; cross-report correlations may describe different Windows display/adapter states."
+        )
+    elif probe_capture_consistency["status"] == "capture_session_id_incomplete":
+        warnings.append(
+            "At least one probe report is missing capture_session_id; a shared capture session could not be established."
+        )
+    elif probe_capture_consistency["status"] == "capture_session_id_not_provided":
+        warnings.append(
+            "Probe reports have timestamps but no capture_session_id; same-session provenance is not asserted."
+        )
+    elif probe_capture_consistency["status"] == "capture_metadata_incomplete":
+        warnings.append(
+            "One or more probe reports lack capture metadata; same-session and full capture-time consistency could not be verified."
+        )
+    elif probe_capture_consistency["status"] == "legacy_capture_metadata_missing":
+        warnings.append(
+            "Probe reports use the legacy schema without capture metadata; same-session provenance is unknown."
+        )
     if correlated_emulator_context is not None:
         mapping = correlated_emulator_context["adapter_mapping"]
         if not mapping["attempted"]:
@@ -742,6 +885,7 @@ def build_host_report(
             datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
         ),
         "input_reports": input_hashes or {},
+        "probe_capture_consistency": probe_capture_consistency,
         "summary": {
             "dxgi_adapter_count": len(dxgi_adapters),
             "vulkan_available": vulkan_available,
@@ -754,6 +898,8 @@ def build_host_report(
             "wgl_context_available": context_available,
             "wgl_extension_string_available": extension_available,
             "windows_display_topology_available": display_paths is not None,
+            "probe_capture_session_status": probe_capture_consistency["status"],
+            "probe_capture_time_span_ms": probe_capture_consistency["capture_time_span_ms"],
             "active_display_path_count": len(display_paths) if display_paths is not None else None,
             "display_path_source_adapter_dxgi_match_count": display_source_match_count,
             "display_path_target_adapter_dxgi_match_count": display_target_match_count,

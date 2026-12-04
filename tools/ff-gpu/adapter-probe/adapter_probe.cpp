@@ -2,11 +2,14 @@
 #define NOMINMAX
 #include <windows.h>
 #include <dxgi1_2.h>
+#include "../common/capture_metadata.h"
 
 #include <cstdint>
 #include <iomanip>
 #include <iostream>
+#include <optional>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -230,8 +233,13 @@ void print_human(const std::vector<AdapterInfo>& adapters) {
                  "does not prove which adapter the emulator renderer uses.\n";
 }
 
-void print_json(const std::vector<AdapterInfo>& adapters) {
-    std::cout << "{\n  \"schema_version\": 1,\n  \"adapters\": [";
+void print_json(const std::vector<AdapterInfo>& adapters,
+                const ff_gpu::CaptureMetadata& capture_metadata) {
+    std::cout << "{\n  \"schema_version\": 1,\n";
+    if (!ff_gpu::write_capture_metadata_json(std::cout, capture_metadata)) {
+        throw std::runtime_error("could not serialize capture metadata");
+    }
+    std::cout << "  \"adapters\": [";
     for (std::size_t index = 0; index < adapters.size(); ++index) {
         const auto& adapter = adapters[index];
         if (index != 0) {
@@ -276,11 +284,34 @@ void print_json(const std::vector<AdapterInfo>& adapters) {
 
 int main(int argc, char* argv[]) {
     bool json_output = false;
-    if (argc == 2 && std::string_view(argv[1]) == "--json") {
-        json_output = true;
-    } else if (argc != 1) {
-        std::cerr << "Usage: ff-gpu-adapter-probe [--json]\n";
-        return 2;
+    std::optional<std::string> capture_session_id;
+    for (int index = 1; index < argc; ++index) {
+        const std::string_view argument(argv[index]);
+        if (argument == "--json") {
+            json_output = true;
+        } else if (argument == "--capture-session-id") {
+            if (capture_session_id.has_value() || index + 1 >= argc) {
+                std::cerr << "--capture-session-id requires one unique identifier.\n";
+                return 2;
+            }
+            std::string candidate(argv[++index]);
+            if (!ff_gpu::valid_capture_session_id(candidate)) {
+                std::cerr << "Capture session ID must be 1-64 ASCII letters, digits, '.', '_' or '-', beginning with a letter or digit.\n";
+                return 2;
+            }
+            capture_session_id = std::move(candidate);
+        } else {
+            std::cerr << "Unknown argument: " << argument << "\n"
+                      << "Usage: ff-gpu-adapter-probe [--json] [--capture-session-id ID]\n";
+            return 2;
+        }
+    }
+
+    const ff_gpu::CaptureMetadata capture_metadata =
+        ff_gpu::make_capture_metadata(capture_session_id);
+    if (capture_metadata.captured_at_utc.empty()) {
+        std::cerr << "Could not obtain a UTC capture timestamp.\n";
+        return 1;
     }
 
     std::vector<AdapterInfo> adapters;
@@ -293,7 +324,7 @@ int main(int argc, char* argv[]) {
     }
 
     if (json_output) {
-        print_json(adapters);
+        print_json(adapters, capture_metadata);
     } else {
         print_human(adapters);
     }

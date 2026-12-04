@@ -171,6 +171,16 @@ GL_IDENTITY_SUCCESS_LINE = (
 )
 
 
+def capture_metadata_fixture(
+    session_id="capture-session-a",
+    captured_at_utc="2026-12-04T10:00:00.000Z",
+):
+    return {
+        "captured_at_utc": captured_at_utc,
+        "capture_session_id": session_id,
+    }
+
+
 def emulator_context_log(
     *,
     luid="0x00000001:0x00000002",
@@ -195,6 +205,92 @@ class BuildHostReportTests(unittest.TestCase):
             "devices": [vulkan_device()],
             "selection": None,
         }
+
+    def test_probe_capture_metadata_reports_matching_session_and_time_span(self):
+        dxgi = {**self.dxgi, "capture_metadata": capture_metadata_fixture(
+            captured_at_utc="2026-12-04T10:00:00.000Z")}
+        vulkan = {**self.vulkan, "capture_metadata": capture_metadata_fixture(
+            captured_at_utc="2026-12-04T10:00:01.250Z")}
+        wgl = {**wgl_report(), "capture_metadata": capture_metadata_fixture(
+            captured_at_utc="2026-12-04T10:00:02.500Z")}
+        topology = {
+            **display_topology_report(),
+            "capture_metadata": capture_metadata_fixture(
+                captured_at_utc="2026-12-04T10:00:03.000Z"),
+        }
+        report = build_host_report(dxgi, vulkan, wgl, display_topology=topology)
+        consistency = report["probe_capture_consistency"]
+        self.assertEqual(consistency["status"], "consistent_capture_session")
+        self.assertEqual(consistency["capture_session_id"], "capture-session-a")
+        self.assertEqual(consistency["capture_time_span_ms"], 3000)
+        self.assertTrue(consistency["capture_times_complete"])
+        self.assertEqual(
+            report["summary"]["probe_capture_session_status"],
+            "consistent_capture_session",
+        )
+
+    def test_probe_capture_metadata_rejects_mixed_sessions(self):
+        dxgi = {**self.dxgi, "capture_metadata": capture_metadata_fixture()}
+        vulkan = {**self.vulkan, "capture_metadata": capture_metadata_fixture("session-b")}
+        report = build_host_report(dxgi, vulkan, wgl_report())
+        self.assertEqual(
+            report["probe_capture_consistency"]["status"],
+            "mixed_capture_sessions",
+        )
+        self.assertIsNone(report["probe_capture_consistency"]["capture_session_id"])
+        self.assertIn("different capture_session_id", " ".join(report["warnings"]))
+
+    def test_probe_capture_metadata_distinguishes_missing_ids_and_legacy_reports(self):
+        dxgi = {**self.dxgi, "capture_metadata": capture_metadata_fixture(None)}
+        vulkan = {**self.vulkan, "capture_metadata": capture_metadata_fixture(None)}
+        wgl = {**wgl_report(), "capture_metadata": capture_metadata_fixture(None)}
+        report = build_host_report(dxgi, vulkan, wgl)
+        self.assertEqual(
+            report["probe_capture_consistency"]["status"],
+            "capture_session_id_not_provided",
+        )
+        self.assertEqual(report["probe_capture_consistency"]["capture_time_span_ms"], 0)
+        legacy = build_host_report(self.dxgi, self.vulkan, wgl_report())
+        self.assertEqual(
+            legacy["probe_capture_consistency"]["status"],
+            "legacy_capture_metadata_missing",
+        )
+        self.assertIsNone(legacy["probe_capture_consistency"]["capture_time_span_ms"])
+
+    def test_probe_capture_metadata_marks_partial_reports_and_partial_ids(self):
+        captured = capture_metadata_fixture()
+        dxgi = {**self.dxgi, "capture_metadata": captured}
+        partial = build_host_report(dxgi, self.vulkan, wgl_report())
+        self.assertEqual(
+            partial["probe_capture_consistency"]["status"],
+            "capture_metadata_incomplete",
+        )
+        self.assertIsNone(partial["probe_capture_consistency"]["capture_time_span_ms"])
+
+        vulkan = {**self.vulkan, "capture_metadata": capture_metadata_fixture()}
+        wgl = {**wgl_report(), "capture_metadata": capture_metadata_fixture(None)}
+        partial_ids = build_host_report(dxgi, vulkan, wgl)
+        self.assertEqual(
+            partial_ids["probe_capture_consistency"]["status"],
+            "capture_session_id_incomplete",
+        )
+        self.assertIsNone(partial_ids["probe_capture_consistency"]["capture_session_id"])
+
+    def test_probe_capture_metadata_rejects_invalid_timestamp_and_session_id(self):
+        invalid_time = {
+            **self.dxgi,
+            "capture_metadata": capture_metadata_fixture(
+                captured_at_utc="2026-99-99T10:00:00.000Z"
+            ),
+        }
+        with self.assertRaises(HostReportError):
+            build_host_report(invalid_time, self.vulkan, wgl_report())
+        invalid_id = {
+            **self.dxgi,
+            "capture_metadata": capture_metadata_fixture("bad/id"),
+        }
+        with self.assertRaises(HostReportError):
+            build_host_report(invalid_id, self.vulkan, wgl_report())
 
     def test_exact_identity_correlation_keeps_render_and_present_unknown(self):
         report = build_host_report(
@@ -669,6 +765,11 @@ class HostReportCliTests(unittest.TestCase):
             self.assertEqual(report["summary"]["exact_luid_match_count"], 1)
             self.assertEqual(
                 report["summary"]["emulator_context_hdc_active_source_path_count"], 1
+            )
+            self.assertFalse(report["probe_capture_consistency"]["emulator_log_included_in_session_check"])
+            self.assertIn(
+                "QEMU startup log does not yet emit capture-session metadata",
+                report["probe_capture_consistency"]["emulator_log_provenance"],
             )
 
 

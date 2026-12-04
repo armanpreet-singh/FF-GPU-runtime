@@ -3,10 +3,12 @@ name: FF-GPU DXGI adapter probe
 on:
   push:
     paths:
+      - "tools/ff-gpu/common/**"
       - "tools/ff-gpu/adapter-probe/**"
       - ".github/workflows/ff-gpu-adapter-probe.yml"
   pull_request:
     paths:
+      - "tools/ff-gpu/common/**"
       - "tools/ff-gpu/adapter-probe/**"
       - ".github/workflows/ff-gpu-adapter-probe.yml"
   workflow_dispatch:
@@ -31,7 +33,7 @@ jobs:
         shell: pwsh
         run: |
           $exe = ".\build\ff-gpu-adapter-probe\Release\ff-gpu-adapter-probe.exe"
-          $output = & $exe --json
+          $output = & $exe --json --capture-session-id ff-gpu-adapter-ci
           if ($LASTEXITCODE -ne 0) {
             throw "Adapter probe failed with exit code $LASTEXITCODE"
           }
@@ -41,5 +43,14 @@ jobs:
           }
           if ($null -eq $report.adapters) {
             throw "Adapter report is missing the adapters array"
+          }
+          $capturedAt = $report.capture_metadata.captured_at_utc
+          if ($report.capture_metadata.capture_session_id -ne "ff-gpu-adapter-ci" -or
+              $null -eq $capturedAt -or $capturedAt.Length -ne 24 -or -not $capturedAt.EndsWith("Z")) {
+            throw "Adapter capture metadata is missing or malformed"
+          }
+          & $exe --json --capture-session-id "bad/id" 2>$null
+          if ($LASTEXITCODE -ne 2) {
+            throw "Invalid capture session ID was not rejected"
           }
           Write-Host "DXGI enumeration completed. Adapter count: $($report.adapters.Count)"

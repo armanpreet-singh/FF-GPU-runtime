@@ -1,11 +1,22 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 43 (2026-12-04)
+
+- Starting main head: `c0eaaf518bd9f5774a785850c98a36da12890c4b` (Chunk 42). Both prior chunks are fully green. Chunk 41 host inventory passed [47300309427](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47300309427): 32 host-inventory/evidence-pack tests, 9 matcher tests, 16 selection-readiness tests and 48 Vulkan orchestration tests; its full Windows Trinity/QEMU build passed [47300309486](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47300309486). Chunk 42 host inventory passed [47300801877](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47300801877): 35 host-inventory/evidence-pack tests, 9 matcher tests, 16 readiness tests and 48 Vulkan orchestration tests; its full Windows Trinity/QEMU build passed [47300801862](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47300801862).
+- Chunk 43 introduces shared C++ Windows capture metadata in `tools/ff-gpu/common/capture_metadata.h`. The DXGI adapter, Vulkan, WGL capability and display-topology probes emit `capture_metadata.captured_at_utc` (UTC, millisecond precision, sampled at probe start) and optional `capture_metadata.capture_session_id`, supplied through `--capture-session-id ID`.
+- The host assembler validates the UTC timestamp and session-ID token, reports `probe_capture_consistency.status` as consistent, mixed, incomplete, missing-ID or legacy, and includes earliest/latest timestamps plus total span in milliseconds. Legacy report payloads remain accepted; malformed metadata, when present, is rejected.
+- Capture session IDs are operator-supplied labels. Matching labels improve provenance but do not prove machine identity, unchanged hardware state or a QEMU render route. The QEMU runtime log is still raw-hash-only and explicitly excluded from the probe-session comparison because its startup diagnostic does not yet emit the same capture metadata.
+- Chunk 43 updates the Windows per-probe workflows to compile the common helper and validate metadata emission/CLI validation, adds assembler regression tests, and updates the capture guide. CI validation for this commit is pending.
+- Physical tests across Intel/AMD/NVIDIA hybrid systems, external displays, QEMU render-adapter identity and Android guest behavior remain outstanding.
+
+---
+
 ## 0. Current checkpoint — Chunk 42 (2026-12-04)
 
-- Starting main head: `e10cb4b9ae823119e9500cfd5e26132b2ae912f3` (Chunk 41). Chunk 41 host-inventory CI passed in [47300309427](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47300309427): 32 host-inventory/evidence-pack tests, 9 matcher tests, 16 selection-readiness tests and 48 Vulkan orchestration tests. The full Windows Trinity/QEMU workflow [47300309486](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47300309486) was still in progress at the dependency-install stage when Chunk 42 began; no full-build result is asserted here.
+- Starting main head: `e10cb4b9ae823119e9500cfd5e26132b2ae912f3` (Chunk 41). Chunk 41 host-inventory CI passed in [47300309427](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47300309427): 32 host-inventory/evidence-pack tests, 9 matcher tests, 16 selection-readiness tests and 48 Vulkan orchestration tests. The full Windows Trinity/QEMU workflow also passed in [47300309486](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47300309486).
 - Chunk 42 cross-correlates the HDC-associated active source path with the active QueryDisplayConfig path set selected for the QEMU HWND's monitor. Both sets come from one validated display-topology payload; a shared path, different active source path, missing HDC match, unavailable HDC mapping, and missing window context are distinct statuses.
 - The cross-check is limited to display-path consistency. It does not identify the GPU executing OpenGL commands, establish a MUX route, or select a GPU. Render-adapter identity remains unresolved.
-- Chunk 42 adds tests for same-path match, different-path mismatch, and unavailable mapping, and updates status and capture documentation. CI validation is pending.
+- Chunk 42 host-inventory CI passed in [47300801877](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47300801877) with 35 host-inventory/evidence-pack tests, 9 matcher tests, 16 readiness tests and 48 Vulkan orchestration tests. The full Windows Trinity/QEMU build passed in [47300801862](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47300801862).
 - Physical testing across Intel/AMD/NVIDIA hybrid configurations and external displays remains outstanding.
 
 ---

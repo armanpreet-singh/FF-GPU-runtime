@@ -1,6 +1,7 @@
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#include "../common/capture_metadata.h"
 
 #include <algorithm>
 #include <charconv>
@@ -8,6 +9,8 @@
 #include <limits>
 #include <iomanip>
 #include <iostream>
+#include <optional>
+#include <stdexcept>
 #include <sstream>
 #include <string>
 #include <string_view>
@@ -377,11 +380,15 @@ void print_window_json(const WindowContext& window) {
 
 void print_json(
     const std::vector<DisplayPath>& paths,
-    const WindowContext* window_context) {
+    const WindowContext* window_context,
+    const ff_gpu::CaptureMetadata& capture_metadata) {
     std::cout << "{\n"
               << "  \"schema_version\": 1,\n"
-              << "  \"report_kind\": \"ff-gpu-display-topology\",\n"
-              << "  \"capture_source\": \"QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS)\",\n"
+              << "  \"report_kind\": \"ff-gpu-display-topology\",\n";
+    if (!ff_gpu::write_capture_metadata_json(std::cout, capture_metadata)) {
+        throw std::runtime_error("could not serialize capture metadata");
+    }
+    std::cout << "  \"capture_source\": \"QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS)\",\n"
               << "  \"active_path_count\": " << paths.size() << ",\n"
               << "  \"paths\": [";
     for (std::size_t i = 0; i < paths.size(); ++i) {
@@ -447,13 +454,14 @@ int main(int argc, char* argv[]) {
     bool self_test = false;
     bool has_pid = false;
     bool has_hwnd = false;
+    std::optional<std::string> capture_session_id;
     std::uint64_t requested_value = 0;
 
     for (int index = 1; index < argc; ++index) {
         const std::string_view argument(argv[index]);
         if (argument == "--help") {
-            std::cout << "Usage: ff-gpu-display-topology-probe --json [--pid PID | --hwnd HWND]\n"
-                      << "       ff-gpu-display-topology-probe --self-test\n";
+            std::cout << "Usage: ff-gpu-display-topology-probe --json [--pid PID | --hwnd HWND] [--capture-session-id ID]\n"
+                      << "       ff-gpu-display-topology-probe --self-test [--json] [--capture-session-id ID]\n";
             return 0;
         }
         if (argument == "--self-test") {
@@ -462,6 +470,19 @@ int main(int argc, char* argv[]) {
         }
         if (argument == "--json") {
             json_output = true;
+            continue;
+        }
+        if (argument == "--capture-session-id") {
+            if (capture_session_id.has_value() || index + 1 >= argc) {
+                std::cerr << "--capture-session-id requires one unique identifier.\n";
+                return 2;
+            }
+            std::string candidate(argv[++index]);
+            if (!ff_gpu::valid_capture_session_id(candidate)) {
+                std::cerr << "Capture session ID must be 1-64 ASCII letters, digits, '.', '_' or '-', beginning with a letter or digit.\n";
+                return 2;
+            }
+            capture_session_id = std::move(candidate);
             continue;
         }
         if (argument == "--pid" || argument == "--hwnd") {
@@ -485,6 +506,13 @@ int main(int argc, char* argv[]) {
     if (self_test && (has_pid || has_hwnd)) {
         std::cerr << "--self-test cannot be combined with --pid or --hwnd.\\n";
         return 2;
+    }
+
+    const ff_gpu::CaptureMetadata capture_metadata =
+        ff_gpu::make_capture_metadata(capture_session_id);
+    if (capture_metadata.captured_at_utc.empty()) {
+        std::cerr << "Could not obtain a UTC capture timestamp.\n";
+        return 1;
     }
 
     std::vector<DISPLAYCONFIG_PATH_INFO> native_paths;
@@ -520,7 +548,7 @@ int main(int argc, char* argv[]) {
             return 1;
         }
         if (json_output) {
-            print_json(enriched_paths, &test_context);
+            print_json(enriched_paths, &test_context, capture_metadata);
         } else {
             std::cout << "Window targeting APIs passed; monitor="
                       << wide_to_utf8(test_context.monitor_device_name)
@@ -561,6 +589,6 @@ int main(int argc, char* argv[]) {
         window_context_pointer = &window_context;
     }
 
-    print_json(enriched_paths, window_context_pointer);
+    print_json(enriched_paths, window_context_pointer, capture_metadata);
     return 0;
 }

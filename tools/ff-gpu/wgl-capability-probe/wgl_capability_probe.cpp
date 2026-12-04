@@ -1,13 +1,17 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <GL/gl.h>
+#include "../common/capture_metadata.h"
 
 #include <cstdint>
 #include <iomanip>
 #include <iostream>
 #include <sstream>
+#include <optional>
+#include <stdexcept>
 #include <string>
 #include <string_view>
+#include <utility>
 
 namespace {
 
@@ -254,7 +258,8 @@ ProbeResult run_probe()
     return result;
 }
 
-void print_json(const ProbeResult& result)
+void print_json(const ProbeResult& result,
+                const ff_gpu::CaptureMetadata& capture_metadata)
 {
     const bool nv_affinity =
         result.context_available &&
@@ -265,7 +270,11 @@ void print_json(const ProbeResult& result)
 
     std::cout
         << "{\n"
-        << "  \"schema_version\": 1,\n"
+        << "  \"schema_version\": 1,\n";
+    if (!ff_gpu::write_capture_metadata_json(std::cout, capture_metadata)) {
+        throw std::runtime_error("could not serialize capture metadata");
+    }
+    std::cout
         << "  \"probe\": \"WGL capability inventory\",\n"
         << "  \"context_available\": "
         << (result.context_available ? "true" : "false") << ",\n"
@@ -353,7 +362,37 @@ bool run_self_test()
 
 int main(int argc, char *argv[])
 {
-    if (argc == 2 && std::string_view(argv[1]) == "--self-test") {
+    bool json_output = false;
+    bool self_test = false;
+    std::optional<std::string> capture_session_id;
+    for (int index = 1; index < argc; ++index) {
+        const std::string_view argument(argv[index]);
+        if (argument == "--json") {
+            json_output = true;
+        } else if (argument == "--self-test") {
+            self_test = true;
+        } else if (argument == "--capture-session-id") {
+            if (capture_session_id.has_value() || index + 1 >= argc) {
+                std::cerr << "--capture-session-id requires one unique identifier\n";
+                return 2;
+            }
+            std::string candidate(argv[++index]);
+            if (!ff_gpu::valid_capture_session_id(candidate)) {
+                std::cerr << "Invalid capture session ID\n";
+                return 2;
+            }
+            capture_session_id = std::move(candidate);
+        } else {
+            std::cerr << "Usage: ff-gpu-wgl-capability-probe [--json|--self-test] [--capture-session-id ID]\n";
+            return 2;
+        }
+    }
+
+    if (self_test) {
+        if (json_output || capture_session_id.has_value()) {
+            std::cerr << "--self-test cannot be combined with JSON capture options\n";
+            return 2;
+        }
         if (!run_self_test()) {
             std::cerr << "WGL extension token self-test failed\n";
             return 1;
@@ -362,16 +401,16 @@ int main(int argc, char *argv[])
         return 0;
     }
 
-    const bool json_output =
-        argc == 2 && std::string_view(argv[1]) == "--json";
-    if (argc > 2 || (argc == 2 && !json_output)) {
-        std::cerr << "Usage: ff-gpu-wgl-capability-probe [--json|--self-test]\n";
-        return 2;
+    const ff_gpu::CaptureMetadata capture_metadata =
+        ff_gpu::make_capture_metadata(capture_session_id);
+    if (capture_metadata.captured_at_utc.empty()) {
+        std::cerr << "Could not obtain a UTC capture timestamp\n";
+        return 1;
     }
 
     const ProbeResult result = run_probe();
     if (json_output) {
-        print_json(result);
+        print_json(result, capture_metadata);
     } else {
         print_human(result);
     }

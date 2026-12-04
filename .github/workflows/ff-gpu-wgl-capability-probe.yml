@@ -3,10 +3,12 @@ name: FF-GPU WGL capability probe
 on:
   push:
     paths:
+      - "tools/ff-gpu/common/**"
       - "tools/ff-gpu/wgl-capability-probe/**"
       - ".github/workflows/ff-gpu-wgl-capability-probe.yml"
   pull_request:
     paths:
+      - "tools/ff-gpu/common/**"
       - "tools/ff-gpu/wgl-capability-probe/**"
       - ".github/workflows/ff-gpu-wgl-capability-probe.yml"
   workflow_dispatch:
@@ -39,13 +41,18 @@ jobs:
         shell: pwsh
         run: |
           $exe = ".\build\ff-gpu-wgl-capability-probe\Release\ff-gpu-wgl-capability-probe.exe"
-          $output = & $exe --json
+          $output = & $exe --json --capture-session-id ff-gpu-wgl-ci
           if ($LASTEXITCODE -ne 0) {
             throw "WGL capability probe failed with exit code $LASTEXITCODE"
           }
           $report = ($output -join [Environment]::NewLine) | ConvertFrom-Json
           if ($report.schema_version -ne 1) {
             throw "Unexpected WGL capability report schema"
+          }
+          $capturedAt = $report.capture_metadata.captured_at_utc
+          if ($report.capture_metadata.capture_session_id -ne "ff-gpu-wgl-ci" -or
+              $null -eq $capturedAt -or $capturedAt.Length -ne 24 -or -not $capturedAt.EndsWith("Z")) {
+            throw "WGL capture metadata is missing or malformed"
           }
           if ($report.wgl_extension_string_available -isnot [bool]) {
             throw "WGL capability report is missing extension-string availability state"

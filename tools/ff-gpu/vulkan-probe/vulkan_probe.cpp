@@ -6,6 +6,7 @@
 #endif
 #include <windows.h>
 #include <vulkan/vulkan.h>
+#include "../common/capture_metadata.h"
 
 #include <charconv>
 #include <cstdint>
@@ -15,6 +16,7 @@
 #include <iomanip>
 #include <iostream>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -320,9 +322,13 @@ SelectionResult create_selected_device(
 
 void print_json(const std::vector<DeviceInfo>& devices,
                 std::uint32_t instance_api_version,
-                const SelectionResult* selection) {
-    std::cout << "{\n  \"schema_version\": 1,\n"
-              << "  \"vulkan_available\": true,\n"
+                const SelectionResult* selection,
+                const ff_gpu::CaptureMetadata& capture_metadata) {
+    std::cout << "{\n  \"schema_version\": 1,\n";
+    if (!ff_gpu::write_capture_metadata_json(std::cout, capture_metadata)) {
+        throw std::runtime_error("could not serialize capture metadata");
+    }
+    std::cout << "  \"vulkan_available\": true,\n"
               << "  \"instance_api_version\": \""
               << version_string(instance_api_version) << "\",\n"
               << "  \"devices\": [";
@@ -462,6 +468,7 @@ void print_usage() {
                  "Vulkan GPU\n"
                  "                         with this Windows LUID "
                  "(example 0x12345678:0x9ABCDEF0).\n"
+              << "  --capture-session-id ID Tag this report with a shared capture session ID.\n"
               << "  --help                 Show help without loading Vulkan.\n";
 }
 
@@ -470,6 +477,7 @@ void print_usage() {
 int main(int argc, char* argv[]) {
     bool json_output = false;
     std::optional<std::string> select_luid;
+    std::optional<std::string> capture_session_id;
     for (int i = 1; i < argc; ++i) {
         const std::string_view arg(argv[i]);
         if (arg == "--json") {
@@ -487,6 +495,18 @@ int main(int argc, char* argv[]) {
                 return 2;
             }
             select_luid = std::move(normalized);
+        } else if (arg == "--capture-session-id") {
+            if (capture_session_id.has_value() || i + 1 >= argc) {
+                std::cerr << "--capture-session-id requires one unique identifier.\n";
+                print_usage();
+                return 2;
+            }
+            std::string candidate(argv[++i]);
+            if (!ff_gpu::valid_capture_session_id(candidate)) {
+                std::cerr << "Invalid capture session ID.\n";
+                return 2;
+            }
+            capture_session_id = std::move(candidate);
         } else if (arg == "--help" || arg == "-h") {
             print_usage();
             return 0;
@@ -495,6 +515,13 @@ int main(int argc, char* argv[]) {
             print_usage();
             return 2;
         }
+    }
+
+    const ff_gpu::CaptureMetadata capture_metadata =
+        ff_gpu::make_capture_metadata(capture_session_id);
+    if (capture_metadata.captured_at_utc.empty()) {
+        std::cerr << "Could not obtain a UTC capture timestamp.\n";
+        return 1;
     }
 
     std::uint32_t loader_api_version = VK_API_VERSION_1_0;
@@ -531,8 +558,12 @@ int main(int argc, char* argv[]) {
         vkCreateInstance(&create_info, nullptr, &instance);
     if (create_result != VK_SUCCESS) {
         if (json_output) {
-            std::cout << "{\n  \"schema_version\": 1,\n"
-                      << "  \"vulkan_available\": false,\n"
+            std::cout << "{\n  \"schema_version\": 1,\n";
+            if (!ff_gpu::write_capture_metadata_json(std::cout, capture_metadata)) {
+                std::cerr << "Could not serialize capture metadata.\n";
+                return 1;
+            }
+            std::cout << "  \"vulkan_available\": false,\n"
                       << "  \"error\": \"vkCreateInstance failed with VkResult "
                       << create_result << "\"\n}\n";
         } else {
@@ -589,7 +620,8 @@ int main(int argc, char* argv[]) {
     }
     if (json_output) {
         print_json(devices, requested_api_version,
-                   selection.has_value() ? &*selection : nullptr);
+                   selection.has_value() ? &*selection : nullptr,
+                   capture_metadata);
     } else {
         print_human(devices, requested_api_version,
                     selection.has_value() ? &*selection : nullptr);

@@ -3,10 +3,12 @@ name: FF-GPU Vulkan physical-device probe
 on:
   push:
     paths:
+      - "tools/ff-gpu/common/**"
       - "tools/ff-gpu/vulkan-probe/**"
       - ".github/workflows/ff-gpu-vulkan-probe.yml"
   pull_request:
     paths:
+      - "tools/ff-gpu/common/**"
       - "tools/ff-gpu/vulkan-probe/**"
       - ".github/workflows/ff-gpu-vulkan-probe.yml"
   workflow_dispatch:
@@ -50,12 +52,16 @@ jobs:
         run: |
           $exe = ".\build\ff-gpu-vulkan-probe\Release\ff-gpu-vulkan-probe.exe"
           $presentExe = ".\build\ff-gpu-vulkan-probe\Release\ff-gpu-vulkan-present-probe.exe"
-          $output = & $exe --help
+          $output = & $exe --capture-session-id ff-gpu-vulkan-ci --help
           $helpText = $output -join [Environment]::NewLine
           if ($LASTEXITCODE -ne 0 -or $helpText -notmatch "ff-gpu-vulkan-probe" -or $helpText -notmatch "--select-luid") {
             throw "Vulkan probe CLI smoke test failed."
           }
           & $exe --select-luid invalid-luid 2>$null
+          & $exe --capture-session-id "bad/id" --help 2>$null
+          if ($LASTEXITCODE -ne 2) {
+            throw "Invalid capture session ID was not rejected."
+          }
           if ($LASTEXITCODE -ne 2) {
             throw "Invalid-LUID argument validation did not return exit code 2."
           }

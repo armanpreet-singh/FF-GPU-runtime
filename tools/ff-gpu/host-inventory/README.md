@@ -4,12 +4,20 @@ This standard-library Python tool combines the existing DXGI adapter, Vulkan phy
 
 ## Capture the source reports
 
+Create one session label for the complete probe collection and reuse it for every probe command below:
+
+~~~powershell
+$captureSessionId = "ffgpu-$([guid]::NewGuid().ToString('N'))"
+~~~
+
+The session ID accepts 1-64 ASCII letters, digits, periods, underscores and hyphens, and must begin with a letter or digit.
+
 Build and run the DXGI probe:
 
 ~~~powershell
 cmake -S tools/ff-gpu/adapter-probe -B build/ff-gpu-adapter-probe -A x64
 cmake --build build/ff-gpu-adapter-probe --config Release
-.\build\ff-gpu-adapter-probe\Release\ff-gpu-adapter-probe.exe --json |
+.\build\ff-gpu-adapter-probe\Release\ff-gpu-adapter-probe.exe --json --capture-session-id $captureSessionId |
     Set-Content -Encoding utf8 dxgi-report.json
 ~~~
 
@@ -18,7 +26,7 @@ Build and run the Vulkan probe (requires vcpkg and the Vulkan setup described in
 ~~~powershell
 cmake -S tools/ff-gpu/vulkan-probe -B build/ff-gpu-vulkan-probe -A x64 -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
 cmake --build build/ff-gpu-vulkan-probe --config Release
-.\build\ff-gpu-vulkan-probe\Release\ff-gpu-vulkan-probe.exe --json |
+.\build\ff-gpu-vulkan-probe\Release\ff-gpu-vulkan-probe.exe --json --capture-session-id $captureSessionId |
     Set-Content -Encoding utf8 vulkan-report.json
 ~~~
 
@@ -27,9 +35,12 @@ Build and run the WGL capability probe:
 ~~~powershell
 cmake -S tools/ff-gpu/wgl-capability-probe -B build/ff-gpu-wgl-capability-probe -A x64
 cmake --build build/ff-gpu-wgl-capability-probe --config Release
-.\build\ff-gpu-wgl-capability-probe\Release\ff-gpu-wgl-capability-probe.exe --json |
+.\build\ff-gpu-wgl-capability-probe\Release\ff-gpu-wgl-capability-probe.exe --json --capture-session-id $captureSessionId |
     Set-Content -Encoding utf8 wgl-report.json
 ~~~
+
+Every probe JSON report includes `capture_metadata.captured_at_utc` (UTC, millisecond precision, sampled immediately before the probe starts collecting data) and the supplied `capture_session_id`. The assembler publishes `probe_capture_consistency`, including whether IDs agree, which inputs are missing metadata, and the timestamp span. Legacy reports without this metadata remain accepted and are explicitly marked unknown. The session ID is an operator-supplied label, not a machine identity or proof that the hardware state stayed unchanged.
+
 
 ## Capture active Windows display topology (optional)
 
@@ -38,7 +49,7 @@ Build and run the Windows-only [display topology probe](../display-topology-prob
 ~~~powershell
 cmake -S tools/ff-gpu/display-topology-probe -B build/ff-gpu-display-topology-probe -A x64
 cmake --build build/ff-gpu-display-topology-probe --config Release
-.\\build\\ff-gpu-display-topology-probe\\Release\\ff-gpu-display-topology-probe.exe --json |
+.\\build\\ff-gpu-display-topology-probe\\Release\\ff-gpu-display-topology-probe.exe --json --capture-session-id $captureSessionId |
     Set-Content -Encoding utf8 display-topology-report.json
 ~~~
 
@@ -76,7 +87,7 @@ sets share a path, point to different active paths, or one side is unavailable.
 This is a presentation-path consistency check only; it does not identify the
 GPU executing OpenGL work or prove a physical MUX route.
 
-The log input is optional, and earlier reports remain buildable without it.
+The log input is optional, and earlier reports remain buildable without it. Its raw bytes are hashed, but the QEMU startup log does not yet emit the probe capture-session ID; therefore the log is explicitly excluded from `probe_capture_consistency` until that runtime diagnostic is extended.
 
 
 ## Assemble
