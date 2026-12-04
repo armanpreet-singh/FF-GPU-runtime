@@ -1,0 +1,65 @@
+name: FF-GPU Windows display topology probe
+
+on:
+  push:
+    paths:
+      - "tools/ff-gpu/display-topology-probe/**"
+      - ".github/workflows/ff-gpu-display-topology-probe.yml"
+  pull_request:
+    paths:
+      - "tools/ff-gpu/display-topology-probe/**"
+      - ".github/workflows/ff-gpu-display-topology-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-smoke-test:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Configure display topology probe
+        run: cmake -S tools/ff-gpu/display-topology-probe -B build/ff-gpu-display-topology-probe -A x64
+
+      - name: Build display topology probe
+        run: cmake --build build/ff-gpu-display-topology-probe --config Release
+
+      - name: Run help and JSON smoke tests
+        shell: pwsh
+        run: |
+          $exe = ".\build\ff-gpu-display-topology-probe\Release\ff-gpu-display-topology-probe.exe"
+          & $exe --help
+          if ($LASTEXITCODE -ne 0) {
+            throw "Display topology help failed with exit code $LASTEXITCODE"
+          }
+          $output = & $exe --json
+          if ($LASTEXITCODE -ne 0) {
+            throw "Display topology probe failed with exit code $LASTEXITCODE"
+          }
+          $report = ($output -join [Environment]::NewLine) | ConvertFrom-Json
+          if ($report.schema_version -ne 1 -or $report.report_kind -ne "ff-gpu-display-topology") {
+            throw "Unexpected display topology report schema"
+          }
+          if ($report.capture_source -ne "QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS)") {
+            throw "Unexpected display topology capture source"
+          }
+          if ($report.active_path_count -isnot [int] -or $report.active_path_count -lt 0) {
+            throw "active_path_count must be a non-negative integer"
+          }
+          if ($report.paths.Count -ne $report.active_path_count) {
+            throw "active_path_count does not match paths array"
+          }
+          foreach ($path in $report.paths) {
+            if ($path.active -ne $true -or $path.source.adapter_luid -notmatch "^0x[0-9A-F]{8}:0x[0-9A-F]{8}$" -or
+                $path.target.adapter_luid -notmatch "^0x[0-9A-F]{8}:0x[0-9A-F]{8}$") {
+              throw "Invalid active path or adapter LUID in topology report"
+            }
+            if ($null -eq $path.source.source_id -or $null -eq $path.target.target_id -or
+                $null -eq $path.target.output_technology) {
+              throw "Display path is missing source/target identifiers"
+            }
+          }
+          Write-Host "Windows active display paths captured: $($report.active_path_count)"
