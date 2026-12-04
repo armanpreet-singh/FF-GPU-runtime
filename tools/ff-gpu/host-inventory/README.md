@@ -2,6 +2,40 @@
 
 This standard-library Python tool combines the existing DXGI adapter, Vulkan physical-device and WGL capability probe reports into one provenance-aware JSON report.
 
+## One-command capture (recommended)
+
+After building the native probe executables, use the capture runner to pass one
+session ID to every probe and assemble the aggregate automatically. Supply an
+explicit ID when the QEMU log was captured with the same value:
+
+~~~powershell
+$sessionId = "ffgpu-laptop-a-2026-12-04"
+# Set this before launching QEMU so its startup log carries the same ID.
+$env:FF_GPU_CAPTURE_SESSION_ID = $sessionId
+
+python tools/ff-gpu/host-inventory/capture_host_inventory.py --dxgi-probe build/ff-gpu-adapter-probe/Release/ff-gpu-adapter-probe.exe --vulkan-probe build/ff-gpu-vulkan-probe/Release/ff-gpu-vulkan-probe.exe --wgl-probe build/ff-gpu-wgl-capability-probe/Release/ff-gpu-wgl-capability-probe.exe --display-topology-probe build/ff-gpu-display-topology-probe/Release/ff-gpu-display-topology-probe.exe --emulator-log qemu-runtime.log --capture-session-id $sessionId --output-directory ff-gpu-captures
+~~~
+
+The runner creates a fresh ID with the ffgpu- prefix when the ID argument is
+omitted. It invokes each executable with the JSON and capture-session arguments,
+checks the exit code, JSON schema, UTC timestamp and exact returned session ID,
+then saves each report under ff-gpu-captures/ID/ and writes
+ff-gpu-host-inventory.json. The display-topology executable is optional; DXGI,
+Vulkan and WGL executables are required. An optional QEMU log is hashed and
+included in the assembler's session consistency check. A missing or mismatched
+QEMU session remains visible in the aggregate rather than being silently
+corrected.
+
+The capture runner fails closed on a missing executable, failed probe,
+malformed JSON, invalid capture metadata, mismatched ID or probe timeout. Each
+probe has a 30-second default timeout; use the timeout-seconds argument to set a
+value from 1 to 300 seconds. Previously written reports remain available for
+diagnostics if a later probe fails, but no aggregate is written for an
+incomplete capture. Each session directory is created exclusively; if it
+already exists, the runner stops rather than overwriting earlier evidence.
+Choose a new session ID or remove an earlier partial directory before retrying.
+The runner does not start QEMU, select a GPU or claim render-adapter identity.
+
 ## Capture the source reports
 
 Create one session label for the complete probe collection and reuse it for every probe command below:
