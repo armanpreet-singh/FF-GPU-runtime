@@ -52,8 +52,9 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 ## Phase 2 — Hybrid-graphics and display-path diagnosis
 
 - [x] Capture active Windows desktop source-to-target display paths using QueryDisplayConfig and correlate source/target adapter LUIDs to DXGI inventory (Chunk 36; native MSVC/JSON CI passed in [47268339642](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47268339642), host-inventory Python CI passed in [47268225355](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47268225355); physical laptop validation pending).
+- [x] Map a supplied HWND or PID's selected window to its dominant Windows monitor, then correlate the monitor GDI source name to active display paths and DXGI LUIDs (Chunk 37; 22 host-inventory tests passed in [47283869421](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47283869421); native window API self-test rerun pending).
 - [ ] Identify internal-panel and external-display routing on each test laptop, including connector/topology changes under hybrid/MUX modes.
-- [ ] Measure the actual emulator HWND render adapter versus its presentation adapter; active desktop topology alone is not per-window evidence.
+- [ ] Measure the actual emulator HWND render adapter versus its presentation adapter; window-to-monitor mapping identifies the OS display source path, not the GL/Vulkan render adapter or queue.
 - [ ] Test cross-adapter copy/presentation behaviour.
 - [ ] Compare internal-panel and external-monitor runs under controlled conditions.
 - [ ] Document physical MUX limitations and OS/vendor-driver dependencies.

@@ -1,5 +1,18 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 37 (2026-12-04)
+
+- Starting main head: `6ea06a0d2898bdba2055084c6cbe416c28b8f673` (Chunk 36 documentation checkpoint). Chunk 36's native display-topology workflow and host-inventory Python workflow passed; its full Windows QEMU build passed in [47268488563](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47268488563).
+- Chunk 37 extends tools/ff-gpu/display-topology-probe with optional `--hwnd HWND` and `--pid PID`. Explicit HWND mode targets one exact window. PID mode chooses the largest visible, unowned top-level window belonging to that process.
+- The probe uses MonitorFromWindow(MONITOR_DEFAULTTONEAREST) and GetMonitorInfoW to capture the monitor with the largest window-rectangle intersection (nearest fallback), its GDI device name and rectangle. It maps that name case-insensitively to active QueryDisplayConfig source path(s) and emits matching path indices, window/process IDs, title/class, visibility and monitor metadata.
+- Host inventory validation joins the selected window's path indices to the topology report, verifies each indexed source GDI name equals the selected monitor name, then includes correlated path records and exact-LUID DXGI identity joins. Invalid indices, wrong monitor names, duplicate indices, or any asserted render-adapter LUID are rejected.
+- Explicit limitation: this identifies the Windows monitor/source path for the selected window position. It does not identify the GPU which rendered the HWND's OpenGL context, QEMU's render adapter or a specific Vulkan present queue. A window spanning monitors is represented by the monitor with largest intersection, not a multi-monitor coverage report.
+- Host-inventory workflow passed in [47283869421](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47283869421): 22 host-inventory, 9 matcher, 16 readiness and 48 Vulkan validation tests; compileall passed. Five added tests verify successful window-path join, out-of-range path rejection, monitor-name mismatch rejection, render-identity overclaim rejection and unmatched-monitor preservation.
+- The native probe compiled successfully in [47283828302](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47283828302), and its hidden-window monitor API self-test passed. That workflow failed afterward because it invoked a nonzero-exit invalid-PID command from PowerShell; the parser check was moved inside `--self-test` before rerunning. The corrected native workflow is [47284013547](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47284013547) and is pending at this checkpoint.
+- The latest full Windows QEMU build is pending in [47284013483](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47284013483). Physical laptop/window validation, actual QEMU render-adapter identity, guest boot and game compatibility remain outstanding.
+
+---
+
 ## 0. Current checkpoint — Chunk 36 (2026-12-04)
 
 - Starting main head: `50f730dc4c28467291d22b0def485214b95bcfd5` (Chunk 35 documentation checkpoint). Its full Windows QEMU build and host Python workflow both passed in [47265864719](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47265864719) and [47265864785](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47265864785).
