@@ -4,7 +4,7 @@ This standalone test target validates selected host-side contracts from the
 imported Trinity/QEMU Express implementation without depending on the QEMU
 runtime, GLib, OpenGL or Vulkan build dependencies.
 
-It contains five test executables:
+It contains six test executables:
 
 - **Protocol contract (C++20):** packed function-ID extraction (device ID,
   operation ID and flag bits), plus the host declaration of
@@ -24,6 +24,9 @@ It contains five test executables:
   extension-token matching, and a table-driven startup policy matrix covering
   unknown/missing required capabilities plus optional context-attrib and
   swap-control fallback decisions.
+- **Renderer startup contract (C99):** verifies legal transitions between
+  stopped, starting, ready and failed states, including terminal failure,
+  rejected late-ready transitions and normal shutdown behavior.
 
 ## Build and run on Windows
 

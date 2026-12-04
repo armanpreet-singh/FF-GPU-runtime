@@ -2,6 +2,7 @@
 #define QEMU_EXPRESS_GPU_RENDER_H
 
 #include "qemu/atomic.h"
+#include "express-gpu/express_gpu_render_startup.h"
 
 #include "glad/glad.h"
 #include <GLFW/glfw3.h>

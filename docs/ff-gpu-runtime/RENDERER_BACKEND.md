@@ -30,6 +30,7 @@ command translation and resource bookkeeping on the legacy path.
 | `hw/express-gpu/express_gpu_backend_gl.c` | Current OpenGL/WGL implementation and bounded host `glGetString` query |
 | `include/express-gpu/express_gpu_gl_capabilities.h`, `hw/express-gpu/express_gpu_gl_capabilities.c` | QEMU-independent version parsing and separate ARB/core versus EXT DSA capability evaluation |
 | `include/express-gpu/express_gpu_wgl_capabilities.h`, `hw/express-gpu/express_gpu_wgl_capabilities.c` | WGL procedure-sentinel validation and exact extension-token parsing used by runtime bootstrap |
+| `include/express-gpu/express_gpu_render_startup.h`, `hw/express-gpu/express_gpu_render_startup.c` | QEMU-independent STOPPED/STARTING/READY/FAILED renderer startup-state transition policy |
 | `tools/ff-gpu/protocol-contract/renderer_backend_contract_tests.c` | Mock-backend ABI and dispatch tests |
 | `tools/ff-gpu/protocol-contract/gl_capability_contract_tests.c` | Version-token, extension-name and DSA fallback tests |
 | `tools/ff-gpu/protocol-contract/wgl_capability_contract_tests.c` | WGL procedure-sentinel and exact extension-token tests |
@@ -164,6 +165,32 @@ entry-point groups. The ARB context-attrib and swap-control paths remain
 optional and cannot make startup fail. A table-driven C99 matrix covers
 missing required extensions, missing required pointers, unavailable
 extension strings, malformed capability states and each optional fallback.
+
+## Renderer startup failure handshake (Chunk 52)
+
+The native-window startup handshake uses four explicit states: STOPPED,
+STARTING, READY and FAILED. Only STOPPED can begin startup, only STARTING can
+publish READY or FAILED, and only READY can return to STOPPED after normal
+shutdown. FAILED is terminal for the current emulator process; a startup
+failure requires an emulator restart rather than silently retrying a partially
+initialized GLFW/WGL stack.
+
+The thread publishes failure when GLFW initialization, native-window creation
+or renderer-backend initialization fails. The caller polls only while the
+state is STARTING and returns with an explicit diagnostic for every
+non-READY terminal result, instead of waiting forever for READY after the
+worker has already returned. A partially created sync context and main GLFW
+window are released on backend initialization failure. EGL display/config
+initialization now completes before the worker thread is launched, so the
+worker cannot publish READY against a display object that is still being
+initialized. READY is published only after the main context and GL startup
+preparation complete.
+
+The transition policy is isolated in a QEMU-independent C99 helper and its
+host contract tests exercise legal transitions, rejected late transitions,
+terminal failure and normal shutdown. This does not exercise GLFW failure
+injection or physical WGL drivers, and it does not establish startup success
+on a laptop GPU.
 
 ## Main WGL HDC adapter association
 
