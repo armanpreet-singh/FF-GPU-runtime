@@ -43,7 +43,7 @@ static int static_pbuffer_attribs[3];
 
 static int static_context_attribs[1];
 
-WGLproc load_wgl_fun(const char *name);
+static WGLproc load_wgl_fun(const char *name);
 
 static WGLproc load_wgl_fun(const char *name)
 {

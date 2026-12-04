@@ -1,5 +1,6 @@
 #include "express-gpu/express_gpu_wgl_capabilities.h"
 
+#include <stddef.h>
 #include <stdio.h>
 #include <stdint.h>
 
