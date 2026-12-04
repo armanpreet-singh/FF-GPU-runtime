@@ -153,6 +153,76 @@ def _validate_wgl(report: dict[str, Any]) -> dict[str, Any]:
     return capabilities
 
 
+def _validate_display_topology(report: dict[str, Any]) -> list[dict[str, Any]]:
+    if report.get("report_kind") != "ff-gpu-display-topology":
+        raise HostReportError("display topology report_kind must be ff-gpu-display-topology")
+    paths = report.get("paths")
+    if not isinstance(paths, list):
+        raise HostReportError("display topology report must contain a paths array")
+    count = report.get("active_path_count")
+    if isinstance(count, bool) or not isinstance(count, int) or count < 0 or count != len(paths):
+        raise HostReportError("display topology active_path_count must match the paths array")
+    for index, path in enumerate(paths):
+        if not isinstance(path, dict):
+            raise HostReportError(f"display topology paths[{index}] must be an object")
+        if path.get("active") is not True:
+            raise HostReportError(f"display topology paths[{index}] must be an active path")
+        flags = path.get("path_flags")
+        if isinstance(flags, bool) or not isinstance(flags, int) or flags < 0:
+            raise HostReportError(f"display topology paths[{index}].path_flags must be a non-negative integer")
+        source = path.get("source")
+        target = path.get("target")
+        if not isinstance(source, dict) or not isinstance(target, dict):
+            raise HostReportError(f"display topology paths[{index}] must contain source and target objects")
+        for label, record, luid_field, id_field in (
+            ("source", source, "adapter_luid", "source_id"),
+            ("target", target, "adapter_luid", "target_id"),
+        ):
+            if _MATCHER.normalize_luid(record.get(luid_field)) is None:
+                raise HostReportError(
+                    f"display topology paths[{index}].{label}.{luid_field} must be a valid Windows LUID"
+                )
+            identifier = record.get(id_field)
+            if isinstance(identifier, bool) or not isinstance(identifier, int) or identifier < 0:
+                raise HostReportError(
+                    f"display topology paths[{index}].{label}.{id_field} must be a non-negative integer"
+                )
+        available = target.get("target_available")
+        if not isinstance(available, bool):
+            raise HostReportError(
+                f"display topology paths[{index}].target.target_available must be boolean"
+            )
+        technology = target.get("output_technology")
+        if isinstance(technology, bool) or not isinstance(technology, int):
+            raise HostReportError(
+                f"display topology paths[{index}].target.output_technology must be an integer"
+            )
+    return paths
+
+
+def _correlate_display_adapter_luid(
+    luid_value: Any, dxgi_by_luid: dict[str, list[dict[str, Any]]]
+) -> dict[str, Any]:
+    luid = _MATCHER.normalize_luid(luid_value)
+    if luid is None:
+        return {"status": "invalid_luid", "adapter_luid": None, "dxgi_adapter": None}
+    matches = dxgi_by_luid.get(luid, [])
+    if not matches:
+        return {"status": "no_exact_dxgi_luid_match", "adapter_luid": luid, "dxgi_adapter": None}
+    if len(matches) != 1:
+        return {"status": "ambiguous_dxgi_luid", "adapter_luid": luid, "dxgi_adapter": None}
+    adapter = matches[0]
+    return {
+        "status": "matched_exact_luid",
+        "adapter_luid": luid,
+        "dxgi_adapter": {
+            "description": adapter.get("description"),
+            "vendor_id": adapter.get("vendor_id"),
+            "device_id": adapter.get("device_id"),
+        },
+    }
+
+
 def build_host_report(
     dxgi: dict[str, Any],
     vulkan: dict[str, Any],
@@ -160,6 +230,7 @@ def build_host_report(
     *,
     input_hashes: dict[str, str] | None = None,
     generated_at_utc: str | None = None,
+    display_topology: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build a provenance-aware aggregate while preserving unknown adapter routing."""
     if not isinstance(dxgi, dict) or dxgi.get("schema_version") != 1:
@@ -172,6 +243,11 @@ def build_host_report(
     dxgi_adapters = _validate_dxgi(dxgi)
     vulkan_available, vulkan_devices = _validate_vulkan(vulkan)
     wgl_capabilities = _validate_wgl(wgl)
+    display_paths = None
+    if display_topology is not None:
+        if not isinstance(display_topology, dict) or display_topology.get("schema_version") != 1:
+            raise HostReportError("display topology report must have schema_version=1")
+        display_paths = _validate_display_topology(display_topology)
 
     try:
         correlations = _MATCHER.match_reports(
@@ -191,6 +267,45 @@ def build_host_report(
             "attached_output_count": adapter["attached_output_count"],
         })
 
+    windows_display_topology = None
+    display_source_match_count = None
+    display_target_match_count = None
+    if display_paths is not None:
+        dxgi_by_luid: dict[str, list[dict[str, Any]]] = {}
+        for adapter in dxgi_adapters:
+            normalized = _MATCHER.normalize_luid(adapter.get("adapter_luid"))
+            if normalized is not None:
+                dxgi_by_luid.setdefault(normalized, []).append(adapter)
+        correlated_paths = []
+        display_source_match_count = 0
+        display_target_match_count = 0
+        for path in display_paths:
+            source_match = _correlate_display_adapter_luid(
+                path["source"].get("adapter_luid"), dxgi_by_luid
+            )
+            target_match = _correlate_display_adapter_luid(
+                path["target"].get("adapter_luid"), dxgi_by_luid
+            )
+            if source_match["status"] == "matched_exact_luid":
+                display_source_match_count += 1
+            if target_match["status"] == "matched_exact_luid":
+                display_target_match_count += 1
+            correlated_paths.append({
+                **path,
+                "source_adapter_dxgi_correlation": source_match,
+                "target_adapter_dxgi_correlation": target_match,
+            })
+        windows_display_topology = {
+            "capture_source": display_topology.get("capture_source"),
+            "active_path_count": len(display_paths),
+            "paths": correlated_paths,
+            "qemu_window_path_identified": False,
+            "meaning": (
+                "Windows active desktop source-to-target topology. It is not a per-HWND "
+                "render/present trace and does not identify the physical MUX or cross-adapter copy path."
+            ),
+        }
+
     context_available = bool(wgl["context_available"])
     extension_available = bool(wgl["wgl_extension_string_available"])
     summary = correlations["summary"]
@@ -201,6 +316,20 @@ def build_host_report(
         "DXGI attached_output_count is an output inventory signal; it does not identify which adapter presents the emulator window or establish physical display wiring.",
         "No emulator render-adapter selection or presentation-adapter selection is asserted by this report.",
     ]
+    if display_paths is not None:
+        warnings.append(
+            "QueryDisplayConfig active paths identify Windows desktop source-to-target topology; they do not identify the adapter used by the emulator HWND or prove a hardware MUX route."
+        )
+        if any(
+            path["source_adapter_dxgi_correlation"]["status"] != "matched_exact_luid"
+            or path["target_adapter_dxgi_correlation"]["status"] != "matched_exact_luid"
+            for path in windows_display_topology["paths"]
+        ):
+            warnings.append(
+                "One or more active display-path source/target LUIDs did not uniquely match a DXGI adapter; identity was left unresolved."
+            )
+    else:
+        warnings.append("Windows active display topology was not captured; per-monitor source-adapter mapping is unavailable.")
     if not vulkan_available:
         warnings.append("Vulkan instance/device inventory was unavailable; no Vulkan device matches were attempted.")
     if not context_available:
@@ -226,6 +355,10 @@ def build_host_report(
             "identity_conflict_count": summary["identity_conflict_count"],
             "wgl_context_available": context_available,
             "wgl_extension_string_available": extension_available,
+            "windows_display_topology_available": display_paths is not None,
+            "active_display_path_count": len(display_paths) if display_paths is not None else None,
+            "display_path_source_adapter_dxgi_match_count": display_source_match_count,
+            "display_path_target_adapter_dxgi_match_count": display_target_match_count,
             "render_adapter_identity": "unresolved",
             "presentation_window_adapter_identity": "unresolved",
             "adapter_selection_applied": False,
@@ -238,6 +371,7 @@ def build_host_report(
             "presentation_window_adapter_luid": None,
         },
         "dxgi_vulkan_correlation": correlations,
+        "windows_display_topology": windows_display_topology,
         "default_wgl_context": {
             "context_available": context_available,
             "context_error": wgl.get("context_error"),
@@ -267,6 +401,7 @@ def assemble_from_files(
     dxgi_path: str | Path,
     vulkan_path: str | Path,
     wgl_path: str | Path,
+    display_topology_path: str | Path | None = None,
 ) -> dict[str, Any]:
     dxgi, dxgi_file = _read_json(dxgi_path, "DXGI")
     vulkan, vulkan_file = _read_json(vulkan_path, "Vulkan")
@@ -276,7 +411,17 @@ def assemble_from_files(
         "vulkan": {"file": vulkan_file.name, "sha256": _sha256(vulkan_file)},
         "wgl": {"file": wgl_file.name, "sha256": _sha256(wgl_file)},
     }
-    return build_host_report(dxgi, vulkan, wgl, input_hashes=hashes)
+    display_topology = None
+    if display_topology_path is not None:
+        display_topology, display_file = _read_json(display_topology_path, "display topology")
+        hashes["display_topology"] = {
+            "file": display_file.name,
+            "sha256": _sha256(display_file),
+        }
+    return build_host_report(
+        dxgi, vulkan, wgl, input_hashes=hashes,
+        display_topology=display_topology,
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -286,11 +431,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dxgi", required=True, help="DXGI adapter-probe JSON")
     parser.add_argument("--vulkan", required=True, help="Vulkan device-probe JSON")
     parser.add_argument("--wgl", required=True, help="WGL capability-probe JSON")
+    parser.add_argument("--display-topology", help="Optional QueryDisplayConfig active-path JSON")
     parser.add_argument("--output", required=True, help="Output aggregate JSON path")
     args = parser.parse_args(argv)
 
     try:
-        report = assemble_from_files(args.dxgi, args.vulkan, args.wgl)
+        report = assemble_from_files(
+            args.dxgi, args.vulkan, args.wgl, args.display_topology
+        )
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(
@@ -305,9 +453,11 @@ def main(argv: list[str] | None = None) -> int:
         "Host GPU inventory assembled: "
         f"{report['summary']['dxgi_adapter_count']} DXGI adapter(s), "
         f"{report['summary']['vulkan_device_count']} Vulkan device(s), "
-        f"{report['summary']['exact_luid_match_count']} exact LUID match(es)."
+        f"{report['summary']['exact_luid_match_count']} exact LUID match(es), "
+        f"{report['summary']['active_display_path_count'] if report['summary']['active_display_path_count'] is not None else 'no'} active display path(s)."
     )
-    print("Renderer and presentation adapter identities remain unresolved.")
+    print("The Windows desktop display source mapping is not a QEMU HWND render/present identity.")
+    print("Emulator render and presentation adapter identities remain unresolved.")
     return 0
 
 
