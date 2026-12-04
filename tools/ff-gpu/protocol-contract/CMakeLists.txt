@@ -89,3 +89,17 @@ else()
 endif()
 add_test(NAME ff-gpu-config-payload-contract
   COMMAND ff-gpu-config-payload-contract-tests)
+
+add_executable(ff-gpu-egl-attributes-contract-tests
+  egl_attributes_contract_tests.c
+  ../../../hw/express-gpu/express_gpu_egl_attributes.c)
+target_include_directories(ff-gpu-egl-attributes-contract-tests PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../../include")
+target_compile_features(ff-gpu-egl-attributes-contract-tests PRIVATE c_std_99)
+if(MSVC)
+  target_compile_options(ff-gpu-egl-attributes-contract-tests PRIVATE /W4)
+else()
+  target_compile_options(ff-gpu-egl-attributes-contract-tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME ff-gpu-egl-attributes-contract
+  COMMAND ff-gpu-egl-attributes-contract-tests)

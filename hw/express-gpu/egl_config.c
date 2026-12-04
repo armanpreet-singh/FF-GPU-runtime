@@ -324,12 +324,3 @@ void d_eglGetDisplay(void *context, EGLNativeDisplayType display_id, EGLDisplay 
 {
 }
 
-size_t get_attrib_list_len(const EGLint *attrib_list)
-{
-    size_t i = 0;
-    while (attrib_list[i] != EGL_NONE)
-    {
-        i++;
-    }
-    return (i + 1) * sizeof(EGLint);
-}
