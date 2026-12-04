@@ -119,13 +119,15 @@ def _build_probe_capture_consistency(
         name: _read_capture_metadata(report, name)
         for name, report in reports.items()
     }
+    if emulator_log_included:
+        metadata_by_input.setdefault("emulator_log", None)
     present = {
         name: value for name, value in metadata_by_input.items()
         if value is not None
     }
     if not present:
         status = "legacy_capture_metadata_missing"
-    elif len(present) != len(reports):
+    elif len(present) != len(metadata_by_input):
         status = "capture_metadata_incomplete"
     else:
         session_ids = [value["capture_session_id"] for value in present.values()]
@@ -139,7 +141,7 @@ def _build_probe_capture_consistency(
             status = "consistent_capture_session"
 
     capture_times = [value["_captured_at_value"] for value in present.values()]
-    complete_times = len(capture_times) == len(reports)
+    complete_times = len(capture_times) == len(metadata_by_input)
     if complete_times and capture_times:
         earliest = min(capture_times)
         latest = max(capture_times)
@@ -172,10 +174,16 @@ def _build_probe_capture_consistency(
         "earliest_capture_at_utc": earliest_text,
         "latest_capture_at_utc": latest_text,
         "capture_times_complete": complete_times,
-        "emulator_log_included_in_session_check": False,
+        "emulator_log_included_in_session_check": emulator_log_included,
         "emulator_log_provenance": (
-            "raw bytes are SHA-256 hashed, but the QEMU startup log does not yet emit "
-            "capture-session metadata"
+            (
+                "QEMU startup capture timestamp and optional session ID are parsed "
+                "and included in the shared capture-consistency check"
+                if metadata_by_input.get("emulator_log") is not None else
+                "raw bytes are SHA-256 hashed; no recognized QEMU capture metadata was "
+                "present, so emulator_log is represented as a missing input in the "
+                "capture-consistency check"
+            )
             if emulator_log_included else "not supplied"
         ),
         "meaning": (
@@ -424,11 +432,45 @@ _HDC_API_UNAVAILABLE_RE = re.compile(
     r'(.+); render_adapter_luid=unresolved$'
 )
 
+_EMULATOR_CAPTURE_METADATA_MARKER = "[FF-GPU] emulator capture metadata"
+_EMULATOR_CAPTURE_METADATA_RE = re.compile(
+    re.escape(_EMULATOR_CAPTURE_METADATA_MARKER)
+    + r": captured_at_utc=(?P<captured_at_utc>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z) "
+    + r"capture_session_id=(?P<capture_session_id>\S+)$"
+)
+
 
 def parse_emulator_context_log(log_text: str) -> dict[str, Any]:
-    """Parse the main WGL identity result and its conditional HDC association."""
+    """Parse runtime provenance and the main WGL identity/HDC association."""
     if not isinstance(log_text, str):
         raise HostReportError("emulator log content must be text")
+
+    capture_lines = [
+        line.strip() for line in log_text.splitlines()
+        if _EMULATOR_CAPTURE_METADATA_MARKER in line
+    ]
+    if len(capture_lines) > 1:
+        raise HostReportError("emulator log must contain at most one capture metadata record")
+    capture_metadata = None
+    if capture_lines:
+        capture_match = _EMULATOR_CAPTURE_METADATA_RE.fullmatch(capture_lines[0])
+        if capture_match is None:
+            raise HostReportError("emulator log contains an unrecognized capture metadata record")
+        captured_at = capture_match.group("captured_at_utc")
+        raw_session_id = capture_match.group("capture_session_id")
+        session_id = None if raw_session_id == "-" else raw_session_id
+        validated_metadata = _read_capture_metadata(
+            {"capture_metadata": {
+                "captured_at_utc": captured_at,
+                "capture_session_id": session_id,
+            }},
+            "emulator_log",
+        )
+        capture_metadata = {
+            "captured_at_utc": validated_metadata["captured_at_utc"],
+            "capture_session_id": validated_metadata["capture_session_id"],
+        }
+
     identity_lines = [
         line.strip() for line in log_text.splitlines()
         if "[FF-GPU] host GL context identity" in line
@@ -493,7 +535,7 @@ def parse_emulator_context_log(log_text: str) -> dict[str, Any]:
                 }
             else:
                 raise HostReportError("emulator log contains an unrecognized HDC adapter association record")
-    return {
+    result = {
         "schema_version": 1,
         "report_kind": "ff-gpu-emulator-context-identity",
         "context_scope": "main_compositor_wgl_context_current_hdc",
@@ -502,9 +544,14 @@ def parse_emulator_context_log(log_text: str) -> dict[str, Any]:
         "render_adapter_luid": None,
         "render_adapter_identity": "unresolved",
     }
+    if capture_metadata is not None:
+        result["capture_metadata"] = capture_metadata
+    return result
 
 
 def _validate_emulator_context(report: dict[str, Any]) -> dict[str, Any]:
+    if "capture_metadata" in report:
+        _read_capture_metadata(report, "emulator_context")
     if report.get("report_kind") != "ff-gpu-emulator-context-identity":
         raise HostReportError("emulator context report_kind is invalid")
     if report.get("context_scope") != "main_compositor_wgl_context_current_hdc":
@@ -684,19 +731,25 @@ def build_host_report(
             raise HostReportError("display topology report must have schema_version=1")
         display_paths = _validate_display_topology(display_topology)
 
-    probe_reports = {"dxgi": dxgi, "vulkan": vulkan, "wgl": wgl}
-    if display_topology is not None:
-        probe_reports["display_topology"] = display_topology
-    probe_capture_consistency = _build_probe_capture_consistency(
-        probe_reports,
-        emulator_log_included=bool(input_hashes and "emulator_log" in input_hashes),
-    )
-
     emulator_context_mapping = None
     if emulator_context is not None:
         if not isinstance(emulator_context, dict) or emulator_context.get("schema_version") != 1:
             raise HostReportError("emulator context report must have schema_version=1")
         emulator_context_mapping = _validate_emulator_context(emulator_context)
+
+    probe_reports = {"dxgi": dxgi, "vulkan": vulkan, "wgl": wgl}
+    if display_topology is not None:
+        probe_reports["display_topology"] = display_topology
+    emulator_log_included = (
+        emulator_context is not None
+        or bool(input_hashes and "emulator_log" in input_hashes)
+    )
+    if emulator_log_included:
+        probe_reports["emulator_log"] = emulator_context or {}
+    probe_capture_consistency = _build_probe_capture_consistency(
+        probe_reports,
+        emulator_log_included=emulator_log_included,
+    )
 
     try:
         correlations = _MATCHER.match_reports(

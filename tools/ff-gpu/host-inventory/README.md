@@ -57,11 +57,23 @@ This captures active `QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS)` source-to-targe
 
 ## Capture the emulator's main WGL HDC association (optional)
 
-Run the QEMU build containing the FF-GPU startup diagnostic and capture its
-combined stdout/stderr to `qemu-runtime.log` (for example, pipe the normal
-QEMU invocation through PowerShell `Tee-Object`). The startup diagnostic is
-written directly to stdout and flushed; it does not depend on the inherited
-debug-only `express_printf` macro. The log contains exactly one main GL identity
+Before starting QEMU, set the same operator-supplied session label used
+for the standalone probes:
+
+~~~powershell
+$env:FF_GPU_CAPTURE_SESSION_ID = $captureSessionId
+~~~
+
+Capture QEMU's combined stdout/stderr to `qemu-runtime.log` (for example, pipe
+the normal invocation through PowerShell `Tee-Object`). Immediately before
+querying the main compositor WGL context identity, QEMU emits one
+`[FF-GPU] emulator capture metadata` record containing a UTC timestamp with
+millisecond precision and the `FF_GPU_CAPTURE_SESSION_ID` environment value.
+If the environment variable is unset, the timestamp is still recorded and
+the session ID is null; an invalid supplied value is marked invalid and is
+rejected by the assembler. The startup diagnostics are written directly to
+stdout and flushed; they do not depend on the inherited debug-only
+`express_printf` macro. The log then contains exactly one main GL identity
 result. When that query succeeds, it is followed by exactly one
 `[FF-GPU] main WGL context HDC adapter association` line recording either a
 successful D3DKMT adapter LUID/VidPn source ID mapping or an explicit mapping
@@ -69,12 +81,16 @@ failure. When the main GL identity query itself fails, QEMU emits an explicit
 identity-unavailable line and intentionally does not attempt the HDC query.
 
 Pass `--emulator-log qemu-runtime.log` when assembling. The assembler hashes
-the original log and distinguishes a successful identity query, a failed
-identity query (HDC mapping not attempted), and a successful identity query
-whose HDC mapping was unavailable. Only a successful HDC mapping is joined to
-DXGI by exact LUID and to active QueryDisplayConfig source paths by the exact
-(source adapter LUID, `VidPnSourceId`) pair. Capture DXGI and display topology
-during the same Windows session for meaningful comparison.
+the original log, validates its runtime capture metadata when present, and
+includes the emulator timestamp/session ID in `probe_capture_consistency`.
+Older logs without the metadata remain accepted but are represented as a
+missing input in the consistency check. The assembler also distinguishes a
+successful identity query, a failed identity query (HDC mapping not attempted),
+and a successful identity query whose HDC mapping was unavailable. Only a
+successful HDC mapping is joined to DXGI by exact LUID and to active
+QueryDisplayConfig source paths by the exact (source adapter LUID,
+`VidPnSourceId`) pair. Capture DXGI and display topology during the same
+Windows session for meaningful comparison.
 
 The HDC association identifies the adapter/output associated with the main
 WGL device context. It is not proof of the GPU executing OpenGL work on a
@@ -87,7 +103,7 @@ sets share a path, point to different active paths, or one side is unavailable.
 This is a presentation-path consistency check only; it does not identify the
 GPU executing OpenGL work or prove a physical MUX route.
 
-The log input is optional, and earlier reports remain buildable without it. Its raw bytes are hashed, but the QEMU startup log does not yet emit the probe capture-session ID; therefore the log is explicitly excluded from `probe_capture_consistency` until that runtime diagnostic is extended.
+The log input is optional, and earlier reports remain buildable without it. Its raw bytes remain SHA-256 hashed. When supplied, a legacy log without the metadata is included as a missing input so the aggregate cannot overstate same-session provenance.
 
 
 ## Assemble

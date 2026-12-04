@@ -74,6 +74,59 @@ static gint64 gen_frame_time_avg_1s = 0;
 
 #define EVENT_QUEUE_UNLOCK atomic_cmpxchg(&(event_queue_lock), 1, 0);
 
+static gboolean ff_gpu_capture_session_id_is_valid(const gchar *session_id)
+{
+    size_t length;
+    size_t index;
+
+    if (session_id == NULL) {
+        return FALSE;
+    }
+    length = strlen(session_id);
+    if (length == 0 || length > 64 ||
+        !g_ascii_isalnum((guchar)session_id[0])) {
+        return FALSE;
+    }
+    for (index = 1; index < length; ++index) {
+        const guchar ch = (guchar)session_id[index];
+        if (!g_ascii_isalnum(ch) && ch != '.' && ch != '_' && ch != '-') {
+            return FALSE;
+        }
+    }
+    return TRUE;
+}
+
+/*
+ * The session label is operator supplied through FF_GPU_CAPTURE_SESSION_ID.
+ * It correlates this startup record with standalone probes; it is not a
+ * machine identity or proof of the GPU executing OpenGL work.
+ */
+static void ff_gpu_emit_capture_metadata(void)
+{
+    GDateTime *captured_at_utc = g_date_time_new_now_utc();
+    const gchar *requested_session_id = g_getenv("FF_GPU_CAPTURE_SESSION_ID");
+    const gchar *session_id = requested_session_id == NULL ? "-" :
+        (ff_gpu_capture_session_id_is_valid(requested_session_id)
+            ? requested_session_id : "!");
+
+    if (captured_at_utc == NULL) {
+        printf("[FF-GPU] emulator capture metadata unavailable: UTC clock unavailable\n");
+        return;
+    }
+
+    printf("[FF-GPU] emulator capture metadata: captured_at_utc="
+           "%04d-%02d-%02dT%02d:%02d:%02d.%03dZ capture_session_id=%s\n",
+           g_date_time_get_year(captured_at_utc),
+           g_date_time_get_month(captured_at_utc),
+           g_date_time_get_day_of_month(captured_at_utc),
+           g_date_time_get_hour(captured_at_utc),
+           g_date_time_get_minute(captured_at_utc),
+           g_date_time_get_second(captured_at_utc),
+           g_date_time_get_microsecond(captured_at_utc) / 1000,
+           session_id);
+    g_date_time_unref(captured_at_utc);
+}
+
 static GLFWwindow *glfw_window = NULL;
 
 void *dummy_window_for_sync = NULL;
@@ -1299,6 +1352,8 @@ void *native_window_thread(void *opaque)
     express_printf("renderer backend initialized: %s\n", backend->name);
     {
         Express_GPU_Renderer_Identity identity;
+        /* Sample runtime provenance immediately before the main-context query. */
+        ff_gpu_emit_capture_metadata();
         if (express_gpu_backend_query_identity(&identity) == EXPRESS_GPU_BACKEND_OK) {
             printf("[FF-GPU] host GL context identity: vendor=\"%s\" renderer=\"%s\" version=\"%s\" GLSL=\"%s\"\n",
                    identity.gl_vendor, identity.gl_renderer,

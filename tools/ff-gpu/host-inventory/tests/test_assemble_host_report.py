@@ -187,9 +187,19 @@ def emulator_context_log(
     source_id=0,
     open_status="0x00000000",
     close_status="0x00000000",
+    session_id="capture-session-a",
+    captured_at_utc="2026-12-04T10:00:03.000Z",
+    include_capture_metadata=True,
 ):
+    metadata_line = (
+        "[FF-GPU] emulator capture metadata: "
+        f"captured_at_utc={captured_at_utc} "
+        f"capture_session_id={session_id if session_id is not None else '-'}\n"
+        if include_capture_metadata else ""
+    )
     return (
-        GL_IDENTITY_SUCCESS_LINE + "\n"
+        metadata_line
+        + GL_IDENTITY_SUCCESS_LINE + "\n"
         "[FF-GPU] main WGL context HDC adapter association: "
         f"luid={luid} vidpn_source_id={source_id} open_status={open_status} "
         f"close_status={close_status}; render_adapter_luid=unresolved\n"
@@ -437,6 +447,112 @@ class BuildHostReportTests(unittest.TestCase):
         self.assertEqual(context["window_monitor_source_adapter_luids"], [])
         self.assertEqual(context["window_render_adapter_identity"], "unresolved")
 
+    def test_emulator_capture_metadata_participates_in_session_consistency(self):
+        session = "capture-session-a"
+        dxgi = {
+            **self.dxgi,
+            "capture_metadata": capture_metadata_fixture(
+                session_id=session,
+                captured_at_utc="2026-12-04T10:00:00.000Z",
+            ),
+        }
+        vulkan = {
+            **self.vulkan,
+            "capture_metadata": capture_metadata_fixture(
+                session_id=session,
+                captured_at_utc="2026-12-04T10:00:01.000Z",
+            ),
+        }
+        wgl = {
+            **wgl_report(),
+            "capture_metadata": capture_metadata_fixture(
+                session_id=session,
+                captured_at_utc="2026-12-04T10:00:02.000Z",
+            ),
+        }
+        topology = {
+            **display_topology_report(),
+            "capture_metadata": capture_metadata_fixture(
+                session_id=session,
+                captured_at_utc="2026-12-04T10:00:02.500Z",
+            ),
+        }
+        context = parse_emulator_context_log(emulator_context_log(
+            session_id=session,
+            captured_at_utc="2026-12-04T10:00:03.000Z",
+        ))
+        report = build_host_report(
+            dxgi, vulkan, wgl,
+            input_hashes={"emulator_log": {"file": "qemu.log", "sha256": "a" * 64}},
+            display_topology=topology,
+            emulator_context=context,
+        )
+        consistency = report["probe_capture_consistency"]
+        self.assertEqual(consistency["status"], "consistent_capture_session")
+        self.assertEqual(consistency["capture_session_id"], session)
+        self.assertTrue(consistency["emulator_log_included_in_session_check"])
+        self.assertEqual(
+            consistency["inputs"]["emulator_log"]["captured_at_utc"],
+            "2026-12-04T10:00:03.000Z",
+        )
+        self.assertEqual(consistency["capture_time_span_ms"], 3000)
+
+    def test_emulator_capture_metadata_mixed_session_is_reported(self):
+        reports = [
+            {**self.dxgi, "capture_metadata": capture_metadata_fixture()},
+            {**self.vulkan, "capture_metadata": capture_metadata_fixture()},
+            {**wgl_report(), "capture_metadata": capture_metadata_fixture()},
+        ]
+        context = parse_emulator_context_log(
+            emulator_context_log(session_id="different-session")
+        )
+        report = build_host_report(
+            *reports,
+            input_hashes={"emulator_log": {"file": "qemu.log", "sha256": "b" * 64}},
+            emulator_context=context,
+        )
+        consistency = report["probe_capture_consistency"]
+        self.assertEqual(consistency["status"], "mixed_capture_sessions")
+        self.assertIsNone(consistency["capture_session_id"])
+        self.assertIn("different capture_session_id", " ".join(report["warnings"]))
+
+    def test_legacy_emulator_log_is_a_missing_capture_metadata_input(self):
+        reports = [
+            {**self.dxgi, "capture_metadata": capture_metadata_fixture()},
+            {**self.vulkan, "capture_metadata": capture_metadata_fixture()},
+            {**wgl_report(), "capture_metadata": capture_metadata_fixture()},
+        ]
+        context = parse_emulator_context_log(
+            emulator_context_log(include_capture_metadata=False)
+        )
+        report = build_host_report(
+            *reports,
+            input_hashes={"emulator_log": {"file": "qemu.log", "sha256": "c" * 64}},
+            emulator_context=context,
+        )
+        consistency = report["probe_capture_consistency"]
+        self.assertEqual(consistency["status"], "capture_metadata_incomplete")
+        self.assertTrue(consistency["emulator_log_included_in_session_check"])
+        self.assertIsNone(consistency["inputs"]["emulator_log"])
+        self.assertIn("missing input", consistency["emulator_log_provenance"])
+
+    def test_emulator_capture_metadata_without_session_id_is_preserved(self):
+        context = parse_emulator_context_log(
+            emulator_context_log(session_id=None)
+        )
+        self.assertEqual(
+            context["capture_metadata"]["captured_at_utc"],
+            "2026-12-04T10:00:03.000Z",
+        )
+        self.assertIsNone(context["capture_metadata"]["capture_session_id"])
+
+    def test_emulator_capture_metadata_rejects_invalid_and_duplicate_records(self):
+        invalid = emulator_context_log(session_id="!")
+        with self.assertRaises(HostReportError):
+            parse_emulator_context_log(invalid)
+        duplicate = emulator_context_log() + emulator_context_log()
+        with self.assertRaises(HostReportError):
+            parse_emulator_context_log(duplicate)
     def test_emulator_hdc_luid_and_vidpn_source_join_dxgi_and_active_path(self):
         context = parse_emulator_context_log(emulator_context_log())
         report = build_host_report(
@@ -602,7 +718,7 @@ class BuildHostReportTests(unittest.TestCase):
     def test_emulator_main_gl_identity_failure_rejects_hdc_record(self):
         contradictory = (
             GL_IDENTITY_UNAVAILABLE_LINE + "\n"
-            + emulator_context_log().splitlines()[1] + "\n"
+            + emulator_context_log().splitlines()[-1] + "\n"
         )
         with self.assertRaises(HostReportError):
             parse_emulator_context_log(contradictory)
@@ -723,17 +839,39 @@ class HostReportCliTests(unittest.TestCase):
                 "emulator_log": root / "qemu.log",
             }
             inputs["dxgi"].write_text(
-                json.dumps({"schema_version": 1, "adapters": [dxgi_adapter()]}),
+                json.dumps({
+                    "schema_version": 1,
+                    "adapters": [dxgi_adapter()],
+                    "capture_metadata": capture_metadata_fixture(
+                        captured_at_utc="2026-12-04T10:00:00.000Z"
+                    ),
+                }),
                 encoding="utf-8",
             )
             inputs["vulkan"].write_text(
-                json.dumps({"schema_version": 1, "vulkan_available": True,
-                            "devices": [vulkan_device()], "selection": None}),
+                json.dumps({
+                    "schema_version": 1, "vulkan_available": True,
+                    "devices": [vulkan_device()], "selection": None,
+                    "capture_metadata": capture_metadata_fixture(
+                        captured_at_utc="2026-12-04T10:00:01.000Z"
+                    ),
+                }),
                 encoding="utf-8",
             )
-            inputs["wgl"].write_text(json.dumps(wgl_report()), encoding="utf-8")
+            inputs["wgl"].write_text(json.dumps({
+                **wgl_report(),
+                "capture_metadata": capture_metadata_fixture(
+                    captured_at_utc="2026-12-04T10:00:02.000Z"
+                ),
+            }), encoding="utf-8")
             inputs["display_topology"].write_text(
-                json.dumps(display_topology_report()), encoding="utf-8"
+                json.dumps({
+                    **display_topology_report(),
+                    "capture_metadata": capture_metadata_fixture(
+                        captured_at_utc="2026-12-04T10:00:02.500Z"
+                    ),
+                }),
+                encoding="utf-8",
             )
             inputs["emulator_log"].write_text(
                 emulator_context_log(), encoding="utf-8"
@@ -767,10 +905,14 @@ class HostReportCliTests(unittest.TestCase):
             self.assertEqual(
                 report["summary"]["emulator_context_hdc_active_source_path_count"], 1
             )
-            self.assertFalse(report["probe_capture_consistency"]["emulator_log_included_in_session_check"])
-            self.assertIn(
-                "QEMU startup log does not yet emit capture-session metadata",
-                report["probe_capture_consistency"]["emulator_log_provenance"],
+            self.assertTrue(report["probe_capture_consistency"]["emulator_log_included_in_session_check"])
+            self.assertEqual(
+                report["probe_capture_consistency"]["status"],
+                "consistent_capture_session",
+            )
+            self.assertEqual(
+                report["probe_capture_consistency"]["capture_time_span_ms"],
+                3000,
             )
 
 
