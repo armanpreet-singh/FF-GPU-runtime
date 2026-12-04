@@ -148,7 +148,7 @@ void init_wgl_extension(Egl_Display *display)
             wgl_display->wgl_ext->func_name = (return_type(WINAPI *) param)resolved_proc; \
         } else {                                                                        \
             wgl_display->wgl_ext->func_name = NULL;                                    \
-            express_printf("Unavailable WGL extension procedure %s\\n", #func_name); \
+            express_printf("Unavailable WGL extension procedure %s\n", #func_name); \
         }                                                                               \
     } while (0)
     LIST_WGL_EXT_FUNCTIONS(LOAD_WGL_EXT_FUNCS);
