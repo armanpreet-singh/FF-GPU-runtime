@@ -46,3 +46,29 @@ Source and target adapter LUIDs are joined to DXGI records using exact normalize
 - [DisplayConfigGetDeviceInfo](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-displayconfiggetdeviceinfo)
 - [DISPLAYCONFIG_PATH_SOURCE_INFO](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/ns-wingdi-displayconfig_path_source_info)
 - [DISPLAYCONFIG_PATH_TARGET_INFO](https://learn.microsoft.com/en-us/windows/win32/api/wingdi/ns-wingdi-displayconfig_path_target_info)
+
+
+## Map a particular window to its active desktop display path
+
+The probe can now add optional per-window monitor information to the same JSON report.
+
+Use a process ID to locate its largest visible, unowned top-level window:
+
+~~~powershell
+Get-Process qemu-system-x86_64* | Select-Object Id, MainWindowHandle, MainWindowTitle
+.\\build\\ff-gpu-display-topology-probe\\Release\\ff-gpu-display-topology-probe.exe --json --pid 1234 |
+    Set-Content -Encoding utf8 qemu-window-display-path.json
+~~~
+
+Replace `1234` with the actual QEMU process ID. For an exact window, supply its HWND instead:
+
+~~~powershell
+.\\build\\ff-gpu-display-topology-probe\\Release\\ff-gpu-display-topology-probe.exe --json --hwnd 0x00123456 |
+    Set-Content -Encoding utf8 qemu-window-display-path.json
+~~~
+
+`MonitorFromWindow` chooses the display with the largest intersection with the window rectangle; if the window intersects no display, the nearest monitor is selected. The probe records the HWND, process ID, title/class, window and monitor rectangles, GDI display name, primary-display state, and any active QueryDisplayConfig source paths whose GDI source name matches that monitor. The process-ID mode chooses the largest visible unowned top-level window; use `--hwnd` when the process has multiple relevant windows.
+
+Join this report using the optional `--display-topology` argument to the host inventory assembler. The resulting `windows_display_topology.window_context.matched_active_paths` contains the source and target LUID correlations for the selected window monitor.
+
+**Interpretation:** this identifies the Windows monitor and desktop source path associated with the target window's position. It does not identify the GPU that rendered the window's OpenGL context, a QEMU renderer adapter, or a per-HWND Vulkan presentation queue. If a window spans monitors, the OS-selected dominant-intersection monitor is the one reported; this is not a multi-monitor coverage map. [Microsoft MonitorFromWindow](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-monitorfromwindow) and [GetMonitorInfoW](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getmonitorinfow).

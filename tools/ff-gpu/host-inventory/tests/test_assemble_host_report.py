@@ -71,7 +71,7 @@ def display_topology_report(
             "source": {
                 "adapter_luid": source_luid,
                 "source_id": 0,
-                "gdi_device_name": r"\\\\.\\DISPLAY1",
+                "gdi_device_name": r"\\.\DISPLAY1",
                 "adapter_device_path": r"\\\\?\\display#adapter",
                 "name_query_error": 0,
                 "adapter_name_query_error": 0,

@@ -27,6 +27,19 @@ jobs:
       - name: Build display topology probe
         run: cmake --build build/ff-gpu-display-topology-probe --config Release
 
+      - name: Run window targeting API self-test
+        shell: pwsh
+        run: |
+          $exe = ".\\build\\ff-gpu-display-topology-probe\\Release\\ff-gpu-display-topology-probe.exe"
+          & $exe --self-test
+          if ($LASTEXITCODE -ne 0) {
+            throw "Window targeting API self-test failed with exit code $LASTEXITCODE"
+          }
+          & $exe --json --pid not-a-pid
+          if ($LASTEXITCODE -ne 2) {
+            throw "Invalid PID argument must return exit code 2"
+          }
+
       - name: Run help and JSON smoke tests
         shell: pwsh
         run: |
