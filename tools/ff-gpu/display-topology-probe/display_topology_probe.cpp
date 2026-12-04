@@ -457,10 +457,6 @@ int main(int argc, char* argv[]) {
             return 0;
         }
         if (argument == "--self-test") {
-            if (argc != 2) {
-                std::cerr << "--self-test cannot be combined with other arguments.\n";
-                return 2;
-            }
             self_test = true;
             continue;
         }
@@ -483,6 +479,11 @@ int main(int argc, char* argv[]) {
             continue;
         }
         std::cerr << "Unknown argument: " << argument << "\n";
+        return 2;
+    }
+
+    if (self_test && (has_pid || has_hwnd)) {
+        std::cerr << "--self-test cannot be combined with --pid or --hwnd.\\n";
         return 2;
     }
 
@@ -518,10 +519,14 @@ int main(int argc, char* argv[]) {
             std::cerr << "Window targeting self-test failed: " << error << "\n";
             return 1;
         }
-        std::cout << "Window targeting APIs passed; monitor="
-                  << wide_to_utf8(test_context.monitor_device_name)
-                  << "; matched active path(s)="
-                  << test_context.matched_path_indices.size() << "\n";
+        if (json_output) {
+            print_json(enriched_paths, &test_context);
+        } else {
+            std::cout << "Window targeting APIs passed; monitor="
+                      << wide_to_utf8(test_context.monitor_device_name)
+                      << "; matched active path(s)="
+                      << test_context.matched_path_indices.size() << "\\n";
+        }
         return 0;
     }
 

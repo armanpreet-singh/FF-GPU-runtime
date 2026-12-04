@@ -31,9 +31,22 @@ jobs:
         shell: pwsh
         run: |
           $exe = ".\\build\\ff-gpu-display-topology-probe\\Release\\ff-gpu-display-topology-probe.exe"
-          & $exe --self-test
+          $selfTestOutput = & $exe --self-test --json
           if ($LASTEXITCODE -ne 0) {
             throw "Window targeting API self-test failed with exit code $LASTEXITCODE"
+          }
+          $selfTestReport = ($selfTestOutput -join [Environment]::NewLine) | ConvertFrom-Json
+          $window = $selfTestReport.window_context
+          if ($selfTestReport.report_kind -ne "ff-gpu-display-topology" -or
+              $null -eq $window -or [string]::IsNullOrWhiteSpace($window.monitor.gdi_device_name)) {
+            throw "Window targeting self-test did not emit a complete window/monitor context"
+          }
+          if ($window.matched_active_path_indices.Count -ne $window.matched_active_path_count) {
+            throw "Window context path-index count is inconsistent"
+          }
+          if ($null -ne $window.window_render_adapter_luid -or
+              $window.qemu_render_adapter_identity -ne "unresolved") {
+            throw "Window targeting self-test must not claim a rendering adapter"
           }
 
       - name: Run help and JSON smoke tests
