@@ -356,12 +356,86 @@ class BuildHostReportTests(unittest.TestCase):
         )
         self.assertEqual(associated["display_source_correlation"]["matched_active_path_indices"], [0])
         self.assertEqual(report["summary"]["emulator_context_hdc_active_source_path_count"], 1)
+        self.assertEqual(
+            report["emulator_context"]["window_monitor_correlation"]["status"],
+            "window_context_not_supplied",
+        )
         self.assertIsNone(report["emulator_context"]["render_adapter_luid"])
         self.assertEqual(report["emulator_context"]["render_adapter_identity"], "unresolved")
         self.assertIsNone(report["adapter_routing"]["emulator_render_adapter_luid"])
 
-    def test_emulator_hdc_requires_exact_vidpn_source_id(self):
+    def test_emulator_hdc_path_matches_qemu_window_monitor_active_path(self):
+        context = parse_emulator_context_log(emulator_context_log())
+        topology = display_topology_report(window_context=window_context_fixture())
+        report = build_host_report(
+            self.dxgi, self.vulkan, wgl_report(),
+            display_topology=topology, emulator_context=context,
+        )
+        correlation = report["emulator_context"]["window_monitor_correlation"]
+        self.assertEqual(correlation["status"], "matched_same_active_path")
+        self.assertEqual(correlation["hdc_active_path_indices"], [0])
+        self.assertEqual(correlation["window_monitor_active_path_indices"], [0])
+        self.assertEqual(correlation["shared_active_path_indices"], [0])
+        self.assertEqual(
+            report["summary"]["emulator_context_hdc_window_monitor_correlation_status"],
+            "matched_same_active_path",
+        )
+        self.assertEqual(report["summary"]["emulator_context_hdc_window_monitor_shared_path_count"], 1)
+        self.assertEqual(report["summary"]["render_adapter_identity"], "unresolved")
+
+    def test_emulator_hdc_path_not_on_qemu_window_monitor_is_explicit(self):
         topology = display_topology_report()
+        first = topology["paths"][0]
+        second = {
+            **first,
+            "path_index": 1,
+            "source": {
+                **first["source"],
+                "source_id": 5,
+                "gdi_device_name": r"\\.\DISPLAY2",
+            },
+            "target": {**first["target"], "target_id": 2},
+        }
+        topology["paths"].append(second)
+        topology["active_path_count"] = 2
+        topology["window_context"] = window_context_fixture(
+            monitor_name=r"\\.\DISPLAY2", indices=[1],
+        )
+        context = parse_emulator_context_log(emulator_context_log(source_id=0))
+        report = build_host_report(
+            self.dxgi, self.vulkan, wgl_report(),
+            display_topology=topology, emulator_context=context,
+        )
+        correlation = report["emulator_context"]["window_monitor_correlation"]
+        self.assertEqual(correlation["status"], "hdc_source_path_not_on_window_monitor")
+        self.assertEqual(correlation["hdc_active_path_indices"], [0])
+        self.assertEqual(correlation["window_monitor_active_path_indices"], [1])
+        self.assertEqual(correlation["shared_active_path_indices"], [])
+        self.assertEqual(report["summary"]["emulator_context_hdc_window_monitor_shared_path_count"], 0)
+        self.assertEqual(report["summary"]["render_adapter_identity"], "unresolved")
+
+    def test_emulator_hdc_window_monitor_cross_check_keeps_unavailable_states(self):
+        line = (
+            "[FF-GPU] main WGL context HDC adapter association unavailable: "
+            "D3DKMT entrypoints or current HDC unavailable; render_adapter_luid=unresolved"
+        )
+        context = parse_emulator_context_log(GL_IDENTITY_SUCCESS_LINE + "\n" + line)
+        report = build_host_report(
+            self.dxgi, self.vulkan, wgl_report(),
+            display_topology=display_topology_report(
+                window_context=window_context_fixture()
+            ),
+            emulator_context=context,
+        )
+        self.assertEqual(
+            report["emulator_context"]["window_monitor_correlation"]["status"],
+            "hdc_mapping_unavailable",
+        )
+        self.assertIsNone(report["summary"]["emulator_context_hdc_window_monitor_shared_path_count"])
+        self.assertIsNone(report["emulator_context"]["render_adapter_luid"])
+
+    def test_emulator_hdc_requires_exact_vidpn_source_id(self):
+        topology = display_topology_report(window_context=window_context_fixture())
         topology["paths"][0]["source"]["source_id"] = 5
         context = parse_emulator_context_log(emulator_context_log(source_id=0))
         report = build_host_report(
@@ -375,6 +449,11 @@ class BuildHostReportTests(unittest.TestCase):
             "no_matching_active_display_source",
         )
         self.assertEqual(report["summary"]["emulator_context_hdc_active_source_path_count"], 0)
+        self.assertEqual(
+            report["emulator_context"]["window_monitor_correlation"]["status"],
+            "hdc_active_source_path_unavailable",
+        )
+        self.assertEqual(report["summary"]["emulator_context_hdc_window_monitor_shared_path_count"], 0)
 
     def test_emulator_hdc_dxgi_duplicate_luid_is_ambiguous(self):
         context = parse_emulator_context_log(emulator_context_log())

@@ -1,5 +1,15 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 42 (2026-12-04)
+
+- Starting main head: `e10cb4b9ae823119e9500cfd5e26132b2ae912f3` (Chunk 41). Chunk 41 host-inventory CI passed in [47300309427](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47300309427): 32 host-inventory/evidence-pack tests, 9 matcher tests, 16 selection-readiness tests and 48 Vulkan orchestration tests. The full Windows Trinity/QEMU workflow [47300309486](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47300309486) was still in progress at the dependency-install stage when Chunk 42 began; no full-build result is asserted here.
+- Chunk 42 cross-correlates the HDC-associated active source path with the active QueryDisplayConfig path set selected for the QEMU HWND's monitor. Both sets come from one validated display-topology payload; a shared path, different active source path, missing HDC match, unavailable HDC mapping, and missing window context are distinct statuses.
+- The cross-check is limited to display-path consistency. It does not identify the GPU executing OpenGL commands, establish a MUX route, or select a GPU. Render-adapter identity remains unresolved.
+- Chunk 42 adds tests for same-path match, different-path mismatch, and unavailable mapping, and updates status and capture documentation. CI validation is pending.
+- Physical testing across Intel/AMD/NVIDIA hybrid configurations and external displays remains outstanding.
+
+---
+
 ## 0. Current checkpoint — Chunk 41 (2026-12-04)
 
 - Starting main head: `cd9c98d0a0c5aae2883c97f9318fa8f85564e3a3` (Chunk 40). Chunk 40 is fully green: the Windows Trinity/QEMU build passed in [47292210386](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47292210386), host-inventory validation passed in [47292210228](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47292210228), and Express host contracts passed in [47292210516](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47292210516).

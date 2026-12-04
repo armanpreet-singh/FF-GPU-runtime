@@ -458,6 +458,7 @@ def _correlate_emulator_context(
     report: dict[str, Any],
     dxgi_by_luid: dict[str, list[dict[str, Any]]],
     display_paths: list[dict[str, Any]] | None,
+    window_context: dict[str, Any] | None,
 ) -> dict[str, Any]:
     mapping = report["adapter_mapping"]
     result = dict(mapping)
@@ -494,16 +495,49 @@ def _correlate_emulator_context(
                 "matching_policy": "exact normalized source adapter LUID and exact VidPn source ID",
             }
 
+    hdc_path_indices = result["display_source_correlation"]["matched_active_path_indices"]
+    window_path_indices = (
+        list(window_context["matched_active_path_indices"])
+        if window_context is not None else []
+    )
+    shared_path_indices = sorted(set(hdc_path_indices).intersection(window_path_indices))
+    if not mapping["attempted"]:
+        window_status = "context_identity_unavailable"
+    elif not mapping["mapping_succeeded"]:
+        window_status = "hdc_mapping_unavailable"
+    elif window_context is None:
+        window_status = "window_context_not_supplied"
+    elif not window_path_indices:
+        window_status = "window_monitor_active_path_unavailable"
+    elif not hdc_path_indices:
+        window_status = "hdc_active_source_path_unavailable"
+    elif shared_path_indices:
+        window_status = "matched_same_active_path"
+    else:
+        window_status = "hdc_source_path_not_on_window_monitor"
+
+    window_monitor_correlation = {
+        "status": window_status,
+        "hdc_active_path_indices": hdc_path_indices,
+        "window_monitor_active_path_indices": window_path_indices,
+        "shared_active_path_indices": shared_path_indices,
+        "matching_policy": (
+            "intersection of active QueryDisplayConfig path indices from the same topology report"
+        ),
+    }
+
     return {
         "context_scope": report["context_scope"],
         "main_gl_identity_query": report["main_gl_identity_query"],
         "adapter_mapping": result,
+        "window_monitor_correlation": window_monitor_correlation,
         "render_adapter_luid": None,
         "render_adapter_identity": "unresolved",
         "meaning": (
             "Main WGL GL identity-query status and, only when that query succeeds, D3DKMT mapping "
-            "of the current HDC to its associated adapter/output. This is not proof of the OpenGL "
-            "render adapter and does not select a GPU."
+            "of the current HDC to its associated adapter/output. Its optional window-monitor "
+            "cross-check compares active display-path records from the same QueryDisplayConfig "
+            "capture. Neither mapping proves the OpenGL render adapter or selects a GPU."
         ),
     }
 
@@ -625,7 +659,10 @@ def build_host_report(
     correlated_emulator_context = None
     if emulator_context is not None:
         correlated_emulator_context = _correlate_emulator_context(
-            emulator_context, dxgi_by_luid, display_paths
+            emulator_context,
+            dxgi_by_luid,
+            display_paths,
+            display_topology.get("window_context") if display_topology is not None else None,
         )
 
     context_available = bool(wgl["context_available"])
@@ -740,6 +777,19 @@ def build_host_report(
             "emulator_context_hdc_mapping_succeeded": (
                 emulator_context_mapping["mapping_succeeded"]
                 if emulator_context_mapping is not None else None
+            ),
+            "emulator_context_hdc_window_monitor_correlation_status": (
+                correlated_emulator_context["window_monitor_correlation"]["status"]
+                if correlated_emulator_context is not None else None
+            ),
+            "emulator_context_hdc_window_monitor_shared_path_count": (
+                len(correlated_emulator_context["window_monitor_correlation"]["shared_active_path_indices"])
+                if correlated_emulator_context is not None
+                and correlated_emulator_context["window_monitor_correlation"]["status"] in (
+                    "matched_same_active_path",
+                    "hdc_source_path_not_on_window_monitor",
+                    "hdc_active_source_path_unavailable",
+                ) else None
             ),
             "emulator_context_hdc_dxgi_match_status": (
                 correlated_emulator_context["adapter_mapping"]["dxgi_adapter_correlation"]["status"]

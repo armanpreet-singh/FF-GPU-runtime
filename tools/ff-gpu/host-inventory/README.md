@@ -68,6 +68,14 @@ during the same Windows session for meaningful comparison.
 The HDC association identifies the adapter/output associated with the main
 WGL device context. It is not proof of the GPU executing OpenGL work on a
 hybrid system; the report always keeps the emulator render-adapter LUID null.
+
+The assembler also cross-checks the successfully mapped HDC source-path
+indices against the active path indices resolved for the QEMU window monitor
+from the same display-topology report. It reports whether the two evidence
+sets share a path, point to different active paths, or one side is unavailable.
+This is a presentation-path consistency check only; it does not identify the
+GPU executing OpenGL work or prove a physical MUX route.
+
 The log input is optional, and earlier reports remain buildable without it.
 
 
