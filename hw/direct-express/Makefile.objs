@@ -5,3 +5,4 @@ common-obj-$(CONFIG_DIRECT_EXPRESS) += direct_express_distribute.o
 
 common-obj-$(CONFIG_DIRECT_EXPRESS) += express_log.o
 
+common-obj-$(CONFIG_DIRECT_EXPRESS) += direct_express_sg.o

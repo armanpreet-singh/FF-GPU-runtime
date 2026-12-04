@@ -16,6 +16,7 @@ The existing GPU probes do not alter this path. Creating a Vulkan logical device
 | --- | --- |
 | VirtIO device and queue realization | [direct_express.c](../../hw/direct-express/direct_express.c), [direct_express_pci.c](../../hw/direct-express/direct_express_pci.c) |
 | Virtqueue call assembly, scatter/gather access and recycling | [direct_express_distribute.c](../../hw/direct-express/direct_express_distribute.c), [direct_express_distribute.h](../../include/direct-express/direct_express_distribute.h) |
+| Bounded host descriptor/scatter validation | [direct_express_sg.c](../../hw/direct-express/direct_express_sg.c), [direct_express_sg.h](../../include/direct-express/direct_express_sg.h) |
 | Per-thread worker queue | [express_handle_thread.c](../../hw/direct-express/express_handle_thread.c) |
 | Device/function ID encoding | [express_device_common.h](../../include/direct-express/express_device_common.h) |
 | GL command IDs and decoder | [glv3_trans.h](../../include/express-gpu/glv3_trans.h), hw/express-gpu/glv3_trans.c, hw/express-gpu/glv1.c |
@@ -157,7 +158,7 @@ Do not assume a replacement of glfwSwapBuffers() or a Vulkan swapchain alone is 
 ## 9. Immediate next engineering gates
 
 1. Locate and pin the guest-side Express producer/driver source and compare its structure definitions/function IDs with the host code.
-2. Add tests or a protocol fixture for packed command headers, function-ID decoding, descriptor direction and scatter/gather parameter assembly.
+2. Host-side descriptor direction and bounded scatter/gather copy tests are implemented in Chunk 48; a guest-origin packet fixture remains unavailable and must not be fabricated.
 3. Document the current host GL context/device identity at context creation separately from the synthesized guest strings.
 4. Define a C-compatible host renderer interface that can coexist with the existing renderer while the baseline remains buildable.
 5. Prototype a single EGL context/surface and buffer-composition path behind that interface before expanding to the complete GL operation set.

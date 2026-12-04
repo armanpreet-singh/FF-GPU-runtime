@@ -2,6 +2,7 @@
 #define QEMU_DIRECT_EXPRESS_DISTRIBUTE_H
 #include "direct-express/direct_express.h"
 #include "direct-express/direct_express_protocol.h"
+#include "direct-express/direct_express_sg.h"
 
 #define CALL_BUF_SIZE 512
 
@@ -81,17 +82,11 @@ typedef struct Direct_Express_Call
 
 } Direct_Express_Call;
 
-typedef struct Scatter_Data
-{
-    unsigned char *data;
-    size_t len;
-} Scatter_Data;
-
 typedef struct Guest_Mem
 {
     Scatter_Data *scatter_data;
-    int num;
-    int all_len;
+    size_t num;
+    size_t all_len;
 } Guest_Mem;
 
 typedef struct Call_Para
@@ -182,6 +177,6 @@ void guest_write(Guest_Mem *guest, void *host, size_t start_loc, size_t length);
 
 void guest_read(Guest_Mem *guest, void *host, size_t start_loc, size_t length);
 
-void host_guest_buffer_exchange(Scatter_Data *guest_data, unsigned char *host_data, size_t start_loc, size_t length, int is_guest_to_host);
+int host_guest_buffer_exchange(Scatter_Data *guest_data, size_t segment_count, unsigned char *host_data, size_t start_loc, size_t length, int is_guest_to_host);
 
 #endif

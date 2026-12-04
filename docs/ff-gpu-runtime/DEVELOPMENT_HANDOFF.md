@@ -1,12 +1,22 @@
 # FF-GPU Runtime — Development Handoff
 
-## 0. Current checkpoint — Chunk 47 (2026-12-04)
+## 0. Current checkpoint — Chunk 48 (2026-12-04)
+
+- Chunk 47 is fully validated at main commit `9b1e16ddb764718a8895e6fb68e3420b42db7dae`. Host-inventory run [47320428220](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47320428220) passed 69 host-inventory tests, 9 matcher tests, 16 readiness tests and 48 Vulkan orchestration tests. Full Windows Trinity/QEMU run [47320428244](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47320428244) passed the complete build, binary smoke tests, host runtime preflight and artifact upload.
+- Chunk 48 hardens only the public host-side Direct Express descriptor and scatter/gather path. New QEMU-independent helpers validate header versus parameter descriptor direction, safely sum segment lengths and copy exact ranges across a bounded segment count. The queue packer rejects malformed/short headers, over-limit parameter counts, allocation failures and invalid segments. Buffer uploads pass the actual scatter count, require a complete single segment for the direct fast path, and reject short input ranges before copying.
+- New standalone C99 tests cover descriptor direction, zero-length segments, multi-segment reads/writes, range rejection without partial writes, invalid pointers and size overflow. The protocol-contract workflow now triggers on Direct Express source/header changes as well as the tests.
+- No guest protocol layout or function ID is changed. These tests validate host behavior only; the proprietary guest producer remains unavailable and end-to-end compatibility is still unverified.
+- Chunk 48 is being submitted through feature branch `chunk-48-bounded-express-scatter` and a pull request to `main`; PR CI is pending.
+
+---
+
+## 0. Completed checkpoint — Chunk 47 (2026-12-04)
 
 - Chunk 46 is fully validated on main commit `c552ba97c9f83f6bc7cda648988047635d968fd2`. Host-inventory run [47317389665](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47317389665) passed 57 host-inventory tests, 9 matcher tests, 16 readiness tests and 48 Vulkan orchestration tests. Full Windows Trinity/QEMU run [47317389845](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47317389845) passed pinned submodule validation, UCRT64 dependency/toolchain preflight, configure, full build, binary smoke tests, runtime preflight and diagnostic artifact upload.
 - Chunk 47 adds `tools/ff-gpu/host-inventory/verify_capture_manifest.py`, an offline verifier for the Chunk 46 sidecar manifest. It validates manifest shape and session token, constrains artifact names to the capture directory (including symlink containment), hashes the stored probe reports and aggregate, checks report schema/session/timestamp fields, and cross-checks aggregate input report filenames/hashes against the corresponding manifest records.
 - Optional `--probe-executable LABEL=PATH` entries and `--emulator-log PATH` re-hash external inputs. Omitted external files are listed as not rechecked; their absence does not invalidate verification of files stored in the capture directory. The command prints JSON and returns 0 for verified, 1 for integrity/provenance failures and 2 for malformed/unsafe manifests.
 - The verifier never executes a probe or modifies evidence. The manifest is not self-hashed or signed. Hash matches do not authenticate publishers or prove executable safety, machine identity, actual OpenGL render-adapter identity, display routing or physical GPU behavior.
-- Chunk 47 host-inventory validation is pending. No physical laptop or Android guest tests have been run by this change.
+- Chunk 47 host-inventory validation passed in [47320428220](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47320428220): 69 host-inventory, 9 matcher, 16 readiness and 48 Vulkan orchestration tests. Full Windows Trinity/QEMU build, binary smoke, runtime preflight and diagnostic artifact upload passed in [47320428244](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47320428244). No physical laptop or Android guest tests have been run by that change.
 
 ---
 

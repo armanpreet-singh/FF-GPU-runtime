@@ -94,7 +94,35 @@ preserved as evidence rather than replacing them with an inferred protocol.
 host bookkeeping types, not flat guest wire structures to copy into a new
 backend ABI.
 
-## 6. Versioning gap
+## 6. Descriptor and scatter/gather contract hardening
+
+The queue packer validates the host-side descriptor roles before allocating
+payload state:
+
+- A call header must contain exactly one `in_sg` segment and no `out_sg`
+  segments.
+- Each parameter descriptor must contain one or more `out_sg` segments and
+  no `in_sg` segments.
+- The declared parameter count is bounded by the host's existing
+  `MAX_PARA_NUM` value (60).
+- The header is copied into a local `Direct_Express_Flag_Buf` only after the
+  full 56-byte host structure is available; a short header is rejected.
+- Scatter segment pointers and lengths are checked, aggregate length addition
+  is overflow-safe, and each copy range is validated before any bytes move.
+  Empty segments are permitted; a non-empty segment with a null pointer is
+  rejected.
+
+The guest-to-host and host-to-guest helper directions remain unchanged. The
+buffer-upload path now supplies the actual scatter count, and its direct
+single-segment path is used only when the parameter is one complete segment.
+Failed guest-memory/call allocations and malformed queue elements are returned
+through the existing recycle path rather than being dereferenced or leaked.
+
+These tests and checks exercise the public **host implementation** only. They
+are not a packet fixture from the proprietary guest driver and do not prove
+end-to-end guest/host compatibility or justify changing the wire protocol.
+
+## 7. Versioning gap
 
 The inspected public host tree has no explicit Express protocol version field
 in `Direct_Express_Flag_Buf`, no version negotiation operation has been
@@ -109,7 +137,7 @@ Therefore:
   upstream authors, an official versioned protocol specification, or a
   controlled end-to-end capture/test with provenance.
 
-## 7. Automated host-contract tests
+## 8. Automated host-contract tests
 
 The standalone test at
 [`tools/ff-gpu/protocol-contract`](../../tools/ff-gpu/protocol-contract/README.md)
@@ -117,7 +145,9 @@ compiles the extracted host header and checks:
 
 - field offsets, size and alignment of `Direct_Express_Flag_Buf`;
 - device and function ID extraction;
-- the distinct return values of the sync flag macros.
+- the distinct return values of the sync flag macros;
+- the descriptor-direction and bounded byte-copy behavior of the host
+  scatter/gather helpers.
 
 The test intentionally does not fabricate guest-side packets or claim a
 guest compatibility check. A passing test means only that the extracted

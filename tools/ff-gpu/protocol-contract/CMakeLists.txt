@@ -19,3 +19,17 @@ else()
   target_compile_options(ff-gpu-renderer-backend-contract-tests PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 add_test(NAME ff-gpu-renderer-backend-contract COMMAND ff-gpu-renderer-backend-contract-tests)
+
+add_executable(ff-gpu-direct-express-scatter-contract-tests
+  direct_express_scatter_contract_tests.c
+  ../../../hw/direct-express/direct_express_sg.c)
+target_include_directories(ff-gpu-direct-express-scatter-contract-tests PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../../include")
+target_compile_features(ff-gpu-direct-express-scatter-contract-tests PRIVATE c_std_99)
+if(MSVC)
+  target_compile_options(ff-gpu-direct-express-scatter-contract-tests PRIVATE /W4)
+else()
+  target_compile_options(ff-gpu-direct-express-scatter-contract-tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME ff-gpu-direct-express-scatter-contract
+  COMMAND ff-gpu-direct-express-scatter-contract-tests)
