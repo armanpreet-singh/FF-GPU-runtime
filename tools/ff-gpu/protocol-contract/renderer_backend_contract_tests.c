@@ -61,7 +61,11 @@ int main(void) {
     check(express_gpu_backend_make_current(NULL,EXPRESS_GPU_CONTEXT_INDEPENDENT_WINDOW)==0 && last_context==NULL,"explicit unbind");
 
     current_result=-77;
-    check(express_gpu_backend_make_current(shared,EXPRESS_GPU_CONTEXT_SHARED_PBUFFER)==-77,"error propagation");
+    check(express_gpu_backend_make_current(shared,EXPRESS_GPU_CONTEXT_SHARED_PBUFFER)==-77,"make-current error propagation");
+    current_result=-78;
+    check(express_gpu_backend_make_current(NULL,EXPRESS_GPU_CONTEXT_SHARED_PBUFFER)==-78 &&
+          last_context==NULL && last_mode==EXPRESS_GPU_CONTEXT_SHARED_PBUFFER,
+          "unbind error propagation");
     current_result=0;
     express_gpu_backend_destroy_context(shared,EXPRESS_GPU_CONTEXT_SHARED_PBUFFER);
     express_gpu_backend_destroy_context(independent,EXPRESS_GPU_CONTEXT_INDEPENDENT_WINDOW);

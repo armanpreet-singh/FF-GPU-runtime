@@ -28,9 +28,13 @@ static int gl_initialize(void *window_ptr, void **sync_context)
     if (window == NULL || sync_context == NULL) return EXPRESS_GPU_BACKEND_ERROR_ARGUMENT;
     main_window = window;
     glfwMakeContextCurrent(window);
+    if (glfwGetCurrentContext() != window)
+        return EXPRESS_GPU_BACKEND_ERROR_INITIALIZATION;
     dc = GetDC(glfwGetWin32Window(window));
     context = glfwGetWGLContext(window);
-    if (dc == NULL || context == NULL) return EXPRESS_GPU_BACKEND_ERROR_INITIALIZATION;
+    if (dc == NULL || context == NULL ||
+        wglGetCurrentContext() != context || wglGetCurrentDC() != dc)
+        return EXPRESS_GPU_BACKEND_ERROR_INITIALIZATION;
     egl_init(dc, context);
 #ifdef USE_GLFW_AS_WGL
     *sync_context = (void *)glfwCreateWindow(1, 1, "sync", NULL, window);
@@ -58,8 +62,8 @@ static void *gl_create_context(Express_GPU_Context_Mode mode)
 static int gl_make_current(void *context, Express_GPU_Context_Mode mode)
 {
     if (mode == EXPRESS_GPU_CONTEXT_SHARED_PBUFFER) {
-        egl_makeCurrent(context);
-        return EXPRESS_GPU_BACKEND_OK;
+        return egl_makeCurrent(context) ? EXPRESS_GPU_BACKEND_OK
+                                        : EXPRESS_GPU_BACKEND_ERROR_INITIALIZATION;
     }
     if (mode == EXPRESS_GPU_CONTEXT_INDEPENDENT_WINDOW) {
         GLFWwindow *window = (GLFWwindow *)context;
@@ -96,6 +100,18 @@ static int copy_gl_string(char *destination, GLenum name)
 static int gl_query_identity(Express_GPU_Renderer_Identity *identity)
 {
     if (identity == NULL) return EXPRESS_GPU_BACKEND_ERROR_ARGUMENT;
+
+    /*
+     * Startup identity is intentionally tied to the emulator's main
+     * compositor window. Do not report strings from an unrelated or stale
+     * worker context if the current context has changed unexpectedly.
+     */
+    if (main_window == NULL ||
+        glfwGetCurrentContext() != main_window ||
+        wglGetCurrentContext() != glfwGetWGLContext(main_window) ||
+        wglGetCurrentDC() == NULL)
+        return EXPRESS_GPU_BACKEND_ERROR_IDENTITY;
+
     if (copy_gl_string(identity->gl_vendor, GL_VENDOR) != EXPRESS_GPU_BACKEND_OK ||
         copy_gl_string(identity->gl_renderer, GL_RENDERER) != EXPRESS_GPU_BACKEND_OK ||
         copy_gl_string(identity->gl_version, GL_VERSION) != EXPRESS_GPU_BACKEND_OK ||

@@ -1,7 +1,8 @@
 # Host renderer backend boundary — version 2
 
-**Status:** version-2 context-lifecycle and host-GL-identity interface implemented; only the inherited
-OpenGL/WGL backend is connected. This is not a Vulkan/Direct3D backend and
+**Status:** version-2 context-lifecycle and host-GL-identity interface implemented; the inherited
+OpenGL/WGL provider now verifies native make-current/unbind results and binds its startup
+identity query to the emulator's main GLFW/WGL context. This is not a Vulkan/Direct3D backend and
 does not yet abstract the renderer's resource or presentation model.
 
 ## Why this seam is deliberately narrow
@@ -52,8 +53,12 @@ policy and `glfwSwapBuffers()` remain in the existing presenter. Version 2 does 
 
 `express_gpu_backend_current()` currently returns the legacy OpenGL/WGL
 backend unconditionally. The vtable is an architectural boundary, not a user
-selectable backend registry. After initialization, the renderer emits a
-labelled `[FF-GPU] host GL context identity` record containing `GL_VENDOR`,
+selectable backend registry. During initialization the provider verifies that
+the main GLFW window, its native WGL context and a non-null current WGL device
+context agree. The startup identity query repeats the main-window/current-
+context check before calling `glGetString`; it refuses to report identity from
+an unrelated or stale worker context. The renderer then emits a labelled
+`[FF-GPU] host GL context identity` record containing `GL_VENDOR`,
 `GL_RENDERER`, `GL_VERSION` and `GL_SHADING_LANGUAGE_VERSION`. No DXGI LUID is
 passed into WGL creation and no adapter selection is performed.
 
@@ -65,11 +70,15 @@ with DXGI inventory and Windows GPU-engine telemetry.
 
 ## Host GL identity record
 
-The backend returns four bounded, NUL-terminated strings from the current host
-context: `GL_VENDOR`, `GL_RENDERER`, `GL_VERSION` and
-`GL_SHADING_LANGUAGE_VERSION`. The renderer logs them after GLAD and the main
-WGL context are initialized. A query failure is reported explicitly instead
-of emitting uninitialised data. The record does not alter the guest's
+The backend returns four bounded, NUL-terminated strings from the verified
+main compositor WGL context: `GL_VENDOR`, `GL_RENDERER`, `GL_VERSION` and
+`GL_SHADING_LANGUAGE_VERSION`. The shared-pbuffer make-current path now returns
+success only when `wglMakeCurrent` succeeds and both `wglGetCurrentContext()`
+and `wglGetCurrentDC()` match the requested handles. Explicit unbind similarly
+returns success only when WGL reports no current context or DC. These results
+are propagated through the backend instead of logging a failure and claiming
+success. A query/bind failure is reported explicitly instead of emitting
+uninitialised or unrelated identity data. The record does not alter the guest's
 synthesized ARM/Mali GLES identity or advertised extensions.
 
 ## Explicitly outside version 2
@@ -95,7 +104,7 @@ simply swapping the implementation behind `make_current()`.
 The C99 contract test compiles the generic dispatcher with a mock backend.
 It verifies ABI/version and vtable-size rejection, callback dispatch for both
 context modes, NULL-context unbind, destruction, invalid-mode rejection,
-make-current error propagation and host-identity record dispatch/error handling.
+make-current and unbind error propagation and host-identity record dispatch/error handling.
 
 Windows CI passed the host contract workflow in [run 47092704524](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47092704524): both CTest tests passed, including the new ABI-v2 host-identity dispatch cases. This validates the generic dispatcher and mock provider only. It does not compile the complete inherited QEMU/GL renderer or prove that a physical driver reports the expected context strings or creates/shares/switches WGL contexts. Physical Intel/AMD/NVIDIA and display-path tests remain unverified.
 

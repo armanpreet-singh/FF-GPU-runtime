@@ -165,22 +165,39 @@ void *egl_createContext(void)
     return context;
 }
 
-void egl_makeCurrent(void *context)
+int egl_makeCurrent(void *context)
 {
     if (context != NULL)
     {
         HDC pbuffer_dc = g_hash_table_lookup(context_dc_map, (gpointer)context);
-        int ret = wglMakeCurrent(pbuffer_dc, (HGLRC)context);
-        if (ret == 0)
+        if (pbuffer_dc == NULL)
+        {
+            printf("error! makecurrent context %p has no pbuffer DC\n", context);
+            return 0;
+        }
+        if (!wglMakeCurrent(pbuffer_dc, (HGLRC)context))
         {
             printf("error! makecurrent window %p failed error %llu\n",
                    context, (unsigned long long)GetLastError());
+            return 0;
         }
+        if (wglGetCurrentContext() != (HGLRC)context ||
+            wglGetCurrentDC() != pbuffer_dc)
+        {
+            printf("error! makecurrent context %p did not become the current WGL context/DC\n",
+                   context);
+            return 0;
+        }
+        return 1;
     }
-    else
+
+    if (!wglMakeCurrent(NULL, NULL))
     {
-        wglMakeCurrent(NULL, NULL);
+        printf("error! WGL context unbind failed error %llu\n",
+               (unsigned long long)GetLastError());
+        return 0;
     }
+    return wglGetCurrentContext() == NULL && wglGetCurrentDC() == NULL;
 }
 
 void egl_destroyContext(void *context)

@@ -1,5 +1,15 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 38 (2026-12-04)
+
+- Starting main head: `6da1980739429025a96161d7a7242dacf9574a0c` (Chunk 37 documentation checkpoint). Chunk 37's full Windows QEMU build passed in [47284325212](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47284325212); the later documentation-head QEMU build passed in [47284806329](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47284806329). The host-inventory suite passed in [47284806354](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47284806354).
+- Chunk 38 hardens the inherited WGL context lifecycle. `egl_makeCurrent` now returns a status instead of only logging errors. For pbuffer contexts it rejects missing context-to-DC mappings, checks `wglMakeCurrent`, and confirms that `wglGetCurrentContext()` and `wglGetCurrentDC()` equal the requested HGLRC/HDC. Explicit unbind succeeds only when WGL reports both current handles as null.
+- The generic backend propagates shared-pbuffer bind/unbind failure as `EXPRESS_GPU_BACKEND_ERROR_INITIALIZATION`. Initialization verifies the main GLFW window and its native WGL HGLRC/HDC are actually current. The startup identity query refuses to call `glGetString` unless the current GLFW window and WGL context are exactly the emulator's main compositor context.
+- The C99 contract test now also covers failed unbind-result propagation. The protocol-contract workflow and full Windows QEMU build triggered by this commit are pending; record their results here after checking the GitHub Actions runs.
+- This is context-binding integrity, not GPU adapter selection. GL strings still do not expose a stable DXGI LUID; physical Intel/AMD/NVIDIA pbuffer creation/sharing, per-window routing, actual rendering and guest validation remain outstanding.
+
+---
+
 ## 0. Current checkpoint — Chunk 37 (2026-12-04)
 
 - Starting main head: `6ea06a0d2898bdba2055084c6cbe416c28b8f673` (Chunk 36 documentation checkpoint). Chunk 36's native display-topology workflow and host-inventory Python workflow passed; its full Windows QEMU build passed in [47268488563](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47268488563).
@@ -9,7 +19,7 @@
 - Explicit limitation: this identifies the Windows monitor/source path for the selected window position. It does not identify the GPU which rendered the HWND's OpenGL context, QEMU's render adapter or a specific Vulkan present queue. A window spanning monitors is represented by the monitor with largest intersection, not a multi-monitor coverage report.
 - Host-inventory workflow passed in [47284325254](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47284325254): 22 host-inventory, 9 matcher, 16 readiness and 48 Vulkan validation tests; compileall passed. Five added tests verify successful window-path join, out-of-range path rejection, monitor-name mismatch rejection, render-identity overclaim rejection and unmatched-monitor preservation.
 - The corrected native Windows build/API-JSON self-test and standard topology JSON smoke passed in [47284325208](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47284325208). The self-test covers decimal/hex/invalid selector parsing, creates a hidden Win32 window, resolves its monitor, maps its GDI name to active path(s), serializes window_context JSON and verifies no render adapter is claimed.
-- The full Windows QEMU build for the Chunk 37 implementation head `09d0c9523f729f6d942fff1bf017659f428ea6fd` is still in progress in [47284325212](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47284325212), currently installing UCRT64 dependencies. The previous full Windows QEMU build for Chunk 36 passed in [47268488563](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47268488563). Physical laptop/window validation, actual QEMU render-adapter identity, guest boot and game compatibility remain outstanding.
+- The full Windows QEMU build for the Chunk 37 implementation head `09d0c9523f729f6d942fff1bf017659f428ea6fd` completed successfully in [47284325212](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47284325212). The subsequent docs-head QEMU build [47284806329](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47284806329) and host-inventory workflow [47284806354](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47284806354) also passed. Physical laptop/window validation, actual QEMU render-adapter identity, guest boot and game compatibility remain outstanding.
 
 ---
 
