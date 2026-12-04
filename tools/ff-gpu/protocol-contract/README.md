@@ -4,7 +4,7 @@ This standalone test target validates selected host-side contracts from the
 imported Trinity/QEMU Express implementation without depending on the QEMU
 runtime, GLib, OpenGL or Vulkan build dependencies.
 
-It contains eight test executables:
+It contains nine test executables:
 
 - **Protocol contract (C++20):** packed function-ID extraction (device ID,
   operation ID and flag bits), plus the host declaration of
@@ -60,3 +60,8 @@ compatibility or end-to-end rendering claim follows from these tests.
 
 See [the protocol investigation](../../../docs/ff-gpu-runtime/PROTOCOL_CONTRACT.md)
 and [the renderer backend boundary](../../../docs/ff-gpu-runtime/RENDERER_BACKEND.md).
+
+- **GL string-payload contract (C99):** validates bounded counted C-string
+  arrays and length-prefixed shader-source arrays, including negative
+  NUL-terminated lengths, truncation, output capacities and safe NUL-terminated
+  copies for the host shader translator.

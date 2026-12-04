@@ -1,0 +1,46 @@
+#include "express-gpu/express_gpu_gl_string_payload.h"
+#include <stdio.h>
+#include <string.h>
+static int failures,checks;
+static void check(int ok,const char *message){++checks;if(!ok){++failures;fprintf(stderr,"FAIL: %s\n",message);}}
+int main(void){
+ static const unsigned char cstrings[]={'a','l','p','h','a','\0','\0','o','k','\0','x'};
+ static const unsigned char missing_nul[]={'n','o','t','e','r','m'};
+ unsigned char unaligned[sizeof(cstrings)+1];const char *strings[3]={NULL,NULL,NULL};size_t encoded=99;
+ check(express_gpu_gl_cstring_array_size(cstrings,sizeof(cstrings),3,&encoded),"three bounded C strings accepted");
+ check(encoded==10,"C string array ends after requested strings");
+ check(!express_gpu_gl_cstring_array_size(missing_nul,sizeof(missing_nul),1,&encoded),"unterminated C string rejected");
+ check(encoded==0,"failed C string parse clears encoded size");
+ check(!express_gpu_gl_cstring_array_size(cstrings,sizeof(cstrings),-1,&encoded),"negative C string count rejected");
+ check(express_gpu_gl_cstring_array_size(NULL,0,0,&encoded)&&encoded==0,"empty C string array accepts empty storage");
+ check(express_gpu_gl_parse_cstring_array(cstrings,sizeof(cstrings),3,strings,3,&encoded),"C string pointer array populated");
+ check(strcmp(strings[0],"alpha")==0&&strcmp(strings[1],"")==0&&strcmp(strings[2],"ok")==0,"C string pointers match expected strings");
+ check(!express_gpu_gl_parse_cstring_array(cstrings,sizeof(cstrings),3,strings,2,&encoded),"short C string output capacity rejected");
+ memcpy(unaligned+1,cstrings,sizeof(cstrings));
+ check(express_gpu_gl_parse_cstring_array(unaligned+1,sizeof(cstrings),3,strings,3,&encoded),"unaligned packed C strings accepted");
+ {
+  unsigned char packed[sizeof(int32_t)*2+6];const int32_t lens[2]={3,-1};
+  int32_t copied[2]={0,0};const char *copied_strings[2]={NULL,NULL};char storage[7];size_t storage_size=0;
+  memcpy(packed,lens,sizeof(lens));memcpy(packed+sizeof(lens),"abcxy\0",6);
+  check(express_gpu_gl_length_prefixed_string_array_sizes(packed,sizeof(packed),2,&encoded,&storage_size),"explicit and NUL-terminated source strings accepted");
+  check(encoded==sizeof(packed),"length-prefixed parser consumes exact payload");
+  check(storage_size==sizeof(storage),"storage includes one terminator per string");
+  check(express_gpu_gl_copy_length_prefixed_string_array(packed,sizeof(packed),2,copied,2,copied_strings,2,storage,sizeof(storage),&encoded),"shader strings copied to safe storage");
+  check(copied[0]==3&&copied[1]==2,"negative length normalized to bounded source length");
+  check(strcmp(copied_strings[0],"abc")==0&&strcmp(copied_strings[1],"xy")==0,"copied strings are NUL terminated");
+  check(storage[3]=='\0'&&storage[6]=='\0',"each copied shader string has its own terminator");
+  check(!express_gpu_gl_copy_length_prefixed_string_array(packed,sizeof(packed),2,copied,1,copied_strings,2,storage,sizeof(storage),&encoded),"short length-array capacity rejected");
+  check(!express_gpu_gl_copy_length_prefixed_string_array(packed,sizeof(packed),2,copied,2,copied_strings,2,storage,sizeof(storage)-1,&encoded),"short shader storage rejected");
+ }
+ {
+  unsigned char bad[sizeof(int32_t)]={0};int32_t length=8;size_t storage_size=0;
+  memcpy(bad,&length,sizeof(length));
+  check(!express_gpu_gl_length_prefixed_string_array_sizes(bad,sizeof(bad),1,&encoded,&storage_size),"truncated explicit-length data rejected");
+  length=-1;memcpy(bad,&length,sizeof(length));
+  check(!express_gpu_gl_length_prefixed_string_array_sizes(bad,sizeof(bad),1,&encoded,&storage_size),"missing NUL for negative source length rejected");
+  check(!express_gpu_gl_length_prefixed_string_array_sizes(bad,sizeof(bad),-1,&encoded,&storage_size),"negative shader string count rejected");
+  check(express_gpu_gl_length_prefixed_string_array_sizes(NULL,0,0,&encoded,&storage_size)&&encoded==0&&storage_size==0,"empty shader string array accepts empty storage");
+ }
+ if(failures){fprintf(stderr,"%d/%d GL string-payload checks failed\n",failures,checks);return 1;}
+ printf("bounded GL string-payload contract: %d checks passed\n",checks);return 0;
+}

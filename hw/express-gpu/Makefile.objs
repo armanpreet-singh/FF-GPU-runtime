@@ -46,3 +46,4 @@ common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_wgl_capabilities.o
 common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_render_startup.o
 common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_config_payload.o
 common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_egl_attributes.o
+common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_gl_string_payload.o

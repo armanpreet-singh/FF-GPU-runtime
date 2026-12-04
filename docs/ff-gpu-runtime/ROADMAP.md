@@ -439,3 +439,18 @@ pixel-format capabilities, GPU selection, guest ABI or display routing.
 - [ ] Verify malformed EGL request behavior on a real Android guest; no guest ABI or protocol layout is changed.
 
 The change validates host-side bounds only. It does not define or claim a guest-side Express ABI.
+
+
+## Bounded GL string-payload decoding (Chunk 56)
+
+- [x] Add a QEMU-independent C99 parser for counted NUL-terminated GL string arrays.
+- [x] Validate the length table and every source byte range in the packed shader-source payload before dispatch.
+- [x] Normalize negative shader-source lengths from a bounded NUL terminator and copy all sources into writable NUL-terminated storage for the existing host translator.
+- [x] Apply bounded parsing to glCreateShaderProgramv_special, glShaderSource_special and glTransformFeedbackVaryings without changing function IDs or guest transport layout.
+- [x] Add a ninth portable host-contract executable covering empty/negative counts, truncation, missing terminators, capacity failures, unaligned payloads and normalized shader-source copies (23 local checks passed under strict C99 warning-as-error flags).
+- [ ] Pass the nine-target host-contract workflow and full Windows Trinity/QEMU build after Chunk 56.
+- [ ] Validate these operations with a real Android guest; the guest-side producer ABI remains unavailable.
+
+The parser validates only the host decoder's current packed representation. It
+does not define or claim a guest-side ABI, and it does not demonstrate runtime
+GPU or game compatibility.
