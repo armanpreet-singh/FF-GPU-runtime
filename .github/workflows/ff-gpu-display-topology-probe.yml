@@ -35,10 +35,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) {
             throw "Window targeting API self-test failed with exit code $LASTEXITCODE"
           }
-          & $exe --json --pid not-a-pid
-          if ($LASTEXITCODE -ne 2) {
-            throw "Invalid PID argument must return exit code 2"
-          }
 
       - name: Run help and JSON smoke tests
         shell: pwsh

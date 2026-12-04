@@ -496,6 +496,14 @@ int main(int argc, char* argv[]) {
     const auto enriched_paths = enrich_paths(native_paths);
 
     if (self_test) {
+        std::uint64_t parsed_test_value = 0;
+        if (!parse_unsigned("0x1234", parsed_test_value) || parsed_test_value != 0x1234 ||
+            !parse_unsigned("42", parsed_test_value) || parsed_test_value != 42 ||
+            !parse_unsigned("0", parsed_test_value) || parsed_test_value != 0 ||
+            parse_unsigned("not-a-pid", parsed_test_value)) {
+            std::cerr << "Window selector numeric argument self-test failed.\\n";
+            return 1;
+        }
         HWND test_window = nullptr;
         if (!create_self_test_window(test_window)) {
             std::cerr << "Could not create a hidden Win32 test window.\n";

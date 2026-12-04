@@ -52,15 +52,18 @@ Source and target adapter LUIDs are joined to DXGI records using exact normalize
 
 The probe can now add optional per-window monitor information to the same JSON report.
 
-Use a process ID to locate its largest visible, unowned top-level window:
+Use a process ID to locate its largest visible, unowned top-level window. Start by listing the QEMU process:
 
 ~~~powershell
 Get-Process qemu-system-x86_64* | Select-Object Id, MainWindowHandle, MainWindowTitle
-.\\build\\ff-gpu-display-topology-probe\\Release\\ff-gpu-display-topology-probe.exe --json --pid 1234 |
-    Set-Content -Encoding utf8 qemu-window-display-path.json
 ~~~
 
-Replace `1234` with the actual QEMU process ID. For an exact window, supply its HWND instead:
+Then replace `1234` below with the matching process ID:
+
+~~~powershell
+.\\build\\ff-gpu-display-topology-probe\\Release\\ff-gpu-display-topology-probe.exe --json --pid 1234 |
+    Set-Content -Encoding utf8 qemu-window-display-path.json
+~~~ For an exact window, supply its HWND instead:
 
 ~~~powershell
 .\\build\\ff-gpu-display-topology-probe\\Release\\ff-gpu-display-topology-probe.exe --json --hwnd 0x00123456 |
