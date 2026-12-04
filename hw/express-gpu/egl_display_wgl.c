@@ -86,7 +86,13 @@ int init_configs(Egl_Display *display)
     int num_formats;
     int success = 0;
 
-    if (display == NULL || display->egl_config_set == NULL) {
+    if (display == NULL) {
+        return 0;
+    }
+    if (display->egl_config_set == NULL) {
+        display->egl_config_set = g_hash_table_new(g_direct_hash, g_direct_equal);
+    }
+    if (display->egl_config_set == NULL) {
         return 0;
     }
 
