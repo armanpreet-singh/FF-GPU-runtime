@@ -34,6 +34,7 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 - [ ] Validate logical-device creation on physical Intel, AMD and NVIDIA GPUs.
 - [x] Add standalone Win32 Vulkan surface/swapchain diagnostic that clears and presents one swapchain image (Windows CI build/CLI checks passed; physical display validation pending).
 - [x] Add an opt-in LUID-bound wrapper for the native Win32 Vulkan presentation probe; mock-driven Windows CI passed in run [47169091840](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47169091840) (18 new tests; 32 combined runner tests), while physical visual/display verification remains outstanding.
+- [x] Add a cross-report Vulkan evidence-pack validator that joins inventory, readiness, device-creation and presentation evidence by exact hashes, LUID and PCI IDs; CI validation pending at this checkpoint.
 - [ ] Run the Win32 Vulkan presentation probe on physical Intel, AMD and NVIDIA display configurations.
 - [x] Add a color-attachment render-pass fallback when the surface and chosen format support color attachments (Windows CI build/CLI validation passed in run [47084440356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47084440356); physical validation pending).
 - [x] Inspect and document the imported host-side Express graphics call flow and backend constraints ([GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md)); matching guest-side producer ABI remains to be located.
@@ -391,3 +392,15 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [x] Add Windows Python CI and synthetic tests for identity separation, conflicts, missing APIs and input provenance.
 - [ ] Pass Chunk 31 assembler and matcher regression CI.
 - [ ] Run all three probes on physical Intel, AMD and NVIDIA configurations and retain combined reports.
+
+
+## Cross-report Vulkan evidence pack (Chunk 35)
+
+- [x] Add tools/ff-gpu/vulkan-validation/assemble_evidence_pack.py to join the host inventory, candidate readiness, standalone Vulkan logical-device validation and Win32 presentation validation reports.
+- [x] Require exact inventory and readiness SHA-256 agreement across both runner reports, matching normalized adapter LUID and PCI vendor/device IDs, successful runner verification maps and internally consistent result/probe metadata.
+- [x] Retain explicit non-claims: no QEMU runtime adapter selection, no QEMU render/presentation LUID, no human-visible-output verification, and no resolved physical display route.
+- [x] Add synthetic positive and negative tests for stale provenance, cross-report identity mismatches, failed runner checks, overclaimed runtime/visual/display status and inconsistent queue metadata.
+- [ ] Pass the new Windows Python workflow and confirm the combined Vulkan validation suite.
+- [ ] Run both probes on physical Windows laptops and retain the original input captures plus the assembled report; physical visible-output and display-routing confirmation remain separate manual evidence.
+
+The pack correlates separate captures; it does not establish a shared process/session or workload, and it does not integrate either Vulkan probe into QEMU.

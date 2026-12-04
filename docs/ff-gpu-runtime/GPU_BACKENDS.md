@@ -76,6 +76,12 @@ A successful report requires the returned LUID and PCI vendor/device IDs to matc
 
 This still does not prove the frame was visibly displayed to a human or identify the physical monitor's presentation adapter. The result sets visual_output_human_verified=false, display_routing_identity=unresolved and QEMU runtime adapter selection=false. It does not connect the probe device to the inherited QEMU OpenGL/WGL renderer.
 
+### Chunk 9 — Cross-report Vulkan evidence-pack validator
+
+The Python standard-library utility at tools/ff-gpu/vulkan-validation/assemble_evidence_pack.py consumes the exact host inventory and readiness JSON used by both existing runner captures, plus the device-creation and presentation validation outputs. It verifies each report kind/schema, byte-exact inventory/readiness SHA-256 provenance, common normalized LUID and PCI vendor/device identity, required per-runner verification flags, and consistency between the presentation runner summary and its native probe payload. It also requires the input reports to preserve the existing non-claims for QEMU runtime selection, visual output and display routing.
+
+A successful pack means the two standalone Vulkan evidence reports are internally consistent and each runner reported success for the same inventory/readiness candidate. The captures may come from different processes, sessions or workloads; the tool does not establish simultaneity. It does not prove a human-visible frame, identify the physical presentation adapter or integrate Vulkan into QEMU. Synthetic unit tests exercise successful joins and provenance/identity/claim mismatches; physical laptop validation is still required.
+
 ## Inherited Express graphics path
 
 The current host renderer does not consume Vulkan commands. The host-side path is a custom VirtIO descriptor transport with packed function IDs, an EGL decoder, GL v1/v3 decoders, per-thread OpenGL contexts, graphic-buffer/FBO management, GL synchronization and a separate GLFW/WGL composer/presenter. The source-level call flow and integration requirements are documented in [GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md).

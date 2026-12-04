@@ -48,3 +48,18 @@ python tools/ff-gpu/vulkan-validation/run_present_probe.py --inventory ff-gpu-ho
 The wrapper requires the exact inventory SHA-256 stored in the readiness file and an explicit LUID. It checks the native probe's returned LUID and vendor/device IDs, surface/swapchain creation, submitted/presented frame flags, both queue-family indices, swapchain image count and extent, clear method, VkResult and process exit status. It records SHA-256 provenance, stdout/stderr, timeout information and each verification result in JSON.
 
 Success means the standalone probe reported a successful Vulkan clear/submit/present path to its Win32 surface and the presentation queue became idle. It does not prove a human-visible frame on the intended monitor, physical MUX wiring, presentation-adapter identity or QEMU renderer integration. The report intentionally keeps visual verification false and display routing unresolved. CI mocks the native process; run on real Windows laptops for physical driver/display evidence.
+
+
+## Cross-report Vulkan evidence pack (Chunk 35)
+
+After running both standalone validation runners, join their outputs with the exact inventory and readiness files used for those captures:
+
+~~~powershell
+python tools/ff-gpu/vulkan-validation/assemble_evidence_pack.py --inventory ff-gpu-host-inventory.json --readiness ff-gpu-selection-readiness.json --device-validation ff-gpu-vulkan-device-validation.json --presentation-validation ff-gpu-vulkan-presentation-validation.json --output ff-gpu-vulkan-evidence-pack.json
+~~~
+
+The aggregator checks the inventory and readiness schemas, byte-exact inventory/readiness SHA-256 provenance, common adapter LUID, PCI vendor/device identity, the device runner's verified selected-device checks, the presentation runner's surface/swapchain/submit/present checks, and consistency between the presentation probe payload and its summary metadata. It requires both input runner reports to retain the non-claim flags for QEMU selection, human-visible output and physical display routing.
+
+Exit code 0 means the two standalone API evidence reports are internally consistent and successful. Exit code 1 writes a report with failed checks when evidence is incomplete or inconsistent. Exit code 2 indicates an unreadable or invalid input or output error. The output includes all four input SHA-256 values, per-check results, the graphics/present queue-family indices and clear method.
+
+These are separate probe captures linked by common inventory/readiness hashes and adapter identity. The aggregator does not claim they ran in the same process/session or workload. A successful Vulkan present call is not human-visible-output verification, display-route identification or QEMU renderer integration. CI tests use synthetic report fixtures and do not execute a physical GPU or display.

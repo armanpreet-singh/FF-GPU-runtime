@@ -1,5 +1,17 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 35 (2026-12-04)
+
+- Starting main head: `120d06bf2135a7b9bf23ad1d882cbabc08e5739f` (Chunk 34 documentation checkpoint).
+- Before Chunk 35, both outstanding full Windows UCRT64 QEMU builds completed successfully: implementation commit `c2cf69b5fa428b6a0399d84dd311c968ecdd253c` in [47169091824](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47169091824) and documentation head `120d06bf2135a7b9bf23ad1d882cbabc08e5739f` in [47169336136](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47169336136). Both passed UCRT64 setup, pinned libslirp verification, QEMU configure/build, binary smoke tests, Windows runtime preflight and diagnostic artifact upload.
+- Chunk 35 adds tools/ff-gpu/vulkan-validation/assemble_evidence_pack.py and its synthetic unit tests. It joins the exact inventory, readiness, device-creation validation and presentation validation captures; checks cross-report SHA-256 provenance, normalized LUID and PCI vendor/device identity; requires the known runner checks to pass; and verifies result metadata against native probe payload fields.
+- The aggregate distinguishes standalone logical-device creation from the Win32 surface/swapchain/submit/present result. It retains runtime_adapter_selection_applied=false, QEMU render/presentation LUIDs null, visual_output_human_verified=false and display_routing_identity=unresolved.
+- The device-creation and presentation reports are independent captures. The pack does not claim a shared process, session or workload. A successful API present does not prove human-visible output, physical display routing or QEMU renderer integration.
+- Chunk 35's Windows Python workflow is pending at this checkpoint. The workflow auto-discovers tests under tools/ff-gpu/vulkan-validation/tests and compiles the complete validation directory.
+- Physical Intel/AMD/NVIDIA laptop evidence, real monitor-visible output, display/MUX routing, Android boot/ADB and Free Fire MAX compatibility remain outstanding.
+
+---
+
 ## 0. Current checkpoint — Chunk 34 (2026-12-03)
 
 - Starting main head: `ad08deb2d17282b14b3e8d3a95a36c6eb8ddd0e9` (Chunk 33 documentation checkpoint).
