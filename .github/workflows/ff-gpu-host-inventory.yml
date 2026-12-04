@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "tools/ff-gpu/host-inventory/**"
+      - "tools/ff-gpu/display-topology-probe/**"
       - "tools/ff-gpu/selection-readiness/**"
       - "tools/ff-gpu/vulkan-validation/**"
       - "tools/ff-gpu/match-adapters/**"

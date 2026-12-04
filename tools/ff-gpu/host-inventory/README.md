@@ -31,6 +31,19 @@ cmake --build build/ff-gpu-wgl-capability-probe --config Release
     Set-Content -Encoding utf8 wgl-report.json
 ~~~
 
+## Capture active Windows display topology (optional)
+
+Build and run the Windows-only [display topology probe](../display-topology-probe/README.md):
+
+~~~powershell
+cmake -S tools/ff-gpu/display-topology-probe -B build/ff-gpu-display-topology-probe -A x64
+cmake --build build/ff-gpu-display-topology-probe --config Release
+.\\build\\ff-gpu-display-topology-probe\\Release\\ff-gpu-display-topology-probe.exe --json |
+    Set-Content -Encoding utf8 display-topology-report.json
+~~~
+
+This captures active `QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS)` source-to-target paths, source/target adapter LUIDs, source GDI names, monitor names/device paths, connector technology, target availability and the current reported refresh rate. Run it in the interactive Windows desktop session; the API may fail from a remote/non-console session or when the display driver does not provide WDDM support. A monitor name may be empty when Windows cannot provide friendly-name data.
+
 ## Assemble
 
 Run from the repository root:
@@ -54,3 +67,6 @@ The report records SHA-256 hashes and source filenames for each input, UTC assem
 ~~~powershell
 python -m unittest discover -s tools/ff-gpu/host-inventory/tests -v
 ~~~
+
+
+When `--display-topology` is supplied, the assembler validates the active path records and joins both source and target adapter LUIDs to DXGI records using exact normalized LUIDs only. Duplicate DXGI LUIDs are marked ambiguous; unmatched values remain unresolved. This describes Windows' active desktop topology, not the actual adapter used to render or present a particular QEMU window. The report therefore continues to leave emulator render/presentation LUIDs unset.
