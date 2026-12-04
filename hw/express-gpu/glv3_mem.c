@@ -70,8 +70,15 @@ void d_glBufferData_custom(void *context, GLenum target, GLsizeiptr size, const 
     Scatter_Data *s_data = guest_mem->scatter_data;
     GLuint bind_buffer = get_guest_binding_buffer(context, target);
 
-    express_printf("%llx %s target %x bind_buffer %d size %lld usage %x real size %d\n", context, __FUNCTION__, target, bind_buffer, size, usage, guest_mem->all_len);
+    express_printf("%llx %s target %x bind_buffer %d size %lld usage %x real size %llu\n", context, __FUNCTION__, target, bind_buffer, size, usage, (unsigned long long)guest_mem->all_len);
 
+    if (size < 0 || (guest_mem->all_len != 0 &&
+                     (size_t)size > guest_mem->all_len))
+    {
+        printf("glBufferData rejected: requested %lld bytes, guest supplied %llu bytes\n",
+               (long long)size, (unsigned long long)guest_mem->all_len);
+        return;
+    }
     if (size == 0)
     {
         return;
@@ -91,7 +98,8 @@ void d_glBufferData_custom(void *context, GLenum target, GLsizeiptr size, const 
         return;
     }
 
-    if (size == s_data[0].len)
+    if (guest_mem->num == 1 && guest_mem->all_len == (size_t)size &&
+        size == s_data[0].len)
     {
 
         if (host_opengl_version >= 45 && DSA_enable != 0)
@@ -127,7 +135,12 @@ void d_glBufferData_custom(void *context, GLenum target, GLsizeiptr size, const 
         {
             map_pointer = glMapBufferRange(target, 0, size, GL_MAP_WRITE_BIT | GL_MAP_UNSYNCHRONIZED_BIT);
         }
-        host_guest_buffer_exchange(s_data, map_pointer, 0, size, 1);
+        if (host_guest_buffer_exchange(
+                s_data, (size_t)guest_mem->num, map_pointer, 0,
+                (size_t)size, 1) != DIRECT_EXPRESS_SG_OK)
+        {
+            printf("glBufferData rejected invalid scatter/gather data range\n");
+        }
 
         express_printf("glBufferData indirect %d\n", size);
 
@@ -152,6 +165,13 @@ void d_glBufferSubData_custom(void *context, GLenum target, GLintptr offset, GLs
         printf("d_glBufferSubData_custom target %x\n", target);
     }
 
+    if (size < 0 || offset < 0 ||
+        (guest_mem->all_len != 0 && (size_t)size > guest_mem->all_len))
+    {
+        printf("glBufferSubData rejected: requested %lld bytes, guest supplied %llu bytes\n",
+               (long long)size, (unsigned long long)guest_mem->all_len);
+        return;
+    }
     if (guest_mem->all_len == 0)
     {
         if (host_opengl_version >= 45 && DSA_enable != 0)
@@ -165,7 +185,8 @@ void d_glBufferSubData_custom(void *context, GLenum target, GLintptr offset, GLs
         return;
     }
 
-    if (size == s_data[0].len)
+    if (guest_mem->num == 1 && guest_mem->all_len == (size_t)size &&
+        size == s_data[0].len)
     {
 
         if (host_opengl_version >= 45 && DSA_enable != 0)
@@ -190,7 +211,12 @@ void d_glBufferSubData_custom(void *context, GLenum target, GLintptr offset, GLs
             map_pointer = glMapBufferRange(target, offset, size, GL_MAP_WRITE_BIT);
         }
 
-        host_guest_buffer_exchange(s_data, map_pointer, 0, size, 1);
+        if (host_guest_buffer_exchange(
+                s_data, (size_t)guest_mem->num, map_pointer, 0,
+                (size_t)size, 1) != DIRECT_EXPRESS_SG_OK)
+        {
+            printf("glBufferSubData rejected invalid scatter/gather data range\n");
+        }
 
         if (host_opengl_version >= 45 && DSA_enable != 0)
         {

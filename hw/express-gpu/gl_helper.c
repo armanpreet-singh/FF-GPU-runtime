@@ -1001,7 +1001,9 @@ GLint d_glTestPointer3(void *context, GLint a, Guest_Mem *b, Guest_Mem *c)
     size_t byte_len = (size_t)a * sizeof(GLint);
     if ((size_t)b->all_len < byte_len || (size_t)c->all_len < byte_len)
     {
-        printf("glTestPointer3 buffer too small: count %d input %d output %d\n", a, b->all_len, c->all_len);
+        printf("glTestPointer3 buffer too small: count %d input %llu output %llu\n",
+               a, (unsigned long long)b->all_len,
+               (unsigned long long)c->all_len);
         return 0;
     }
 

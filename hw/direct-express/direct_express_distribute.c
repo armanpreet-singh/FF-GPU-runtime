@@ -120,130 +120,83 @@ void release_one_guest_mem(Guest_Mem *mem)
 
 void *get_direct_ptr(Guest_Mem *guest_mem, int *flag)
 {
-    if (guest_mem->num == 1)
+    if (flag == NULL)
     {
-        Scatter_Data *guest_data = guest_mem->scatter_data;
-        *flag = 1;
-
-        return guest_data->data;
+        return NULL;
     }
     *flag = 0;
+    if (guest_mem == NULL || guest_mem->num == 0 ||
+        guest_mem->scatter_data == NULL)
+    {
+        return NULL;
+    }
+    if (guest_mem->num == 1)
+    {
+        *flag = 1;
+        return guest_mem->scatter_data[0].data;
+    }
     return NULL;
 }
 
 void guest_write(Guest_Mem *guest, void *host, size_t start_loc, size_t length)
 {
-    if (guest == NULL || guest->all_len == 0)
+    if (guest == NULL || guest->num <= 0 ||
+        guest->scatter_data == NULL || guest->all_len == 0)
+        return;
+    if (length == 0 || host == NULL || start_loc > guest->all_len ||
+        length > guest->all_len - start_loc)
     {
+        printf("guest write error all_len %llu start %llu length %llu\n",
+               (unsigned long long)guest->all_len,
+               (unsigned long long)start_loc, (unsigned long long)length);
         return;
     }
-    express_printf("guest_write length %llu all_len %d\n", length, guest->all_len);
-    Scatter_Data *guest_data = guest->scatter_data;
-    if (length == 0 || host == NULL || length > guest->all_len)
-    {
-        printf("guest write error host %lx len %d %lld\n", host, guest->all_len, length);
-        return;
-    }
-
-    host_guest_buffer_exchange(guest_data, (unsigned char *)host, start_loc, length, 1);
+    if (host_guest_buffer_exchange(
+            guest->scatter_data, (size_t)guest->num,
+            (unsigned char *)host, start_loc, length, 1) !=
+        DIRECT_EXPRESS_SG_OK)
+        printf("guest write scatter/gather range or layout error\n");
 }
 
 void guest_read(Guest_Mem *guest, void *host, size_t start_loc, size_t length)
 {
-    if (guest == NULL)
+    if (guest == NULL || guest->num <= 0 ||
+        guest->scatter_data == NULL || guest->all_len == 0)
+        return;
+    if (length == 0 || host == NULL || start_loc > guest->all_len ||
+        length > guest->all_len - start_loc)
     {
+        printf("guest read error all_len %llu start %llu length %llu\n",
+               (unsigned long long)guest->all_len,
+               (unsigned long long)start_loc, (unsigned long long)length);
         return;
     }
-    express_printf("guest_read length %llu all_len %d\n", length, guest->all_len);
-
-    Scatter_Data *guest_data = guest->scatter_data;
-    if (length == 0 || host == NULL || length > guest->all_len)
-    {
-        return;
-    }
-    express_printf("read %llu,%llu\n", start_loc, length);
-    host_guest_buffer_exchange(guest_data, (unsigned char *)host, start_loc, length, 0);
+    if (host_guest_buffer_exchange(
+            guest->scatter_data, (size_t)guest->num,
+            (unsigned char *)host, start_loc, length, 0) !=
+        DIRECT_EXPRESS_SG_OK)
+        printf("guest read scatter/gather range or layout error\n");
 }
 
-void host_guest_buffer_exchange(Scatter_Data *guest_data, unsigned char *host_data, size_t start_loc, size_t length, int is_guest_to_host)
+int host_guest_buffer_exchange(
+    Scatter_Data *guest_data, size_t segment_count,
+    unsigned char *host_data, size_t start_loc, size_t length,
+    int is_guest_to_host)
 {
-
-    if (guest_data == NULL || host_data == NULL)
-    {
-        return;
-    }
-
-    size_t remain_len = length;
-
-    int guest_loc = start_loc;
-    int host_loc = 0;
-
-    int guest_index = 0;
-    char *last_data = NULL;
-    while (remain_len > 0 && remain_len < 100000000000)
-    {
-        if (guest_data[guest_index].len == 0 || guest_data[guest_index].data == NULL)
-        {
-            break;
-        }
-        if (guest_data[guest_index].len > guest_loc)
-        {
-
-            if (remain_len < guest_data[guest_index].len - guest_loc)
-            {
-                if (is_guest_to_host)
-                {
-                    memcpy(host_data + host_loc, guest_data[guest_index].data + guest_loc, remain_len);
-                }
-                else
-                {
-
-                    express_printf("memcpy data %lx index %d loc %d host %lx loc %d remain %llu\n", guest_data[guest_index].data, guest_index, guest_loc, host_data, host_loc, remain_len);
-                    memcpy(guest_data[guest_index].data + guest_loc, host_data + host_loc, remain_len);
-                }
-                break;
-            }
-            else
-            {
-                if (is_guest_to_host)
-                {
-                    memcpy(host_data + host_loc, guest_data[guest_index].data + guest_loc, guest_data[guest_index].len - guest_loc);
-                }
-                else
-                {
-
-                    express_printf("memcpy data %lx index %d loc %d len %llu,host %lx loc %d remain %llu\n", guest_data[guest_index].data, guest_index, guest_loc, guest_data[guest_index].len, host_data, host_loc, remain_len);
-
-                    if (last_data != guest_data[guest_index].data)
-                    {
-                        last_data = guest_data[guest_index].data;
-                    }
-                    else
-                    {
-                        printf("error map data! same scatter data pointer");
-                    }
-
-                    memcpy(guest_data[guest_index].data + guest_loc, host_data + host_loc, guest_data[guest_index].len - guest_loc);
-                }
-                host_loc += guest_data[guest_index].len - guest_loc;
-                remain_len -= guest_data[guest_index].len - guest_loc;
-            }
-
-            guest_loc = 0;
-        }
-        else
-        {
-            guest_loc -= guest_data[guest_index].len;
-        }
-        guest_index++;
-    }
+    return direct_express_sg_copy(
+        guest_data, segment_count, start_loc, host_data, length,
+        is_guest_to_host);
 }
 
 void *alloc_buf_from_iov(struct iovec *sg, unsigned int num, size_t *all_cnt)
 {
-    int buf_len = 0;
-    for (int i = 0; i < num; i++)
+    size_t buf_len = 0;
+    if (sg == NULL || all_cnt == NULL)
+        return NULL;
+    for (unsigned int i = 0; i < num; i++)
     {
+        if (sg[i].iov_len > SIZE_MAX - buf_len)
+            return NULL;
         buf_len += sg[i].iov_len;
     }
 
@@ -262,83 +215,84 @@ void *alloc_buf_from_iov(struct iovec *sg, unsigned int num, size_t *all_cnt)
 static int fill_direct_express_queue_elem(Direct_Express_Queue_Elem *elem, unsigned long long *id, unsigned long long *thread_id, unsigned long long *process_id, unsigned long long *unique_id, unsigned long long *num)
 {
     VirtQueueElement *v_elem = &elem->elem;
+    int is_header = id != NULL || num != NULL || thread_id != NULL ||
+                    process_id != NULL || unique_id != NULL;
+    size_t total_length = 0;
 
-    if ((v_elem->out_num != 0 && v_elem->in_num != 0) || (v_elem->out_num == 0 && v_elem->in_num == 0))
-    {
-        return 0;
-    }
+    /* Always initialize wrapper members before any failure path. */
     elem->para = NULL;
     elem->next = NULL;
     elem->type = 0;
 
-    Guest_Mem *guest_mem = alloc_one_guest_mem();
+    if (is_header && (id == NULL || num == NULL || thread_id == NULL ||
+                      process_id == NULL || unique_id == NULL))
+        return 0;
+    if (!direct_express_descriptor_shape_valid(
+            v_elem->out_num, v_elem->in_num, is_header))
+        return 0;
 
+    Guest_Mem *guest_mem = alloc_one_guest_mem();
     if (guest_mem == NULL)
     {
-        printf("error! guest_mem alloc return NULL!\n");
+        printf("error! guest_mem allocation failed\n");
+        return 0;
     }
+    elem->para = guest_mem;
 
     if (v_elem->out_num != 0)
     {
         guest_mem->scatter_data = (Scatter_Data *)v_elem->out_sg;
-        guest_mem->num = v_elem->out_num;
+        guest_mem->num = (size_t)v_elem->out_num;
     }
-
-    if (v_elem->in_num != 0)
+    else
     {
         guest_mem->scatter_data = (Scatter_Data *)v_elem->in_sg;
-        guest_mem->num = v_elem->in_num;
+        guest_mem->num = (size_t)v_elem->in_num;
     }
+    if (guest_mem->scatter_data == NULL || guest_mem->num == 0)
+        return 0;
 
-    int buf_len = 0;
-    for (int i = 0; i < guest_mem->num; i++)
+    for (size_t i = 0; i < guest_mem->num; i++)
     {
-        if (guest_mem->scatter_data[i].len == 4 && guest_mem->scatter_data[i].data == guest_null_ptr && v_elem->out_num == 1 && v_elem->in_num == 0)
+        Scatter_Data *segment = &guest_mem->scatter_data[i];
+        if (guest_null_ptr != NULL && segment->len == 4 &&
+            segment->data == guest_null_ptr &&
+            v_elem->out_num == 1 && v_elem->in_num == 0)
         {
-            express_printf("find null prt!!!\n");
-            guest_mem->scatter_data[i].data = NULL;
-            guest_mem->scatter_data[i].len = 0;
+            express_printf("find null ptr sentinel\n");
+            segment->data = NULL;
+            segment->len = 0;
         }
-        buf_len += guest_mem->scatter_data[i].len;
     }
 
-    guest_mem->all_len = buf_len;
-    elem->len = buf_len;
+    if (direct_express_sg_total(
+            guest_mem->scatter_data, (size_t)guest_mem->num,
+            &total_length) != DIRECT_EXPRESS_SG_OK)
+        return 0;
+    guest_mem->all_len = total_length;
+    elem->len = total_length;
 
-    elem->para = guest_mem;
-
-    if (id != NULL && num != NULL && thread_id != NULL && process_id != NULL && unique_id != NULL)
+    if (is_header)
     {
-
-        if (v_elem->in_num != 1 || v_elem->out_num != 0)
+        Direct_Express_Flag_Buf flag_buf;
+        if (direct_express_sg_copy(
+                guest_mem->scatter_data, (size_t)guest_mem->num,
+                0, &flag_buf, sizeof(flag_buf), 1) != DIRECT_EXPRESS_SG_OK)
         {
+            printf("error! Direct Express header is shorter than %llu bytes\n",
+                   (unsigned long long)sizeof(flag_buf));
             return 0;
         }
-
-        int null_flag = 0;
-        Direct_Express_Flag_Buf *flag_buf = get_direct_ptr(guest_mem, &null_flag);
-        if (null_flag != 0)
+        *id = flag_buf.id;
+        *process_id = flag_buf.process_id;
+        *thread_id = flag_buf.thread_id;
+        *num = flag_buf.para_num;
+        *unique_id = flag_buf.unique_id;
+        if (*num > MAX_PARA_NUM)
         {
-            if (flag_buf == NULL)
-            {
-                printf("error! null flag_buf\n");
-                return 0;
-            }
-            *id = flag_buf->id;
-            *process_id = flag_buf->process_id;
-            *thread_id = flag_buf->thread_id;
-            *num = flag_buf->para_num;
-            *unique_id = flag_buf->unique_id;
-        }
-        else
-        {
-            Direct_Express_Flag_Buf flag_buf_temp;
-            guest_write(guest_mem, &flag_buf_temp, 0, sizeof(Direct_Express_Flag_Buf));
-            *id = flag_buf_temp.id;
-            *process_id = flag_buf_temp.process_id;
-            *thread_id = flag_buf_temp.thread_id;
-            *num = flag_buf_temp.para_num;
-            *unique_id = flag_buf->unique_id;
+            printf("error! Direct Express parameter count %llu exceeds limit %u\n",
+                   *num, (unsigned int)MAX_PARA_NUM);
+            return 0;
         }
     }
     return 1;
@@ -368,14 +322,20 @@ static Direct_Express_Call *pack_call_from_queue(VirtQueue *vq)
             para_num = remain_elem_num - 1;
             remain_elem_num = 0;
 
+            elem->para = NULL;
+            elem->next = NULL;
+            elem->type = 0;
             if (unlikely(elem->elem.in_num != 0 || elem->elem.out_num == 0 || fill_direct_express_queue_elem(elem, NULL, NULL, NULL, NULL, NULL) == 0))
             {
-
+                unsigned int failed_in_num = elem->elem.in_num;
+                unsigned int failed_out_num = elem->elem.out_num;
                 VIRTIO_ELEM_PUSH_ALL(vq, Direct_Express_Queue_Elem, call->elem_header, 1, next);
                 DIRECT_EXPRESS_QUEUE_ELEMS_FREE(call->elem_header);
                 release_one_call(call);
+                VIRTIO_ELEM_PUSH_ALL(vq, Direct_Express_Queue_Elem, elem, 1, next);
+                DIRECT_EXPRESS_QUEUE_ELEMS_FREE(elem);
                 call = NULL;
-                printf(YELLOW("fill para error first elem %u,%u remain_elem_num %d\n"), elem->elem.in_num, elem->elem.out_num, para_num);
+                printf(YELLOW("fill para error first elem %u,%u remain_elem_num %d\n"), failed_in_num, failed_out_num, para_num);
                 break;
             }
             call->elem_tail->next = elem;
@@ -386,9 +346,11 @@ static Direct_Express_Call *pack_call_from_queue(VirtQueue *vq)
             if (unlikely(fill_direct_express_queue_elem(elem, &fun_id, &thread_id, &process_id, &unique_id, &para_num) == 0))
             {
 
+                unsigned int failed_in_num = elem->elem.in_num;
+                unsigned int failed_out_num = elem->elem.out_num;
                 VIRTIO_ELEM_PUSH_ALL(vq, Direct_Express_Queue_Elem, elem, 1, next);
                 DIRECT_EXPRESS_QUEUE_ELEMS_FREE(elem);
-                printf("fill error %u %u\n", elem->elem.in_num, elem->elem.out_num);
+                printf("fill error %u %u\n", failed_in_num, failed_out_num);
                 return NULL;
             }
 
@@ -396,6 +358,9 @@ static Direct_Express_Call *pack_call_from_queue(VirtQueue *vq)
             if (call == NULL)
             {
                 printf("error! alloc call return NULL!\n");
+                VIRTIO_ELEM_PUSH_ALL(vq, Direct_Express_Queue_Elem, elem, 1, next);
+                DIRECT_EXPRESS_QUEUE_ELEMS_FREE(elem);
+                return NULL;
             }
             call->elem_header = elem;
             call->elem_tail = elem;
@@ -425,9 +390,14 @@ static Direct_Express_Call *pack_call_from_queue(VirtQueue *vq)
                 return NULL;
             }
 
+            if (elem != NULL)
+            {
+                elem->para = NULL;
+                elem->next = NULL;
+                elem->type = 0;
+            }
             if (unlikely(elem == NULL || elem->elem.in_num != 0 || elem->elem.out_num == 0 || fill_direct_express_queue_elem(elem, NULL, NULL, NULL, NULL, NULL) == 0))
             {
-
                 VIRTIO_ELEM_PUSH_ALL(vq, Direct_Express_Queue_Elem, call->elem_header, 1, next);
                 DIRECT_EXPRESS_QUEUE_ELEMS_FREE(call->elem_header);
                 release_one_call(call);
@@ -438,7 +408,11 @@ static Direct_Express_Call *pack_call_from_queue(VirtQueue *vq)
                 }
                 else
                 {
-                    printf(YELLOW("fill para error %u,%u\n"), elem->elem.in_num, elem->elem.out_num);
+                    unsigned int failed_in_num = elem->elem.in_num;
+                    unsigned int failed_out_num = elem->elem.out_num;
+                    VIRTIO_ELEM_PUSH_ALL(vq, Direct_Express_Queue_Elem, elem, 1, next);
+                    DIRECT_EXPRESS_QUEUE_ELEMS_FREE(elem);
+                    printf(YELLOW("fill para error %u,%u\n"), failed_in_num, failed_out_num);
                 }
                 break;
             }

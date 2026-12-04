@@ -4,7 +4,7 @@ This standalone test target validates selected host-side contracts from the
 imported Trinity/QEMU Express implementation without depending on the QEMU
 runtime, GLib, OpenGL or Vulkan build dependencies.
 
-It contains two test executables:
+It contains three test executables:
 
 - **Protocol contract (C++20):** packed function-ID extraction (device ID,
   operation ID and flag bits), plus the host declaration of
@@ -12,6 +12,10 @@ It contains two test executables:
 - **Renderer backend contract (C99):** version-1 C vtable ABI/version and
   size checks, dispatch for both context modes, explicit unbind, destruction,
   invalid-mode rejection and error propagation through a mock backend.
+- **Direct Express scatter contract (C99):** header/parameter descriptor
+  direction, overflow-checked scatter lengths, exact bounded reads/writes
+  across multiple segments, empty segments, invalid pointers and
+  out-of-range requests.
 
 ## Build and run on Windows
 
@@ -32,7 +36,8 @@ They do not prove that an Android guest producer writes this exact structure,
 uses the same descriptor conventions, or implements the same operation IDs.
 
 The renderer test validates only host-side interface dispatch with a mock
-backend. Both CTest targets passed in Windows CI run [47091289912](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47091289912). It does not build the full QEMU renderer, prove physical WGL context creation on a laptop GPU, or implement Vulkan/Direct3D. No guest ABI
+backend. The scatter test exercises the extracted host helper used directly by
+the queue packer and GL buffer upload path. Both CTest targets passed in Windows CI run [47091289912](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47091289912). It does not build the full QEMU renderer, prove physical WGL context creation on a laptop GPU, or implement Vulkan/Direct3D. No guest ABI
 compatibility or end-to-end rendering claim follows from these tests.
 
 See [the protocol investigation](../../../docs/ff-gpu-runtime/PROTOCOL_CONTRACT.md)

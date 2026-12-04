@@ -3,18 +3,22 @@ on:
   push:
     paths:
       - "include/direct-express/direct_express_protocol.h"
+      - "include/direct-express/direct_express_sg.h"
       - "include/direct-express/direct_express_distribute.h"
       - "include/direct-express/express_device_common.h"
       - "include/express-gpu/express_gpu_backend.h"
+      - "hw/direct-express/**"
       - "hw/express-gpu/**"
       - "tools/ff-gpu/protocol-contract/**"
       - ".github/workflows/ff-gpu-protocol-contract.yml"
   pull_request:
     paths:
       - "include/direct-express/direct_express_protocol.h"
+      - "include/direct-express/direct_express_sg.h"
       - "include/direct-express/direct_express_distribute.h"
       - "include/direct-express/express_device_common.h"
       - "include/express-gpu/express_gpu_backend.h"
+      - "hw/direct-express/**"
       - "hw/express-gpu/**"
       - "tools/ff-gpu/protocol-contract/**"
       - ".github/workflows/ff-gpu-protocol-contract.yml"
