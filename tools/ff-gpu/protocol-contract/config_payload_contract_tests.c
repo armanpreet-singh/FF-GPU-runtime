@@ -32,7 +32,7 @@ int main(void)
         source, sizeof(source));
     check(copy != NULL, "valid payload is copied");
     if (copy != NULL) {
-        check(copy != source, "copy has independent storage");
+        check(copy != (const unsigned char *)source, "copy has independent storage");
         check(memcmp(copy, source, sizeof(source)) == 0,
               "copy preserves every source byte");
 
