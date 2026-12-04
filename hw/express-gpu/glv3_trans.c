@@ -10,7 +10,11 @@
  */
 
 #include "express-gpu/glv3_trans.h"
+
+#include <string.h>
 #include "express-gpu/express_gpu_gl_string_payload.h"
+#include "express-gpu/express_gpu_gl_uniform_payload.h"
+#include "direct-express/direct_express_sg.h"
 #include "express-gpu/offscreen_render_thread.h"
 
 #include "express-gpu/glv3_mem.h"
@@ -24,6 +28,39 @@
 #include "express-gpu/gl_helper.h"
 
 #include "express-gpu/glv1.h"
+
+
+static int glv3_guest_payload_capacity(const Call_Para *para, size_t required_size)
+{
+    size_t scatter_size = 0;
+    if (para == NULL || para->data == NULL || para->data->scatter_data == NULL ||
+        para->data->num == 0 || para->data_len < required_size ||
+        para->data->all_len < required_size) return 0;
+    return direct_express_sg_total(para->data->scatter_data, para->data->num,
+        &scatter_size) == DIRECT_EXPRESS_SG_OK && scatter_size >= required_size;
+}
+
+static void *glv3_get_guest_payload(const Call_Para *para, size_t required_size,
+                                    int *allocated)
+{
+    int direct_flag = 0;
+    void *payload;
+    if (allocated == NULL) return NULL;
+    *allocated = 0;
+    if (!glv3_guest_payload_capacity(para, required_size)) return NULL;
+    payload = get_direct_ptr(para->data, &direct_flag);
+    if (payload != NULL) return payload;
+    if (direct_flag != 0 || required_size == 0) return NULL;
+    payload = g_try_malloc(required_size);
+    if (payload == NULL) return NULL;
+    if (host_guest_buffer_exchange(para->data->scatter_data, para->data->num,
+            (unsigned char *)payload, 0, required_size, 1) != DIRECT_EXPRESS_SG_OK) {
+        g_free(payload);
+        return NULL;
+    }
+    *allocated = 1;
+    return payload;
+}
 
 void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *call)
 {
@@ -2535,112 +2572,60 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glGetActiveUniformsiv:
-
     {
-
         GLuint program;
         GLsizei uniformCount;
         GLenum pname;
-
+        size_t indices_bytes = 0;
+        size_t output_bytes = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glGetActiveUniformsiv)
-        {
+        int temp_allocated = 0;
+        unsigned char *temp;
+        void *indices_source;
+        int indices_source_allocated = 0;
+        GLuint *uniform_indices = NULL;
+        GLint *params = NULL;
+
+        if (para_num < PARA_NUM_MIN_glGetActiveUniformsiv ||
+            all_para[0].data_len < sizeof(program) + sizeof(uniformCount) + sizeof(pname)) break;
+        temp = glv3_get_guest_payload(&all_para[0],
+            sizeof(program) + sizeof(uniformCount) + sizeof(pname), &temp_allocated);
+        if (temp == NULL) break;
+        if (temp_allocated) no_ptr_buf = temp;
+
+        memcpy(&program, temp, sizeof(program));
+        memcpy(&uniformCount, temp + sizeof(program), sizeof(uniformCount));
+        memcpy(&pname, temp + sizeof(program) + sizeof(uniformCount), sizeof(pname));
+        if (uniformCount < 0 || uniformCount == 0) break;
+
+        if (!express_gpu_gl_counted_array_bytes((int32_t)uniformCount, sizeof(GLuint),
+                all_para[1].data_len, &indices_bytes) ||
+            !glv3_guest_payload_capacity(&all_para[1], indices_bytes) ||
+            !express_gpu_gl_counted_array_bytes((int32_t)uniformCount, sizeof(GLint),
+                all_para[2].data_len, &output_bytes) ||
+            !glv3_guest_payload_capacity(&all_para[2], output_bytes)) break;
+
+        indices_source = glv3_get_guest_payload(&all_para[1], indices_bytes,
+            &indices_source_allocated);
+        if (indices_source == NULL) break;
+        uniform_indices = g_try_malloc(indices_bytes);
+        params = g_try_malloc0(output_bytes);
+        if (uniform_indices == NULL || params == NULL) {
+            if (indices_source_allocated) g_free(indices_source);
+            g_free(uniform_indices);
+            g_free(params);
             break;
         }
+        memcpy(uniform_indices, indices_source, indices_bytes);
+        if (indices_source_allocated) g_free(indices_source);
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 12 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        program = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        uniformCount = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-
-        pname = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        int uniformIndices_flag = 0;
-        int uniformIndices_null_flag = 0;
-        GLuint *uniformIndices = get_direct_ptr(all_para[1].data, &uniformIndices_null_flag);
-
-        if (uniformIndices == NULL && uniformIndices_null_flag == 0)
-        {
-            uniformIndices = g_malloc(all_para[1].data_len);
-            guest_write(all_para[1].data, uniformIndices, 0, all_para[1].data_len);
-
-            uniformIndices_flag = 1;
-        }
-        else
-        {
-            uniformIndices_flag = 0;
-        }
-        int out_buf_len = all_para[2].data_len;
-
-        unsigned char *ret_buf = NULL;
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            ret_buf = g_malloc(out_buf_len);
-        }
-        else
-        {
-            ret_buf = ret_local_buf;
-        }
-        int out_buf_loc = 0;
-
-        GLint *params = (GLint *)(ret_buf + out_buf_loc);
-        out_buf_loc += uniformCount * sizeof(GLint);
-
-        if (out_buf_loc > out_buf_len)
-        {
-            if (out_buf_len > MAX_OUT_BUF_LEN)
-            {
-                g_free(ret_buf);
-            }
-            break;
-        }
-
-        glGetActiveUniformsiv((GLuint)get_host_program_id(opengl_context, (unsigned int)program), uniformCount, uniformIndices, pname, params);
-
-        guest_read(all_para[2].data, ret_buf, 0, out_buf_len);
-
-        if (uniformIndices_flag == 1)
-        {
-            g_free(uniformIndices);
-        }
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            g_free(ret_buf);
-        }
+        glGetActiveUniformsiv((GLuint)get_host_program_id(opengl_context,
+            (unsigned int)program), uniformCount, uniform_indices, pname, params);
+        guest_read(all_para[2].data, params, 0, output_bytes);
+        g_free(params);
+        g_free(uniform_indices);
     }
     break;
-
     case FUNID_glGetActiveUniformBlockiv:
 
     {
@@ -5943,119 +5928,74 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glGetUniformIndices:
-
     {
-
         GLuint program;
         GLsizei uniformCount;
-
+        size_t output_bytes = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glGetUniformIndices)
-        {
+        int temp_allocated = 0;
+        unsigned char *temp;
+        const GLchar **uniform_names = NULL;
+        unsigned char *uniform_names_allocated = NULL;
+        GLuint *uniform_indices = NULL;
+        int names_valid = 1;
+
+        if (para_num < PARA_NUM_MIN_glGetUniformIndices ||
+            all_para[0].data_len < sizeof(program) + sizeof(uniformCount)) break;
+        temp = glv3_get_guest_payload(&all_para[0],
+            sizeof(program) + sizeof(uniformCount), &temp_allocated);
+        if (temp == NULL) break;
+        if (temp_allocated) no_ptr_buf = temp;
+
+        memcpy(&program, temp, sizeof(program));
+        memcpy(&uniformCount, temp + sizeof(program), sizeof(uniformCount));
+        if (uniformCount < 0 || uniformCount > MAX_PARA_NUM - 2 ||
+            para_num != (int)uniformCount + 2) break;
+        if (uniformCount == 0) break;
+
+        if (!express_gpu_gl_counted_array_bytes((int32_t)uniformCount, sizeof(GLuint),
+                all_para[1 + uniformCount].data_len, &output_bytes) ||
+            !glv3_guest_payload_capacity(&all_para[1 + uniformCount], output_bytes)) break;
+
+        uniform_names = g_try_malloc_n((gsize)uniformCount, sizeof(*uniform_names));
+        uniform_names_allocated = g_try_malloc0_n((gsize)uniformCount,
+            sizeof(*uniform_names_allocated));
+        if (uniform_names == NULL || uniform_names_allocated == NULL) {
+            g_free(uniform_names);
+            g_free(uniform_names_allocated);
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 8 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
+        for (int i = 0; i < uniformCount; ++i) {
+            size_t encoded_size = 0;
+            int name_allocated = 0;
+            size_t name_size = all_para[1 + i].data_len;
+            uniform_names[i] = glv3_get_guest_payload(
+                &all_para[1 + i], name_size, &name_allocated);
+            uniform_names_allocated[i] = (unsigned char)name_allocated;
+            if (uniform_names[i] == NULL ||
+                !express_gpu_gl_cstring_array_size(uniform_names[i], name_size,
+                    1, &encoded_size)) {
+                names_valid = 0;
                 break;
             }
         }
 
-        unsigned int temp_loc = 0;
-
-        program = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        uniformCount = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-
-        const GLchar **uniformNames = g_malloc(uniformCount * sizeof(*uniformNames));
-        int *uniformNames_flag = g_malloc(uniformCount * sizeof(int *));
-        int uniformNames_null_flag;
-
-        for (int i = 0; i < uniformCount; i++)
-        {
-            uniformNames[i] = get_direct_ptr(all_para[1 + i].data, &uniformNames_null_flag);
-
-            if (uniformNames[i] == NULL && uniformNames_null_flag == 0)
-            {
-                uniformNames[i] = g_malloc(all_para[1 + i].data_len);
-                guest_write(all_para[1 + i].data, uniformNames[i], 0, all_para[1 + i].data_len);
-
-                uniformNames_flag[i] = 1;
-            }
-            else
-            {
-                uniformNames_flag[i] = 0;
+        if (names_valid) {
+            uniform_indices = g_try_malloc0(output_bytes);
+            if (uniform_indices != NULL) {
+                glGetUniformIndices((GLuint)get_host_program_id(opengl_context,
+                    (unsigned int)program), uniformCount, uniform_names, uniform_indices);
+                guest_read(all_para[1 + uniformCount].data, uniform_indices, 0, output_bytes);
             }
         }
-        int out_buf_len = all_para[1 + uniformCount].data_len;
-
-        unsigned char *ret_buf = NULL;
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            ret_buf = g_malloc(out_buf_len);
-        }
-        else
-        {
-            ret_buf = ret_local_buf;
-        }
-        int out_buf_loc = 0;
-
-        GLuint *uniformIndices = (GLuint *)(ret_buf + out_buf_loc);
-        out_buf_loc += uniformCount * sizeof(GLuint);
-
-        if (out_buf_loc > out_buf_len)
-        {
-            if (out_buf_len > MAX_OUT_BUF_LEN)
-            {
-                g_free(ret_buf);
-            }
-            break;
-        }
-
-        glGetUniformIndices((GLuint)get_host_program_id(opengl_context, (unsigned int)program), uniformCount, uniformNames, uniformIndices);
-
-        guest_read(all_para[1 + uniformCount].data, ret_buf, 0, out_buf_len);
-
-        for (int i = 0; i < uniformCount; i++)
-        {
-            if (uniformNames_flag[i] == 1)
-            {
-                g_free((gpointer)uniformNames[i]);
-            }
-        }
-
-        g_free(uniformNames);
-        g_free(uniformNames_flag);
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            g_free(ret_buf);
-        }
+        g_free(uniform_indices);
+        for (int i = 0; i < uniformCount; ++i)
+            if (uniform_names_allocated[i]) g_free((gpointer)uniform_names[i]);
+        g_free(uniform_names);
+        g_free(uniform_names_allocated);
     }
     break;
-
     case FUNID_glGetVertexAttribfv:
 
     {

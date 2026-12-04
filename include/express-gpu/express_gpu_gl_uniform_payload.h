@@ -1,0 +1,7 @@
+#ifndef EXPRESS_GPU_GL_UNIFORM_PAYLOAD_H
+#define EXPRESS_GPU_GL_UNIFORM_PAYLOAD_H
+#include <stddef.h>
+#include <stdint.h>
+int express_gpu_gl_counted_array_bytes(int32_t count, size_t element_size,
+    size_t available_bytes, size_t *required_bytes);
+#endif /* EXPRESS_GPU_GL_UNIFORM_PAYLOAD_H */

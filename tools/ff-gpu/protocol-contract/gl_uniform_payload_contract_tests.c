@@ -1,0 +1,33 @@
+#include "express-gpu/express_gpu_gl_uniform_payload.h"
+#include <stdint.h>
+#include <stdio.h>
+static int failures, checks;
+static void check(int condition, const char *message) {
+    ++checks;
+    if (!condition) { ++failures; fprintf(stderr, "FAIL: %s\n", message); }
+}
+int main(void) {
+    size_t required = 99;
+    check(express_gpu_gl_counted_array_bytes(3, sizeof(uint32_t), 12, &required),
+          "complete counted array is accepted");
+    check(required == 12, "counted array byte size is exact");
+    check(!express_gpu_gl_counted_array_bytes(2, sizeof(uint32_t), 7, &required),
+          "short counted array is rejected");
+    check(required == 0, "failed size check clears output");
+    check(!express_gpu_gl_counted_array_bytes(-1, sizeof(uint32_t), 16, &required),
+          "negative element count is rejected");
+    check(express_gpu_gl_counted_array_bytes(0, sizeof(uint32_t), 0, &required) &&
+          required == 0, "empty array accepts an empty payload");
+    check(!express_gpu_gl_counted_array_bytes(1, 0, 0, &required),
+          "zero element size is rejected");
+    check(!express_gpu_gl_counted_array_bytes(INT32_MAX, (size_t)-1,
+          (size_t)-1, &required), "multiplication overflow is rejected");
+    check(!express_gpu_gl_counted_array_bytes(1, sizeof(uint32_t), 4, NULL),
+          "missing output size pointer is rejected");
+    if (failures != 0) {
+        fprintf(stderr, "%d/%d GL uniform-payload checks failed\n", failures, checks);
+        return 1;
+    }
+    printf("bounded GL uniform-payload contract: %d checks passed\n", checks);
+    return 0;
+}

@@ -448,9 +448,25 @@ The change validates host-side bounds only. It does not define or claim a guest-
 - [x] Normalize negative shader-source lengths from a bounded NUL terminator and copy all sources into writable NUL-terminated storage for the existing host translator.
 - [x] Apply bounded parsing to glCreateShaderProgramv_special, glShaderSource_special and glTransformFeedbackVaryings without changing function IDs or guest transport layout.
 - [x] Add a ninth portable host-contract executable covering empty/negative counts, truncation, missing terminators, capacity failures, unaligned payloads and normalized shader-source copies (23 local checks passed under strict C99 warning-as-error flags).
-- [ ] Pass the nine-target host-contract workflow and full Windows Trinity/QEMU build after Chunk 56.
+- [x] Pass the nine-target host-contract workflow and full Windows Trinity/QEMU build after Chunk 56 (PR runs [47369112326](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47369112326), [47369112297](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47369112297), merge-triggered runs [47370901211](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47370901211) and [47370901367](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47370901367) all passed).
 - [ ] Validate these operations with a real Android guest; the guest-side producer ABI remains unavailable.
 
 The parser validates only the host decoder's current packed representation. It
 does not define or claim a guest-side ABI, and it does not demonstrate runtime
 GPU or game compatibility.
+
+
+## Bounded GL uniform-query payloads (Chunk 57)
+
+- [x] Validate glGetUniformIndices counts against the exact descriptor count and host parameter-array limit.
+- [x] Require every uniform-name descriptor to contain a bounded NUL terminator before host dispatch.
+- [x] Check the output GLuint array capacity before calling glGetUniformIndices.
+- [x] Validate glGetActiveUniformsiv index and result arrays using overflow-safe count-derived byte sizes.
+- [x] Gather multi-segment input through the checked Direct Express scatter path and align index storage before the GL call.
+- [x] Add a portable C99 size helper and tenth CTest contract target.
+- [ ] Pass all ten host-contract targets and the full Windows Trinity/QEMU build after Chunk 57.
+- [ ] Verify malformed uniform-query handling on an Android guest after its producer ABI is independently established.
+
+No function IDs, descriptor ordering or transport layout are changed. The
+contract validates host-side bounds only and does not establish guest ABI or
+runtime GPU/game compatibility.
