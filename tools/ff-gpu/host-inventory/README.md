@@ -80,3 +80,6 @@ The expanded Windows host-inventory workflow passed in [run 47268225355](https:/
 The native topology probe accepts optional `--pid PID` or `--hwnd HWND` arguments. PID mode chooses the largest visible unowned top-level window in that process; explicit HWND mode targets one exact window. It uses `MonitorFromWindow` and `GetMonitorInfoW` to resolve the selected monitor's GDI device name, then maps that name to active QueryDisplayConfig source paths.
 
 When a window context is present, the assembler validates the matched path indices and source GDI names, then includes `windows_display_topology.window_context.matched_active_paths` with exact-LUID DXGI joins. This identifies the Windows monitor/source path associated with window placement; it does not identify the GPU rendering the window.
+
+
+The per-window display-path feature passed the expanded Windows Python workflow in [run 47284325254](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47284325254): compileall, 22 host-inventory tests, 9 matcher tests, 16 readiness tests and 48 Vulkan validation tests. The 22 inventory tests include five window-context validation cases.
