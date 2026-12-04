@@ -51,8 +51,9 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 
 ## Phase 2 — Hybrid-graphics and display-path diagnosis
 
-- [ ] Identify internal-panel and external-display routing on each test laptop.
-- [ ] Measure render adapter versus presentation adapter.
+- [x] Capture active Windows desktop source-to-target display paths using QueryDisplayConfig and correlate source/target adapter LUIDs to DXGI inventory (Chunk 36; physical laptop validation pending).
+- [ ] Identify internal-panel and external-display routing on each test laptop, including connector/topology changes under hybrid/MUX modes.
+- [ ] Measure the actual emulator HWND render adapter versus its presentation adapter; active desktop topology alone is not per-window evidence.
 - [ ] Test cross-adapter copy/presentation behaviour.
 - [ ] Compare internal-panel and external-monitor runs under controlled conditions.
 - [ ] Document physical MUX limitations and OS/vendor-driver dependencies.

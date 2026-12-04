@@ -82,6 +82,14 @@ The Python standard-library utility at tools/ff-gpu/vulkan-validation/assemble_e
 
 A successful pack means the two standalone Vulkan evidence reports are internally consistent and each runner reported success for the same inventory/readiness candidate. The captures may come from different processes, sessions or workloads; the tool does not establish simultaneity. It does not prove a human-visible frame, identify the physical presentation adapter or integrate Vulkan into QEMU. The 16 synthetic evidence-pack unit tests passed in Windows CI, with all 48 combined Vulkan validation tests green in [run 47265703454](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47265703454). Physical laptop validation is still required.
 
+### Chunk 10 — Windows active display topology and DXGI LUID join
+
+The new native C++20 tool at tools/ff-gpu/display-topology-probe uses `GetDisplayConfigBufferSizes` and `QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS)` to capture the active Windows desktop paths. It calls `DisplayConfigGetDeviceInfo` for source GDI names, target monitor names/device paths, and adapter device paths; records source and target adapter LUIDs, IDs, output technology, rotation, scaling, refresh rate, target availability and individual query errors; and retries when the path buffers become stale during a topology change.
+
+The host inventory assembler accepts an optional `--display-topology` report and correlates both endpoint LUIDs against DXGI using exact normalized LUIDs. It reports matched, unmatched and ambiguous outcomes without name/index fallback. The existing QEMU render/presentation adapter identity fields remain unresolved because active desktop topology is not an HWND-specific render/present trace.
+
+Windows native build/JSON smoke and host-inventory Python tests are pending at this checkpoint. Physical internal-panel/external-monitor tests remain outstanding. The API may require an interactive console desktop and WDDM driver; query errors and unavailable monitor friendly names are retained rather than inferred. This work does not reveal physical MUX wiring or guarantee QEMU's window uses the source adapter.
+
 ## Inherited Express graphics path
 
 The current host renderer does not consume Vulkan commands. The host-side path is a custom VirtIO descriptor transport with packed function IDs, an EGL decoder, GL v1/v3 decoders, per-thread OpenGL contexts, graphic-buffer/FBO management, GL synchronization and a separate GLFW/WGL composer/presenter. The source-level call flow and integration requirements are documented in [GRAPHICS_PROTOCOL.md](GRAPHICS_PROTOCOL.md).

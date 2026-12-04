@@ -1,5 +1,16 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 36 (2026-12-04)
+
+- Starting main head: `50f730dc4c28467291d22b0def485214b95bcfd5` (Chunk 35 documentation checkpoint). Its full Windows QEMU build and host Python workflow both passed in [47265864719](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47265864719) and [47265864785](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47265864785).
+- Chunk 36 adds the Windows-only C++20 tool tools/ff-gpu/display-topology-probe. It calls GetDisplayConfigBufferSizes and QueryDisplayConfig with QDC_ONLY_ACTIVE_PATHS, retries a changing topology buffer, and uses DisplayConfigGetDeviceInfo to obtain source GDI name, target monitor name/device path, and source/target adapter device paths. The JSON reports both source and target adapter LUIDs, IDs, connector technology, rotation/scaling, refresh rate, target availability and API query errors.
+- Host inventory assembly gains optional `--display-topology`. It validates the active-path schema and correlates source and target LUIDs to DXGI records only by exact normalized LUID; duplicate LUIDs are ambiguous and unmatched values remain unresolved.
+- This is Windows active desktop source-to-target topology, not the render adapter of an arbitrary app or a per-HWND QEMU present trace. It does not prove physical MUX wiring, cross-adapter copies, QEMU renderer selection or visual output. Emulator render/presentation LUIDs remain null.
+- New Windows native build/JSON smoke workflow and updated host-inventory Python tests are pending at this checkpoint.
+- Physical laptop validation is needed with internal and external displays connected/disconnected. Windows remote/non-console sessions may not expose the same display topology and the tool reports API errors instead of guessing.
+
+---
+
 ## 0. Current checkpoint — Chunk 35 (2026-12-04)
 
 - Starting main head: `120d06bf2135a7b9bf23ad1d882cbabc08e5739f` (Chunk 34 documentation checkpoint).
