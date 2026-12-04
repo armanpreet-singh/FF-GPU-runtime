@@ -54,3 +54,4 @@ jobs:
             throw "Invalid capture session ID was not rejected"
           }
           Write-Host "DXGI enumeration completed. Adapter count: $($report.adapters.Count)"
+          exit 0
