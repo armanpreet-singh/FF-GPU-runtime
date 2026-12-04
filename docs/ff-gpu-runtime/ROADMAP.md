@@ -421,8 +421,21 @@ The pack correlates separate captures; it does not establish a shared process/se
 - [x] Make window-independent EGL config variants own independent copies of their opaque native pixel-format payload.
 - [x] Keep payload copying in a QEMU-independent C99 helper and add contract tests for independent storage and unchanged source bytes.
 - [x] Free temporary GLib config-value lists during duplicate detection.
-- [ ] Pass the seven-target host-contract CTest workflow and full Windows Trinity/QEMU build after Chunk 54.
+- [x] Pass the eight-target host-contract workflow and full Windows Trinity/QEMU PR workflow after Chunk 54 ([47355111075](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47355111075), [47355111502](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47355111502)).
 - [ ] Exercise WGL display/config initialization on physical Intel, AMD and NVIDIA systems; CI does not replace driver testing.
 
 The change only fixes allocation ownership. It does not alter EGL selection policy,
 pixel-format capabilities, GPU selection, guest ABI or display routing.
+
+
+## Bounded EGLint attribute-list parsing (Chunk 55)
+
+- [x] Replace the unbounded EGLint terminator scan with a byte-bounded QEMU-independent C99 parser.
+- [x] Require a terminator after complete key/value pairs and reject truncated, unterminated or structurally incomplete lists.
+- [x] Apply the bounded parser to eglChooseConfig, Pbuffer surface, window surface, context and image creation.
+- [x] Copy validated list bytes into aligned host storage before existing EGL handlers dereference EGLint entries.
+- [x] Add a portable C99 contract target for empty/single/multiple pairs, missing/truncated terminators, invalid pair termination, trailing bytes and unaligned input (18 local checks passed under strict C99 warning-as-error flags).
+- [ ] Pass the eight-target host-contract CI and full Windows Trinity/QEMU build after Chunk 55.
+- [ ] Verify malformed EGL request behavior on a real Android guest; no guest ABI or protocol layout is changed.
+
+The change validates host-side bounds only. It does not define or claim a guest-side Express ABI.

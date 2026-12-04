@@ -10,6 +10,7 @@
  */
 
 #include "express-gpu/egl_trans.h"
+#include "express-gpu/express_gpu_egl_attributes.h"
 
 #include "express-gpu/egl_config.h"
 #include "express-gpu/egl_context.h"
@@ -41,6 +42,32 @@ static size_t get_egl_attrib_list_len(const unsigned char *data, size_t availabl
         }
     }
     return 0;
+}
+
+/*
+ * The legacy EGLint lists are stored at the tail of packed guest calls.
+ * Validate their byte range before copying them to aligned host storage:
+ * the EGL handlers read EGLint entries directly.
+ */
+static EGLint *copy_bounded_egl_int_attrib_list(
+    const unsigned char *data,
+    size_t available)
+{
+    size_t list_size = 0;
+    EGLint *copy;
+
+    if (!express_gpu_egl_int_attrib_list_size(
+            data, available, (int32_t)EGL_NONE, &list_size)) {
+        return NULL;
+    }
+
+    copy = (EGLint *)g_try_malloc(list_size);
+    if (copy == NULL) {
+        return NULL;
+    }
+
+    memcpy(copy, data, list_size);
+    return copy;
 }
 
 void egl_decode_invoke(Render_Thread_Context *context, Direct_Express_Call *call)
@@ -800,15 +827,20 @@ void egl_decode_invoke(Render_Thread_Context *context, Direct_Express_Call *call
         config_size = *(EGLint *)(temp + temp_loc);
         temp_loc += 4;
 
-        const EGLint *attrib_list = (const EGLint *)(temp + temp_loc);
-        temp_loc += get_attrib_list_len(attrib_list);
+        if (temp_loc > temp_len)
+        {
+            break;
+        }
 
-        if (temp_len < temp_loc)
+        EGLint *attrib_list = copy_bounded_egl_int_attrib_list(
+            temp + temp_loc, temp_len - temp_loc);
+        if (attrib_list == NULL)
         {
             break;
         }
 
         d_eglChooseConfig(egl_context, dpy, attrib_list, NULL, config_size, NULL);
+        g_free(attrib_list);
     }
     break;
 
@@ -862,15 +894,20 @@ void egl_decode_invoke(Render_Thread_Context *context, Direct_Express_Call *call
         surface = *(EGLSurface *)(temp + temp_loc);
         temp_loc += 8;
 
-        const EGLint *attrib_list = (const EGLint *)(temp + temp_loc);
-        temp_loc += get_attrib_list_len(attrib_list);
+        if (temp_loc > temp_len)
+        {
+            break;
+        }
 
-        if (temp_len < temp_loc)
+        EGLint *attrib_list = copy_bounded_egl_int_attrib_list(
+            temp + temp_loc, temp_len - temp_loc);
+        if (attrib_list == NULL)
         {
             break;
         }
 
         d_eglCreatePbufferSurface(egl_context, dpy, config, attrib_list, surface);
+        g_free(attrib_list);
     }
     break;
 
@@ -928,15 +965,20 @@ void egl_decode_invoke(Render_Thread_Context *context, Direct_Express_Call *call
         surface = *(EGLSurface *)(temp + temp_loc);
         temp_loc += 8;
 
-        const EGLint *attrib_list = (const EGLint *)(temp + temp_loc);
-        temp_loc += get_attrib_list_len(attrib_list);
+        if (temp_loc > temp_len)
+        {
+            break;
+        }
 
-        if (temp_len < temp_loc)
+        EGLint *attrib_list = copy_bounded_egl_int_attrib_list(
+            temp + temp_loc, temp_len - temp_loc);
+        if (attrib_list == NULL)
         {
             break;
         }
 
         d_eglCreateWindowSurface(egl_context, dpy, config, win, attrib_list, surface);
+        g_free(attrib_list);
     }
     break;
 
@@ -994,15 +1036,20 @@ void egl_decode_invoke(Render_Thread_Context *context, Direct_Express_Call *call
         guest_egl_context = *(EGLContext *)(temp + temp_loc);
         temp_loc += 8;
 
-        const EGLint *attrib_list = (const EGLint *)(temp + temp_loc);
-        temp_loc += get_attrib_list_len(attrib_list);
+        if (temp_loc > temp_len)
+        {
+            break;
+        }
 
-        if (temp_len < temp_loc)
+        EGLint *attrib_list = copy_bounded_egl_int_attrib_list(
+            temp + temp_loc, temp_len - temp_loc);
+        if (attrib_list == NULL)
         {
             break;
         }
 
         d_eglCreateContext(egl_context, dpy, config, share_context, attrib_list, guest_egl_context);
+        g_free(attrib_list);
     }
     break;
 
@@ -1710,15 +1757,20 @@ void egl_decode_invoke(Render_Thread_Context *context, Direct_Express_Call *call
         image = *(EGLImage *)(temp + temp_loc);
         temp_loc += 8;
 
-        const EGLint *attrib_list = (const EGLint *)(temp + temp_loc);
-        temp_loc += get_attrib_list_len(attrib_list);
+        if (temp_loc > temp_len)
+        {
+            break;
+        }
 
-        if (temp_len < temp_loc)
+        EGLint *attrib_list = copy_bounded_egl_int_attrib_list(
+            temp + temp_loc, temp_len - temp_loc);
+        if (attrib_list == NULL)
         {
             break;
         }
 
         d_eglCreateImage(egl_context, dpy, ctx, target, buffer, attrib_list, image);
+        g_free(attrib_list);
     }
     break;
 

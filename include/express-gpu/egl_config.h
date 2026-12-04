@@ -82,6 +82,4 @@ EGLBoolean d_eglChooseConfig(void *context, EGLDisplay dpy, const EGLint *attrib
 
 void d_eglGetDisplay(void *context, EGLNativeDisplayType display_id, EGLDisplay guest_display);
 
-size_t get_attrib_list_len(const EGLint *attrib_list);
-
 #endif

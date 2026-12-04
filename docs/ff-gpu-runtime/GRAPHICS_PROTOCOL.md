@@ -20,7 +20,7 @@ The existing GPU probes do not alter this path. Creating a Vulkan logical device
 | Per-thread worker queue | [express_handle_thread.c](../../hw/direct-express/express_handle_thread.c) |
 | Device/function ID encoding | [express_device_common.h](../../include/direct-express/express_device_common.h) |
 | GL command IDs and decoder | [glv3_trans.h](../../include/express-gpu/glv3_trans.h), hw/express-gpu/glv3_trans.c, hw/express-gpu/glv1.c |
-| EGL command IDs and decoder | [egl_trans.h](../../include/express-gpu/egl_trans.h), [egl_trans.c](../../hw/express-gpu/egl_trans.c) |
+| EGL command IDs and decoder | [egl_trans.h](../../include/express-gpu/egl_trans.h), [egl_trans.c](../../hw/express-gpu/egl_trans.c); bounded EGLint parsing in [express_gpu_egl_attributes.c](../../hw/express-gpu/express_gpu_egl_attributes.c) |
 | Guest-handle to host-context/surface mapping | [offscreen_render_thread.c](../../hw/express-gpu/offscreen_render_thread.c), [offscreen_render_thread.h](../../include/express-gpu/offscreen_render_thread.h) |
 | Host WGL/EGL setup | [egl_display_wgl.c](../../hw/express-gpu/egl_display_wgl.c), [egl_window_wgl.c](../../hw/express-gpu/egl_window_wgl.c) |
 | FBO, surface and graphic-buffer management | [egl_draw.c](../../hw/express-gpu/egl_draw.c), [egl_surface.c](../../hw/express-gpu/egl_surface.c), hw/express-gpu/glv3_resource.c |
@@ -75,6 +75,14 @@ The current host-side decoder dispatches by GET_FUN_ID(call->id):
 The GL decoder is not a generic opaque command-buffer pass-through. It parses operation-specific parameter payloads and invokes host GL wrappers. The function-ID header contains a large set of operations for buffers, textures, shaders/programs, vertex state, draw calls, framebuffers, queries and synchronization. For example, glTexImage2D, glDrawArrays, glBindFramebuffer, glReadPixels and glFenceSync have explicit host-side decode/translation paths. GL v1 operations are also present.
 
 The EGL decoder parses operations including context creation/destruction, surface creation/destruction, make-current, swap, sync and related resource operations. eglMakeCurrent carries guest display/draw/read/context handles and graphic-buffer metadata. eglSwapBuffers_sync carries the surface handle, graphic-buffer ID, dimensions and HAL pixel format.
+
+The five legacy EGLint attribute-list paths now validate the terminator against
+the remaining packed descriptor byte count before dispatch. The C99 parser
+requires complete attribute/value pairs and uses `memcpy` for safe bounded
+inspection. The translator copies the validated list into aligned host storage
+before the existing EGL handlers read its entries. This is host-side input
+bounds hardening, not a guest-protocol or ABI change. EGLAttrib lists continue
+to use their separate pointer-width parser.
 
 ## 5. Surface, buffer and presentation lifecycle
 
