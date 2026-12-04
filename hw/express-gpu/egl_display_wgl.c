@@ -95,6 +95,7 @@ void init_wgl_extension(Egl_Display *display)
     if (!wgl_display->wgl_ext->instance)
     {
         express_printf("Cannot initialize opengl32.dll\n");
+        return;
     }
 
 #define LOAD_WGL_FUNCS(return_type, func_name, param)                                                                          \
@@ -104,6 +105,17 @@ void init_wgl_extension(Egl_Display *display)
         express_printf("Fail to load %s\n", #func_name);                                                                       \
     }
     LIST_WGL_FUNCTIONS(LOAD_WGL_FUNCS);
+
+    if (wgl_display->wgl_ext->wglCreateContext == NULL ||
+        wgl_display->wgl_ext->wglDeleteContext == NULL ||
+        wgl_display->wgl_ext->wglMakeCurrent == NULL ||
+        wgl_display->wgl_ext->wglGetCurrentContext == NULL ||
+        wgl_display->wgl_ext->wglGetCurrentDC == NULL ||
+        wgl_display->wgl_ext->wglGetProcAddress == NULL)
+    {
+        express_printf("Required base WGL entry points are unavailable\n");
+        return;
+    }
 
     HWND dummy_window = create_dummy_window();
     HDC dummy_ctx = GetDC(dummy_window), pdc;
