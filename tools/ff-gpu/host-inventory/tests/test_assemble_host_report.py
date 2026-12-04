@@ -51,6 +51,51 @@ def vulkan_device(
     }
 
 
+def display_topology_report(
+    *,
+    source_luid="0x00000001:0x00000002",
+    target_luid="0x00000001:0x00000002",
+    active=True,
+    path_flags=1,
+):
+    return {
+        "schema_version": 1,
+        "report_kind": "ff-gpu-display-topology",
+        "capture_source": "QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS)",
+        "active_path_count": 1,
+        "paths": [{
+            "path_index": 0,
+            "active": active,
+            "path_flags": path_flags,
+            "source": {
+                "adapter_luid": source_luid,
+                "source_id": 0,
+                "gdi_device_name": r"\\\\.\\DISPLAY1",
+                "adapter_device_path": r"\\\\?\\display#adapter",
+                "name_query_error": 0,
+                "adapter_name_query_error": 0,
+            },
+            "target": {
+                "adapter_luid": target_luid,
+                "target_id": 1,
+                "monitor_friendly_name": "Example Monitor",
+                "monitor_device_path": r"\\\\?\\display#monitor",
+                "adapter_device_path": r"\\\\?\\display#adapter",
+                "output_technology": 5,
+                "output_technology_name": "HDMI",
+                "rotation": 1,
+                "scaling": 1,
+                "refresh_rate_hz": 60.0,
+                "target_available": True,
+                "status_flags": 1,
+                "name_query_error": 0,
+                "adapter_name_query_error": 0,
+            },
+        }],
+        "interpretation": "Active Windows desktop paths only.",
+    }
+
+
 def wgl_report(
     *,
     context=True,
@@ -115,6 +160,69 @@ class BuildHostReportTests(unittest.TestCase):
             report["dxgi_output_inventory"]["adapters"][0]["attached_output_count"],
             1,
         )
+
+    def test_active_display_path_source_and_target_match_dxgi_by_exact_luid(self):
+        report = build_host_report(
+            self.dxgi, self.vulkan, wgl_report(),
+            display_topology=display_topology_report(),
+        )
+        topology = report["windows_display_topology"]
+        self.assertEqual(topology["active_path_count"], 1)
+        path = topology["paths"][0]
+        self.assertEqual(path["source_adapter_dxgi_correlation"]["status"], "matched_exact_luid")
+        self.assertEqual(path["target_adapter_dxgi_correlation"]["status"], "matched_exact_luid")
+        self.assertEqual(path["target_adapter_dxgi_correlation"]["dxgi_adapter"]["vendor_id"], "0x10DE")
+        self.assertEqual(report["summary"]["active_display_path_count"], 1)
+        self.assertEqual(report["summary"]["display_path_source_adapter_dxgi_match_count"], 1)
+        self.assertEqual(report["summary"]["display_path_target_adapter_dxgi_match_count"], 1)
+        self.assertFalse(topology["qemu_window_path_identified"])
+        self.assertIsNone(report["adapter_routing"]["emulator_presentation_adapter_luid"])
+
+    def test_unmatched_display_target_luid_stays_unresolved(self):
+        report = build_host_report(
+            self.dxgi, self.vulkan, wgl_report(),
+            display_topology=display_topology_report(
+                target_luid="0x00000001:0x00000003"
+            ),
+        )
+        path = report["windows_display_topology"]["paths"][0]
+        self.assertEqual(path["source_adapter_dxgi_correlation"]["status"], "matched_exact_luid")
+        self.assertEqual(path["target_adapter_dxgi_correlation"]["status"], "no_exact_dxgi_luid_match")
+        self.assertIn("did not uniquely match a DXGI adapter", " ".join(report["warnings"]))
+
+    def test_duplicate_dxgi_luid_is_reported_as_ambiguous_for_display_path(self):
+        duplicate = dxgi_adapter(index=1)
+        report = build_host_report(
+            {"schema_version": 1, "adapters": [dxgi_adapter(), duplicate]},
+            self.vulkan,
+            wgl_report(),
+            display_topology=display_topology_report(),
+        )
+        path = report["windows_display_topology"]["paths"][0]
+        self.assertEqual(path["source_adapter_dxgi_correlation"]["status"], "ambiguous_dxgi_luid")
+        self.assertEqual(path["target_adapter_dxgi_correlation"]["status"], "ambiguous_dxgi_luid")
+
+    def test_display_topology_is_optional_and_not_inferred(self):
+        report = build_host_report(self.dxgi, self.vulkan, wgl_report())
+        self.assertIsNone(report["windows_display_topology"])
+        self.assertIsNone(report["summary"]["active_display_path_count"])
+        self.assertIn("display topology was not captured", " ".join(report["warnings"]))
+
+    def test_invalid_display_path_luid_is_rejected(self):
+        bad = display_topology_report(source_luid="GPU-NAME")
+        with self.assertRaises(HostReportError):
+            build_host_report(self.dxgi, self.vulkan, wgl_report(), display_topology=bad)
+
+    def test_inactive_path_is_rejected_from_active_path_capture(self):
+        bad = display_topology_report(active=False)
+        with self.assertRaises(HostReportError):
+            build_host_report(self.dxgi, self.vulkan, wgl_report(), display_topology=bad)
+
+    def test_display_path_count_must_match_path_array(self):
+        bad = display_topology_report()
+        bad["active_path_count"] = 2
+        with self.assertRaises(HostReportError):
+            build_host_report(self.dxgi, self.vulkan, wgl_report(), display_topology=bad)
 
     def test_wgl_affinity_unknown_is_preserved_as_null(self):
         report = build_host_report(self.dxgi, self.vulkan, wgl_report())
@@ -188,6 +296,7 @@ class HostReportCliTests(unittest.TestCase):
                 "dxgi": root / "dxgi.json",
                 "vulkan": root / "vulkan.json",
                 "wgl": root / "wgl.json",
+                "display_topology": root / "display-topology.json",
             }
             inputs["dxgi"].write_text(
                 json.dumps({"schema_version": 1, "adapters": [dxgi_adapter()]}),
@@ -199,6 +308,9 @@ class HostReportCliTests(unittest.TestCase):
                 encoding="utf-8",
             )
             inputs["wgl"].write_text(json.dumps(wgl_report()), encoding="utf-8")
+            inputs["display_topology"].write_text(
+                json.dumps(display_topology_report()), encoding="utf-8"
+            )
             output = root / "reports" / "host.json"
             process = subprocess.run(
                 [
@@ -206,6 +318,7 @@ class HostReportCliTests(unittest.TestCase):
                     "--dxgi", str(inputs["dxgi"]),
                     "--vulkan", str(inputs["vulkan"]),
                     "--wgl", str(inputs["wgl"]),
+                    "--display-topology", str(inputs["display_topology"]),
                     "--output", str(output),
                 ],
                 capture_output=True,
@@ -215,7 +328,11 @@ class HostReportCliTests(unittest.TestCase):
             self.assertEqual(process.returncode, 0, process.stderr)
             report = json.loads(output.read_text(encoding="utf-8"))
             self.assertEqual(report["report_kind"], "ff-gpu-host-graphics-inventory")
-            self.assertEqual(set(report["input_reports"]), {"dxgi", "vulkan", "wgl"})
+            self.assertEqual(
+                set(report["input_reports"]),
+                {"dxgi", "vulkan", "wgl", "display_topology"},
+            )
+            self.assertEqual(report["summary"]["active_display_path_count"], 1)
             for source in report["input_reports"].values():
                 self.assertEqual(len(source["sha256"]), 64)
             self.assertEqual(report["summary"]["exact_luid_match_count"], 1)
