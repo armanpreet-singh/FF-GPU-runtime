@@ -15,112 +15,196 @@
 
 Egl_Display_WGL default_wgl_display;
 
-void init_display(Egl_Display **display_point)
+static void release_wgl_extension(Egl_Display_WGL *wgl_display)
+{
+    if (wgl_display == NULL || wgl_display->wgl_ext == NULL) {
+        return;
+    }
+
+    if (wgl_display->wgl_ext->instance != NULL) {
+        FreeLibrary(wgl_display->wgl_ext->instance);
+    }
+    free(wgl_display->wgl_ext);
+    wgl_display->wgl_ext = NULL;
+}
+
+static void release_display_configs(Egl_Display *display)
+{
+    GHashTableIter iter;
+    gpointer value;
+
+    if (display == NULL || display->egl_config_set == NULL) {
+        return;
+    }
+
+    g_hash_table_iter_init(&iter, display->egl_config_set);
+    while (g_hash_table_iter_next(&iter, NULL, &value)) {
+        eglConfig *config = (eglConfig *)value;
+        if (config != NULL) {
+            g_free(config->pixel_format);
+            g_free(config);
+        }
+    }
+    g_hash_table_destroy(display->egl_config_set);
+    display->egl_config_set = NULL;
+}
+
+int init_display(Egl_Display **display_point)
 {
     Egl_Display *display = &default_wgl_display.display;
+    Egl_Display_WGL *wgl_display = &default_wgl_display;
+
+    if (display_point == NULL) {
+        return 0;
+    }
+    *display_point = NULL;
+
+    ZeroMemory(wgl_display, sizeof(Egl_Display_WGL));
     *display_point = display;
 
-    Egl_Display_WGL *wgl_display = &default_wgl_display;
-    ZeroMemory(wgl_display, sizeof(Egl_Display_WGL));
-
     express_printf("init display\n");
-    init_wgl_extension(display);
-    init_configs(display);
+    if (!init_wgl_extension(display) || !init_configs(display)) {
+        express_printf("WGL display initialization failed\n");
+        release_display_configs(display);
+        release_wgl_extension(wgl_display);
+        ZeroMemory(wgl_display, sizeof(Egl_Display_WGL));
+        *display_point = NULL;
+        return 0;
+    }
 
     display->guest_ver_major = 1;
     display->guest_ver_minor = 5;
-
-    display->is_init = true;
+    display->is_init = TRUE;
+    return 1;
 }
 
-void init_configs(Egl_Display *display)
+int init_configs(Egl_Display *display)
 {
-    if (display->egl_config_set == NULL)
-    {
+    HWND dummy_window = NULL;
+    HDC dummy_ctx = NULL;
+    PIXELFORMATDESCRIPTOR pfd;
+    int num_formats;
+    int success = 0;
+
+    if (display == NULL) {
+        return 0;
+    }
+    if (display->egl_config_set == NULL) {
         display->egl_config_set = g_hash_table_new(g_direct_hash, g_direct_equal);
     }
-
-    HWND dummy_window = create_dummy_window();
-    HDC dummy_ctx = GetDC(dummy_window);
-    PIXELFORMATDESCRIPTOR pfd = {
-        sizeof(PIXELFORMATDESCRIPTOR),
-        1,
-        PFD_DRAW_TO_WINDOW |
-            PFD_SUPPORT_OPENGL |
-            PFD_DOUBLEBUFFER,
-        PFD_TYPE_RGBA,
-        32,
-        0, 0, 0, 0, 0, 0,
-        0,
-        0,
-        0,
-        0, 0, 0, 0,
-        24,
-        0,
-        0,
-        PFD_MAIN_PLANE,
-        0,
-        0, 0, 0};
-    ChoosePixelFormat(dummy_ctx, &pfd);
-
-    int num_formats = DescribePixelFormat(dummy_ctx, 1, sizeof(PIXELFORMATDESCRIPTOR), &pfd);
-    if (num_formats == 0)
-    {
-        express_printf("No pixel format found!\n");
+    if (display->egl_config_set == NULL) {
+        return 0;
     }
 
-    for (int idx = 1; idx <= num_formats; idx++)
-    {
-        DescribePixelFormat(dummy_ctx, idx, sizeof(PIXELFORMATDESCRIPTOR), &pfd);
+    dummy_window = create_dummy_window();
+    if (dummy_window == NULL) {
+        express_printf("Cannot create WGL config enumeration window\n");
+        goto cleanup;
+    }
+
+    dummy_ctx = GetDC(dummy_window);
+    if (dummy_ctx == NULL) {
+        express_printf("Cannot acquire WGL config enumeration DC\n");
+        goto cleanup;
+    }
+
+    ZeroMemory(&pfd, sizeof(pfd));
+    num_formats = DescribePixelFormat(
+        dummy_ctx, 1, sizeof(PIXELFORMATDESCRIPTOR), &pfd);
+    if (num_formats <= 0) {
+        express_printf("No Windows pixel formats are available\n");
+        goto cleanup;
+    }
+
+    for (int idx = 1; idx <= num_formats; ++idx) {
+        if (DescribePixelFormat(
+                dummy_ctx, idx, sizeof(PIXELFORMATDESCRIPTOR), &pfd) <= 0) {
+            express_printf("DescribePixelFormat failed for format %d\n", idx);
+            continue;
+        }
         parse_pixel_format(display, dummy_ctx, &pfd, idx);
     }
 
     add_simple_config(display);
-    add_window_independent_config(display, EGL_DEPTH_SIZE, depth_vals, NUM_DEPTH_VAL);
-    add_window_independent_config(display, EGL_STENCIL_SIZE, stencil_vals, NUM_STENCILE_VAL);
-    add_window_independent_config(display, EGL_SAMPLES, sample_vals, NUM_SAMPLE_VAL);
+    add_window_independent_config(
+        display, EGL_DEPTH_SIZE, depth_vals, NUM_DEPTH_VAL);
+    add_window_independent_config(
+        display, EGL_STENCIL_SIZE, stencil_vals, NUM_STENCILE_VAL);
+    add_window_independent_config(
+        display, EGL_SAMPLES, sample_vals, NUM_SAMPLE_VAL);
 
-    ReleaseDC(dummy_window, dummy_ctx);
-    DestroyWindow(dummy_window);
+    success = g_hash_table_size(display->egl_config_set) > 0;
+
+cleanup:
+    if (dummy_ctx != NULL) {
+        ReleaseDC(dummy_window, dummy_ctx);
+    }
+    if (dummy_window != NULL) {
+        DestroyWindow(dummy_window);
+    }
+    return success;
 }
 
-void init_wgl_extension(Egl_Display *display)
+int init_wgl_extension(Egl_Display *display)
 {
     Egl_Display_WGL *wgl_display = (Egl_Display_WGL *)display;
+    WGL_Extension *wgl_ext;
+    HWND dummy_window = NULL;
+    HDC dummy_ctx = NULL;
+    HDC previous_dc = NULL;
+    HGLRC previous_context = NULL;
+    HGLRC dummy_context = NULL;
+    PIXELFORMATDESCRIPTOR pfd;
+    int pixel_format;
+    int dummy_context_current = 0;
+    int success = 0;
 
-    wgl_display->wgl_ext = (WGL_Extension *)malloc(sizeof(WGL_Extension));
-    ZeroMemory(wgl_display->wgl_ext, sizeof(WGL_Extension));
-
-    wgl_display->wgl_ext->instance = LoadLibraryA("opengl32.dll");
-    if (!wgl_display->wgl_ext->instance)
-    {
-        express_printf("Cannot initialize opengl32.dll\n");
-        return;
+    if (wgl_display == NULL) {
+        return 0;
     }
 
-#define LOAD_WGL_FUNCS(return_type, func_name, param)                                                                          \
-    wgl_display->wgl_ext->func_name = (return_type(WINAPI *) param)GetProcAddress(wgl_display->wgl_ext->instance, #func_name); \
-    if (!(wgl_display->wgl_ext->func_name))                                                                                    \
-    {                                                                                                                          \
-        express_printf("Fail to load %s\n", #func_name);                                                                       \
+    wgl_ext = (WGL_Extension *)calloc(1, sizeof(WGL_Extension));
+    if (wgl_ext == NULL) {
+        return 0;
+    }
+    wgl_display->wgl_ext = wgl_ext;
+
+    wgl_ext->instance = LoadLibraryA("opengl32.dll");
+    if (wgl_ext->instance == NULL) {
+        express_printf("Cannot initialize opengl32.dll\n");
+        goto cleanup;
+    }
+
+#define LOAD_WGL_FUNCS(return_type, func_name, param) \
+    wgl_ext->func_name = (return_type(WINAPI *) param)GetProcAddress( \
+        wgl_ext->instance, #func_name); \
+    if (wgl_ext->func_name == NULL) { \
+        express_printf("Fail to load %s\n", #func_name); \
     }
     LIST_WGL_FUNCTIONS(LOAD_WGL_FUNCS);
 
-    if (wgl_display->wgl_ext->wglCreateContext == NULL ||
-        wgl_display->wgl_ext->wglDeleteContext == NULL ||
-        wgl_display->wgl_ext->wglMakeCurrent == NULL ||
-        wgl_display->wgl_ext->wglGetCurrentContext == NULL ||
-        wgl_display->wgl_ext->wglGetCurrentDC == NULL ||
-        wgl_display->wgl_ext->wglGetProcAddress == NULL)
-    {
+    if (wgl_ext->wglCreateContext == NULL ||
+        wgl_ext->wglDeleteContext == NULL ||
+        wgl_ext->wglMakeCurrent == NULL ||
+        wgl_ext->wglGetCurrentContext == NULL ||
+        wgl_ext->wglGetCurrentDC == NULL ||
+        wgl_ext->wglGetProcAddress == NULL) {
         express_printf("Required base WGL entry points are unavailable\n");
-        return;
+        goto cleanup;
     }
 
-    HWND dummy_window = create_dummy_window();
-    HDC dummy_ctx = GetDC(dummy_window), pdc;
-    HGLRC prc, rc;
-    PIXELFORMATDESCRIPTOR pfd;
+    dummy_window = create_dummy_window();
+    if (dummy_window == NULL) {
+        express_printf("Cannot create WGL extension bootstrap window\n");
+        goto cleanup;
+    }
+
+    dummy_ctx = GetDC(dummy_window);
+    if (dummy_ctx == NULL) {
+        express_printf("Cannot acquire WGL extension bootstrap DC\n");
+        goto cleanup;
+    }
+
     ZeroMemory(&pfd, sizeof(pfd));
     pfd.nSize = sizeof(pfd);
     pfd.nVersion = 1;
@@ -128,57 +212,94 @@ void init_wgl_extension(Egl_Display *display)
     pfd.iPixelType = PFD_TYPE_RGBA;
     pfd.cColorBits = 24;
 
-    RETURN_IF_FALSE(SetPixelFormat(dummy_ctx, ChoosePixelFormat(dummy_ctx, &pfd), &pfd));
-    rc = wgl_display->wgl_ext->wglCreateContext(dummy_ctx);
-    RETURN_IF_FALSE(rc);
-    pdc = wglGetCurrentDC();
-    prc = wglGetCurrentContext();
-    if (!wglMakeCurrent(dummy_ctx, rc))
-    {
-        wglMakeCurrent(pdc, prc);
-        wglDeleteContext(rc);
-        express_printf("Fail to make dummy context current");
-        return;
+    pixel_format = ChoosePixelFormat(dummy_ctx, &pfd);
+    if (pixel_format == 0 || !SetPixelFormat(dummy_ctx, pixel_format, &pfd)) {
+        express_printf("Cannot set WGL extension bootstrap pixel format\n");
+        goto cleanup;
     }
 
-#define LOAD_WGL_EXT_FUNCS(return_type, func_name, param)                              \
-    do {                                                                                \
-        PROC resolved_proc = wgl_display->wgl_ext->wglGetProcAddress(#func_name);       \
-        if (express_gpu_wgl_proc_address_is_valid((uintptr_t)resolved_proc)) {          \
-            wgl_display->wgl_ext->func_name = (return_type(WINAPI *) param)resolved_proc; \
-        } else {                                                                        \
-            wgl_display->wgl_ext->func_name = NULL;                                    \
+    previous_dc = wgl_ext->wglGetCurrentDC();
+    previous_context = wgl_ext->wglGetCurrentContext();
+    if ((previous_dc == NULL) != (previous_context == NULL)) {
+        express_printf("Current WGL context/DC pair is inconsistent\n");
+        goto cleanup;
+    }
+
+    dummy_context = wgl_ext->wglCreateContext(dummy_ctx);
+    if (dummy_context == NULL) {
+        express_printf("Cannot create WGL extension bootstrap context\n");
+        goto cleanup;
+    }
+
+    if (!wgl_ext->wglMakeCurrent(dummy_ctx, dummy_context)) {
+        express_printf("Cannot make WGL extension bootstrap context current\n");
+        goto cleanup;
+    }
+    dummy_context_current = 1;
+
+#define LOAD_WGL_EXT_FUNCS(return_type, func_name, param) \
+    do { \
+        PROC resolved_proc = wgl_ext->wglGetProcAddress(#func_name); \
+        if (express_gpu_wgl_proc_address_is_valid((uintptr_t)resolved_proc)) { \
+            wgl_ext->func_name = (return_type(WINAPI *) param)resolved_proc; \
+        } else { \
+            wgl_ext->func_name = NULL; \
             express_printf("Unavailable WGL extension procedure %s\n", #func_name); \
-        }                                                                               \
+        } \
     } while (0)
     LIST_WGL_EXT_FUNCTIONS(LOAD_WGL_EXT_FUNCS);
 
-    wglMakeCurrent(pdc, prc);
-    wglDeleteContext(rc);
-    ReleaseDC(dummy_window, dummy_ctx);
-    DestroyWindow(dummy_window);
+    if (!wgl_ext->wglMakeCurrent(previous_dc, previous_context)) {
+        express_printf("Cannot restore previous WGL context after extension query\n");
+        goto cleanup;
+    }
+    dummy_context_current = 0;
+    success = 1;
+
+cleanup:
+    if (dummy_context_current) {
+        if (!wgl_ext->wglMakeCurrent(previous_dc, previous_context)) {
+            (void)wgl_ext->wglMakeCurrent(NULL, NULL);
+        }
+    }
+    if (dummy_context != NULL) {
+        if (wgl_ext->wglGetCurrentContext() == dummy_context) {
+            (void)wgl_ext->wglMakeCurrent(NULL, NULL);
+        }
+        (void)wgl_ext->wglDeleteContext(dummy_context);
+    }
+    if (dummy_ctx != NULL) {
+        ReleaseDC(dummy_window, dummy_ctx);
+    }
+    if (dummy_window != NULL) {
+        DestroyWindow(dummy_window);
+    }
+    if (!success) {
+        release_wgl_extension(wgl_display);
+    }
+    return success;
 }
 
 void parse_pixel_format(Egl_Display *display, HDC dummy_ctx, PIXELFORMATDESCRIPTOR *pfd, int id)
 {
     eglConfig *config = (eglConfig *)malloc(sizeof(eglConfig));
+    PIXELFORMATDESCRIPTOR *format_copy = NULL;
+    Egl_Display_WGL *wgl_display = (Egl_Display_WGL *)display;
+
+    if (config == NULL) {
+        return;
+    }
     ZeroMemory(config, sizeof(eglConfig));
 
-    Egl_Display_WGL *wgl_display = (Egl_Display_WGL *)display;
-    if (wgl_display->wgl_ext == NULL)
-    {
-        init_wgl_extension(display);
-    }
-
-    if (!wgl_display->wgl_ext->wglGetPixelFormatAttribivARB)
-    {
+    if (wgl_display == NULL || wgl_display->wgl_ext == NULL ||
+        wgl_display->wgl_ext->wglGetPixelFormatAttribivARB == NULL) {
         express_printf("No available wglGetPixelFormatAttribivARB\n");
-        free(config);
-        return;
+        goto fail;
     }
 
     int pbuffer = 0, pbuffer_attrib = WGL_DRAW_TO_PBUFFER_ARB;
-    RETURN_IF_FALSE(wgl_display->wgl_ext->wglGetPixelFormatAttribivARB(dummy_ctx, id, 0, 1, &pbuffer_attrib, &pbuffer));
+    if (!wgl_display->wgl_ext->wglGetPixelFormatAttribivARB(
+            dummy_ctx, id, 0, 1, &pbuffer_attrib, &pbuffer)) goto fail;
 
     config->surface_type = EGL_WINDOW_BIT;
     if (pbuffer)
@@ -204,18 +325,25 @@ void parse_pixel_format(Egl_Display *display, HDC dummy_ctx, PIXELFORMATDESCRIPT
     config->color_buffer_type = EGL_RGB_BUFFER;
 
     int transparent = 0, transparent_attrib = WGL_TRANSPARENT_ARB;
-    RETURN_IF_FALSE(wgl_display->wgl_ext->wglGetPixelFormatAttribivARB(dummy_ctx, id, 0, 1, &transparent_attrib, &transparent));
+    if (!wgl_display->wgl_ext->wglGetPixelFormatAttribivARB(
+            dummy_ctx, id, 0, 1, &transparent_attrib, &transparent)) goto fail;
     if (transparent)
     {
         config->transparent_type = EGL_TRANSPARENT_RGB;
         int transparent_red_attrib = WGL_TRANSPARENT_RED_VALUE_ARB;
-        RETURN_IF_FALSE(wgl_display->wgl_ext->wglGetPixelFormatAttribivARB(dummy_ctx, id, 0, 1, &transparent_red_attrib, &config->trans_red_val));
+        if (!wgl_display->wgl_ext->wglGetPixelFormatAttribivARB(
+                dummy_ctx, id, 0, 1, &transparent_red_attrib,
+                &config->trans_red_val)) goto fail;
 
         int transparent_green_attrib = WGL_TRANSPARENT_GREEN_VALUE_ARB;
-        RETURN_IF_FALSE(wgl_display->wgl_ext->wglGetPixelFormatAttribivARB(dummy_ctx, id, 0, 1, &transparent_green_attrib, &config->trans_green_val));
+        if (!wgl_display->wgl_ext->wglGetPixelFormatAttribivARB(
+                dummy_ctx, id, 0, 1, &transparent_green_attrib,
+                &config->trans_green_val)) goto fail;
 
         int transparent_blue_attrib = WGL_TRANSPARENT_BLUE_VALUE_ARB;
-        RETURN_IF_FALSE(wgl_display->wgl_ext->wglGetPixelFormatAttribivARB(dummy_ctx, id, 0, 1, &transparent_blue_attrib, &config->trans_blue_val));
+        if (!wgl_display->wgl_ext->wglGetPixelFormatAttribivARB(
+                dummy_ctx, id, 0, 1, &transparent_blue_attrib,
+                &config->trans_blue_val)) goto fail;
     }
     else
     {
@@ -231,32 +359,50 @@ void parse_pixel_format(Egl_Display *display, HDC dummy_ctx, PIXELFORMATDESCRIPT
 
     config->buffer_size = config->red_size + config->green_size + config->blue_size + config->alpha_size;
     config->conformant = ((config->buffer_size > 0) && (config->caveat != EGL_NON_CONFORMANT_CONFIG)) ? config->renderable_type : 0;
-    config->pixel_format = pfd;
+    format_copy = (PIXELFORMATDESCRIPTOR *)malloc(sizeof(*format_copy));
+    if (format_copy == NULL) {
+        goto fail;
+    }
+    *format_copy = *pfd;
+    config->pixel_format = format_copy;
     config->framebuffer_target_android = (config->buffer_size == 16 || config->buffer_size == 32) ? EGL_TRUE : EGL_FALSE;
 
-    if (!add_config(display, config))
-    {
+    if (!add_config(display, config)) {
+        free(format_copy);
         free(config);
     }
+    return;
+
+fail:
+    free(format_copy);
+    free(config);
 }
 
 HWND create_dummy_window()
 {
     WNDCLASSEX wcx;
+    HINSTANCE instance = GetModuleHandleA(NULL);
+    ATOM class_atom;
+
+    if (instance == NULL) {
+        express_printf("Cannot resolve module instance for WGL dummy window\n");
+        return NULL;
+    }
+
+    ZeroMemory(&wcx, sizeof(wcx));
     wcx.cbSize = sizeof(wcx);
     wcx.style = CS_OWNDC | CS_HREDRAW | CS_VREDRAW;
     wcx.lpfnWndProc = dummy_window_proc;
-    wcx.cbClsExtra = 0;
     wcx.cbWndExtra = sizeof(void *);
-    wcx.hInstance = NULL;
-    wcx.hIcon = NULL;
-    wcx.hCursor = NULL;
-    wcx.hbrBackground = NULL;
-    wcx.lpszMenuName = NULL;
+    wcx.hInstance = instance;
     wcx.lpszClassName = "DummyWin";
-    wcx.hIconSm = (HICON)NULL;
 
-    RegisterClassEx(&wcx);
+    class_atom = RegisterClassEx(&wcx);
+    if (class_atom == 0 && GetLastError() != ERROR_CLASS_ALREADY_EXISTS) {
+        express_printf("RegisterClassEx for WGL dummy window failed: %lu\n",
+                       (unsigned long)GetLastError());
+        return NULL;
+    }
 
     HWND hwnd = CreateWindowEx(WS_EX_CLIENTEDGE,
                                "DummyWin",
@@ -268,7 +414,12 @@ HWND create_dummy_window()
                                1,
                                NULL,
                                NULL,
-                               0, 0);
+                               instance,
+                               NULL);
+    if (hwnd == NULL) {
+        express_printf("CreateWindowEx for WGL dummy window failed: %lu\n",
+                       (unsigned long)GetLastError());
+    }
     return hwnd;
 }
 

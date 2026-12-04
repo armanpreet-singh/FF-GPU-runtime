@@ -192,6 +192,31 @@ terminal failure and normal shutdown. This does not exercise GLFW failure
 injection or physical WGL drivers, and it does not establish startup success
 on a laptop GPU.
 
+## WGL display/config initialization failure propagation (Chunk 53)
+
+The WGL display bootstrap now returns explicit status from `init_display()`,
+`init_wgl_extension()` and `init_configs()`. Display initialization sets
+`is_init` only after the extension bootstrap and config enumeration have
+completed. The renderer context initializer starts the native-window worker
+only after display initialization succeeds; a failure transitions the
+independent renderer startup state to FAILED so callers do not wait for a
+worker that was never launched.
+
+The dummy-window paths validate module/class registration, native window and
+DC acquisition, pixel-format selection/assignment, WGL context creation and
+make-current. The extension bootstrap restores the prior WGL context before
+deleting its temporary context. Failure paths release acquired DCs/windows,
+the temporary GL context and the loaded `opengl32.dll` handle. Config parsing
+now frees failed candidates and retains a heap-owned pixel-format descriptor,
+rather than storing a pointer to a reused stack variable.
+
+The WGL pixel-format attribute query remains optional for the config
+enumeration fallback: simple EGL configs are still synthesized when that
+optional query entry point is unavailable. This is not a GPU-selection change
+or evidence of physical WGL driver compatibility. CI will compile the Windows
+integration, but it does not inject Win32 failures or replace physical
+Intel/AMD/NVIDIA WGL and hybrid-display testing.
+
 ## Main WGL HDC adapter association
 
 The provider optionally resolves `D3DKMTOpenAdapterFromHdc` and
