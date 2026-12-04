@@ -4,7 +4,7 @@ This standalone test target validates selected host-side contracts from the
 imported Trinity/QEMU Express implementation without depending on the QEMU
 runtime, GLib, OpenGL or Vulkan build dependencies.
 
-It contains eight test executables:
+It contains nine test executables:
 
 - **Protocol contract (C++20):** packed function-ID extraction (device ID,
   operation ID and flag bits), plus the host declaration of
@@ -32,6 +32,12 @@ It contains eight test executables:
 - **EGL attribute-list contract (C99):** validates bounded EGLint key/value
   lists, terminator placement, truncated or missing terminators, and unaligned
   packed input without reading beyond the supplied byte range.
+
+
+- **GL string-payload contract (C99):** validates bounded counted C-string
+  arrays and length-prefixed shader-source arrays, including negative
+  NUL-terminated lengths, truncation, output capacities and safe NUL-terminated
+  copies for the host shader translator.
 
 ## Build and run on Windows
 

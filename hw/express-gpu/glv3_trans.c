@@ -10,6 +10,7 @@
  */
 
 #include "express-gpu/glv3_trans.h"
+#include "express-gpu/express_gpu_gl_string_payload.h"
 #include "express-gpu/offscreen_render_thread.h"
 
 #include "express-gpu/glv3_mem.h"
@@ -10188,47 +10189,42 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             }
         }
 
-        unsigned int temp_loc = 0;
-
+        size_t temp_loc = 0;
         type = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
+        temp_loc += sizeof(type);
         count = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-
+        temp_loc += sizeof(count);
         program = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
+        temp_loc += sizeof(program);
 
-        const GLchar **strings = g_malloc(count * sizeof(*strings));
-
-        for (int i = 0; i < count; i++)
-        {
-            strings[i] = (GLchar *)(temp + temp_loc);
-            temp_loc += strlen(strings[i]) + 1;
-        }
-
-        if (temp_len < temp_loc)
-        {
+        size_t string_bytes = 0;
+        const GLchar **strings = NULL;
+        if (!express_gpu_gl_cstring_array_size(
+                temp + temp_loc, temp_len - temp_loc, (int32_t)count,
+                &string_bytes)) {
             break;
+        }
+        if (count > 0) {
+            strings = g_try_malloc_n((gsize)count, sizeof(*strings));
+            if (strings == NULL ||
+                !express_gpu_gl_parse_cstring_array(
+                    temp + temp_loc, temp_len - temp_loc, (int32_t)count,
+                    (const char **)strings, (size_t)count, &string_bytes)) {
+                g_free(strings);
+                break;
+            }
         }
 
         int out_buf_len = all_para[1].data_len;
-
         int ret_int = 0;
-
-        int *program_data_len = (int *)(&ret_int);
-
-        if (out_buf_len != 4)
-        {
-
-            printf("error! glLinkProgram program_data_len != 4 %d\n", out_buf_len);
+        int *program_data_len = &ret_int;
+        if (out_buf_len != (int)sizeof(*program_data_len)) {
+            g_free(strings);
             break;
         }
-
-        d_glCreateShaderProgramv_special(opengl_context, type, count, strings, program, program_data_len);
-
+        d_glCreateShaderProgramv_special(
+            opengl_context, type, count, strings, program, program_data_len);
         guest_read(all_para[1].data, program_data_len, 0, out_buf_len);
-
         g_free(strings);
     }
     break;
@@ -11511,33 +11507,54 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             }
         }
 
-        unsigned int temp_loc = 0;
-
+        size_t temp_loc = 0;
         shader = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
+        temp_loc += sizeof(shader);
         count = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
+        temp_loc += sizeof(count);
 
-        const GLint *length = (const GLint *)(temp + temp_loc);
-        temp_loc += count * sizeof(GLint);
-
-        const GLchar **string = g_malloc(count * sizeof(*string));
-
-        for (int i = 0; i < count; i++)
-        {
-            string[i] = (GLchar *)(temp + temp_loc);
-            temp_loc += length[i];
-        }
-
-        if (temp_len < temp_loc)
-        {
+        /*
+         * The custom shader translator scans and rewrites source strings as
+         * C strings. Validate the packed length table and every source range,
+         * then copy into writable, NUL-terminated storage before dispatch.
+         * A zero-count list is rejected because the translator uses string[0].
+         */
+        size_t encoded_bytes = 0;
+        size_t storage_bytes = 0;
+        if (count <= 0 ||
+            !express_gpu_gl_length_prefixed_string_array_sizes(
+                temp + temp_loc, temp_len - temp_loc, (int32_t)count,
+                &encoded_bytes, &storage_bytes)) {
             break;
         }
 
-        d_glShaderSource_special(opengl_context, (GLuint)get_host_shader_id(opengl_context, (unsigned int)shader), count, length, string);
+        int32_t *length_copy = g_try_malloc_n((gsize)count, sizeof(*length_copy));
+        const GLchar **string = g_try_malloc_n((gsize)count, sizeof(*string));
+        char *string_storage = g_try_malloc(storage_bytes);
+        if (length_copy == NULL || string == NULL || string_storage == NULL) {
+            g_free(length_copy);
+            g_free(string);
+            g_free(string_storage);
+            break;
+        }
 
+        if (!express_gpu_gl_copy_length_prefixed_string_array(
+                temp + temp_loc, temp_len - temp_loc, (int32_t)count,
+                length_copy, (size_t)count, (const char **)string,
+                (size_t)count, string_storage, storage_bytes, &encoded_bytes)) {
+            g_free(length_copy);
+            g_free(string);
+            g_free(string_storage);
+            break;
+        }
+
+        d_glShaderSource_special(
+            opengl_context,
+            (GLuint)get_host_shader_id(opengl_context, (unsigned int)shader),
+            count, (GLint *)length_copy, string);
+        g_free(length_copy);
         g_free(string);
+        g_free(string_storage);
     }
     break;
 
@@ -19016,32 +19033,34 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             }
         }
 
-        unsigned int temp_loc = 0;
-
+        size_t temp_loc = 0;
         program = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
+        temp_loc += sizeof(program);
         count = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-
+        temp_loc += sizeof(count);
         bufferMode = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
+        temp_loc += sizeof(bufferMode);
 
-        const GLchar **varyings = g_malloc(count * sizeof(*varyings));
-
-        for (int i = 0; i < count; i++)
-        {
-            varyings[i] = (GLchar *)(temp + temp_loc);
-            temp_loc += strlen(varyings[i]) + 1;
-        }
-
-        if (temp_len < temp_loc)
-        {
+        size_t string_bytes = 0;
+        const GLchar **varyings = NULL;
+        if (!express_gpu_gl_cstring_array_size(
+                temp + temp_loc, temp_len - temp_loc, (int32_t)count,
+                &string_bytes)) {
             break;
         }
-
-        glTransformFeedbackVaryings((GLuint)get_host_program_id(opengl_context, (unsigned int)program), count, varyings, bufferMode);
-
+        if (count > 0) {
+            varyings = g_try_malloc_n((gsize)count, sizeof(*varyings));
+            if (varyings == NULL ||
+                !express_gpu_gl_parse_cstring_array(
+                    temp + temp_loc, temp_len - temp_loc, (int32_t)count,
+                    (const char **)varyings, (size_t)count, &string_bytes)) {
+                g_free(varyings);
+                break;
+            }
+        }
+        glTransformFeedbackVaryings(
+            (GLuint)get_host_program_id(opengl_context, (unsigned int)program),
+            count, varyings, bufferMode);
         g_free(varyings);
     }
     break;
