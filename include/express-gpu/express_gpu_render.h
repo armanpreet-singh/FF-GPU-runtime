@@ -178,6 +178,7 @@ typedef struct Static_Context_Values
 extern GAsyncQueue *main_window_event_queue;
 
 extern volatile int native_render_run;
+extern volatile int native_render_startup_state;
 
 extern Static_Context_Values *preload_static_context_value;
 

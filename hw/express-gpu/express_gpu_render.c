@@ -161,11 +161,12 @@ static bool is_click;
 
 static Graphic_Buffer *display_gbuffer;
 
-volatile int native_render_run = EXPRESS_GPU_RENDER_STARTUP_STOPPED;
+volatile int native_render_run = 0;
+volatile int native_render_startup_state = EXPRESS_GPU_RENDER_STARTUP_STOPPED;
 
 static int ff_gpu_render_startup_read_state(void)
 {
-    return atomic_cmpxchg(&native_render_run,
+    return atomic_cmpxchg(&native_render_startup_state,
                           EXPRESS_GPU_RENDER_STARTUP_STOPPED,
                           EXPRESS_GPU_RENDER_STARTUP_STOPPED);
 }
@@ -181,7 +182,7 @@ static int ff_gpu_render_startup_apply_event(int event)
         if (next_state == current_state) {
             return current_state;
         }
-        if (atomic_cmpxchg(&native_render_run, current_state, next_state) == current_state) {
+        if (atomic_cmpxchg(&native_render_startup_state, current_state, next_state) == current_state) {
             return next_state;
         }
     }
@@ -1493,16 +1494,17 @@ void *native_window_thread(void *opaque)
     glDebugMessageCallback(gl_debug_output, NULL);
     glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, NULL, GL_TRUE);
 #endif
+    native_render_run = 2;
     if (ff_gpu_render_startup_apply_event(
             EXPRESS_GPU_RENDER_STARTUP_EVENT_READY) !=
         EXPRESS_GPU_RENDER_STARTUP_READY) {
+        native_render_run = 0;
         ff_gpu_render_startup_mark_failed("publish-ready-state");
         ff_gpu_release_failed_renderer_startup();
         return NULL;
     }
 
-    while (!glfwWindowShouldClose(glfw_window) &&
-           ff_gpu_render_startup_read_state() == EXPRESS_GPU_RENDER_STARTUP_READY)
+    while (!glfwWindowShouldClose(glfw_window) && native_render_run == 2)
     {
 
         frame_start_time = g_get_real_time();
@@ -1617,6 +1619,7 @@ void *native_window_thread(void *opaque)
     printf("native windows close!\n");
 
     ff_gpu_render_startup_apply_event(EXPRESS_GPU_RENDER_STARTUP_EVENT_STOP);
+    native_render_run = 0;
 
     return NULL;
 }

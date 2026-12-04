@@ -332,7 +332,7 @@ void render_context_init(Thread_Context *context)
 
     express_printf("render context init!\n");
 
-    if (atomic_cmpxchg(&native_render_run,
+    if (atomic_cmpxchg(&native_render_startup_state,
                        EXPRESS_GPU_RENDER_STARTUP_STOPPED,
                        starting_state) == EXPRESS_GPU_RENDER_STARTUP_STOPPED) {
         express_printf("initialize EGL display and create native window\n");
@@ -343,7 +343,7 @@ void render_context_init(Thread_Context *context)
 
     do {
         startup_state = atomic_cmpxchg(
-            &native_render_run,
+            &native_render_startup_state,
             EXPRESS_GPU_RENDER_STARTUP_STARTING,
             EXPRESS_GPU_RENDER_STARTUP_STARTING);
         if (startup_state == EXPRESS_GPU_RENDER_STARTUP_STARTING) {
