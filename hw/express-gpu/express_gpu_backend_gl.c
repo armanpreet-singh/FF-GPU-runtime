@@ -103,7 +103,8 @@ static int gl_initialize(void *window_ptr, void **sync_context)
     if (dc == NULL || context == NULL ||
         wglGetCurrentContext() != context || wglGetCurrentDC() != dc)
         return EXPRESS_GPU_BACKEND_ERROR_INITIALIZATION;
-    egl_init(dc, context);
+    if (!egl_init(dc, context))
+        return EXPRESS_GPU_BACKEND_ERROR_INITIALIZATION;
 #ifdef USE_GLFW_AS_WGL
     *sync_context = (void *)glfwCreateWindow(1, 1, "sync", NULL, window);
 #else

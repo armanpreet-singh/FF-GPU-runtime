@@ -29,8 +29,10 @@ command translation and resource bookkeeping on the legacy path.
 | `hw/express-gpu/express_gpu_backend.c` | Backend validation and lifecycle dispatch |
 | `hw/express-gpu/express_gpu_backend_gl.c` | Current OpenGL/WGL implementation and bounded host `glGetString` query |
 | `include/express-gpu/express_gpu_gl_capabilities.h`, `hw/express-gpu/express_gpu_gl_capabilities.c` | QEMU-independent version parsing and separate ARB/core versus EXT DSA capability evaluation |
+| `include/express-gpu/express_gpu_wgl_capabilities.h`, `hw/express-gpu/express_gpu_wgl_capabilities.c` | WGL procedure-sentinel validation and exact extension-token parsing used by runtime bootstrap |
 | `tools/ff-gpu/protocol-contract/renderer_backend_contract_tests.c` | Mock-backend ABI and dispatch tests |
 | `tools/ff-gpu/protocol-contract/gl_capability_contract_tests.c` | Version-token, extension-name and DSA fallback tests |
+| `tools/ff-gpu/protocol-contract/wgl_capability_contract_tests.c` | WGL procedure-sentinel and exact extension-token tests |
 | `hw/express-gpu/Makefile.objs` | Registers dispatcher and GL implementation |
 
 ## Version-3 contract
@@ -123,6 +125,39 @@ stdout and calls `fflush(stdout)`. This is intentional: the inherited
 which would otherwise make the diagnostic impossible to collect from a normal
 QEMU process log.
 
+## WGL runtime bootstrap capability contract (Chunk 50)
+
+The runtime validates the main WGL HDC/HGLRC pair before loading optional
+procedures. Both inherited WGL extension loaders reject the documented
+`wglGetProcAddress` failure sentinels `1`, `2`, `3` and `-1`; the
+pbuffer loader also checks `opengl32.dll` exports as a fallback. A non-NULL
+result alone is not treated as a callable function.
+
+The bootstrap queries `wglGetExtensionsStringARB` and falls back to
+`wglGetExtensionsStringEXT`. Extension names are matched as exact,
+case-sensitive, whitespace-delimited tokens. Shared-pbuffer startup requires
+an available extension string, either `WGL_ARB_pixel_format` or
+`WGL_EXT_pixel_format`, either `WGL_ARB_pbuffer` or
+`WGL_EXT_pbuffer`, a valid pixel-format chooser and all four pbuffer
+entry points. Missing mandatory capabilities now produce an explicit
+initialization failure instead of calling a null/sentinel pointer or
+terminating the process with `exit(-1)`.
+
+`WGL_ARB_create_context` plus its loaded function pointer enables
+attribute-based context creation. Otherwise the runtime explicitly falls
+back to `wglCreateContext` plus `wglShareLists`; the same legacy fallback
+is attempted when attribute-based creation fails. Swap control is optional
+and is reported only when `WGL_EXT_swap_control` and its function pointer
+are both available.
+
+Startup emits a labelled `[FF-GPU] WGL runtime capabilities` record,
+including the extension-string source, required extension states, pointer
+group completeness, optional fallbacks and startup-ready decision. This is
+capability evidence only: it does not identify a GPU, select an adapter or
+prove that every driver can create a pbuffer or shared context. The new
+QEMU-independent C99 contract tests cover sentinel rejection and exact
+extension-token matching.
+
 ## Main WGL HDC adapter association
 
 The provider optionally resolves `D3DKMTOpenAdapterFromHdc` and
@@ -164,7 +199,8 @@ simply swapping the implementation behind `make_current()`.
 
 The C99 contract tests compile the generic dispatcher with a mock backend
 and independently test host OpenGL version parsing, exact ARB/EXT extension
-matching and DSA fallback selection. The renderer test verifies ABI/version
+matching, WGL extension-token matching, invalid WGL procedure-address
+sentinel rejection and DSA fallback selection. The renderer test verifies ABI/version
 and vtable-size rejection, callback dispatch for both context modes, NULL-
 context unbind, destruction, invalid-mode rejection, make-current and unbind
 error propagation, optional HDC-adapter metadata dispatch and host-identity

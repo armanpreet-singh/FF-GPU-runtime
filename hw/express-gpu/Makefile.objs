@@ -42,3 +42,4 @@ common-obj-$(CONFIG_EXPRESS_GPU) += test_trans.o
 
 
 common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_gl_capabilities.o
+common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_wgl_capabilities.o
