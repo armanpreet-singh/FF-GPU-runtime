@@ -61,3 +61,17 @@ else()
 endif()
 add_test(NAME ff-gpu-wgl-capability-contract
   COMMAND ff-gpu-wgl-capability-contract-tests)
+
+add_executable(ff-gpu-render-startup-contract-tests
+  render_startup_contract_tests.c
+  ../../../hw/express-gpu/express_gpu_render_startup.c)
+target_include_directories(ff-gpu-render-startup-contract-tests PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../../include")
+target_compile_features(ff-gpu-render-startup-contract-tests PRIVATE c_std_99)
+if(MSVC)
+  target_compile_options(ff-gpu-render-startup-contract-tests PRIVATE /W4)
+else()
+  target_compile_options(ff-gpu-render-startup-contract-tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME ff-gpu-render-startup-contract
+  COMMAND ff-gpu-render-startup-contract-tests)

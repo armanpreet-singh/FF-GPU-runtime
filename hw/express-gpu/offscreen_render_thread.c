@@ -322,26 +322,42 @@ void remove_render_thread_context(uint64_t type_id, uint64_t thread_id, uint64_t
     g_hash_table_remove(render_thread_contexts, GUINT_TO_POINTER(unique_id));
 }
 
+
 void render_context_init(Thread_Context *context)
 {
+    int startup_state;
+    const int starting_state = express_gpu_render_startup_transition(
+        EXPRESS_GPU_RENDER_STARTUP_STOPPED,
+        EXPRESS_GPU_RENDER_STARTUP_EVENT_BEGIN);
 
     express_printf("render context init!\n");
 
-    if (atomic_cmpxchg(&native_render_run, 0, 1) == 0)
-    {
-        express_printf("create native window\n");
-        qemu_thread_create(&render_thread, "handle_thread", native_window_thread, context->direct_express_device, QEMU_THREAD_DETACHED);
+    if (atomic_cmpxchg(&native_render_startup_state,
+                       EXPRESS_GPU_RENDER_STARTUP_STOPPED,
+                       starting_state) == EXPRESS_GPU_RENDER_STARTUP_STOPPED) {
+        express_printf("initialize EGL display and create native window\n");
         init_display(&default_egl_display);
+        qemu_thread_create(&render_thread, "handle_thread", native_window_thread,
+                           context->direct_express_device, QEMU_THREAD_DETACHED);
     }
 
-    if (native_render_run == 1)
-    {
-        do
-        {
+    do {
+        startup_state = atomic_cmpxchg(
+            &native_render_startup_state,
+            EXPRESS_GPU_RENDER_STARTUP_STARTING,
+            EXPRESS_GPU_RENDER_STARTUP_STARTING);
+        if (startup_state == EXPRESS_GPU_RENDER_STARTUP_STARTING) {
             g_usleep(5000);
-        } while (native_render_run != 2);
+        }
+    } while (startup_state == EXPRESS_GPU_RENDER_STARTUP_STARTING);
+
+    if (startup_state != EXPRESS_GPU_RENDER_STARTUP_READY) {
+        printf("[FF-GPU] render context initialization did not reach ready state: state=%d\n",
+               startup_state);
+        fflush(stdout);
     }
 }
+
 
 static void g_surface_map_destroy(gpointer data)
 {

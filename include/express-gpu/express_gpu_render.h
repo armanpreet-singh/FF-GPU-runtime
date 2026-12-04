@@ -2,6 +2,7 @@
 #define QEMU_EXPRESS_GPU_RENDER_H
 
 #include "qemu/atomic.h"
+#include "express-gpu/express_gpu_render_startup.h"
 
 #include "glad/glad.h"
 #include <GLFW/glfw3.h>
@@ -177,6 +178,7 @@ typedef struct Static_Context_Values
 extern GAsyncQueue *main_window_event_queue;
 
 extern volatile int native_render_run;
+extern volatile int native_render_startup_state;
 
 extern Static_Context_Values *preload_static_context_value;
 

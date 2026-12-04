@@ -12,6 +12,7 @@
 #include "qemu/osdep.h"
 #include "express-gpu/express_gpu_backend.h"
 #include "express-gpu/express_gpu_gl_capabilities.h"
+#include "express-gpu/express_gpu_render_startup.h"
 #include "qemu/atomic.h"
 
 #include "express-gpu/express_gpu_render.h"
@@ -161,6 +162,57 @@ static bool is_click;
 static Graphic_Buffer *display_gbuffer;
 
 volatile int native_render_run = 0;
+volatile int native_render_startup_state = EXPRESS_GPU_RENDER_STARTUP_STOPPED;
+
+static int ff_gpu_render_startup_read_state(void)
+{
+    return atomic_cmpxchg(&native_render_startup_state,
+                          EXPRESS_GPU_RENDER_STARTUP_STOPPED,
+                          EXPRESS_GPU_RENDER_STARTUP_STOPPED);
+}
+
+static int ff_gpu_render_startup_apply_event(int event)
+{
+    int current_state;
+    int next_state;
+
+    for (;;) {
+        current_state = ff_gpu_render_startup_read_state();
+        next_state = express_gpu_render_startup_transition(current_state, event);
+        if (next_state == current_state) {
+            return current_state;
+        }
+        if (atomic_cmpxchg(&native_render_startup_state, current_state, next_state) == current_state) {
+            return next_state;
+        }
+    }
+}
+
+static void ff_gpu_render_startup_mark_failed(const char *stage)
+{
+    int state = ff_gpu_render_startup_apply_event(
+        EXPRESS_GPU_RENDER_STARTUP_EVENT_FAILED);
+    printf("[FF-GPU] renderer startup failed: stage=%s startup_state=%d\n",
+           stage, state);
+    fflush(stdout);
+}
+
+static void ff_gpu_release_failed_renderer_startup(void)
+{
+    if (dummy_window_for_sync != NULL) {
+        express_gpu_backend_destroy_context(
+            dummy_window_for_sync, express_gpu_sync_context_mode());
+        dummy_window_for_sync = NULL;
+    }
+
+    if (glfw_window != NULL) {
+        glfwMakeContextCurrent(NULL);
+        glfwDestroyWindow(glfw_window);
+        glfw_window = NULL;
+    }
+
+    glfwTerminate();
+}
 
 static QemuConsole *input_receive_con = NULL;
 
@@ -1334,12 +1386,10 @@ void *native_window_thread(void *opaque)
 
     input_receive_con = con;
 
-    sync_event_queue = g_queue_new();
-
-    main_window_event_queue = g_async_queue_new();
-
-    if (!glfwInit())
+    if (!glfwInit()) {
+        ff_gpu_render_startup_mark_failed("glfw-init");
         return NULL;
+    }
 
     glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
     glfwWindowHint(GLFW_DECORATED, GLFW_TRUE);
@@ -1354,6 +1404,8 @@ void *native_window_thread(void *opaque)
         express_printf("create window error %x\n", glfwGetError(NULL));
 
         glfwTerminate();
+        glfw_window = NULL;
+        ff_gpu_render_startup_mark_failed("glfw-create-window");
         return NULL;
     }
 
@@ -1368,17 +1420,21 @@ void *native_window_thread(void *opaque)
 
     glfwSetWindowCloseCallback(glfw_window, close_window_callback);
 
-    shutdown_notifier.notify = shutdown_notify_callback;
-    qemu_register_shutdown_notifier(&shutdown_notifier);
-
     const Express_GPU_Backend *backend = express_gpu_backend_current();
     if (backend == NULL ||
         express_gpu_backend_initialize(glfw_window, &dummy_window_for_sync) != 0)
     {
         express_printf("initialize renderer backend failed\n");
+        ff_gpu_release_failed_renderer_startup();
+        ff_gpu_render_startup_mark_failed("renderer-backend-initialize");
         return NULL;
     }
     express_printf("renderer backend initialized: %s\n", backend->name);
+
+    sync_event_queue = g_queue_new();
+    main_window_event_queue = g_async_queue_new();
+    shutdown_notifier.notify = shutdown_notify_callback;
+    qemu_register_shutdown_notifier(&shutdown_notifier);
     {
         Express_GPU_Renderer_Identity identity;
         /* Sample runtime provenance immediately before the main-context query. */
@@ -1413,8 +1469,6 @@ void *native_window_thread(void *opaque)
     prepare_draw_texi();
     static_value_prepare();
 
-    native_render_run = 2;
-
     opengl_prepare(&programID, &drawVAO);
     glBindVertexArray(drawVAO);
 
@@ -1440,6 +1494,16 @@ void *native_window_thread(void *opaque)
     glDebugMessageCallback(gl_debug_output, NULL);
     glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, NULL, GL_TRUE);
 #endif
+    native_render_run = 2;
+    if (ff_gpu_render_startup_apply_event(
+            EXPRESS_GPU_RENDER_STARTUP_EVENT_READY) !=
+        EXPRESS_GPU_RENDER_STARTUP_READY) {
+        native_render_run = 0;
+        ff_gpu_render_startup_mark_failed("publish-ready-state");
+        ff_gpu_release_failed_renderer_startup();
+        return NULL;
+    }
+
     while (!glfwWindowShouldClose(glfw_window) && native_render_run == 2)
     {
 
@@ -1550,9 +1614,11 @@ void *native_window_thread(void *opaque)
     express_gpu_backend_make_current(
         NULL, EXPRESS_GPU_CONTEXT_INDEPENDENT_WINDOW);
     glfwDestroyWindow(glfw_window);
+    glfw_window = NULL;
 
     printf("native windows close!\n");
 
+    ff_gpu_render_startup_apply_event(EXPRESS_GPU_RENDER_STARTUP_EVENT_STOP);
     native_render_run = 0;
 
     return NULL;
