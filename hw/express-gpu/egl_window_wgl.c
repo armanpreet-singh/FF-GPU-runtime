@@ -138,16 +138,8 @@ int egl_init(void *dpy, void *father_context)
 {
     const char *extension_source = "unavailable";
     const char *extensions;
-    int extension_string_available;
-    int pixel_format_advertised = -1;
-    int pbuffer_advertised = -1;
-    int create_context_advertised = -1;
-    int swap_control_advertised = -1;
-    int pixel_format_entrypoints;
-    int pbuffer_entrypoints;
-    int create_context_attribs_available;
-    int swap_control_available;
-    int startup_ready;
+    Express_GPU_WGL_Bootstrap_Input bootstrap_input = {0};
+    Express_GPU_WGL_Bootstrap_Result bootstrap_result;
 
     main_window_hdc = (HDC)dpy;
     main_window_context = (HGLRC)father_context;
@@ -173,46 +165,50 @@ int egl_init(void *dpy, void *father_context)
     LOAD_EGL_FUN(wglChoosePixelFormat);
 
     extensions = query_wgl_extension_string(main_window_hdc, &extension_source);
-    extension_string_available = extensions != NULL;
-    if (extension_string_available)
-    {
-        pixel_format_advertised =
-            express_gpu_wgl_extension_string_has(extensions, "WGL_ARB_pixel_format") ||
-            express_gpu_wgl_extension_string_has(extensions, "WGL_EXT_pixel_format");
-        pbuffer_advertised =
-            express_gpu_wgl_extension_string_has(extensions, "WGL_ARB_pbuffer") ||
-            express_gpu_wgl_extension_string_has(extensions, "WGL_EXT_pbuffer");
-        create_context_advertised =
-            express_gpu_wgl_extension_string_has(extensions, "WGL_ARB_create_context");
-        swap_control_advertised =
-            express_gpu_wgl_extension_string_has(extensions, "WGL_EXT_swap_control");
-    }
-
-    pixel_format_entrypoints = wglChoosePixelFormat != NULL;
-    pbuffer_entrypoints =
+    bootstrap_input.extension_string_available = extensions != NULL;
+    bootstrap_input.pixel_format_extension_advertised =
+        extensions != NULL
+            ? (express_gpu_wgl_extension_string_has(extensions, "WGL_ARB_pixel_format") ||
+               express_gpu_wgl_extension_string_has(extensions, "WGL_EXT_pixel_format"))
+            : EXPRESS_GPU_WGL_CAPABILITY_UNKNOWN;
+    bootstrap_input.pbuffer_extension_advertised =
+        extensions != NULL
+            ? (express_gpu_wgl_extension_string_has(extensions, "WGL_ARB_pbuffer") ||
+               express_gpu_wgl_extension_string_has(extensions, "WGL_EXT_pbuffer"))
+            : EXPRESS_GPU_WGL_CAPABILITY_UNKNOWN;
+    bootstrap_input.create_context_extension_advertised =
+        extensions != NULL
+            ? express_gpu_wgl_extension_string_has(extensions, "WGL_ARB_create_context")
+            : EXPRESS_GPU_WGL_CAPABILITY_UNKNOWN;
+    bootstrap_input.swap_control_extension_advertised =
+        extensions != NULL
+            ? express_gpu_wgl_extension_string_has(extensions, "WGL_EXT_swap_control")
+            : EXPRESS_GPU_WGL_CAPABILITY_UNKNOWN;
+    bootstrap_input.choose_pixel_format_entrypoint_available =
+        wglChoosePixelFormat != NULL;
+    bootstrap_input.pbuffer_entrypoints_complete =
         wglCreatePbuffer != NULL &&
         wglGetPbufferDC != NULL &&
         wglReleasePbufferDC != NULL &&
         wglDestroyPbuffer != NULL;
-    create_context_attribs_available =
-        create_context_advertised == 1 && wglCreateContextAttribs != NULL;
-    swap_control_available =
-        swap_control_advertised == 1 && wglSwapInterval != NULL;
+    bootstrap_input.create_context_attribs_entrypoint_available =
+        wglCreateContextAttribs != NULL;
+    bootstrap_input.swap_control_entrypoint_available =
+        wglSwapInterval != NULL;
 
-    if (!create_context_attribs_available)
+    if (!express_gpu_wgl_evaluate_bootstrap(&bootstrap_input, &bootstrap_result))
+    {
+        return 0;
+    }
+
+    if (!bootstrap_result.create_context_attribs_available)
     {
         wglCreateContextAttribs = NULL;
     }
-    if (!swap_control_available)
+    if (!bootstrap_result.swap_control_available)
     {
         wglSwapInterval = NULL;
     }
-
-    startup_ready = extension_string_available &&
-        pixel_format_advertised == 1 &&
-        pbuffer_advertised == 1 &&
-        pixel_format_entrypoints &&
-        pbuffer_entrypoints;
 
     printf("[FF-GPU] WGL runtime capabilities: extension_source=%s "
            "extension_string_available=%d pixel_format_advertised=%d "
@@ -221,20 +217,20 @@ int egl_init(void *dpy, void *father_context)
            "pbuffer_entrypoints_complete=%d create_context_attribs_available=%d "
            "legacy_context_fallback=%d swap_control_available=%d startup_ready=%d\n",
            extension_source,
-           extension_string_available,
-           pixel_format_advertised,
-           pbuffer_advertised,
-           create_context_advertised,
-           swap_control_advertised,
-           pixel_format_entrypoints,
-           pbuffer_entrypoints,
-           create_context_attribs_available,
-           !create_context_attribs_available,
-           swap_control_available,
-           startup_ready);
+           bootstrap_input.extension_string_available,
+           bootstrap_result.pixel_format_extension_advertised,
+           bootstrap_result.pbuffer_extension_advertised,
+           bootstrap_result.create_context_extension_advertised,
+           bootstrap_result.swap_control_extension_advertised,
+           bootstrap_result.choose_pixel_format_entrypoint_available,
+           bootstrap_result.pbuffer_entrypoints_complete,
+           bootstrap_result.create_context_attribs_available,
+           bootstrap_result.legacy_context_fallback,
+           bootstrap_result.swap_control_available,
+           bootstrap_result.startup_ready);
     fflush(stdout);
 
-    if (!startup_ready)
+    if (!bootstrap_result.startup_ready)
     {
         printf("[FF-GPU] WGL bootstrap unavailable: exact pixel-format/pbuffer "
                "extensions and all required entry points are mandatory\n");

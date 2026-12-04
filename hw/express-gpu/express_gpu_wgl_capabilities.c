@@ -75,3 +75,73 @@ int express_gpu_wgl_extension_string_has(
 
     return 0;
 }
+
+static int normalize_extension_state(int state)
+{
+    if (state == EXPRESS_GPU_WGL_CAPABILITY_PRESENT ||
+        state == EXPRESS_GPU_WGL_CAPABILITY_ABSENT)
+    {
+        return state;
+    }
+    return EXPRESS_GPU_WGL_CAPABILITY_UNKNOWN;
+}
+
+int express_gpu_wgl_evaluate_bootstrap(
+    const Express_GPU_WGL_Bootstrap_Input *input,
+    Express_GPU_WGL_Bootstrap_Result *result)
+{
+    int extension_string_available;
+
+    if (input == 0 || result == 0)
+    {
+        return 0;
+    }
+
+    extension_string_available = input->extension_string_available == 1;
+
+    result->pixel_format_extension_advertised =
+        extension_string_available
+            ? normalize_extension_state(input->pixel_format_extension_advertised)
+            : EXPRESS_GPU_WGL_CAPABILITY_UNKNOWN;
+    result->pbuffer_extension_advertised =
+        extension_string_available
+            ? normalize_extension_state(input->pbuffer_extension_advertised)
+            : EXPRESS_GPU_WGL_CAPABILITY_UNKNOWN;
+    result->create_context_extension_advertised =
+        extension_string_available
+            ? normalize_extension_state(input->create_context_extension_advertised)
+            : EXPRESS_GPU_WGL_CAPABILITY_UNKNOWN;
+    result->swap_control_extension_advertised =
+        extension_string_available
+            ? normalize_extension_state(input->swap_control_extension_advertised)
+            : EXPRESS_GPU_WGL_CAPABILITY_UNKNOWN;
+
+    result->choose_pixel_format_entrypoint_available =
+        input->choose_pixel_format_entrypoint_available == 1;
+    result->pbuffer_entrypoints_complete =
+        input->pbuffer_entrypoints_complete == 1;
+
+    result->create_context_attribs_available =
+        extension_string_available &&
+        result->create_context_extension_advertised ==
+            EXPRESS_GPU_WGL_CAPABILITY_PRESENT &&
+        input->create_context_attribs_entrypoint_available == 1;
+    result->swap_control_available =
+        extension_string_available &&
+        result->swap_control_extension_advertised ==
+            EXPRESS_GPU_WGL_CAPABILITY_PRESENT &&
+        input->swap_control_entrypoint_available == 1;
+
+    result->startup_ready =
+        extension_string_available &&
+        result->pixel_format_extension_advertised ==
+            EXPRESS_GPU_WGL_CAPABILITY_PRESENT &&
+        result->pbuffer_extension_advertised ==
+            EXPRESS_GPU_WGL_CAPABILITY_PRESENT &&
+        result->choose_pixel_format_entrypoint_available &&
+        result->pbuffer_entrypoints_complete;
+    result->legacy_context_fallback =
+        result->startup_ready && !result->create_context_attribs_available;
+
+    return 1;
+}

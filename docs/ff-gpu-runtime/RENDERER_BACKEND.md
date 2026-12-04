@@ -154,9 +154,16 @@ Startup emits a labelled `[FF-GPU] WGL runtime capabilities` record,
 including the extension-string source, required extension states, pointer
 group completeness, optional fallbacks and startup-ready decision. This is
 capability evidence only: it does not identify a GPU, select an adapter or
-prove that every driver can create a pbuffer or shared context. The new
-QEMU-independent C99 contract tests cover sentinel rejection and exact
-extension-token matching.
+prove that every driver can create a pbuffer or shared context. The QEMU-independent C99 contract tests cover sentinel rejection and exact
+extension-token matching. Chunk 51 extracts the WGL bootstrap policy into
+the same platform-independent helper. Extension advertisement is tri-state
+(present/absent/unknown), while the required pixel-format chooser and pbuffer
+entry-point group are evaluated independently. Startup requires an available
+extension string, both mandatory extension families and both mandatory
+entry-point groups. The ARB context-attrib and swap-control paths remain
+optional and cannot make startup fail. A table-driven C99 matrix covers
+missing required extensions, missing required pointers, unavailable
+extension strings, malformed capability states and each optional fallback.
 
 ## Main WGL HDC adapter association
 

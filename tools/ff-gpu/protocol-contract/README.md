@@ -20,8 +20,10 @@ It contains five test executables:
   ARB-versus-EXT DSA extension matching, independent core/EXT path decisions,
   and fail-closed validation of every EXT DSA entry point used by the renderer.
 - **WGL bootstrap capability contract (C99):** rejection of unsupported
-  `wglGetProcAddress` sentinel results and exact whitespace-delimited WGL
-  extension-token matching.
+  `wglGetProcAddress` sentinel results, exact whitespace-delimited WGL
+  extension-token matching, and a table-driven startup policy matrix covering
+  unknown/missing required capabilities plus optional context-attrib and
+  swap-control fallback decisions.
 
 ## Build and run on Windows
 
