@@ -163,6 +163,14 @@ def wgl_report(
     }
 
 
+GL_IDENTITY_UNAVAILABLE_LINE = (
+    "[FF-GPU] host GL context identity unavailable; current context/driver query failed"
+)
+GL_IDENTITY_SUCCESS_LINE = (
+    '[FF-GPU] host GL context identity: vendor="Example" renderer="Example GL" version="4.6" GLSL="4.60"'
+)
+
+
 def emulator_context_log(
     *,
     luid="0x00000001:0x00000002",
@@ -171,7 +179,7 @@ def emulator_context_log(
     close_status="0x00000000",
 ):
     return (
-        "[FF-GPU] host GL context identity: vendor=\"Example\" renderer=\"Example GL\" version=\"4.6\" GLSL=\"4.60\"\n"
+        GL_IDENTITY_SUCCESS_LINE + "\n"
         "[FF-GPU] main WGL context HDC adapter association: "
         f"luid={luid} vidpn_source_id={source_id} open_status={open_status} "
         f"close_status={close_status}; render_adapter_luid=unresolved\n"
@@ -383,7 +391,7 @@ class BuildHostReportTests(unittest.TestCase):
             "[FF-GPU] main WGL context HDC adapter association unavailable: "
             "D3DKMT entrypoints or current HDC unavailable; render_adapter_luid=unresolved"
         )
-        context = parse_emulator_context_log(line)
+        context = parse_emulator_context_log(GL_IDENTITY_SUCCESS_LINE + "\n" + line)
         report = build_host_report(
             self.dxgi, self.vulkan, wgl_report(),
             display_topology=display_topology_report(), emulator_context=context,
@@ -395,12 +403,40 @@ class BuildHostReportTests(unittest.TestCase):
         self.assertIsNone(associated["adapter_luid"])
         self.assertIsNone(report["adapter_routing"]["emulator_render_adapter_luid"])
 
+    def test_emulator_main_gl_identity_failure_preserves_unattempted_hdc_state(self):
+        context = parse_emulator_context_log(GL_IDENTITY_UNAVAILABLE_LINE + "\n")
+        self.assertFalse(context["main_gl_identity_query"]["available"])
+        self.assertFalse(context["adapter_mapping"]["attempted"])
+        self.assertIsNone(context["adapter_mapping"]["api_available"])
+        report = build_host_report(
+            self.dxgi, self.vulkan, wgl_report(),
+            display_topology=display_topology_report(), emulator_context=context,
+        )
+        mapping = report["emulator_context"]["adapter_mapping"]
+        self.assertEqual(mapping["display_source_correlation"]["status"], "context_identity_unavailable")
+        self.assertFalse(report["summary"]["emulator_context_main_gl_identity_query_available"])
+        self.assertFalse(report["summary"]["emulator_context_hdc_mapping_attempted"])
+        self.assertFalse(report["summary"]["emulator_context_hdc_mapping_succeeded"])
+        self.assertIsNone(report["summary"]["emulator_context_hdc_dxgi_match_status"])
+        self.assertIsNone(report["summary"]["emulator_context_hdc_active_source_path_count"])
+        self.assertIsNone(report["emulator_context"]["render_adapter_luid"])
+        self.assertEqual(report["emulator_context"]["render_adapter_identity"], "unresolved")
+        self.assertIn("HDC/D3DKMT association was not attempted", " ".join(report["warnings"]))
+
+    def test_emulator_main_gl_identity_failure_rejects_hdc_record(self):
+        contradictory = (
+            GL_IDENTITY_UNAVAILABLE_LINE + "\n"
+            + emulator_context_log().splitlines()[1] + "\n"
+        )
+        with self.assertRaises(HostReportError):
+            parse_emulator_context_log(contradictory)
+
     def test_emulator_hdc_open_failure_does_not_invent_luid(self):
         line = (
             "[FF-GPU] main WGL context HDC adapter association unavailable: "
             "D3DKMTOpenAdapterFromHdc status=0xC0000001; render_adapter_luid=unresolved"
         )
-        context = parse_emulator_context_log(line)
+        context = parse_emulator_context_log(GL_IDENTITY_SUCCESS_LINE + "\n" + line)
         report = build_host_report(self.dxgi, self.vulkan, wgl_report(), emulator_context=context)
         mapping = report["emulator_context"]["adapter_mapping"]
         self.assertTrue(mapping["api_available"])
@@ -424,6 +460,7 @@ class BuildHostReportTests(unittest.TestCase):
             parse_emulator_context_log(two)
         with self.assertRaises(HostReportError):
             parse_emulator_context_log(
+                GL_IDENTITY_SUCCESS_LINE + "\n"
                 "[FF-GPU] main WGL context HDC adapter association: luid=GPU "
                 "render_adapter_luid=unresolved"
             )

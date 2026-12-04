@@ -285,6 +285,13 @@ def _correlate_display_adapter_luid(
     }
 
 
+_GL_IDENTITY_SUCCESS_RE = re.compile(
+    r'^\[FF-GPU\] host GL context identity: vendor="[^"]*" renderer="[^"]*" '
+    r'version="[^"]*" GLSL="[^"]*"$'
+)
+_GL_IDENTITY_UNAVAILABLE_LINE = (
+    "[FF-GPU] host GL context identity unavailable; current context/driver query failed"
+)
 _HDC_LOG_MARKER = "[FF-GPU] main WGL context HDC adapter association"
 _HDC_SUCCESS_RE = re.compile(
     r"^\[FF-GPU\] main WGL context HDC adapter association: "
@@ -304,80 +311,82 @@ _HDC_API_UNAVAILABLE_RE = re.compile(
 
 
 def parse_emulator_context_log(log_text: str) -> dict[str, Any]:
-    """Parse exactly one main-WGL-HDC association line from a QEMU log."""
+    """Parse the main WGL identity result and its conditional HDC association."""
     if not isinstance(log_text, str):
         raise HostReportError("emulator log content must be text")
-    lines = [
+    identity_lines = [
+        line.strip() for line in log_text.splitlines()
+        if "[FF-GPU] host GL context identity" in line
+    ]
+    if len(identity_lines) != 1:
+        raise HostReportError("emulator log must contain exactly one main GL context identity result")
+    identity_line = identity_lines[0]
+    identity_available = _GL_IDENTITY_SUCCESS_RE.fullmatch(identity_line) is not None
+    if identity_available:
+        identity_query = {"available": True, "unavailable_reason": None}
+    elif identity_line == _GL_IDENTITY_UNAVAILABLE_LINE:
+        identity_query = {
+            "available": False,
+            "unavailable_reason": "current_context_or_driver_query_failed",
+        }
+    else:
+        raise HostReportError("emulator log contains an unrecognized main GL context identity result")
+    hdc_lines = [
         line.strip() for line in log_text.splitlines()
         if _HDC_LOG_MARKER in line
     ]
-    if len(lines) != 1:
-        raise HostReportError(
-            "emulator log must contain exactly one main WGL HDC adapter association record"
-        )
-    line = lines[0]
-    success = _HDC_SUCCESS_RE.fullmatch(line)
-    if success is not None:
-        high, low, source_id, open_status, close_status = success.groups()
-        luid = _MATCHER.normalize_luid(f"{high}:{low}")
-        if luid is None:
-            raise HostReportError("emulator log contains an invalid HDC-associated adapter LUID")
-        return {
-            "schema_version": 1,
-            "report_kind": "ff-gpu-emulator-context-identity",
-            "context_scope": "main_compositor_wgl_context_current_hdc",
-            "adapter_mapping": {
-                "api_available": True,
-                "mapping_succeeded": True,
-                "adapter_luid": luid,
-                "vidpn_source_id": int(source_id, 10),
-                "open_status": int(open_status, 16),
-                "close_status": int(close_status, 16),
+    if not identity_available:
+        if hdc_lines:
+            raise HostReportError("emulator log must not contain an HDC association when the main GL identity query failed")
+        mapping = {
+            "attempted": False, "api_available": None, "mapping_succeeded": False,
+            "adapter_luid": None, "vidpn_source_id": None, "open_status": None,
+            "close_status": None, "unavailable_reason": "main_gl_identity_query_failed",
+        }
+    else:
+        if len(hdc_lines) != 1:
+            raise HostReportError("successful main GL identity query must be followed by exactly one HDC adapter association record")
+        line = hdc_lines[0]
+        success = _HDC_SUCCESS_RE.fullmatch(line)
+        if success is not None:
+            high, low, source_id, open_status, close_status = success.groups()
+            luid = _MATCHER.normalize_luid(f"{high}:{low}")
+            if luid is None:
+                raise HostReportError("emulator log contains an invalid HDC-associated adapter LUID")
+            mapping = {
+                "attempted": True, "api_available": True, "mapping_succeeded": True,
+                "adapter_luid": luid, "vidpn_source_id": int(source_id, 10),
+                "open_status": int(open_status, 16), "close_status": int(close_status, 16),
                 "unavailable_reason": None,
-            },
-            "render_adapter_luid": None,
-            "render_adapter_identity": "unresolved",
-        }
-
-    open_failure = _HDC_OPEN_FAILURE_RE.fullmatch(line)
-    if open_failure is not None:
-        return {
-            "schema_version": 1,
-            "report_kind": "ff-gpu-emulator-context-identity",
-            "context_scope": "main_compositor_wgl_context_current_hdc",
-            "adapter_mapping": {
-                "api_available": True,
-                "mapping_succeeded": False,
-                "adapter_luid": None,
-                "vidpn_source_id": None,
-                "open_status": int(open_failure.group(1), 16),
-                "close_status": None,
-                "unavailable_reason": "D3DKMTOpenAdapterFromHdc_failed",
-            },
-            "render_adapter_luid": None,
-            "render_adapter_identity": "unresolved",
-        }
-
-    unavailable = _HDC_API_UNAVAILABLE_RE.fullmatch(line)
-    if unavailable is not None:
-        return {
-            "schema_version": 1,
-            "report_kind": "ff-gpu-emulator-context-identity",
-            "context_scope": "main_compositor_wgl_context_current_hdc",
-            "adapter_mapping": {
-                "api_available": False,
-                "mapping_succeeded": False,
-                "adapter_luid": None,
-                "vidpn_source_id": None,
-                "open_status": None,
-                "close_status": None,
-                "unavailable_reason": unavailable.group(1),
-            },
-            "render_adapter_luid": None,
-            "render_adapter_identity": "unresolved",
-        }
-
-    raise HostReportError("emulator log contains an unrecognized HDC adapter association record")
+            }
+        else:
+            open_failure = _HDC_OPEN_FAILURE_RE.fullmatch(line)
+            unavailable = _HDC_API_UNAVAILABLE_RE.fullmatch(line)
+            if open_failure is not None:
+                mapping = {
+                    "attempted": True, "api_available": True, "mapping_succeeded": False,
+                    "adapter_luid": None, "vidpn_source_id": None,
+                    "open_status": int(open_failure.group(1), 16), "close_status": None,
+                    "unavailable_reason": "D3DKMTOpenAdapterFromHdc_failed",
+                }
+            elif unavailable is not None:
+                mapping = {
+                    "attempted": True, "api_available": False, "mapping_succeeded": False,
+                    "adapter_luid": None, "vidpn_source_id": None,
+                    "open_status": None, "close_status": None,
+                    "unavailable_reason": unavailable.group(1),
+                }
+            else:
+                raise HostReportError("emulator log contains an unrecognized HDC adapter association record")
+    return {
+        "schema_version": 1,
+        "report_kind": "ff-gpu-emulator-context-identity",
+        "context_scope": "main_compositor_wgl_context_current_hdc",
+        "main_gl_identity_query": identity_query,
+        "adapter_mapping": mapping,
+        "render_adapter_luid": None,
+        "render_adapter_identity": "unresolved",
+    }
 
 
 def _validate_emulator_context(report: dict[str, Any]) -> dict[str, Any]:
@@ -385,37 +394,59 @@ def _validate_emulator_context(report: dict[str, Any]) -> dict[str, Any]:
         raise HostReportError("emulator context report_kind is invalid")
     if report.get("context_scope") != "main_compositor_wgl_context_current_hdc":
         raise HostReportError("emulator context scope is invalid")
+    identity_query = report.get("main_gl_identity_query")
+    if not isinstance(identity_query, dict):
+        raise HostReportError("emulator context must contain main_gl_identity_query")
+    identity_available = _require_bool(identity_query, "available", "emulator_context.main_gl_identity_query")
+    identity_reason = identity_query.get("unavailable_reason")
     mapping = report.get("adapter_mapping")
     if not isinstance(mapping, dict):
         raise HostReportError("emulator context must contain adapter_mapping")
-    api_available = _require_bool(mapping, "api_available", "emulator_context.adapter_mapping")
+    attempted = _require_bool(mapping, "attempted", "emulator_context.adapter_mapping")
+    api_available = mapping.get("api_available")
     succeeded = _require_bool(mapping, "mapping_succeeded", "emulator_context.adapter_mapping")
     luid = mapping.get("adapter_luid")
     source_id = mapping.get("vidpn_source_id")
     open_status = mapping.get("open_status")
     close_status = mapping.get("close_status")
-    if succeeded:
-        if not api_available or _MATCHER.normalize_luid(luid) is None:
-            raise HostReportError("successful HDC mapping requires an available API and valid adapter LUID")
-        for field, value in (
-            ("vidpn_source_id", source_id),
-            ("open_status", open_status),
-            ("close_status", close_status),
-        ):
-            if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 0xFFFFFFFF:
-                raise HostReportError(f"successful HDC mapping {field} must be uint32")
-        if open_status != 0:
-            raise HostReportError("successful HDC mapping must have zero open_status")
+    if not identity_available:
+        if identity_reason != "current_context_or_driver_query_failed":
+            raise HostReportError("failed main GL identity query must preserve its recognized failure reason")
+        if attempted:
+            raise HostReportError("HDC mapping must not be attempted when the main GL identity query failed")
+        if api_available is not None or succeeded or any(value is not None for value in (luid, source_id, open_status, close_status)):
+            raise HostReportError("unattempted HDC mapping must not claim API, adapter or status data")
+        if mapping.get("unavailable_reason") != "main_gl_identity_query_failed":
+            raise HostReportError("unattempted HDC mapping must identify the main GL identity query failure")
     else:
-        if luid is not None or source_id is not None:
-            raise HostReportError("unsuccessful HDC mapping must not claim an adapter LUID or VidPn source ID")
-        if not api_available and (open_status is not None or close_status is not None):
-            raise HostReportError("unavailable D3DKMT API must not claim open/close status")
-        if open_status is not None and (
-            isinstance(open_status, bool) or not isinstance(open_status, int)
-            or not 0 < open_status <= 0xFFFFFFFF
-        ):
-            raise HostReportError("failed HDC mapping open_status must be a non-zero uint32")
+        if identity_reason is not None:
+            raise HostReportError("available main GL identity query must not carry an unavailable reason")
+        if not attempted:
+            raise HostReportError("available main GL identity query must proceed to the HDC mapping diagnostic")
+        if not isinstance(api_available, bool):
+            raise HostReportError("attempted HDC mapping must report boolean api_available")
+        if succeeded:
+            if not api_available or _MATCHER.normalize_luid(luid) is None:
+                raise HostReportError("successful HDC mapping requires an available API and valid adapter LUID")
+            for field, value in (("vidpn_source_id", source_id), ("open_status", open_status), ("close_status", close_status)):
+                if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 0xFFFFFFFF:
+                    raise HostReportError(f"successful HDC mapping {field} must be uint32")
+            if open_status != 0:
+                raise HostReportError("successful HDC mapping must have zero open_status")
+            if mapping.get("unavailable_reason") is not None:
+                raise HostReportError("successful HDC mapping must not carry an unavailable reason")
+        else:
+            if luid is not None or source_id is not None:
+                raise HostReportError("unsuccessful HDC mapping must not claim an adapter LUID or VidPn source ID")
+            if not api_available and (open_status is not None or close_status is not None):
+                raise HostReportError("unavailable D3DKMT API must not claim open/close status")
+            if open_status is not None and (
+                isinstance(open_status, bool) or not isinstance(open_status, int)
+                or not 0 < open_status <= 0xFFFFFFFF
+            ):
+                raise HostReportError("failed HDC mapping open_status must be a non-zero uint32")
+            if not isinstance(mapping.get("unavailable_reason"), str) or not mapping["unavailable_reason"]:
+                raise HostReportError("failed HDC mapping must preserve its unavailable reason")
     if report.get("render_adapter_luid") is not None:
         raise HostReportError("emulator HDC context record must not claim a render-adapter LUID")
     if report.get("render_adapter_identity") != "unresolved":
@@ -432,8 +463,11 @@ def _correlate_emulator_context(
     result = dict(mapping)
     result["dxgi_adapter_correlation"] = None
     result["display_source_correlation"] = {
-        "status": "mapping_unavailable" if not mapping["mapping_succeeded"]
-        else "display_topology_not_supplied",
+        "status": (
+            "context_identity_unavailable" if not mapping["attempted"]
+            else ("mapping_unavailable" if not mapping["mapping_succeeded"]
+                  else "display_topology_not_supplied")
+        ),
         "matched_active_path_indices": [],
         "matched_active_paths": [],
     }
@@ -462,12 +496,14 @@ def _correlate_emulator_context(
 
     return {
         "context_scope": report["context_scope"],
+        "main_gl_identity_query": report["main_gl_identity_query"],
         "adapter_mapping": result,
         "render_adapter_luid": None,
         "render_adapter_identity": "unresolved",
         "meaning": (
-            "D3DKMT mapping of the main WGL context's current HDC to its associated adapter/output. "
-            "This is not proof of the OpenGL render adapter and does not select a GPU."
+            "Main WGL GL identity-query status and, only when that query succeeds, D3DKMT mapping "
+            "of the current HDC to its associated adapter/output. This is not proof of the OpenGL "
+            "render adapter and does not select a GPU."
         ),
     }
 
@@ -604,9 +640,13 @@ def build_host_report(
     ]
     if correlated_emulator_context is not None:
         mapping = correlated_emulator_context["adapter_mapping"]
-        if not mapping["mapping_succeeded"]:
+        if not mapping["attempted"]:
             warnings.append(
-                "The QEMU main WGL context HDC adapter association was unavailable; no adapter or display source was inferred."
+                "The QEMU main WGL GL identity query failed; the HDC/D3DKMT association was not attempted and no adapter or display source was inferred."
+            )
+        elif not mapping["mapping_succeeded"]:
+            warnings.append(
+                "The QEMU main WGL context HDC adapter association was attempted but unavailable; no adapter or display source was inferred."
             )
         else:
             warnings.append(
@@ -689,6 +729,14 @@ def build_host_report(
                 else None
             ),
             "window_render_adapter_identity": "unresolved",
+            "emulator_context_main_gl_identity_query_available": (
+                emulator_context["main_gl_identity_query"]["available"]
+                if emulator_context is not None else None
+            ),
+            "emulator_context_hdc_mapping_attempted": (
+                emulator_context_mapping["attempted"]
+                if emulator_context_mapping is not None else None
+            ),
             "emulator_context_hdc_mapping_succeeded": (
                 emulator_context_mapping["mapping_succeeded"]
                 if emulator_context_mapping is not None else None
@@ -830,6 +878,10 @@ def main(argv: list[str] | None = None) -> int:
     else:
         mapping = hdc_summary["adapter_mapping"]
         source_match = mapping["display_source_correlation"]
+        if not mapping["attempted"]:
+            print("QEMU main WGL HDC adapter association: not attempted (main GL identity query unavailable)")
+            print("HDC association is not proof of the GL render adapter; emulator render and presentation identities remain unresolved.")
+            return 0
         source_count = (
             len(source_match["matched_active_path_indices"])
             if source_match["status"] in (

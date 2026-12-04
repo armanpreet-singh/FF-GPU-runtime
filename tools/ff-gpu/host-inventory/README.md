@@ -50,17 +50,20 @@ Run the QEMU build containing the FF-GPU startup diagnostic and capture its
 combined stdout/stderr to `qemu-runtime.log` (for example, pipe the normal
 QEMU invocation through PowerShell `Tee-Object`). The startup diagnostic is
 written directly to stdout and flushed; it does not depend on the inherited
-debug-only `express_printf` macro. The log contains exactly one
-`[FF-GPU] main WGL context HDC adapter association` line. It records the HDC-
-associated adapter LUID and VidPn source ID when D3DKMT succeeds, or an explicit
-unavailable status otherwise.
+debug-only `express_printf` macro. The log contains exactly one main GL identity
+result. When that query succeeds, it is followed by exactly one
+`[FF-GPU] main WGL context HDC adapter association` line recording either a
+successful D3DKMT adapter LUID/VidPn source ID mapping or an explicit mapping
+failure. When the main GL identity query itself fails, QEMU emits an explicit
+identity-unavailable line and intentionally does not attempt the HDC query.
 
 Pass `--emulator-log qemu-runtime.log` when assembling. The assembler hashes
-the original log, parses exactly one recognized record, joins its adapter LUID
-to DXGI only by exact LUID, then joins the pair (source adapter LUID,
-`VidPnSourceId`) to active QueryDisplayConfig source paths. It preserves no
-match and duplicate-DXGI ambiguity. Capture DXGI and display topology during
-the same Windows session for meaningful comparison.
+the original log and distinguishes a successful identity query, a failed
+identity query (HDC mapping not attempted), and a successful identity query
+whose HDC mapping was unavailable. Only a successful HDC mapping is joined to
+DXGI by exact LUID and to active QueryDisplayConfig source paths by the exact
+(source adapter LUID, `VidPnSourceId`) pair. Capture DXGI and display topology
+during the same Windows session for meaningful comparison.
 
 The HDC association identifies the adapter/output associated with the main
 WGL device context. It is not proof of the GPU executing OpenGL work on a

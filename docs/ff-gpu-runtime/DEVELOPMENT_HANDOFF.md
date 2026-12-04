@@ -1,5 +1,16 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 41 (2026-12-04)
+
+- Starting main head: `cd9c98d0a0c5aae2883c97f9318fa8f85564e3a3` (Chunk 40). Chunk 40 is fully green: the Windows Trinity/QEMU build passed in [47292210386](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47292210386), host-inventory validation passed in [47292210228](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47292210228), and Express host contracts passed in [47292210516](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47292210516).
+- Chunk 41 addresses the actual startup error branch in `express_gpu_render.c`: if `express_gpu_backend_query_identity()` fails, QEMU emits `[FF-GPU] host GL context identity unavailable; current context/driver query failed` and deliberately does not query the main WGL HDC through D3DKMT. The previous assembler only recognized the HDC line and rejected this valid failure-path log.
+- The host-inventory parser now treats the main GL identity result as the primary required record. A successful result must be followed by exactly one HDC association record; a failed result must not contain an HDC association record. It represents the latter with `mapping_attempted=false`, `api_available=null`, and `display_source_correlation.status=context_identity_unavailable`.
+- The schema keeps GL identity query availability separate from HDC mapping/API availability. It does not convert a skipped query into a false “D3DKMT API unavailable” claim, and it continues to leave render-adapter identity unresolved.
+- Chunk 41 adds parser and aggregate tests for this branch and updates the capture guide and status record. Validation for this commit is pending; record exact workflow results here after CI completes.
+- Physical GL identity failure reproduction, D3DKMT mapping across Intel/AMD/NVIDIA laptops, same-session DXGI/display capture and Android guest validation remain hardware/user-side gates.
+
+---
+
 ## 0. Current checkpoint — Chunk 40 (2026-12-04)
 
 - Starting main head: `d774186965c734dc5ad0a930c3db70e24c389732` (Chunk 39 documentation checkpoint). Chunk 39's host-contract workflow passed in [47289557717](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47289557717); the implementation and subsequent docs-head full Windows QEMU builds passed in [47289557722](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47289557722) and [47289685067](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47289685067).
