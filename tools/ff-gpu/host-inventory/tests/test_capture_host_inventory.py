@@ -1,4 +1,7 @@
+import hashlib
+import hashlib
 import json
+import platform
 import subprocess
 import sys
 import tempfile
@@ -140,6 +143,40 @@ class CaptureHostInventoryTests(unittest.TestCase):
             for path in result["probe_report_paths"].values():
                 self.assertTrue(path.is_file())
 
+            manifest_path = result["manifest_path"]
+            self.assertEqual(manifest_path.name, "capture-manifest.json")
+            self.assertTrue(manifest_path.is_file())
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            self.assertEqual(manifest["report_kind"], "ff-gpu-host-capture-manifest")
+            self.assertEqual(manifest["schema_version"], 1)
+            self.assertEqual(manifest["capture_session_id"], SESSION_ID)
+            self.assertEqual(manifest["timeout_seconds_per_probe"], 30)
+            self.assertEqual(manifest["platform_system"], platform.system())
+            self.assertGreaterEqual(manifest["capture_duration_ms"], 0)
+            self.assertEqual(
+                manifest["aggregate_report"]["sha256"],
+                hashlib.sha256(result["report_path"].read_bytes()).hexdigest(),
+            )
+            self.assertEqual(
+                set(manifest["probes"]),
+                {"dxgi", "vulkan", "wgl", "display_topology"},
+            )
+            for label, metadata in manifest["probes"].items():
+                self.assertEqual(
+                    metadata["executable_sha256"],
+                    hashlib.sha256((root / f"{label.replace('_', '-')}-probe.exe").read_bytes()).hexdigest(),
+                )
+                self.assertEqual(
+                    metadata["report_sha256"],
+                    hashlib.sha256((result["capture_directory"] / metadata["report_file"]).read_bytes()).hexdigest(),
+                )
+                self.assertEqual(metadata["capture_session_id"], SESSION_ID)
+                self.assertGreaterEqual(metadata["duration_ms"], 0)
+                self.assertEqual(metadata["exit_code"], 0)
+                self.assertNotIn(str(root), json.dumps(metadata))
+            for key in ("capture_started_at_utc", "capture_finished_at_utc"):
+                self.assertRegex(manifest[key], r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
+
     def test_display_topology_probe_is_optional(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -162,6 +199,7 @@ class CaptureHostInventoryTests(unittest.TestCase):
                 result["report"]["probe_capture_consistency"]["status"],
                 "consistent_capture_session",
             )
+            self.assertEqual(set(result["manifest"]["probes"]), {"dxgi", "vulkan", "wgl"})
 
     def test_emulator_log_is_joined_to_the_same_capture_session(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -185,6 +223,20 @@ class CaptureHostInventoryTests(unittest.TestCase):
                 SESSION_ID,
             )
             self.assertEqual(consistency["capture_time_span_ms"], 1000)
+            manifest = result["manifest"]
+            self.assertEqual(manifest["emulator_log"]["file"], "qemu-runtime.log")
+            self.assertEqual(
+                manifest["emulator_log"]["sha256"],
+                hashlib.sha256(log.read_bytes()).hexdigest(),
+            )
+            self.assertEqual(
+                manifest["emulator_log"]["capture_session_id"],
+                SESSION_ID,
+            )
+            self.assertEqual(
+                manifest["emulator_log"]["captured_at_utc"],
+                "2026-12-04T10:00:01.000Z",
+            )
 
     def test_qemu_session_mismatch_is_preserved_in_aggregate(self):
         with tempfile.TemporaryDirectory() as temporary:

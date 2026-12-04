@@ -4,10 +4,13 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import platform
 import re
 import subprocess
 import sys
+import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -39,6 +42,21 @@ def validate_capture_session_id(value: str) -> str:
             "underscores or hyphens and begin with a letter or digit"
         )
     return value
+
+
+def _utc_timestamp() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    try:
+        with path.open("rb") as handle:
+            for block in iter(lambda: handle.read(1024 * 1024), b""):
+                digest.update(block)
+    except OSError as exc:
+        raise HostCaptureError(f"cannot hash capture artifact {path}: {exc}") from exc
+    return digest.hexdigest()
 
 
 def _write_json_atomic(path: Path, value: dict[str, Any]) -> None:
@@ -98,7 +116,7 @@ def _run_probe(
     session_id: str,
     timeout_seconds: int,
     run_process: Callable[..., subprocess.CompletedProcess] | None,
-) -> dict[str, Any]:
+) -> tuple[dict[str, Any], dict[str, Any]]:
     if not executable.is_file():
         raise HostCaptureError(f"{label} probe executable does not exist: {executable}")
 
@@ -108,6 +126,9 @@ def _run_probe(
         "--capture-session-id",
         session_id,
     ]
+    executable_sha256 = _sha256_file(executable)
+    started_at_utc = _utc_timestamp()
+    started_counter = time.perf_counter()
     invoke = subprocess.run if run_process is None else run_process
     try:
         completed = invoke(
@@ -146,7 +167,19 @@ def _run_probe(
             f"{label} probe did not emit valid JSON: {exc.msg}{suffix}"
         ) from exc
 
-    return _validate_probe_report(label, payload, session_id)
+    report = _validate_probe_report(label, payload, session_id)
+    finished_at_utc = _utc_timestamp()
+    duration_ms = round((time.perf_counter() - started_counter) * 1000, 3)
+    execution = {
+        "executable_file": executable.name,
+        "executable_sha256": executable_sha256,
+        "command_arguments": command[1:],
+        "exit_code": completed.returncode,
+        "started_at_utc": started_at_utc,
+        "finished_at_utc": finished_at_utc,
+        "duration_ms": duration_ms,
+    }
+    return report, execution
 
 
 def capture_host_inventory(
@@ -204,13 +237,21 @@ def capture_host_inventory(
             f"capture directory already exists: {session_directory}; "
             "choose a new session ID or remove the prior partial capture"
         ) from exc
+    capture_started_at_utc = _utc_timestamp()
+    capture_started_counter = time.perf_counter()
     report_paths: dict[str, Path] = {}
+    probe_execution: dict[str, dict[str, Any]] = {}
     for label, executable, filename in probes:
-        report = _run_probe(
+        report, execution = _run_probe(
             label, executable, session_id, timeout_seconds, run_process
         )
         path = session_directory / filename
         _write_json_atomic(path, report)
+        execution["report_file"] = path.name
+        execution["report_sha256"] = _sha256_file(path)
+        execution["captured_at_utc"] = report["capture_metadata"]["captured_at_utc"]
+        execution["capture_session_id"] = report["capture_metadata"]["capture_session_id"]
+        probe_execution[label] = execution
         report_paths[label] = path
 
     aggregate_path = session_directory / "ff-gpu-host-inventory.json"
@@ -222,12 +263,63 @@ def capture_host_inventory(
         emulator_log,
     )
     _write_json_atomic(aggregate_path, report)
+    aggregate_sha256 = _sha256_file(aggregate_path)
+    capture_finished_at_utc = _utc_timestamp()
+    capture_duration_ms = round(
+        (time.perf_counter() - capture_started_counter) * 1000, 3
+    )
+
+    manifest: dict[str, Any] = {
+        "schema_version": 1,
+        "report_kind": "ff-gpu-host-capture-manifest",
+        "capture_session_id": session_id,
+        "capture_started_at_utc": capture_started_at_utc,
+        "capture_finished_at_utc": capture_finished_at_utc,
+        "capture_duration_ms": capture_duration_ms,
+        "timeout_seconds_per_probe": timeout_seconds,
+        "python_version": sys.version.split()[0],
+        "platform_system": platform.system(),
+        "probes": probe_execution,
+        "aggregate_report": {
+            "file": aggregate_path.name,
+            "sha256": aggregate_sha256,
+        },
+        "integrity_scope": (
+            "SHA-256 values fingerprint the executable and report bytes captured "
+            "by this run; they do not attest publisher identity, binary safety or "
+            "physical GPU behavior."
+        ),
+    }
+    input_reports = report.get("input_reports", {})
+    if emulator_log is not None and isinstance(input_reports, dict):
+        log_metadata = input_reports.get("emulator_log")
+        runtime_capture = report.get("probe_capture_consistency", {}).get(
+            "inputs", {}
+        ).get("emulator_log")
+        if isinstance(log_metadata, dict):
+            manifest["emulator_log"] = {
+                "file": log_metadata.get("file"),
+                "sha256": log_metadata.get("sha256"),
+                "captured_at_utc": (
+                    runtime_capture.get("captured_at_utc")
+                    if isinstance(runtime_capture, dict) else None
+                ),
+                "capture_session_id": (
+                    runtime_capture.get("capture_session_id")
+                    if isinstance(runtime_capture, dict) else None
+                ),
+            }
+
+    manifest_path = session_directory / "capture-manifest.json"
+    _write_json_atomic(manifest_path, manifest)
 
     return {
         "capture_session_id": session_id,
         "capture_directory": session_directory,
         "report_path": aggregate_path,
+        "manifest_path": manifest_path,
         "probe_report_paths": report_paths,
+        "manifest": manifest,
         "report": report,
     }
 
@@ -284,6 +376,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Probe capture consistency: {consistency['status']}")
     print(f"Capture time span (ms): {consistency['capture_time_span_ms']}")
     print(f"Host inventory report: {result['report_path']}")
+    print(f"Capture manifest: {result['manifest_path']}")
     print(
         "Render-adapter identity remains unresolved; this capture tool does not "
         "select or infer the GPU executing OpenGL work."

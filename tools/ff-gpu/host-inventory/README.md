@@ -20,7 +20,7 @@ The runner creates a fresh ID with the ffgpu- prefix when the ID argument is
 omitted. It invokes each executable with the JSON and capture-session arguments,
 checks the exit code, JSON schema, UTC timestamp and exact returned session ID,
 then saves each report under ff-gpu-captures/ID/ and writes
-ff-gpu-host-inventory.json. The display-topology executable is optional; DXGI,
+ff-gpu-host-inventory.json plus capture-manifest.json. The display-topology executable is optional; DXGI,
 Vulkan and WGL executables are required. An optional QEMU log is hashed and
 included in the assembler's session consistency check. A missing or mismatched
 QEMU session remains visible in the aggregate rather than being silently
@@ -34,6 +34,17 @@ diagnostics if a later probe fails, but no aggregate is written for an
 incomplete capture. Each session directory is created exclusively; if it
 already exists, the runner stops rather than overwriting earlier evidence.
 Choose a new session ID or remove an earlier partial directory before retrying.
+The capture manifest records the session ID, UTC capture boundaries, monotonic
+elapsed durations, Python/platform context, each executable's filename and
+SHA-256, each probe's arguments/exit code/timestamps, each raw probe report's
+SHA-256, and the aggregate report's SHA-256. When a QEMU log is supplied, its
+filename, hash and parsed runtime capture metadata are also included. The
+manifest deliberately stores executable basenames rather than absolute local
+paths so the record is portable and does not disclose local directory names.
+SHA-256 values fingerprint file bytes; they do not attest publisher identity,
+binary safety or physical GPU behavior. The manifest itself is written last,
+after the aggregate report, and is not included in its own hash.
+
 The runner does not start QEMU, select a GPU or claim render-adapter identity.
 
 ## Capture the source reports
