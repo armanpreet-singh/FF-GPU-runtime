@@ -190,3 +190,14 @@ inventory and active display topology. It is not the actual GL render-adapter
 identity, does not select a GPU and must not be used as a render-LUID
 substitute on hybrid systems. The log therefore retains
 `render_adapter_luid=unresolved`. See [RENDERER_BACKEND.md](RENDERER_BACKEND.md).
+
+
+## Joining the main WGL HDC record into host inventory (Chunk 40)
+
+The main renderer writes its HDC-to-adapter D3DKMT result and GL identity to
+stdout and flushes the stream. The optional `--emulator-log` input in the host
+inventory assembler hashes that raw log, parses exactly one HDC association
+record, joins its LUID to DXGI by exact LUID, and joins its (LUID,
+`VidPnSourceId`) pair to active QueryDisplayConfig source paths. This establishes
+a native device-context/output association, not the GPU executing GL work; the
+emulator render-adapter LUID remains unresolved.

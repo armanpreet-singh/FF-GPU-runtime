@@ -1,5 +1,17 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 40 (2026-12-04)
+
+- Starting main head: `d774186965c734dc5ad0a930c3db70e24c389732` (Chunk 39 documentation checkpoint). Chunk 39's host-contract workflow passed in [47289557717](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47289557717); the implementation and subsequent docs-head full Windows QEMU builds passed in [47289557722](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47289557722) and [47289685067](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47289685067).
+- Chunk 40 makes the main-WGL HDC association record usable in normal runtime captures. The main GL identity and HDC association diagnostics now use direct `printf` and `fflush(stdout)`; they no longer depend on `express_printf`, which can be compiled as a no-op when debug logging is disabled.
+- The host-inventory assembler accepts optional `--emulator-log`. It requires exactly one recognized `[FF-GPU] main WGL context HDC adapter association` line, parses either a successful D3DKMT mapping or explicit API/open failure, and hashes the raw log input. A missing/malformed/duplicate record is rejected rather than guessed.
+- The assembler correlates a successful HDC adapter LUID to DXGI by exact LUID only, then correlates its `VidPnSourceId` against active display paths using both exact normalized source adapter LUID and exact source ID. Multiple active paths sharing that pair are retained, duplicate DXGI LUIDs are ambiguous, and no-match outcomes remain explicit.
+- All output fields continue to preserve `render_adapter_luid=null`, `render_adapter_identity=unresolved` and no runtime GPU selection. The HDC-associated adapter/output is not claimed as the OpenGL render GPU, especially on hybrid laptops.
+- Eight new host-inventory tests cover exact joins, source-ID mismatch, duplicate DXGI ambiguity, API-unavailable/open-failure cases, close status preservation, malformed/multiple log records and render-LUID overclaim rejection; the CLI test also verifies raw-log hashing. Chunk 40's Windows Python workflow result must be checked before marking the chunk validated.
+- Physical D3DKMT mapping on Intel/AMD/NVIDIA hardware and same-session HDC/DXGI/display capture remain outstanding.
+
+---
+
 ## 0. Current checkpoint — Chunk 39 (2026-12-04)
 
 - Starting main head: `9c90ee994dfcbee985590f484a6d4ae8db7b6f91` (Chunk 38). The previous WGL hardening contract workflow passed in [47287300547](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47287300547), and the full Windows QEMU build, binary smoke, host runtime preflight and diagnostic artifact upload passed in [47287300667](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47287300667).

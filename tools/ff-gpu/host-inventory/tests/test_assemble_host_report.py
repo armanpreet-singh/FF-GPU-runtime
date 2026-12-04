@@ -8,7 +8,7 @@ from pathlib import Path
 SCRIPT_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SCRIPT_DIR))
 
-from assemble_host_report import HostReportError, build_host_report
+from assemble_host_report import HostReportError, build_host_report, parse_emulator_context_log
 
 
 def dxgi_adapter(
@@ -161,6 +161,21 @@ def wgl_report(
             "render_adapter_luid": None,
         },
     }
+
+
+def emulator_context_log(
+    *,
+    luid="0x00000001:0x00000002",
+    source_id=0,
+    open_status="0x00000000",
+    close_status="0x00000000",
+):
+    return (
+        "[FF-GPU] host GL context identity: vendor=\"Example\" renderer=\"Example GL\" version=\"4.6\" GLSL=\"4.60\"\n"
+        "[FF-GPU] main WGL context HDC adapter association: "
+        f"luid={luid} vidpn_source_id={source_id} open_status={open_status} "
+        f"close_status={close_status}; render_adapter_luid=unresolved\n"
+    )
 
 
 class BuildHostReportTests(unittest.TestCase):
@@ -317,6 +332,108 @@ class BuildHostReportTests(unittest.TestCase):
         self.assertEqual(context["window_monitor_source_adapter_luids"], [])
         self.assertEqual(context["window_render_adapter_identity"], "unresolved")
 
+    def test_emulator_hdc_luid_and_vidpn_source_join_dxgi_and_active_path(self):
+        context = parse_emulator_context_log(emulator_context_log())
+        report = build_host_report(
+            self.dxgi, self.vulkan, wgl_report(),
+            display_topology=display_topology_report(),
+            emulator_context=context,
+        )
+        associated = report["emulator_context"]["adapter_mapping"]
+        self.assertEqual(associated["adapter_luid"], "0x00000001:0x00000002")
+        self.assertEqual(associated["dxgi_adapter_correlation"]["status"], "matched_exact_luid")
+        self.assertEqual(
+            associated["display_source_correlation"]["status"],
+            "matched_exact_adapter_luid_and_source_id",
+        )
+        self.assertEqual(associated["display_source_correlation"]["matched_active_path_indices"], [0])
+        self.assertEqual(report["summary"]["emulator_context_hdc_active_source_path_count"], 1)
+        self.assertIsNone(report["emulator_context"]["render_adapter_luid"])
+        self.assertEqual(report["emulator_context"]["render_adapter_identity"], "unresolved")
+        self.assertIsNone(report["adapter_routing"]["emulator_render_adapter_luid"])
+
+    def test_emulator_hdc_requires_exact_vidpn_source_id(self):
+        topology = display_topology_report()
+        topology["paths"][0]["source"]["source_id"] = 5
+        context = parse_emulator_context_log(emulator_context_log(source_id=0))
+        report = build_host_report(
+            self.dxgi, self.vulkan, wgl_report(),
+            display_topology=topology, emulator_context=context,
+        )
+        associated = report["emulator_context"]["adapter_mapping"]
+        self.assertEqual(associated["dxgi_adapter_correlation"]["status"], "matched_exact_luid")
+        self.assertEqual(
+            associated["display_source_correlation"]["status"],
+            "no_matching_active_display_source",
+        )
+        self.assertEqual(report["summary"]["emulator_context_hdc_active_source_path_count"], 0)
+
+    def test_emulator_hdc_dxgi_duplicate_luid_is_ambiguous(self):
+        context = parse_emulator_context_log(emulator_context_log())
+        report = build_host_report(
+            {"schema_version": 1, "adapters": [dxgi_adapter(), dxgi_adapter(index=1)]},
+            self.vulkan, wgl_report(),
+            display_topology=display_topology_report(), emulator_context=context,
+        )
+        associated = report["emulator_context"]["adapter_mapping"]
+        self.assertEqual(associated["dxgi_adapter_correlation"]["status"], "ambiguous_dxgi_luid")
+
+    def test_emulator_hdc_api_unavailable_is_nonfatal_and_unresolved(self):
+        line = (
+            "[FF-GPU] main WGL context HDC adapter association unavailable: "
+            "D3DKMT entrypoints or current HDC unavailable; render_adapter_luid=unresolved"
+        )
+        context = parse_emulator_context_log(line)
+        report = build_host_report(
+            self.dxgi, self.vulkan, wgl_report(),
+            display_topology=display_topology_report(), emulator_context=context,
+        )
+        associated = report["emulator_context"]["adapter_mapping"]
+        self.assertFalse(associated["api_available"])
+        self.assertFalse(associated["mapping_succeeded"])
+        self.assertEqual(associated["display_source_correlation"]["status"], "mapping_unavailable")
+        self.assertIsNone(associated["adapter_luid"])
+        self.assertIsNone(report["adapter_routing"]["emulator_render_adapter_luid"])
+
+    def test_emulator_hdc_open_failure_does_not_invent_luid(self):
+        line = (
+            "[FF-GPU] main WGL context HDC adapter association unavailable: "
+            "D3DKMTOpenAdapterFromHdc status=0xC0000001; render_adapter_luid=unresolved"
+        )
+        context = parse_emulator_context_log(line)
+        report = build_host_report(self.dxgi, self.vulkan, wgl_report(), emulator_context=context)
+        mapping = report["emulator_context"]["adapter_mapping"]
+        self.assertTrue(mapping["api_available"])
+        self.assertFalse(mapping["mapping_succeeded"])
+        self.assertEqual(mapping["open_status"], 0xC0000001)
+        self.assertIsNone(mapping["adapter_luid"])
+
+    def test_emulator_hdc_close_failure_is_preserved_as_warning(self):
+        context = parse_emulator_context_log(
+            emulator_context_log(close_status="0xC0000001")
+        )
+        report = build_host_report(self.dxgi, self.vulkan, wgl_report(), emulator_context=context)
+        self.assertEqual(report["emulator_context"]["adapter_mapping"]["close_status"], 0xC0000001)
+        self.assertIn("D3DKMTCloseAdapter", " ".join(report["warnings"]))
+
+    def test_emulator_log_requires_exactly_one_recognized_hdc_record(self):
+        with self.assertRaises(HostReportError):
+            parse_emulator_context_log("QEMU started without context metadata")
+        two = emulator_context_log() + emulator_context_log()
+        with self.assertRaises(HostReportError):
+            parse_emulator_context_log(two)
+        with self.assertRaises(HostReportError):
+            parse_emulator_context_log(
+                "[FF-GPU] main WGL context HDC adapter association: luid=GPU "
+                "render_adapter_luid=unresolved"
+            )
+
+    def test_emulator_context_rejects_any_claimed_render_luid(self):
+        context = parse_emulator_context_log(emulator_context_log())
+        context["render_adapter_luid"] = "0x00000001:0x00000002"
+        with self.assertRaises(HostReportError):
+            build_host_report(self.dxgi, self.vulkan, wgl_report(), emulator_context=context)
+
     def test_wgl_affinity_unknown_is_preserved_as_null(self):
         report = build_host_report(self.dxgi, self.vulkan, wgl_report())
         caps = report["default_wgl_context"]["capabilities"]
@@ -390,6 +507,7 @@ class HostReportCliTests(unittest.TestCase):
                 "vulkan": root / "vulkan.json",
                 "wgl": root / "wgl.json",
                 "display_topology": root / "display-topology.json",
+                "emulator_log": root / "qemu.log",
             }
             inputs["dxgi"].write_text(
                 json.dumps({"schema_version": 1, "adapters": [dxgi_adapter()]}),
@@ -404,6 +522,9 @@ class HostReportCliTests(unittest.TestCase):
             inputs["display_topology"].write_text(
                 json.dumps(display_topology_report()), encoding="utf-8"
             )
+            inputs["emulator_log"].write_text(
+                emulator_context_log(), encoding="utf-8"
+            )
             output = root / "reports" / "host.json"
             process = subprocess.run(
                 [
@@ -412,6 +533,7 @@ class HostReportCliTests(unittest.TestCase):
                     "--vulkan", str(inputs["vulkan"]),
                     "--wgl", str(inputs["wgl"]),
                     "--display-topology", str(inputs["display_topology"]),
+                    "--emulator-log", str(inputs["emulator_log"]),
                     "--output", str(output),
                 ],
                 capture_output=True,
@@ -423,12 +545,15 @@ class HostReportCliTests(unittest.TestCase):
             self.assertEqual(report["report_kind"], "ff-gpu-host-graphics-inventory")
             self.assertEqual(
                 set(report["input_reports"]),
-                {"dxgi", "vulkan", "wgl", "display_topology"},
+                {"dxgi", "vulkan", "wgl", "display_topology", "emulator_log"},
             )
             self.assertEqual(report["summary"]["active_display_path_count"], 1)
             for source in report["input_reports"].values():
                 self.assertEqual(len(source["sha256"]), 64)
             self.assertEqual(report["summary"]["exact_luid_match_count"], 1)
+            self.assertEqual(
+                report["summary"]["emulator_context_hdc_active_source_path_count"], 1
+            )
 
 
 if __name__ == "__main__":

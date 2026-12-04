@@ -44,12 +44,36 @@ cmake --build build/ff-gpu-display-topology-probe --config Release
 
 This captures active `QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS)` source-to-target paths, source/target adapter LUIDs, source GDI names, monitor names/device paths, connector technology, target availability and the current reported refresh rate. Run it in the interactive Windows desktop session; the API may fail from a remote/non-console session or when the display driver does not provide WDDM support. A monitor name may be empty when Windows cannot provide friendly-name data.
 
+## Capture the emulator's main WGL HDC association (optional)
+
+Run the QEMU build containing the FF-GPU startup diagnostic and capture its
+combined stdout/stderr to `qemu-runtime.log` (for example, pipe the normal
+QEMU invocation through PowerShell `Tee-Object`). The startup diagnostic is
+written directly to stdout and flushed; it does not depend on the inherited
+debug-only `express_printf` macro. The log contains exactly one
+`[FF-GPU] main WGL context HDC adapter association` line. It records the HDC-
+associated adapter LUID and VidPn source ID when D3DKMT succeeds, or an explicit
+unavailable status otherwise.
+
+Pass `--emulator-log qemu-runtime.log` when assembling. The assembler hashes
+the original log, parses exactly one recognized record, joins its adapter LUID
+to DXGI only by exact LUID, then joins the pair (source adapter LUID,
+`VidPnSourceId`) to active QueryDisplayConfig source paths. It preserves no
+match and duplicate-DXGI ambiguity. Capture DXGI and display topology during
+the same Windows session for meaningful comparison.
+
+The HDC association identifies the adapter/output associated with the main
+WGL device context. It is not proof of the GPU executing OpenGL work on a
+hybrid system; the report always keeps the emulator render-adapter LUID null.
+The log input is optional, and earlier reports remain buildable without it.
+
+
 ## Assemble
 
 Run from the repository root:
 
 ~~~powershell
-python tools/ff-gpu/host-inventory/assemble_host_report.py --dxgi dxgi-report.json --vulkan vulkan-report.json --wgl wgl-report.json --output ff-gpu-host-inventory.json
+python tools/ff-gpu/host-inventory/assemble_host_report.py --dxgi dxgi-report.json --vulkan vulkan-report.json --wgl wgl-report.json --display-topology display-topology-report.json --emulator-log qemu-runtime.log --output ff-gpu-host-inventory.json
 ~~~
 
 The report records SHA-256 hashes and source filenames for each input, UTC assembly time, full DXGI/Vulkan device records, exact LUID correlations, all unmatched/ambiguous/conflicting records, WGL context identity/capability state, and DXGI attached-output counts.
@@ -59,6 +83,7 @@ The report records SHA-256 hashes and source filenames for each input, UTC assem
 - DXGI/Vulkan correlation is accepted only on a unique exact adapter LUID plus matching vendor/device IDs. The assembler invokes the existing matcher; no display name, vendor-only or enumeration-index fallback is introduced.
 - dxgi_output_inventory is only an inventory of DXGI output attachment counts. It is not a mapping of the emulator HWND to the monitor or presentation adapter.
 - The GL vendor/renderer strings stay attached to the default WGL context and are not joined to a DXGI adapter by name. Its render-adapter LUID remains null.
+- The emulator's main WGL context identity is a separate input from the standalone default-WGL capability probe. Its HDC-associated adapter LUID is joined to DXGI and, when supplied, to active display source paths by exact adapter LUID plus source ID. This DC association must not be relabelled as the GL render adapter.
 - An unavailable WGL extension string preserves affinity capability as JSON null (unknown); it is not converted to false.
 - The report always leaves emulator_render_adapter_luid and emulator_presentation_adapter_luid null. An exact DXGI/Vulkan match proves API identity correlation only, not QEMU renderer selection, rendering or presentation.
 

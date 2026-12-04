@@ -3,7 +3,7 @@
 **Development continuity:** See [DEVELOPMENT_HANDOFF.md](DEVELOPMENT_HANDOFF.md) for the full roadmap, implementation history, validated CI runs, local commands, blockers and continuation prompt.
 
 **Status date:** 2026-12-04  
-**Overall state:** source foundation imported; DXGI/Vulkan inventory, strict LUID correlation, readiness evaluation, standalone Vulkan device/presentation diagnostics, provenance-checked runners and evidence-pack validation are implemented. Chunk 36 captures active Windows display topology; Chunk 37 adds HWND/PID-to-monitor-path correlation; Chunk 38 hardens WGL make-current/unbind status and verifies the main-context identity query; Chunk 39 captures the main WGL HDC-associated adapter LUID and VidPN source through D3DKMT when available. Physical GPU/window validation, QEMU render-adapter LUID identity and Android guest validation remain outstanding.
+**Overall state:** source foundation imported; DXGI/Vulkan inventory, strict LUID correlation, readiness evaluation, standalone Vulkan device/presentation diagnostics, provenance-checked runners and evidence-pack validation are implemented. Chunk 36 captures active Windows display topology; Chunk 37 adds HWND/PID-to-monitor-path correlation; Chunk 38 hardens WGL make-current/unbind status and verifies the main-context identity query; Chunk 39 captures the main WGL HDC-associated adapter LUID and VidPN source through D3DKMT when available; Chunk 40 makes the diagnostic reliably capturable and correlates it into host inventory. Physical GPU/window validation, QEMU render-adapter LUID identity and Android guest validation remain outstanding.
 
 A first versioned C-compatible host renderer context-lifecycle boundary is implemented with the existing OpenGL/WGL backend as its only provider. It does not provide explicit adapter selection, surface/resource abstraction or Vulkan/Direct3D integration. The target GPU scope remains vendor-neutral: compatible NVIDIA, AMD and Intel laptop GPUs, including integrated, discrete and hybrid configurations. No vendor or specific model is currently certified.
 
@@ -34,6 +34,7 @@ A first versioned C-compatible host renderer context-lifecycle boundary is imple
 | Versioned renderer context-lifecycle and host-identity seam | Implemented in source; mock-backend CI passed; WGL result checks compile in full Windows QEMU CI | ABI v2 logs bounded strings only after verifying the emulator main GLFW/WGL context; shared-pbuffer bind and unbind now propagate actual WGL success/failure. No DXGI LUID selection or resource/presentation abstraction; physical WGL validation pending ([contract run 47092704524](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47092704524)) |
 | WGL context bind/unbind verification | Implemented; host-contract and full Windows QEMU CI passed in Chunk 38 | `egl_makeCurrent` fails closed unless requested WGL context/DC are current; explicit unbind verifies both handles cleared; startup GL identity query requires the emulator main GLFW/WGL context. Physical driver tests remain outstanding |
 | Main WGL HDC adapter association | Implemented in source; CI validation pending for Chunk 39 | Queries D3DKMTOpenAdapterFromHdc on the verified main WGL HDC, records the associated adapter LUID and VidPN source, and closes the temporary handle; API failure is non-fatal. It does not establish the GL render adapter or choose a GPU |
+| Emulator HDC evidence ingestion | Implemented in host-inventory assembler; Chunk 40 CI pending | Optional `--emulator-log` parses exactly one main-WGL-HDC record, hashes the source log, joins the LUID to DXGI and joins (LUID, VidPnSourceId) to active display-source paths; render LUID remains null |
 | Runtime renderer adapter selection | Not implemented | Requires actual selected-device creation, identity reporting and presentation integration |
 | Guest-visible GL identity | Synthesized by inherited renderer | ARM / Mali-G77 guest strings are fixed compatibility values; use host GL/OS telemetry to identify physical hardware |
 | Render/presentation adapter diagnostics | Not implemented | Must distinguish actual render device from display routing |
@@ -126,6 +127,14 @@ Do not publish a stable version or multi-vendor compatibility claim until the ac
 ## Renderer backend boundary status
 
 Version 3 of the C-compatible host renderer interface includes context lifecycle, a bounded host GL identity query and optional HDC-associated adapter metadata. The inherited OpenGL/WGL backend remains the only provider. The latest host contract test passed in [run 47289557717](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47289557717); full Windows QEMU CI for this revision is tracked in [run 47289557722](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47289557722). Physical HDC mapping, physical WGL identity and hybrid render/display behaviour remain unverified. See [RENDERER_BACKEND.md](RENDERER_BACKEND.md).
+
+The Chunk 40 renderer startup diagnostics now use direct stdout writes plus
+`fflush`, avoiding the inherited debug-gated `express_printf` no-op path.
+The host-inventory assembler can consume that QEMU log using `--emulator-log`
+and correlate the HDC LUID to DXGI and the exact (source adapter LUID,
+VidPnSourceId) pair to active QueryDisplayConfig paths. This correlation is
+captured separately from render identity.
+
 
 This does not complete the renderer backend architecture: EGL surfaces/configs, GL resource translation, graphic-buffer ownership, synchronization, readback, composition, presentation and actual GPU selection remain in the legacy renderer or unimplemented.
 

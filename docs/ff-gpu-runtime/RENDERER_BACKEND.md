@@ -81,6 +81,12 @@ success. A query/bind failure is reported explicitly instead of emitting
 uninitialised or unrelated identity data. The record does not alter the guest's
 synthesized ARM/Mali GLES identity or advertised extensions.
 
+Startup writes the GL identity and HDC-association records directly to
+stdout and calls `fflush(stdout)`. This is intentional: the inherited
+`express_printf` macro may compile to a no-op when debug logging is disabled,
+which would otherwise make the diagnostic impossible to collect from a normal
+QEMU process log.
+
 ## Main WGL HDC adapter association
 
 The provider optionally resolves `D3DKMTOpenAdapterFromHdc` and

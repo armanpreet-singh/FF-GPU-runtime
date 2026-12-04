@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -284,6 +285,193 @@ def _correlate_display_adapter_luid(
     }
 
 
+_HDC_LOG_MARKER = "[FF-GPU] main WGL context HDC adapter association"
+_HDC_SUCCESS_RE = re.compile(
+    r"^\[FF-GPU\] main WGL context HDC adapter association: "
+    r'luid=(0x[0-9a-fA-F]{8}):(0x[0-9a-fA-F]{8}) '
+    r'vidpn_source_id=([0-9]+) open_status=(0x[0-9a-fA-F]{8}) '
+    r'close_status=(0x[0-9a-fA-F]{8}); render_adapter_luid=unresolved$'
+)
+_HDC_OPEN_FAILURE_RE = re.compile(
+    r"^\[FF-GPU\] main WGL context HDC adapter association unavailable: "
+    r'D3DKMTOpenAdapterFromHdc status=(0x[0-9a-fA-F]{8}); '
+    r'render_adapter_luid=unresolved$'
+)
+_HDC_API_UNAVAILABLE_RE = re.compile(
+    r"^\[FF-GPU\] main WGL context HDC adapter association unavailable: "
+    r'(.+); render_adapter_luid=unresolved$'
+)
+
+
+def parse_emulator_context_log(log_text: str) -> dict[str, Any]:
+    """Parse exactly one main-WGL-HDC association line from a QEMU log."""
+    if not isinstance(log_text, str):
+        raise HostReportError("emulator log content must be text")
+    lines = [
+        line.strip() for line in log_text.splitlines()
+        if _HDC_LOG_MARKER in line
+    ]
+    if len(lines) != 1:
+        raise HostReportError(
+            "emulator log must contain exactly one main WGL HDC adapter association record"
+        )
+    line = lines[0]
+    success = _HDC_SUCCESS_RE.fullmatch(line)
+    if success is not None:
+        high, low, source_id, open_status, close_status = success.groups()
+        luid = _MATCHER.normalize_luid(f"{high}:{low}")
+        if luid is None:
+            raise HostReportError("emulator log contains an invalid HDC-associated adapter LUID")
+        return {
+            "schema_version": 1,
+            "report_kind": "ff-gpu-emulator-context-identity",
+            "context_scope": "main_compositor_wgl_context_current_hdc",
+            "adapter_mapping": {
+                "api_available": True,
+                "mapping_succeeded": True,
+                "adapter_luid": luid,
+                "vidpn_source_id": int(source_id, 10),
+                "open_status": int(open_status, 16),
+                "close_status": int(close_status, 16),
+                "unavailable_reason": None,
+            },
+            "render_adapter_luid": None,
+            "render_adapter_identity": "unresolved",
+        }
+
+    open_failure = _HDC_OPEN_FAILURE_RE.fullmatch(line)
+    if open_failure is not None:
+        return {
+            "schema_version": 1,
+            "report_kind": "ff-gpu-emulator-context-identity",
+            "context_scope": "main_compositor_wgl_context_current_hdc",
+            "adapter_mapping": {
+                "api_available": True,
+                "mapping_succeeded": False,
+                "adapter_luid": None,
+                "vidpn_source_id": None,
+                "open_status": int(open_failure.group(1), 16),
+                "close_status": None,
+                "unavailable_reason": "D3DKMTOpenAdapterFromHdc_failed",
+            },
+            "render_adapter_luid": None,
+            "render_adapter_identity": "unresolved",
+        }
+
+    unavailable = _HDC_API_UNAVAILABLE_RE.fullmatch(line)
+    if unavailable is not None:
+        return {
+            "schema_version": 1,
+            "report_kind": "ff-gpu-emulator-context-identity",
+            "context_scope": "main_compositor_wgl_context_current_hdc",
+            "adapter_mapping": {
+                "api_available": False,
+                "mapping_succeeded": False,
+                "adapter_luid": None,
+                "vidpn_source_id": None,
+                "open_status": None,
+                "close_status": None,
+                "unavailable_reason": unavailable.group(1),
+            },
+            "render_adapter_luid": None,
+            "render_adapter_identity": "unresolved",
+        }
+
+    raise HostReportError("emulator log contains an unrecognized HDC adapter association record")
+
+
+def _validate_emulator_context(report: dict[str, Any]) -> dict[str, Any]:
+    if report.get("report_kind") != "ff-gpu-emulator-context-identity":
+        raise HostReportError("emulator context report_kind is invalid")
+    if report.get("context_scope") != "main_compositor_wgl_context_current_hdc":
+        raise HostReportError("emulator context scope is invalid")
+    mapping = report.get("adapter_mapping")
+    if not isinstance(mapping, dict):
+        raise HostReportError("emulator context must contain adapter_mapping")
+    api_available = _require_bool(mapping, "api_available", "emulator_context.adapter_mapping")
+    succeeded = _require_bool(mapping, "mapping_succeeded", "emulator_context.adapter_mapping")
+    luid = mapping.get("adapter_luid")
+    source_id = mapping.get("vidpn_source_id")
+    open_status = mapping.get("open_status")
+    close_status = mapping.get("close_status")
+    if succeeded:
+        if not api_available or _MATCHER.normalize_luid(luid) is None:
+            raise HostReportError("successful HDC mapping requires an available API and valid adapter LUID")
+        for field, value in (
+            ("vidpn_source_id", source_id),
+            ("open_status", open_status),
+            ("close_status", close_status),
+        ):
+            if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 0xFFFFFFFF:
+                raise HostReportError(f"successful HDC mapping {field} must be uint32")
+        if open_status != 0:
+            raise HostReportError("successful HDC mapping must have zero open_status")
+    else:
+        if luid is not None or source_id is not None:
+            raise HostReportError("unsuccessful HDC mapping must not claim an adapter LUID or VidPn source ID")
+        if not api_available and (open_status is not None or close_status is not None):
+            raise HostReportError("unavailable D3DKMT API must not claim open/close status")
+        if open_status is not None and (
+            isinstance(open_status, bool) or not isinstance(open_status, int)
+            or not 0 < open_status <= 0xFFFFFFFF
+        ):
+            raise HostReportError("failed HDC mapping open_status must be a non-zero uint32")
+    if report.get("render_adapter_luid") is not None:
+        raise HostReportError("emulator HDC context record must not claim a render-adapter LUID")
+    if report.get("render_adapter_identity") != "unresolved":
+        raise HostReportError("emulator HDC context record must leave render-adapter identity unresolved")
+    return mapping
+
+
+def _correlate_emulator_context(
+    report: dict[str, Any],
+    dxgi_by_luid: dict[str, list[dict[str, Any]]],
+    display_paths: list[dict[str, Any]] | None,
+) -> dict[str, Any]:
+    mapping = report["adapter_mapping"]
+    result = dict(mapping)
+    result["dxgi_adapter_correlation"] = None
+    result["display_source_correlation"] = {
+        "status": "mapping_unavailable" if not mapping["mapping_succeeded"]
+        else "display_topology_not_supplied",
+        "matched_active_path_indices": [],
+        "matched_active_paths": [],
+    }
+
+    if mapping["mapping_succeeded"]:
+        luid = _MATCHER.normalize_luid(mapping["adapter_luid"])
+        result["adapter_luid"] = luid
+        result["dxgi_adapter_correlation"] = _correlate_display_adapter_luid(
+            luid, dxgi_by_luid
+        )
+        if display_paths is not None:
+            source_id = mapping["vidpn_source_id"]
+            matches = [
+                (index, path)
+                for index, path in enumerate(display_paths)
+                if _MATCHER.normalize_luid(path["source"].get("adapter_luid")) == luid
+                and path["source"].get("source_id") == source_id
+            ]
+            result["display_source_correlation"] = {
+                "status": "matched_exact_adapter_luid_and_source_id"
+                if matches else "no_matching_active_display_source",
+                "matched_active_path_indices": [index for index, _ in matches],
+                "matched_active_paths": [path for _, path in matches],
+                "matching_policy": "exact normalized source adapter LUID and exact VidPn source ID",
+            }
+
+    return {
+        "context_scope": report["context_scope"],
+        "adapter_mapping": result,
+        "render_adapter_luid": None,
+        "render_adapter_identity": "unresolved",
+        "meaning": (
+            "D3DKMT mapping of the main WGL context's current HDC to its associated adapter/output. "
+            "This is not proof of the OpenGL render adapter and does not select a GPU."
+        ),
+    }
+
+
 def build_host_report(
     dxgi: dict[str, Any],
     vulkan: dict[str, Any],
@@ -292,6 +480,7 @@ def build_host_report(
     input_hashes: dict[str, str] | None = None,
     generated_at_utc: str | None = None,
     display_topology: dict[str, Any] | None = None,
+    emulator_context: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build a provenance-aware aggregate while preserving unknown adapter routing."""
     if not isinstance(dxgi, dict) or dxgi.get("schema_version") != 1:
@@ -309,6 +498,12 @@ def build_host_report(
         if not isinstance(display_topology, dict) or display_topology.get("schema_version") != 1:
             raise HostReportError("display topology report must have schema_version=1")
         display_paths = _validate_display_topology(display_topology)
+
+    emulator_context_mapping = None
+    if emulator_context is not None:
+        if not isinstance(emulator_context, dict) or emulator_context.get("schema_version") != 1:
+            raise HostReportError("emulator context report must have schema_version=1")
+        emulator_context_mapping = _validate_emulator_context(emulator_context)
 
     try:
         correlations = _MATCHER.match_reports(
@@ -328,15 +523,16 @@ def build_host_report(
             "attached_output_count": adapter["attached_output_count"],
         })
 
+    dxgi_by_luid: dict[str, list[dict[str, Any]]] = {}
+    for adapter in dxgi_adapters:
+        normalized = _MATCHER.normalize_luid(adapter.get("adapter_luid"))
+        if normalized is not None:
+            dxgi_by_luid.setdefault(normalized, []).append(adapter)
+
     windows_display_topology = None
     display_source_match_count = None
     display_target_match_count = None
     if display_paths is not None:
-        dxgi_by_luid: dict[str, list[dict[str, Any]]] = {}
-        for adapter in dxgi_adapters:
-            normalized = _MATCHER.normalize_luid(adapter.get("adapter_luid"))
-            if normalized is not None:
-                dxgi_by_luid.setdefault(normalized, []).append(adapter)
         correlated_paths = []
         display_source_match_count = 0
         display_target_match_count = 0
@@ -390,6 +586,12 @@ def build_host_report(
             ),
         }
 
+    correlated_emulator_context = None
+    if emulator_context is not None:
+        correlated_emulator_context = _correlate_emulator_context(
+            emulator_context, dxgi_by_luid, display_paths
+        )
+
     context_available = bool(wgl["context_available"])
     extension_available = bool(wgl["wgl_extension_string_available"])
     summary = correlations["summary"]
@@ -400,6 +602,37 @@ def build_host_report(
         "DXGI attached_output_count is an output inventory signal; it does not identify which adapter presents the emulator window or establish physical display wiring.",
         "No emulator render-adapter selection or presentation-adapter selection is asserted by this report.",
     ]
+    if correlated_emulator_context is not None:
+        mapping = correlated_emulator_context["adapter_mapping"]
+        if not mapping["mapping_succeeded"]:
+            warnings.append(
+                "The QEMU main WGL context HDC adapter association was unavailable; no adapter or display source was inferred."
+            )
+        else:
+            warnings.append(
+                "The QEMU main WGL context HDC mapping identifies the adapter/source associated with its native DC, not the physical GPU executing GL work; render-adapter identity remains unresolved."
+            )
+            if mapping["dxgi_adapter_correlation"]["status"] != "matched_exact_luid":
+                warnings.append(
+                    "The HDC-associated adapter LUID did not uniquely match DXGI inventory by exact LUID."
+                )
+            if mapping["close_status"] != 0:
+                warnings.append(
+                    "D3DKMTCloseAdapter reported a non-zero status after the HDC association was captured; inspect handle cleanup."
+                )
+            source_status = mapping["display_source_correlation"]["status"]
+            if source_status == "no_matching_active_display_source":
+                warnings.append(
+                    "The HDC-associated adapter LUID and VidPn source ID did not match an active QueryDisplayConfig source path."
+                )
+            elif source_status == "display_topology_not_supplied":
+                warnings.append(
+                    "No display-topology report was supplied, so the HDC-associated VidPn source could not be joined to an active monitor path."
+                )
+    else:
+        warnings.append(
+            "The QEMU main WGL HDC adapter association log was not supplied; emulator HDC-to-DXGI/display correlation is unavailable."
+        )
     if display_paths is not None:
         warnings.append(
             "QueryDisplayConfig active paths identify Windows desktop source-to-target topology; they do not identify a window's rendering adapter or prove a hardware MUX route."
@@ -456,6 +689,25 @@ def build_host_report(
                 else None
             ),
             "window_render_adapter_identity": "unresolved",
+            "emulator_context_hdc_mapping_succeeded": (
+                emulator_context_mapping["mapping_succeeded"]
+                if emulator_context_mapping is not None else None
+            ),
+            "emulator_context_hdc_dxgi_match_status": (
+                correlated_emulator_context["adapter_mapping"]["dxgi_adapter_correlation"]["status"]
+                if correlated_emulator_context is not None
+                and correlated_emulator_context["adapter_mapping"]["dxgi_adapter_correlation"] is not None
+                else None
+            ),
+            "emulator_context_hdc_active_source_path_count": (
+                len(correlated_emulator_context["adapter_mapping"]["display_source_correlation"]["matched_active_path_indices"])
+                if correlated_emulator_context is not None
+                and correlated_emulator_context["adapter_mapping"]["display_source_correlation"]["status"]
+                    == "matched_exact_adapter_luid_and_source_id"
+                else (0 if correlated_emulator_context is not None
+                      and correlated_emulator_context["adapter_mapping"]["display_source_correlation"]["status"]
+                          == "no_matching_active_display_source" else None)
+            ),
             "render_adapter_identity": "unresolved",
             "presentation_window_adapter_identity": "unresolved",
             "adapter_selection_applied": False,
@@ -469,6 +721,7 @@ def build_host_report(
         },
         "dxgi_vulkan_correlation": correlations,
         "windows_display_topology": windows_display_topology,
+        "emulator_context": correlated_emulator_context,
         "default_wgl_context": {
             "context_available": context_available,
             "context_error": wgl.get("context_error"),
@@ -499,6 +752,7 @@ def assemble_from_files(
     vulkan_path: str | Path,
     wgl_path: str | Path,
     display_topology_path: str | Path | None = None,
+    emulator_log_path: str | Path | None = None,
 ) -> dict[str, Any]:
     dxgi, dxgi_file = _read_json(dxgi_path, "DXGI")
     vulkan, vulkan_file = _read_json(vulkan_path, "Vulkan")
@@ -515,26 +769,43 @@ def assemble_from_files(
             "file": display_file.name,
             "sha256": _sha256(display_file),
         }
+    emulator_context = None
+    if emulator_log_path is not None:
+        emulator_log = Path(emulator_log_path)
+        try:
+            log_bytes = emulator_log.read_bytes()
+        except OSError as exc:
+            raise HostReportError(f"cannot read emulator log {emulator_log}: {exc}") from exc
+        emulator_context = parse_emulator_context_log(
+            log_bytes.decode("utf-8-sig", errors="replace")
+        )
+        hashes["emulator_log"] = {
+            "file": emulator_log.name,
+            "sha256": hashlib.sha256(log_bytes).hexdigest(),
+        }
     return build_host_report(
         dxgi, vulkan, wgl, input_hashes=hashes,
         display_topology=display_topology,
+        emulator_context=emulator_context,
     )
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Assemble DXGI, Vulkan and WGL probes into one host inventory report."
+        description="Assemble DXGI, Vulkan, WGL, display topology and optional QEMU context evidence."
     )
     parser.add_argument("--dxgi", required=True, help="DXGI adapter-probe JSON")
     parser.add_argument("--vulkan", required=True, help="Vulkan device-probe JSON")
     parser.add_argument("--wgl", required=True, help="WGL capability-probe JSON")
     parser.add_argument("--display-topology", help="Optional QueryDisplayConfig active-path JSON")
+    parser.add_argument("--emulator-log", help="Optional QEMU log containing one main WGL HDC adapter association record")
     parser.add_argument("--output", required=True, help="Output aggregate JSON path")
     args = parser.parse_args(argv)
 
     try:
         report = assemble_from_files(
-            args.dxgi, args.vulkan, args.wgl, args.display_topology
+            args.dxgi, args.vulkan, args.wgl, args.display_topology,
+            args.emulator_log,
         )
         output = Path(args.output)
         output.parent.mkdir(parents=True, exist_ok=True)
@@ -553,8 +824,27 @@ def main(argv: list[str] | None = None) -> int:
         f"{report['summary']['exact_luid_match_count']} exact LUID match(es), "
         f"{report['summary']['active_display_path_count'] if report['summary']['active_display_path_count'] is not None else 'no'} active display path(s)."
     )
-    print("The Windows desktop display source mapping is not a QEMU HWND render/present identity.")
-    print("Emulator render and presentation adapter identities remain unresolved.")
+    hdc_summary = report["emulator_context"]
+    if hdc_summary is None:
+        print("QEMU main WGL HDC adapter association: not captured")
+    else:
+        mapping = hdc_summary["adapter_mapping"]
+        source_match = mapping["display_source_correlation"]
+        source_count = (
+            len(source_match["matched_active_path_indices"])
+            if source_match["status"] in (
+                "matched_exact_adapter_luid_and_source_id",
+                "no_matching_active_display_source",
+            )
+            else "not checked"
+        )
+        print(
+            "QEMU main WGL HDC adapter association: "
+            + ("captured" if mapping["mapping_succeeded"] else "unavailable")
+            + f"; DXGI={mapping['dxgi_adapter_correlation']['status'] if mapping['dxgi_adapter_correlation'] else 'not attempted'}"
+            + f"; active source paths={source_count}"
+        )
+    print("HDC association is not proof of the GL render adapter; emulator render and presentation identities remain unresolved.")
     return 0
 
 
