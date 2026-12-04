@@ -208,7 +208,7 @@ unsigned long long get_host_buffer_id(void *context, unsigned int id)
     if (!guest_has_resource_id(map_status, id))
     {
         unsigned int host_id;
-        if (host_opengl_version >= 45 && DSA_enable == 1)
+        if (DSA_enable == 1)
         {
             glCreateBuffers(1, &host_id);
         }
@@ -361,7 +361,7 @@ unsigned long long get_host_query_id(void *context, unsigned int id)
 void d_glGenBuffers(void *context, GLsizei n, const GLuint *buffers)
 {
     GLuint *host_buffers = g_malloc(n * sizeof(GLuint));
-    if (host_opengl_version >= 45 && DSA_enable == 1)
+    if (DSA_enable == 1)
     {
         glCreateBuffers(n, host_buffers);
     }
@@ -613,7 +613,7 @@ void d_glGenVertexArrays(void *context, GLsizei n, const GLuint *arrays)
 {
     GLuint *host_buffers = g_malloc(n * sizeof(GLuint));
 
-    if (host_opengl_version >= 45 && DSA_enable == 1)
+    if (DSA_enable == 1)
     {
         glCreateVertexArrays(n, host_buffers);
     }
@@ -641,7 +641,7 @@ void d_glGenVertexArrays(void *context, GLsizei n, const GLuint *arrays)
         Attrib_Point *point_data = g_malloc(sizeof(Attrib_Point));
         memset(point_data, 0, sizeof(Attrib_Point));
 
-        if (host_opengl_version >= 45 && DSA_enable == 1)
+        if (DSA_enable == 1)
         {
             glCreateBuffers(1, &(point_data->indices_buffer_object));
             glCreateBuffers(MAX_VERTEX_ATTRIBS_NUM, point_data->buffer_object);

@@ -182,9 +182,8 @@ extern Static_Context_Values *preload_static_context_value;
 
 extern void *dummy_window_for_sync;
 
-extern int host_opengl_version;
-
 extern int DSA_enable;
+extern int DSA_EXT_enable;
 
 extern int composer_refresh_HZ;
 

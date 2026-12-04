@@ -87,7 +87,7 @@ void d_glBufferData_custom(void *context, GLenum target, GLsizeiptr size, const 
     if (guest_mem->all_len == 0)
     {
         express_printf("glBufferData null\n");
-        if (host_opengl_version >= 45 && DSA_enable != 0)
+        if (DSA_enable == 1)
         {
             glNamedBufferData(bind_buffer, size, NULL, usage);
         }
@@ -102,7 +102,7 @@ void d_glBufferData_custom(void *context, GLenum target, GLsizeiptr size, const 
         size == s_data[0].len)
     {
 
-        if (host_opengl_version >= 45 && DSA_enable != 0)
+        if (DSA_enable == 1)
         {
             glNamedBufferData(bind_buffer, size, s_data[0].data, usage);
         }
@@ -117,7 +117,7 @@ void d_glBufferData_custom(void *context, GLenum target, GLsizeiptr size, const 
     else
     {
 
-        if (host_opengl_version >= 45 && DSA_enable != 0)
+        if (DSA_enable == 1)
         {
             glNamedBufferData(bind_buffer, size, NULL, usage);
         }
@@ -127,7 +127,7 @@ void d_glBufferData_custom(void *context, GLenum target, GLsizeiptr size, const 
         }
 
         GLubyte *map_pointer = NULL;
-        if (host_opengl_version >= 45 && DSA_enable != 0)
+        if (DSA_enable == 1)
         {
             map_pointer = glMapNamedBufferRange(bind_buffer, 0, size, GL_MAP_WRITE_BIT | GL_MAP_UNSYNCHRONIZED_BIT);
         }
@@ -144,7 +144,7 @@ void d_glBufferData_custom(void *context, GLenum target, GLsizeiptr size, const 
 
         express_printf("glBufferData indirect %d\n", size);
 
-        if (host_opengl_version >= 45 && DSA_enable != 0)
+        if (DSA_enable == 1)
         {
             glUnmapNamedBuffer(bind_buffer);
         }
@@ -174,7 +174,7 @@ void d_glBufferSubData_custom(void *context, GLenum target, GLintptr offset, GLs
     }
     if (guest_mem->all_len == 0)
     {
-        if (host_opengl_version >= 45 && DSA_enable != 0)
+        if (DSA_enable == 1)
         {
             glNamedBufferSubData(bind_buffer, offset, size, NULL);
         }
@@ -189,7 +189,7 @@ void d_glBufferSubData_custom(void *context, GLenum target, GLintptr offset, GLs
         size == s_data[0].len)
     {
 
-        if (host_opengl_version >= 45 && DSA_enable != 0)
+        if (DSA_enable == 1)
         {
             glNamedBufferSubData(bind_buffer, offset, size, s_data[0].data);
         }
@@ -202,7 +202,7 @@ void d_glBufferSubData_custom(void *context, GLenum target, GLintptr offset, GLs
     {
 
         GLubyte *map_pointer = NULL;
-        if (host_opengl_version >= 45 && DSA_enable != 0)
+        if (DSA_enable == 1)
         {
             map_pointer = glMapNamedBufferRange(bind_buffer, offset, size, GL_MAP_WRITE_BIT);
         }
@@ -218,7 +218,7 @@ void d_glBufferSubData_custom(void *context, GLenum target, GLintptr offset, GLs
             printf("glBufferSubData rejected invalid scatter/gather data range\n");
         }
 
-        if (host_opengl_version >= 45 && DSA_enable != 0)
+        if (DSA_enable == 1)
         {
             glUnmapNamedBuffer(bind_buffer);
         }
@@ -249,7 +249,7 @@ void d_glMapBufferRange_write(void *context, GLenum target, GLintptr offset, GLs
 
     GLubyte *map_pointer = NULL;
 
-    if (host_opengl_version >= 45 && DSA_enable != 0)
+    if (DSA_enable == 1)
     {
         map_pointer = glMapNamedBufferRange(bind_buffer, offset, length, access);
     }
@@ -293,7 +293,7 @@ GLboolean d_glUnmapBuffer_special(void *context, GLenum target)
     express_printf("unmap target %x\n", target);
 
     GLboolean ret = GL_TRUE;
-    if (host_opengl_version >= 45 && DSA_enable != 0)
+    if (DSA_enable == 1)
     {
         GLuint bind_buffer = get_guest_binding_buffer(context, target);
         ret = glUnmapNamedBuffer(bind_buffer);
@@ -335,7 +335,7 @@ void d_glFlushMappedBufferRange_special(void *context, GLenum target, GLintptr o
         express_printf("flush mapbufferrange target %x offset %d length %d access %x crc %x\n", (int)target, (int)offset, (int)length, (int)map_res->access, crc);
         if ((map_res->access & GL_MAP_FLUSH_EXPLICIT_BIT))
         {
-            if (host_opengl_version >= 45 && DSA_enable != 0)
+            if (DSA_enable == 1)
             {
                 GLuint bind_buffer = get_guest_binding_buffer(context, target);
                 glFlushMappedNamedBufferRange(bind_buffer, offset, length);

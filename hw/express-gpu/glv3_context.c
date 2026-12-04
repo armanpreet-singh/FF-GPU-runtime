@@ -368,7 +368,7 @@ void opengl_context_init(Opengl_Context *context)
         GLuint temp_guest_vao = 0;
         unsigned long long temp_host_vao = 0;
 
-        if (host_opengl_version >= 45 && DSA_enable == 1)
+        if (DSA_enable == 1)
         {
             glCreateVertexArrays(1, &vao0);
             glCreateBuffers(1, &(bound_buffer->asyn_unpack_texture_buffer));

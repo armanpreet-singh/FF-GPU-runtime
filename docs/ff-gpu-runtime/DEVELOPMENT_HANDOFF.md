@@ -1,12 +1,21 @@
 # FF-GPU Runtime — Development Handoff
 
-## 0. Current checkpoint — Chunk 48 (2026-12-04)
+## 0. Current checkpoint — Chunk 49 (2026-12-04)
+
+- Chunk 48 was merged through [PR #1](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/1) at merge commit `64ef3ebe2a0bfac515d41dda8e62c13d9d7a4e6c`. The PR host-contract workflow [47326594218](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47326594218) passed all three CTest targets, and the full Windows Trinity/QEMU workflow [47326594147](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47326594147) passed the full build, binary smoke tests, runtime preflight and diagnostic upload.
+- Chunk 49 separates the existing renderer's two Direct State Access API families. Core-named DSA is enabled only for OpenGL 4.5+ or exact `GL_ARB_direct_state_access`; the EXT image-definition path is independently enabled only for exact `GL_EXT_direct_state_access` plus all four required GLAD function pointers. Each family retains the legacy bind-to-edit fallback when unavailable.
+- Chunk 49 replaces fixed-character GL version parsing with a QEMU-independent parser, adds exact extension token matching, and introduces C99 tests for desktop/ES version strings, malformed/overflow input, ARB/EXT separation and fallback decisions. It does not change guest GLES/extension strings, the renderer backend ABI, guest protocol, device selection or GPU identity.
+- PR branch: `chunk-49-wgl-capability-snapshot`; PR and CI validation are pending. The merged main revision is `64ef3ebe2a0bfac515d41dda8e62c13d9d7a4e6c`.
+
+---
+
+## 0. Completed checkpoint — Chunk 48 (2026-12-04)
 
 - Chunk 47 is fully validated at main commit `9b1e16ddb764718a8895e6fb68e3420b42db7dae`. Host-inventory run [47320428220](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47320428220) passed 69 host-inventory tests, 9 matcher tests, 16 readiness tests and 48 Vulkan orchestration tests. Full Windows Trinity/QEMU run [47320428244](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47320428244) passed the complete build, binary smoke tests, host runtime preflight and artifact upload.
 - Chunk 48 hardens only the public host-side Direct Express descriptor and scatter/gather path. New QEMU-independent helpers validate header versus parameter descriptor direction, safely sum segment lengths and copy exact ranges across a bounded segment count. The queue packer rejects malformed/short headers, over-limit parameter counts, allocation failures and invalid segments. Buffer uploads pass the actual scatter count, require a complete single segment for the direct fast path, and reject short input ranges before copying.
 - New standalone C99 tests cover descriptor direction, zero-length segments, multi-segment reads/writes, range rejection without partial writes, invalid pointers and size overflow. The protocol-contract workflow now triggers on Direct Express source/header changes as well as the tests.
 - No guest protocol layout or function ID is changed. These tests validate host behavior only; the proprietary guest producer remains unavailable and end-to-end compatibility is still unverified.
-- Chunk 48 is being submitted through feature branch `chunk-48-bounded-express-scatter` and a pull request to `main`; PR CI is pending.
+- Chunk 48 was merged through [PR #1](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/1) at `64ef3ebe2a0bfac515d41dda8e62c13d9d7a4e6c`. The host-contract workflow passed all three CTest targets in [47326594218](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47326594218), and the full Windows Trinity/QEMU PR workflow passed in [47326594147](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47326594147).
 
 ---
 

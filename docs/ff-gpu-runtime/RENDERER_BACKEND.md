@@ -28,7 +28,9 @@ command translation and resource bookkeeping on the legacy path.
 | `include/express-gpu/express_gpu_backend.h` | Public C99-compatible opaque-handle vtable, context-mode enum and bounded identity record |
 | `hw/express-gpu/express_gpu_backend.c` | Backend validation and lifecycle dispatch |
 | `hw/express-gpu/express_gpu_backend_gl.c` | Current OpenGL/WGL implementation and bounded host `glGetString` query |
+| `include/express-gpu/express_gpu_gl_capabilities.h`, `hw/express-gpu/express_gpu_gl_capabilities.c` | QEMU-independent version parsing and separate ARB/core versus EXT DSA capability evaluation |
 | `tools/ff-gpu/protocol-contract/renderer_backend_contract_tests.c` | Mock-backend ABI and dispatch tests |
+| `tools/ff-gpu/protocol-contract/gl_capability_contract_tests.c` | Version-token, extension-name and DSA fallback tests |
 | `hw/express-gpu/Makefile.objs` | Registers dispatcher and GL implementation |
 
 ## Version-3 contract
@@ -67,6 +69,32 @@ They may represent a vendor driver, translation layer, software renderer or
 other implementation; they are not a stable DXGI adapter key and do not prove
 which physical GPU or display adapter is active. Correlate them separately
 with DXGI inventory and Windows GPU-engine telemetry.
+
+## Host OpenGL capability and DSA fallback contract (Chunk 49)
+
+The legacy renderer now parses the numeric major/minor pair from the host
+`GL_VERSION` string rather than assuming one-character version components.
+A malformed or unavailable version leaves both optional DSA paths disabled.
+
+The renderer distinguishes two different extension families:
+
+| Capability | Enables | Does not enable |
+| --- | --- | --- |
+| OpenGL 4.5+ core or exact `GL_ARB_direct_state_access` token | Core-named DSA functions such as `glNamedBufferData`, `glCreateBuffers` and `glTextureSubImage*` | EXT-suffixed texture image-definition functions |
+| Exact `GL_EXT_direct_state_access` token and all four required GLAD pointers loaded | `glTextureImage2DEXT`, `glTextureImage3DEXT`, `glCompressedTextureImage2DEXT` and `glCompressedTextureImage3DEXT` | Core/ARB named-object DSA functions |
+| Neither supported path, missing function pointer or unknown version | Existing bind-to-edit OpenGL calls | No optimistic DSA enablement |
+
+The old single DSA bit was incorrect for this call set: the EXT extension has
+EXT-suffixed entry points, while the host also uses core/ARB named-object
+entry points. The runtime now records these decisions separately as
+`DSA_enable` and `DSA_EXT_enable`. The legacy GL bind-to-edit branch remains
+the fallback for each operation family independently. These flags report
+entry-point capability only; they do not identify a GPU, select an adapter,
+change guest GLES/extension strings or prove visible rendering.
+
+The parser and token evaluator are QEMU-independent and covered by a C99
+contract test, including overflow, malformed strings, prefix/suffix token
+near-matches and EXT-only versus ARB-only cases.
 
 ## Host GL identity record
 
@@ -126,10 +154,13 @@ simply swapping the implementation behind `make_current()`.
 
 ## Validation
 
-The C99 contract test compiles the generic dispatcher with a mock backend.
-It verifies ABI/version and vtable-size rejection, callback dispatch for both
-context modes, NULL-context unbind, destruction, invalid-mode rejection,
-make-current and unbind error propagation, optional HDC-adapter metadata dispatch and host-identity record/error handling.
+The C99 contract tests compile the generic dispatcher with a mock backend
+and independently test host OpenGL version parsing, exact ARB/EXT extension
+matching and DSA fallback selection. The renderer test verifies ABI/version
+and vtable-size rejection, callback dispatch for both context modes, NULL-
+context unbind, destruction, invalid-mode rejection, make-current and unbind
+error propagation, optional HDC-adapter metadata dispatch and host-identity
+record/error handling.
 
 Windows CI passed the host contract workflow in [run 47092704524](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47092704524): both CTest tests passed, including the ABI-v3 host-identity and HDC-adapter metadata dispatch cases. This validates the generic dispatcher and mock provider only. The full Windows QEMU CI build compiles the changed WGL provider and runtime logging path, but CI does not prove that a physical driver returns an HDC adapter LUID or that it matches the GL render GPU. Physical Intel/AMD/NVIDIA WGL and hybrid display-path tests remain unverified.
 

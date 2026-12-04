@@ -11,6 +11,7 @@
 
 #include "qemu/osdep.h"
 #include "express-gpu/express_gpu_backend.h"
+#include "express-gpu/express_gpu_gl_capabilities.h"
 #include "qemu/atomic.h"
 
 #include "express-gpu/express_gpu_render.h"
@@ -36,9 +37,9 @@ Static_Context_Values *preload_static_context_value = NULL;
 
 int sdl2_no_need = 0;
 
-int host_opengl_version = 0;
-
 int DSA_enable = 0;
+
+int DSA_EXT_enable = 0;
 
 int VSYNC_enable = 0;
 
@@ -1067,15 +1068,12 @@ static void static_value_prepare()
     printf("\ngl vendor:%s\n", (char *)gl_string);
 
     gl_string = glGetString(GL_VERSION);
-
-    if (gl_string != NULL && gl_string[0] == '4')
+    Express_GPU_GL_Capabilities gl_capabilities;
+    int gl_version_valid = express_gpu_gl_capabilities_init(
+        &gl_capabilities, (const char *)gl_string);
+    if (!gl_version_valid)
     {
-        int major_version = gl_string[0] - '0';
-        int minor_version = gl_string[2] - '0';
-        if (major_version <= 4 && major_version >= 1 && minor_version >= 1 && minor_version <= 9)
-        {
-            host_opengl_version = major_version * 10 + minor_version;
-        }
+        printf("[FF-GPU] host GL version unavailable or unparseable; DSA paths stay disabled\n");
     }
 
     preload_static_context_value->version = (unsigned long long)(temp_loc - string_loc);
@@ -1111,27 +1109,50 @@ static void static_value_prepare()
 
     int no_need_extensions_cnt = 0;
     int num_extensions = preload_static_context_value->num_extensions;
-
-    int start_loc = 0;
-    int has_dsa = 0;
-    for (int i = start_loc; i < start_loc + num_extensions; i++)
+    if (num_extensions < 0)
     {
+        num_extensions = 0;
+    }
+    if (num_extensions > 65536)
+    {
+        printf("[FF-GPU] host GL extension count %d exceeds diagnostic limit; truncating\n",
+               num_extensions);
+        num_extensions = 65536;
+    }
 
-        gl_string = glGetStringi(GL_EXTENSIONS, i);
-        printf("host extension %d %s\n", i, gl_string);
-
-        if (strstr(gl_string, "GL_EXT_direct_state_access") != NULL)
+    for (int i = 0; i < num_extensions; i++)
+    {
+        gl_string = glGetStringi(GL_EXTENSIONS, (GLuint)i);
+        if (gl_string == NULL)
         {
-            has_dsa = 1;
+            printf("[FF-GPU] host GL extension %d unavailable\n", i);
+            continue;
         }
+        express_gpu_gl_capabilities_observe_extension(
+            &gl_capabilities, (const char *)gl_string);
+        printf("host extension %d %s\n", i, gl_string);
     }
 
-    if (has_dsa == 0)
-    {
-        DSA_enable = 0;
-    }
+    express_gpu_gl_capabilities_finalize(&gl_capabilities);
+    DSA_enable = gl_version_valid &&
+        gl_capabilities.core_dsa_enabled &&
+        (GLAD_GL_VERSION_4_5 || GLAD_GL_ARB_direct_state_access) ? 1 : 0;
+    DSA_EXT_enable = gl_version_valid &&
+        gl_capabilities.ext_dsa_enabled &&
+        GLAD_GL_EXT_direct_state_access &&
+        glTextureImage2DEXT != NULL &&
+        glTextureImage3DEXT != NULL &&
+        glCompressedTextureImage2DEXT != NULL &&
+        glCompressedTextureImage3DEXT != NULL ? 1 : 0;
 
-    printf("host gl %d DSA_enable %d\n", host_opengl_version, DSA_enable);
+    printf("[FF-GPU] host GL capabilities: version=%u.%u parsed=%d "
+           "ARB_DSA=%u EXT_DSA=%u core_DSA_path=%d EXT_DSA_path=%d "
+           "fallback=bind-to-edit\n",
+           gl_capabilities.major_version, gl_capabilities.minor_version,
+           gl_version_valid,
+           gl_capabilities.has_arb_direct_state_access,
+           gl_capabilities.has_ext_direct_state_access,
+           DSA_enable, DSA_EXT_enable);
 
     for (int i = 0; i < SPECIAL_EXTENSIONS_SIZE; i++)
     {

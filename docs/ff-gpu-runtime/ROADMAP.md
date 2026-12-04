@@ -44,6 +44,7 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 - [ ] Locate and pin the guest-side Express driver/client ABI and compare its function IDs/structures with the host implementation.
 - [x] Define a versioned C99 context-lifecycle boundary while preserving the existing guest protocol (legacy OpenGL/WGL provider only; full renderer abstraction remains pending).
 - [ ] Evaluate a Vulkan/Direct3D or GL-to-explicit-API strategy against the required EGL/GLES extensions, graphic-buffer sharing and synchronization.
+- [x] Separate the inherited renderer's core/ARB DSA, EXT DSA and bind-to-edit fallback gates; validate GL version parsing and exact extension tokens (Chunk 49 implementation submitted; CI pending).
 - [ ] Document constraints of inherited OpenGL/WGL and determine fallback support.
 - [ ] Define Auto and user-preferred adapter policies with clear fallback/error reporting.
 - [ ] Separate render-device identity from presentation/display-device identity.

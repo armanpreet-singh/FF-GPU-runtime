@@ -39,7 +39,7 @@ void d_glTexEnvx_special(void *context, GLenum target, GLenum pname, GLfixed par
 void d_glTexParameterx_special(void *context, GLenum target, GLenum pname, GLint param)
 {
 
-    if (host_opengl_version >= 45 && DSA_enable != 0)
+    if (DSA_enable == 1)
     {
         GLuint bind_texture = get_guest_binding_texture(context, target);
         glTextureParameteri(bind_texture, pname, param);
@@ -111,7 +111,7 @@ void d_glDrawTexiOES_special(void *context, GLint x, GLint y, GLint z, GLint wid
         0, 1, 3,
         1, 2, 3};
 
-    if (host_opengl_version >= 45 && DSA_enable == 1)
+    if (DSA_enable == 1)
     {
         if (opengl_context->draw_texi_vao == 0)
         {

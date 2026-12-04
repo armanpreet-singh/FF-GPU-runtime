@@ -50,7 +50,7 @@ void d_glBindBuffer_special(void *context, GLenum target, GLuint guest_buffer)
     {
     case GL_ARRAY_BUFFER:
         status->guest_array_buffer = buffer;
-        if (host_opengl_version < 45 || DSA_enable == 0)
+        if (DSA_enable == 0)
         {
             status->host_array_buffer = buffer;
         }
@@ -59,7 +59,7 @@ void d_glBindBuffer_special(void *context, GLenum target, GLuint guest_buffer)
 
         status->guest_element_array_buffer = buffer;
 
-        if (host_opengl_version >= 45 && DSA_enable != 0)
+        if (DSA_enable == 1)
         {
             if (buffer == 0)
             {
@@ -80,84 +80,84 @@ void d_glBindBuffer_special(void *context, GLenum target, GLuint guest_buffer)
             }
         }
 
-        if (host_opengl_version < 45 || DSA_enable == 0)
+        if (DSA_enable == 0)
         {
             status->host_element_array_buffer = buffer;
         }
         break;
     case GL_COPY_READ_BUFFER:
         status->guest_copy_read_buffer = buffer;
-        if (host_opengl_version < 45 || DSA_enable == 0)
+        if (DSA_enable == 0)
         {
             status->host_copy_read_buffer = buffer;
         }
         break;
     case GL_COPY_WRITE_BUFFER:
         status->guest_copy_write_buffer = buffer;
-        if (host_opengl_version < 45 || DSA_enable == 0)
+        if (DSA_enable == 0)
         {
             status->host_copy_write_buffer = buffer;
         }
         break;
     case GL_PIXEL_PACK_BUFFER:
         status->guest_pixel_pack_buffer = buffer;
-        if (host_opengl_version < 45 || DSA_enable == 0)
+        if (DSA_enable == 0)
         {
             status->host_pixel_pack_buffer = buffer;
         }
         break;
     case GL_PIXEL_UNPACK_BUFFER:
         status->guest_pixel_unpack_buffer = buffer;
-        if (host_opengl_version < 45 || DSA_enable == 0)
+        if (DSA_enable == 0)
         {
             status->host_pixel_unpack_buffer = buffer;
         }
         break;
     case GL_TRANSFORM_FEEDBACK_BUFFER:
         status->guest_transform_feedback_buffer = buffer;
-        if (host_opengl_version < 45 || DSA_enable == 0)
+        if (DSA_enable == 0)
         {
             status->host_transform_feedback_buffer = buffer;
         }
         break;
     case GL_UNIFORM_BUFFER:
         status->guest_uniform_buffer = buffer;
-        if (host_opengl_version < 45 || DSA_enable == 0)
+        if (DSA_enable == 0)
         {
             status->host_uniform_buffer = buffer;
         }
         break;
     case GL_ATOMIC_COUNTER_BUFFER:
         status->guest_atomic_counter_buffer = buffer;
-        if (host_opengl_version < 45 || DSA_enable == 0)
+        if (DSA_enable == 0)
         {
             status->host_atomic_counter_buffer = buffer;
         }
         break;
     case GL_DISPATCH_INDIRECT_BUFFER:
         status->guest_dispatch_indirect_buffer = buffer;
-        if (host_opengl_version < 45 || DSA_enable == 0)
+        if (DSA_enable == 0)
         {
             status->host_dispatch_indirect_buffer = buffer;
         }
         break;
     case GL_DRAW_INDIRECT_BUFFER:
         status->guest_draw_indirect_buffer = buffer;
-        if (host_opengl_version < 45 || DSA_enable == 0)
+        if (DSA_enable == 0)
         {
             status->host_draw_indirect_buffer = buffer;
         }
         break;
     case GL_SHADER_STORAGE_BUFFER:
         status->guest_shader_storage_buffer = buffer;
-        if (host_opengl_version < 45 || DSA_enable == 0)
+        if (DSA_enable == 0)
         {
             status->host_shader_storage_buffer = buffer;
         }
         break;
     case GL_TEXTURE_BUFFER:
         status->guest_texture_buffer = buffer;
-        if (host_opengl_version < 45 || DSA_enable == 0)
+        if (DSA_enable == 0)
         {
             status->host_texture_buffer = buffer;
         }
@@ -169,7 +169,7 @@ void d_glBindBuffer_special(void *context, GLenum target, GLuint guest_buffer)
 
     express_printf("context %llx glBindBuffer target %x buffer %d guest %d\n", context, target, buffer, guest_buffer);
 
-    if (host_opengl_version < 45 || DSA_enable == 0)
+    if (DSA_enable == 0)
 
     {
         glBindBuffer(target, buffer);
@@ -505,7 +505,7 @@ void d_glBindEGLImage(void *t_context, GLenum target, uint64_t image, GLuint tex
     {
     case GL_TEXTURE_2D:
         status->guest_current_texture_2D[status->guest_current_active_texture] = host_share_texture;
-        if (host_opengl_version < 45 || DSA_enable == 0)
+        if (DSA_enable == 0)
         {
             status->host_current_texture_2D[status->guest_current_active_texture] = host_share_texture;
         }
@@ -517,7 +517,7 @@ void d_glBindEGLImage(void *t_context, GLenum target, uint64_t image, GLuint tex
 
     if (target != GL_TEXTURE_EXTERNAL_OES)
     {
-        if (host_opengl_version < 45 || DSA_enable == 0)
+        if (DSA_enable == 0)
         {
             glBindTexture(target, host_share_texture);
         }
@@ -555,7 +555,7 @@ void d_glBindTexture_special(void *context, GLenum target, GLuint guest_texture)
     {
     case GL_TEXTURE_2D:
         status->guest_current_texture_2D[status->guest_current_active_texture] = texture;
-        if (host_opengl_version < 45 || DSA_enable == 0 || is_init == 0)
+        if (DSA_enable == 0 || is_init == 0)
         {
             status->host_current_texture_2D[status->host_current_active_texture] = texture;
         }
@@ -570,49 +570,49 @@ void d_glBindTexture_special(void *context, GLenum target, GLuint guest_texture)
         break;
     case GL_TEXTURE_2D_MULTISAMPLE:
         status->guest_current_texture_2D_multisample[status->guest_current_active_texture] = texture;
-        if (host_opengl_version < 45 || DSA_enable == 0 || is_init == 0)
+        if (DSA_enable == 0 || is_init == 0)
         {
             status->host_current_texture_2D_multisample[status->host_current_active_texture] = texture;
         }
         break;
     case GL_TEXTURE_2D_MULTISAMPLE_ARRAY:
         status->guest_current_texture_2D_multisample_array[status->guest_current_active_texture] = texture;
-        if (host_opengl_version < 45 || DSA_enable == 0 || is_init == 0)
+        if (DSA_enable == 0 || is_init == 0)
         {
             status->host_current_texture_2D_multisample_array[status->host_current_active_texture] = texture;
         }
         break;
     case GL_TEXTURE_3D:
         status->guest_current_texture_3D[status->guest_current_active_texture] = texture;
-        if (host_opengl_version < 45 || DSA_enable == 0 || is_init == 0)
+        if (DSA_enable == 0 || is_init == 0)
         {
             status->host_current_texture_3D[status->host_current_active_texture] = texture;
         }
         break;
     case GL_TEXTURE_2D_ARRAY:
         status->guest_current_texture_2D_array[status->guest_current_active_texture] = texture;
-        if (host_opengl_version < 45 || DSA_enable == 0 || is_init == 0)
+        if (DSA_enable == 0 || is_init == 0)
         {
             status->host_current_texture_2D_array[status->host_current_active_texture] = texture;
         }
         break;
     case GL_TEXTURE_CUBE_MAP:
         status->guest_current_texture_cube_map[status->guest_current_active_texture] = texture;
-        if (host_opengl_version < 45 || DSA_enable == 0 || is_init == 0)
+        if (DSA_enable == 0 || is_init == 0)
         {
             status->host_current_texture_cube_map[status->host_current_active_texture] = texture;
         }
         break;
     case GL_TEXTURE_CUBE_MAP_ARRAY:
         status->guest_current_texture_cube_map_array[status->guest_current_active_texture] = texture;
-        if (host_opengl_version < 45 || DSA_enable == 0 || is_init == 0)
+        if (DSA_enable == 0 || is_init == 0)
         {
             status->host_current_texture_cube_map_array[status->host_current_active_texture] = texture;
         }
         break;
     case GL_TEXTURE_BUFFER:
         status->guest_current_texture_buffer[status->guest_current_active_texture] = texture;
-        if (host_opengl_version < 45 || DSA_enable == 0 || is_init == 0)
+        if (DSA_enable == 0 || is_init == 0)
         {
             status->host_current_texture_buffer[status->host_current_active_texture] = texture;
         }
@@ -635,7 +635,7 @@ void d_glBindTexture_special(void *context, GLenum target, GLuint guest_texture)
 
     if (target != GL_TEXTURE_EXTERNAL_OES)
     {
-        if (host_opengl_version < 45 || DSA_enable == 0)
+        if (DSA_enable == 0)
         {
 
             glBindTexture(target, texture);
@@ -849,7 +849,7 @@ void d_glActiveTexture_special(void *context, GLenum texture)
         Texture_Binding_Status *status = &(opengl_context->texture_binding_status);
         status->guest_current_active_texture = texture - GL_TEXTURE0;
 
-        if (host_opengl_version < 45 || DSA_enable == 0)
+        if (DSA_enable == 0)
         {
             status->host_current_active_texture = texture - GL_TEXTURE0;
             glActiveTexture(texture);
@@ -923,7 +923,7 @@ void d_glBindVertexArray_special(void *context, GLuint array)
 
     status->guest_vao = now_vao;
 
-    if (host_opengl_version < 45 || DSA_enable == 0)
+    if (DSA_enable == 0)
     {
         glBindVertexArray(now_vao);
     }

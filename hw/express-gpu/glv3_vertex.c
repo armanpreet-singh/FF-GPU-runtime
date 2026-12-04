@@ -34,7 +34,7 @@ GLint set_vertex_attrib_data(void *context, GLuint index, GLuint offset, GLuint 
     unsigned char *map_pointer = NULL;
     
     
-    if(host_opengl_version >= 45 && DSA_enable == 1)
+    if(DSA_enable == 1)
     {
         
 
@@ -182,7 +182,7 @@ void d_glVertexAttribPointer_without_bound(void *context, GLuint index, GLint si
     Opengl_Context *opengl_context = (Opengl_Context *)context;
     Bound_Buffer *bound_buffer = &(opengl_context->bound_buffer_status);
     Buffer_Status *status = &(bound_buffer->buffer_status);
-    if(host_opengl_version >= 45 && DSA_enable == 1)
+    if(DSA_enable == 1)
     {
         GLint loc = set_vertex_attrib_data(context, index, offset, length, pointer);
 
@@ -221,7 +221,7 @@ void d_glVertexAttribIPointer_without_bound(void *context, GLuint index, GLint s
     Opengl_Context *opengl_context = (Opengl_Context *)context;
     Bound_Buffer *bound_buffer = &(opengl_context->bound_buffer_status);
     Buffer_Status *status = &(bound_buffer->buffer_status);
-    if(host_opengl_version >= 45 && DSA_enable == 1)
+    if(DSA_enable == 1)
     {
         GLint loc = set_vertex_attrib_data(context, index, offset, length, pointer);
 
@@ -259,7 +259,7 @@ void d_glVertexAttribPointer_offset(void *context, GLuint index, GLuint size, GL
     Attrib_Point *point_data = bound_buffer->attrib_point;
     Buffer_Status *status = &(bound_buffer->buffer_status);
 
-    if(host_opengl_version >= 45 && DSA_enable == 1)
+    if(DSA_enable == 1)
     {
         express_printf("pointer offset vao %d %d obj %d  index %u size %d type %x stride %d offset %u real offset %d\n",
         status->guest_vao,status->host_vao, point_data->buffer_object[index], index, size, type, stride, offset, offset + point_data->buffer_loc[index_father]);
@@ -299,7 +299,7 @@ void d_glVertexAttribIPointer_offset(void *context, GLuint index, GLint size, GL
 
     Buffer_Status *status = &(bound_buffer->buffer_status);
 
-    if(host_opengl_version >= 45 && DSA_enable == 1)
+    if(DSA_enable == 1)
     {
 
         glVertexArrayVertexAttribIOffsetEXT(status->guest_vao, point_data->buffer_object[index_father], index, size, type, stride, offset + point_data->buffer_loc[index_father]);
@@ -329,7 +329,7 @@ void d_glVertexAttribIPointer_offset(void *context, GLuint index, GLint size, GL
 
 void d_glVertexAttribPointer_with_bound(void *context, GLuint index, GLint size, GLenum type, GLboolean normalized, GLsizei stride, GLintptr pointer)
 {
-    if(host_opengl_version >= 45 && DSA_enable == 1)
+    if(DSA_enable == 1)
     {
 
         Bound_Buffer *bound_buffer = &(((Opengl_Context *)context)->bound_buffer_status);
@@ -354,7 +354,7 @@ void d_glVertexAttribPointer_with_bound(void *context, GLuint index, GLint size,
 
 void d_glVertexAttribIPointer_with_bound(void *context, GLuint index, GLint size, GLenum type, GLsizei stride, GLintptr pointer)
 {
-    if(host_opengl_version >= 45 && DSA_enable == 1)
+    if(DSA_enable == 1)
     {
 
         Bound_Buffer *bound_buffer = &(((Opengl_Context *)context)->bound_buffer_status);
@@ -385,7 +385,7 @@ void d_glVertexAttribDivisor_origin(void *context, GLuint index, GLuint divisor)
 {
     
     express_printf("%llx glVertexAttribDivisor %u %u\n",context, index, divisor);
-    if(host_opengl_version >= 45 && DSA_enable == 1)
+    if(DSA_enable == 1)
     {
 
         Bound_Buffer *bound_buffer = &(((Opengl_Context *)context)->bound_buffer_status);
@@ -409,7 +409,7 @@ void d_glDisableVertexAttribArray_origin(void *context, GLuint index)
 {
     
     express_printf("%llx glDisableVertexAttribArray %u\n",context, index);
-    if(host_opengl_version >= 45 && DSA_enable == 1)
+    if(DSA_enable == 1)
     {
 
         Bound_Buffer *bound_buffer = &(((Opengl_Context *)context)->bound_buffer_status);
@@ -426,7 +426,7 @@ void d_glEnableVertexAttribArray_origin(void *context, GLuint index)
 {
     
     express_printf("%llx glEnableVertexAttribArray %u\n",context, index);
-    if(host_opengl_version >= 45 && DSA_enable == 1)
+    if(DSA_enable == 1)
     {
 
         Bound_Buffer *bound_buffer = &(((Opengl_Context *)context)->bound_buffer_status);
@@ -450,7 +450,7 @@ void d_glDrawArrays_origin(void *context, GLenum mode, GLint first, GLsizei coun
     glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &cu_vao);
 #endif
     express_printf("%llx glDrawArrays mode %x first %d count %d vao %d\n",context, mode, first, count, cu_vao);
-    if(host_opengl_version >= 45 && DSA_enable == 1)
+    if(DSA_enable == 1)
     {
         vao_binding_status_sync(context);
         if(opengl_context->is_using_external_program == 1)
@@ -511,7 +511,7 @@ void d_glDrawArraysInstanced_origin(void *context, GLenum mode, GLint first, GLs
     Opengl_Context *opengl_context = (Opengl_Context *)context;
     Texture_Binding_Status *status = &(opengl_context->texture_binding_status);
 
-    if(host_opengl_version >= 45 && DSA_enable == 1)
+    if(DSA_enable == 1)
     {
         vao_binding_status_sync(context);
         if(opengl_context->is_using_external_program == 1)
@@ -560,7 +560,7 @@ void d_glDrawElements_with_bound(void *context, GLenum mode, GLsizei count, GLen
     Opengl_Context *opengl_context = (Opengl_Context *)context;
     Texture_Binding_Status *status = &(opengl_context->texture_binding_status);
 
-    if(host_opengl_version >= 45 && DSA_enable == 1)
+    if(DSA_enable == 1)
     {
         vao_binding_status_sync(context);
         
@@ -625,7 +625,7 @@ GLint set_indices_data(void *context, const void *pointer, GLint length)
     unsigned char *map_pointer = NULL;
     
     
-    if(host_opengl_version >= 45 && DSA_enable == 1)
+    if(DSA_enable == 1)
     {
         Buffer_Status *status = &(bound_buffer->buffer_status);
 
@@ -781,7 +781,7 @@ void d_glDrawElements_without_bound(void *context, GLenum mode, GLsizei count, G
     Texture_Binding_Status *status = &(opengl_context->texture_binding_status);
 
 
-    if(host_opengl_version >= 45 && DSA_enable == 1)
+    if(DSA_enable == 1)
     {
 
         if(opengl_context->is_using_external_program == 1)
@@ -870,7 +870,7 @@ void d_glDrawElementsInstanced_without_bound(void *context, GLenum mode, GLsizei
     Opengl_Context *opengl_context = (Opengl_Context *)context;
     Texture_Binding_Status *status = &(opengl_context->texture_binding_status);
 
-    if(host_opengl_version >= 45 && DSA_enable == 1)
+    if(DSA_enable == 1)
     {
 
         if(opengl_context->is_using_external_program == 1)
@@ -935,7 +935,7 @@ void d_glDrawElementsInstanced_with_bound(void *context, GLenum mode, GLsizei co
     Opengl_Context *opengl_context = (Opengl_Context *)context;
     Texture_Binding_Status *status = &(opengl_context->texture_binding_status);
 
-    if(host_opengl_version >= 45 && DSA_enable == 1)
+    if(DSA_enable == 1)
     {
         vao_binding_status_sync(context);
         
@@ -987,7 +987,7 @@ void d_glDrawRangeElements_with_bound(void *context, GLenum mode, GLuint start, 
     Opengl_Context *opengl_context = (Opengl_Context *)context;
     Texture_Binding_Status *status = &(opengl_context->texture_binding_status);
 
-    if(host_opengl_version >= 45 && DSA_enable == 1)
+    if(DSA_enable == 1)
     {
         vao_binding_status_sync(context);
         
@@ -1036,7 +1036,7 @@ void d_glDrawRangeElements_without_bound(void *context, GLenum mode, GLuint star
     Opengl_Context *opengl_context = (Opengl_Context *)context;
     Texture_Binding_Status *status = &(opengl_context->texture_binding_status);
 
-    if(host_opengl_version >= 45 && DSA_enable == 1)
+    if(DSA_enable == 1)
     {
 
         if(opengl_context->is_using_external_program == 1)
@@ -1097,7 +1097,7 @@ void d_glDrawArraysIndirect_with_bound(void *context, GLenum mode, GLintptr indi
     Opengl_Context *opengl_context = (Opengl_Context *)context;
     Texture_Binding_Status *status = &(opengl_context->texture_binding_status);
 
-    if(host_opengl_version >= 45 && DSA_enable == 1)
+    if(DSA_enable == 1)
     {
         vao_binding_status_sync(context);
 
@@ -1142,7 +1142,7 @@ void d_glDrawArraysIndirect_without_bound(void *context, GLenum mode, const void
     Opengl_Context *opengl_context = (Opengl_Context *)context;
     Texture_Binding_Status *status = &(opengl_context->texture_binding_status);
 
-    if(host_opengl_version >= 45 && DSA_enable == 1)
+    if(DSA_enable == 1)
     {
 
         vao_binding_status_sync(context);
@@ -1186,7 +1186,7 @@ void d_glDrawElementsIndirect_with_bound(void *context, GLenum mode, GLenum type
     Opengl_Context *opengl_context = (Opengl_Context *)context;
     Texture_Binding_Status *status = &(opengl_context->texture_binding_status);
 
-    if(host_opengl_version >= 45 && DSA_enable == 1)
+    if(DSA_enable == 1)
     {
         vao_binding_status_sync(context);
 
@@ -1232,7 +1232,7 @@ void d_glDrawElementsIndirect_without_bound(void *context, GLenum mode, GLenum t
     Opengl_Context *opengl_context = (Opengl_Context *)context;
     Texture_Binding_Status *status = &(opengl_context->texture_binding_status);
 
-    if(host_opengl_version >= 45 && DSA_enable == 1)
+    if(DSA_enable == 1)
     {
         vao_binding_status_sync(context);
 
