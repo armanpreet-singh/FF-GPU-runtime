@@ -1,12 +1,13 @@
 # FF-GPU Runtime — Development Handoff
 
-## 0. Current checkpoint — Chunk 57 (2026-12-04)
+## 0. Current checkpoint — Chunk 58 (2026-12-04)
 
-- Verified starting main at aeea2e2592bd2431d480f3847d69d69f4a2ad844, the PR #9 merge commit. PR #9 (Chunk 56) is merged.
-- Chunk 56's merge-triggered host-contract workflow [47370901211](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47370901211) passed all nine contract executables. Its merge-triggered full Windows Trinity/QEMU workflow [47370901367](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47370901367) passed UCRT64 setup, configure, the complete build, Windows binary smoke tests, runtime preflight and diagnostic artifact upload. Its PR host-contract and full Windows workflows [47369112326](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47369112326) and [47369112297](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47369112297) also passed.
-- Chunk 57 hardens the two count-driven uniform-query decoder paths. glGetUniformIndices validates a nonnegative count against the exact parameter descriptor count, bounds each name to its own descriptor and verifies output capacity before dispatch. glGetActiveUniformsiv validates index-array and output byte ranges, gathers multi-segment input safely and copies indices into aligned host storage.
-- A QEMU-independent C99 counted-array size helper and portable contract cover complete/short/empty arrays, negative counts, zero element size, missing output storage and multiplication overflow. The tenth host-contract executable is added to CMake/CTest.
-- The change does not alter guest function IDs, descriptor ordering, transport layout or a claimed guest ABI. Chunk 57 PR/CI validation is pending.
+- Verified starting main at 3754c8aa86f6619a3148f91eb0ce2e5089d5a0a4, the PR #10 merge commit. PR #10 (Chunk 57) is merged.
+- Chunk 57 PR host-contract run [47377993764](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47377993764) and PR full Windows Trinity/QEMU run [47377993529](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47377993529) passed, including all ten contract targets, the full QEMU build, binary smoke tests and runtime preflight.
+- Merge-triggered host-contract run [47381438190](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47381438190) passed configure, build and all tests. Merge-triggered full Windows build [47381438207](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47381438207) passed UCRT64 setup and QEMU configure and is currently compiling Trinity/QEMU.
+- Chunk 58 hardens seven variable-output GL introspection paths. Each validates nonnegative guest bufSize and fixed metadata plus variable name/log bytes against the actual output descriptor before creating the host result buffer. Result storage is zero-initialized before guest copy.
+- A portable C99 query-output size helper and the eleventh host-contract test are added. Chunk 58 PR and CI validation are pending.
+- No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 - Android boot/ADB, guest producer ABI verification, physical Intel/AMD/NVIDIA rendering, display-route validation and Free Fire MAX behavior remain unverified.
 
 
@@ -1009,3 +1010,20 @@ Chunk 15 moves this compile-time policy into the shared host backend header as `
 
 This is host-side descriptor and buffer-boundary hardening only. It does
 not alter function IDs, parameter order, transport layout or guest ABI.
+
+
+## Bounded GL query result buffers (Chunk 58)
+
+- [x] Add a QEMU-independent C99 helper for fixed result metadata plus a guest-requested variable output region.
+- [x] Reject negative bufSize, fixed-header addition overflow and output descriptors shorter than the complete result.
+- [x] Apply validation to glGetActiveAttrib, glGetActiveUniform and glGetTransformFeedbackVarying.
+- [x] Apply validation to glGetActiveUniformBlockName and glGetProgramResourceName.
+- [x] Apply validation to glGetProgramInfoLog and glGetShaderInfoLog.
+- [x] Allocate large return storage with a checked allocator and zero-initialize the complete host result buffer before guest_read.
+- [x] Add an eleventh portable C99 host-contract executable and include the helper in the QEMU object list and CI path filters.
+- [ ] Pass the eleven-target host-contract workflow and full Windows Trinity/QEMU build after Chunk 58.
+- [ ] Exercise valid and malformed query requests on an Android guest after its producer ABI is independently established.
+
+This change bounds host-side output capacity and prevents uninitialized result-buffer
+tail bytes from being returned. It does not establish the guest-side transport ABI
+or physical GPU/game compatibility.

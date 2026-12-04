@@ -464,9 +464,24 @@ GPU or game compatibility.
 - [x] Validate glGetActiveUniformsiv index and result arrays using overflow-safe count-derived byte sizes.
 - [x] Gather multi-segment input through the checked Direct Express scatter path and align index storage before the GL call.
 - [x] Add a portable C99 size helper and tenth CTest contract target.
-- [ ] Pass all ten host-contract targets and the full Windows Trinity/QEMU build after Chunk 57.
+- [x] Pass all ten host-contract targets and the full Windows Trinity/QEMU PR build after Chunk 57 (runs [47377993764](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47377993764) and [47377993529](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47377993529) passed). Merge-triggered host-contract run [47381438190](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47381438190) passed. Merge-triggered Windows run [47381438207](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47381438207) passed UCRT64 setup and QEMU configure and was compiling Trinity/QEMU at checkpoint.
 - [ ] Verify malformed uniform-query handling on an Android guest after its producer ABI is independently established.
 
 No function IDs, descriptor ordering or transport layout are changed. The
 contract validates host-side bounds only and does not establish guest ABI or
 runtime GPU/game compatibility.
+
+
+## Bounded GL query result buffers (Chunk 58)
+
+- [x] Add a portable C99 helper for fixed result metadata plus guest-requested variable output bytes.
+- [x] Reject negative bufSize, addition overflow and output descriptors smaller than the required result.
+- [x] Apply to glGetActiveAttrib, glGetActiveUniform and glGetTransformFeedbackVarying.
+- [x] Apply to glGetActiveUniformBlockName and glGetProgramResourceName.
+- [x] Apply to glGetProgramInfoLog and glGetShaderInfoLog.
+- [x] Use checked allocation and zero-initialize the entire host result buffer before copying to guest memory.
+- [x] Add the eleventh C99 host-contract target and QEMU object/CI registration.
+- [ ] Pass the eleven-target host-contract workflow and full Windows Trinity/QEMU build after Chunk 58.
+- [ ] Validate these query paths with an Android guest after its producer ABI is independently pinned.
+
+No function IDs, descriptor ordering, transport layout or asserted guest ABI are changed.

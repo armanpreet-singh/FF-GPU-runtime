@@ -23,6 +23,7 @@ The existing GPU probes do not alter this path. Creating a Vulkan logical device
 | EGL command IDs and decoder | [egl_trans.h](../../include/express-gpu/egl_trans.h), [egl_trans.c](../../hw/express-gpu/egl_trans.c); bounded EGLint parsing in [express_gpu_egl_attributes.c](../../hw/express-gpu/express_gpu_egl_attributes.c) |
 | Counted GL string payloads | [glv3_trans.c](../../hw/express-gpu/glv3_trans.c); bounded string parsing/copying in [express_gpu_gl_string_payload.c](../../hw/express-gpu/express_gpu_gl_string_payload.c) |
 | Counted GL uniform-query payloads | [glv3_trans.c](../../hw/express-gpu/glv3_trans.c); overflow-safe count sizing in [express_gpu_gl_uniform_payload.c](../../hw/express-gpu/express_gpu_gl_uniform_payload.c) |
+| Bounded GL query result buffers | [glv3_trans.c](../../hw/express-gpu/glv3_trans.c); fixed-header/variable-result sizing in [express_gpu_gl_query_output.c](../../hw/express-gpu/express_gpu_gl_query_output.c) |
 | Guest-handle to host-context/surface mapping | [offscreen_render_thread.c](../../hw/express-gpu/offscreen_render_thread.c), [offscreen_render_thread.h](../../include/express-gpu/offscreen_render_thread.h) |
 | Host WGL/EGL setup | [egl_display_wgl.c](../../hw/express-gpu/egl_display_wgl.c), [egl_window_wgl.c](../../hw/express-gpu/egl_window_wgl.c) |
 | FBO, surface and graphic-buffer management | [egl_draw.c](../../hw/express-gpu/egl_draw.c), [egl_surface.c](../../hw/express-gpu/egl_surface.c), hw/express-gpu/glv3_resource.c |
@@ -84,7 +85,7 @@ requires complete attribute/value pairs and uses `memcpy` for safe bounded
 inspection. The translator copies the validated list into aligned host storage
 before the existing EGL handlers read its entries. This is host-side input
 bounds hardening, not a guest-protocol or ABI change. EGLAttrib lists continue
-to use their separate pointer-width parser. The GL decoder also validates counted C-string arrays and the length-prefixed shader-source payload before building host pointer arrays. Shader source is copied into writable, NUL-terminated storage because the existing translator scans and rewrites source text. Chunk 57 applies the same boundary discipline to glGetUniformIndices and glGetActiveUniformsiv: parameter counts, each name terminator, the input index array and result capacity are checked before either host GL query.
+to use their separate pointer-width parser. The GL decoder also validates counted C-string arrays and the length-prefixed shader-source payload before building host pointer arrays. Shader source is copied into writable, NUL-terminated storage because the existing translator scans and rewrites source text. Chunk 57 bounds the count-driven uniform-query inputs and outputs. Chunk 58 validates fixed metadata plus guest-requested variable output capacity for active attribute/uniform names, transform-feedback varying names, uniform-block/resource names and program/shader info logs; host result storage is zero-initialized before copying to the guest. Chunk 57 applies the same boundary discipline to glGetUniformIndices and glGetActiveUniformsiv: parameter counts, each name terminator, the input index array and result capacity are checked before either host GL query.
 
 ## 5. Surface, buffer and presentation lifecycle
 
