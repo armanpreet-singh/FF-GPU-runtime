@@ -33,6 +33,12 @@ It contains nine test executables:
   lists, terminator placement, truncated or missing terminators, and unaligned
   packed input without reading beyond the supplied byte range.
 
+
+- **GL string-payload contract (C99):** validates bounded counted C-string
+  arrays and length-prefixed shader-source arrays, including negative
+  NUL-terminated lengths, truncation, output capacities and safe NUL-terminated
+  copies for the host shader translator.
+
 ## Build and run on Windows
 
 From the repository root in a Visual Studio developer PowerShell:
@@ -60,8 +66,3 @@ compatibility or end-to-end rendering claim follows from these tests.
 
 See [the protocol investigation](../../../docs/ff-gpu-runtime/PROTOCOL_CONTRACT.md)
 and [the renderer backend boundary](../../../docs/ff-gpu-runtime/RENDERER_BACKEND.md).
-
-- **GL string-payload contract (C99):** validates bounded counted C-string
-  arrays and length-prefixed shader-source arrays, including negative
-  NUL-terminated lengths, truncation, output capacities and safe NUL-terminated
-  copies for the host shader translator.
