@@ -33,3 +33,17 @@ else()
 endif()
 add_test(NAME ff-gpu-direct-express-scatter-contract
   COMMAND ff-gpu-direct-express-scatter-contract-tests)
+
+add_executable(ff-gpu-opengl-capability-contract-tests
+  gl_capability_contract_tests.c
+  ../../../hw/express-gpu/express_gpu_gl_capabilities.c)
+target_include_directories(ff-gpu-opengl-capability-contract-tests PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../../include")
+target_compile_features(ff-gpu-opengl-capability-contract-tests PRIVATE c_std_99)
+if(MSVC)
+  target_compile_options(ff-gpu-opengl-capability-contract-tests PRIVATE /W4)
+else()
+  target_compile_options(ff-gpu-opengl-capability-contract-tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME ff-gpu-opengl-capability-contract
+  COMMAND ff-gpu-opengl-capability-contract-tests)

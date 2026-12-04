@@ -4,7 +4,7 @@ This standalone test target validates selected host-side contracts from the
 imported Trinity/QEMU Express implementation without depending on the QEMU
 runtime, GLib, OpenGL or Vulkan build dependencies.
 
-It contains three test executables:
+It contains four test executables:
 
 - **Protocol contract (C++20):** packed function-ID extraction (device ID,
   operation ID and flag bits), plus the host declaration of
@@ -16,6 +16,9 @@ It contains three test executables:
   direction, overflow-checked scatter lengths, exact bounded reads/writes
   across multiple segments, empty segments, invalid pointers and
   out-of-range requests.
+- **OpenGL capability contract (C99):** desktop/ES version parsing, exact
+  ARB-versus-EXT DSA extension matching, independent core/EXT path decisions,
+  and fail-closed validation of every EXT DSA entry point used by the renderer.
 
 ## Build and run on Windows
 
@@ -37,7 +40,9 @@ uses the same descriptor conventions, or implements the same operation IDs.
 
 The renderer test validates only host-side interface dispatch with a mock
 backend. The scatter test exercises the extracted host helper used directly by
-the queue packer and GL buffer upload path. Both CTest targets passed in Windows CI run [47091289912](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47091289912). It does not build the full QEMU renderer, prove physical WGL context creation on a laptop GPU, or implement Vulkan/Direct3D. No guest ABI
+the queue packer and GL buffer upload path. The OpenGL capability test covers
+version/token interpretation and fallback selection only; it does not query a
+physical driver's entry points or prove rendering on a particular GPU. Both CTest targets passed in Windows CI run [47091289912](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47091289912). It does not build the full QEMU renderer, prove physical WGL context creation on a laptop GPU, or implement Vulkan/Direct3D. No guest ABI
 compatibility or end-to-end rendering claim follows from these tests.
 
 See [the protocol investigation](../../../docs/ff-gpu-runtime/PROTOCOL_CONTRACT.md)

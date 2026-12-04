@@ -2128,7 +2128,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        if (host_opengl_version < 45 || DSA_enable == 0)
+        if (DSA_enable == 0)
         {
             if (target == GL_TEXTURE_EXTERNAL_OES)
             {
@@ -2236,7 +2236,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        if (host_opengl_version < 45 || DSA_enable == 0)
+        if (DSA_enable == 0)
         {
             if (target == GL_TEXTURE_EXTERNAL_OES)
             {
@@ -3466,7 +3466,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        if (host_opengl_version < 45 || DSA_enable == 0)
+        if (DSA_enable == 0)
         {
         }
         else
@@ -4450,7 +4450,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        if (host_opengl_version < 45 || DSA_enable == 0)
+        if (DSA_enable == 0)
         {
             glGetTexLevelParameteriv(target, level, pname, params);
         }
@@ -4543,7 +4543,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        if (host_opengl_version < 45 || DSA_enable == 0)
+        if (DSA_enable == 0)
         {
             glGetTexLevelParameterfv(target, level, pname, params);
         }
@@ -6454,7 +6454,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        if (host_opengl_version < 45 || DSA_enable == 0)
+        if (DSA_enable == 0)
         {
             glGetBufferParameteriv(target, pname, params);
         }
@@ -6544,7 +6544,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        if (host_opengl_version < 45 || DSA_enable == 0)
+        if (DSA_enable == 0)
         {
             glGetBufferParameteri64v(target, pname, params);
         }
@@ -6712,7 +6712,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        if (host_opengl_version >= 45 && DSA_enable != 0)
+        if (DSA_enable != 0)
         {
             printf("@todo! glGetBooleani_v target %x index %x with dsa\n", target, index);
         }
@@ -6955,7 +6955,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        if (host_opengl_version >= 45 && DSA_enable != 0)
+        if (DSA_enable != 0)
         {
             printf("@todo! glGetIntegeri_v target %x index %x with dsa\n", target, index);
         }
@@ -7119,7 +7119,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             }
             break;
         }
-        if (host_opengl_version >= 45 && DSA_enable != 0)
+        if (DSA_enable != 0)
         {
             printf("@todo! glGetInteger64i_v target %x index %x with dsa\n", target, index);
         }
@@ -7578,7 +7578,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        if (host_opengl_version >= 45 && DSA_enable != 0)
+        if (DSA_enable != 0)
         {
             GLuint bind_texture = get_guest_binding_texture(opengl_context, target);
             glTextureStorage2D(bind_texture, levels, internalformat, width, height);
@@ -7657,7 +7657,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        if (host_opengl_version >= 45 && DSA_enable != 0)
+        if (DSA_enable != 0)
         {
             GLuint bind_texture = get_guest_binding_texture(opengl_context, target);
             glTextureStorage3D(bind_texture, levels, internalformat, width, height, depth);
@@ -8499,7 +8499,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        if (host_opengl_version >= 45 && DSA_enable != 0)
+        if (DSA_enable != 0)
         {
             GLuint bind_texture = get_guest_binding_texture(opengl_context, target);
             if (glCopyTextureImage2DEXT == NULL)
@@ -8590,7 +8590,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        if (host_opengl_version >= 45 && DSA_enable != 0)
+        if (DSA_enable != 0)
         {
             GLuint bind_texture = get_guest_binding_texture(opengl_context, target);
             glCopyTextureSubImage2D(bind_texture, level, xoffset, yoffset, x, y, width, height);
@@ -8681,7 +8681,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        if (host_opengl_version >= 45 && DSA_enable != 0)
+        if (DSA_enable != 0)
         {
             GLuint bind_texture = get_guest_binding_texture(opengl_context, target);
             glCopyTextureSubImage3D(bind_texture, level, xoffset, yoffset, zoffset, x, y, width, height);
@@ -13722,7 +13722,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        if (host_opengl_version >= 45 && DSA_enable == 1)
+        if (DSA_enable == 1)
         {
             GLuint bind_texture = get_guest_binding_texture(opengl_context, target);
             glGenerateTextureMipmap(bind_texture);
@@ -14495,7 +14495,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        if (host_opengl_version >= 45 && DSA_enable != 0)
+        if (DSA_enable != 0)
         {
             GLuint bind_texture = get_guest_binding_texture(opengl_context, target);
             glTextureParameterf(bind_texture, pname, param);
@@ -14580,7 +14580,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        if (host_opengl_version >= 45 && DSA_enable != 0)
+        if (DSA_enable != 0)
         {
             GLuint bind_texture = get_guest_binding_texture(opengl_context, target);
             glTextureParameteri(bind_texture, pname, param);
@@ -16170,7 +16170,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         {
             break;
         }
-        if (host_opengl_version >= 45 && DSA_enable != 0)
+        if (DSA_enable != 0)
         {
             GLuint bind_buffer1 = get_guest_binding_texture(opengl_context, readTarget);
             GLuint bind_buffer2 = get_guest_binding_texture(opengl_context, writeTarget);
@@ -19100,7 +19100,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        if (host_opengl_version >= 45 && DSA_enable != 0)
+        if (DSA_enable != 0)
         {
             GLuint bind_texture = get_guest_binding_texture(opengl_context, target);
             glTextureParameterfv(bind_texture, pname, params);
@@ -19184,7 +19184,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        if (host_opengl_version >= 45 && DSA_enable != 0)
+        if (DSA_enable != 0)
         {
             GLuint bind_texture = get_guest_binding_texture(opengl_context, target);
             glTextureParameteriv(bind_texture, pname, params);
@@ -25712,7 +25712,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        if (host_opengl_version >= 45 && DSA_enable != 0)
+        if (DSA_enable != 0)
         {
             GLuint bind_texture = get_guest_binding_texture(opengl_context, target);
             glTextureStorage2DMultisample(bind_texture, samples, internalformat, width, height, fixedsamplelocations);
@@ -26183,7 +26183,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        if (host_opengl_version >= 45 && DSA_enable != 0)
+        if (DSA_enable != 0)
         {
             GLuint bind_buffer = get_guest_binding_buffer(opengl_context, target);
             glTextureBuffer(bind_buffer, internalformat, (GLuint)get_host_buffer_id(opengl_context, (unsigned int)buffer));
@@ -26258,7 +26258,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        if (host_opengl_version >= 45 && DSA_enable != 0)
+        if (DSA_enable != 0)
         {
             GLuint bind_buffer = get_guest_binding_buffer(opengl_context, target);
             glTexBufferRange(bind_buffer, internalformat, (GLuint)get_host_buffer_id(opengl_context, (unsigned int)buffer), offset, size);
