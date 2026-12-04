@@ -1678,7 +1678,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     {
         GLuint program;
         GLsizei bufSize;
-        size_t temp_len = all_para[0].data_len;
+        size_t temp_len = 0;
         unsigned char *temp = NULL;
         int null_flag = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
@@ -1688,7 +1688,11 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         unsigned char *ret_buf = NULL;
         int ret_buf_allocated = 0;
 
-        if (para_num < PARA_NUM_MIN_glGetProgramInfoLog || temp_len < sizeof(program) + sizeof(bufSize)) {
+        if (para_num < PARA_NUM_MIN_glGetProgramInfoLog) {
+            break;
+        }
+        temp_len = all_para[0].data_len;
+        if (temp_len < sizeof(program) + sizeof(bufSize)) {
             break;
         }
         temp = get_direct_ptr(all_para[0].data, &null_flag);
@@ -1825,7 +1829,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     {
         GLuint shader;
         GLsizei bufSize;
-        size_t temp_len = all_para[0].data_len;
+        size_t temp_len = 0;
         unsigned char *temp = NULL;
         int null_flag = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
@@ -1835,7 +1839,11 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         unsigned char *ret_buf = NULL;
         int ret_buf_allocated = 0;
 
-        if (para_num < PARA_NUM_MIN_glGetShaderInfoLog || temp_len < sizeof(shader) + sizeof(bufSize)) {
+        if (para_num < PARA_NUM_MIN_glGetShaderInfoLog) {
+            break;
+        }
+        temp_len = all_para[0].data_len;
+        if (temp_len < sizeof(shader) + sizeof(bufSize)) {
             break;
         }
         temp = get_direct_ptr(all_para[0].data, &null_flag);
@@ -2442,7 +2450,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         GLuint program;
         GLuint index;
         GLsizei bufSize;
-        size_t temp_len = all_para[0].data_len;
+        size_t temp_len = 0;
         unsigned char *temp = NULL;
         int null_flag = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
@@ -2452,7 +2460,11 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         unsigned char *ret_buf = NULL;
         int ret_buf_allocated = 0;
 
-        if (para_num < PARA_NUM_MIN_glGetTransformFeedbackVarying || temp_len < sizeof(program) + sizeof(index) + sizeof(bufSize)) {
+        if (para_num < PARA_NUM_MIN_glGetTransformFeedbackVarying) {
+            break;
+        }
+        temp_len = all_para[0].data_len;
+        if (temp_len < sizeof(program) + sizeof(index) + sizeof(bufSize)) {
             break;
         }
         temp = get_direct_ptr(all_para[0].data, &null_flag);
@@ -2652,7 +2664,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         GLuint program;
         GLuint uniformBlockIndex;
         GLsizei bufSize;
-        size_t temp_len = all_para[0].data_len;
+        size_t temp_len = 0;
         unsigned char *temp = NULL;
         int null_flag = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
@@ -2662,7 +2674,11 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         unsigned char *ret_buf = NULL;
         int ret_buf_allocated = 0;
 
-        if (para_num < PARA_NUM_MIN_glGetActiveUniformBlockName || temp_len < sizeof(program) + sizeof(uniformBlockIndex) + sizeof(bufSize)) {
+        if (para_num < PARA_NUM_MIN_glGetActiveUniformBlockName) {
+            break;
+        }
+        temp_len = all_para[0].data_len;
+        if (temp_len < sizeof(program) + sizeof(uniformBlockIndex) + sizeof(bufSize)) {
             break;
         }
         temp = get_direct_ptr(all_para[0].data, &null_flag);
@@ -3822,7 +3838,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         GLenum programInterface;
         GLuint index;
         GLsizei bufSize;
-        size_t temp_len = all_para[0].data_len;
+        size_t temp_len = 0;
         unsigned char *temp = NULL;
         int null_flag = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
@@ -3832,7 +3848,11 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         unsigned char *ret_buf = NULL;
         int ret_buf_allocated = 0;
 
-        if (para_num < PARA_NUM_MIN_glGetProgramResourceName || temp_len < sizeof(program) + sizeof(programInterface) + sizeof(index) + sizeof(bufSize)) {
+        if (para_num < PARA_NUM_MIN_glGetProgramResourceName) {
+            break;
+        }
+        temp_len = all_para[0].data_len;
+        if (temp_len < sizeof(program) + sizeof(programInterface) + sizeof(index) + sizeof(bufSize)) {
             break;
         }
         temp = get_direct_ptr(all_para[0].data, &null_flag);
@@ -5143,7 +5163,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         GLuint program;
         GLuint index;
         GLsizei bufSize;
-        size_t temp_len = all_para[0].data_len;
+        size_t temp_len = 0;
         unsigned char *temp = NULL;
         int null_flag = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
@@ -5153,7 +5173,11 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         unsigned char *ret_buf = NULL;
         int ret_buf_allocated = 0;
 
-        if (para_num < PARA_NUM_MIN_glGetActiveAttrib || temp_len < sizeof(program) + sizeof(index) + sizeof(bufSize)) {
+        if (para_num < PARA_NUM_MIN_glGetActiveAttrib) {
+            break;
+        }
+        temp_len = all_para[0].data_len;
+        if (temp_len < sizeof(program) + sizeof(index) + sizeof(bufSize)) {
             break;
         }
         temp = get_direct_ptr(all_para[0].data, &null_flag);
@@ -5213,7 +5237,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         GLuint program;
         GLuint index;
         GLsizei bufSize;
-        size_t temp_len = all_para[0].data_len;
+        size_t temp_len = 0;
         unsigned char *temp = NULL;
         int null_flag = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
@@ -5223,7 +5247,11 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         unsigned char *ret_buf = NULL;
         int ret_buf_allocated = 0;
 
-        if (para_num < PARA_NUM_MIN_glGetActiveUniform || temp_len < sizeof(program) + sizeof(index) + sizeof(bufSize)) {
+        if (para_num < PARA_NUM_MIN_glGetActiveUniform) {
+            break;
+        }
+        temp_len = all_para[0].data_len;
+        if (temp_len < sizeof(program) + sizeof(index) + sizeof(bufSize)) {
             break;
         }
         temp = get_direct_ptr(all_para[0].data, &null_flag);
