@@ -39,7 +39,8 @@ It contains eleven test executables:
   NUL-terminated lengths, truncation, output capacities and safe NUL-terminated
   copies for the host shader translator.
 - **GL uniform-payload contract (C99):** validates overflow-safe count-to-byte
-  calculations and rejection of negative counts, short buffers and invalid sizes.
+  calculations, optional fixed metadata prefixes, negative counts, short buffers,
+  multiplication/addition overflow and invalid sizes.
 - **GL query-output contract (C99):** validates fixed metadata plus variable
   string/log output sizing, negative capacities, short descriptors and addition
   overflow.

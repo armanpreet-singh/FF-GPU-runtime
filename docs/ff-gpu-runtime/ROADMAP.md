@@ -485,3 +485,16 @@ runtime GPU/game compatibility.
 - [ ] Validate these query paths with an Android guest after its producer ABI is independently pinned.
 
 No function IDs, descriptor ordering, transport layout or asserted guest ABI are changed.
+
+
+## GL counted query-result arrays (Chunk 59)
+
+- [x] Validate `glGetProgramResourceiv` property count and its `GLenum` input array before host dispatch.
+- [x] Validate `glGetProgramResourceiv` result capacity using fixed `GLsizei` metadata plus `bufSize * sizeof(GLint)`.
+- [x] Validate `glGetAttachedShaders` result capacity using fixed `GLsizei` metadata plus `maxCount * sizeof(GLuint)`.
+- [x] Check complete scatter/gather descriptor capacity and use aligned, zero-initialized host buffers.
+- [x] Expand the existing C99 counted-array contract with fixed-prefix, negative-count, short-descriptor and overflow tests.
+- [ ] Pass PR host-contract and full Windows Trinity/QEMU CI.
+- [ ] Validate these calls against a pinned Android guest producer ABI once the matching guest-side source/specification is available.
+
+No function IDs, parameter ordering, transport layout or asserted guest ABI changes are made.

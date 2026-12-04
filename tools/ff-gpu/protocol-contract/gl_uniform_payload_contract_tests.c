@@ -24,6 +24,28 @@ int main(void) {
           (size_t)-1, &required), "multiplication overflow is rejected");
     check(!express_gpu_gl_counted_array_bytes(1, sizeof(uint32_t), 4, NULL),
           "missing output size pointer is rejected");
+
+    check(express_gpu_gl_counted_array_bytes_with_prefix(3, sizeof(uint32_t),
+          sizeof(uint32_t), 16, &required),
+          "fixed metadata plus counted output array is accepted");
+    check(required == 16, "required size includes the fixed metadata prefix");
+    check(!express_gpu_gl_counted_array_bytes_with_prefix(3, sizeof(uint32_t),
+          sizeof(uint32_t), 15, &required),
+          "counted output array must fit after its metadata prefix");
+    check(required == 0, "failed prefixed size check clears output");
+    check(!express_gpu_gl_counted_array_bytes_with_prefix(0, sizeof(uint32_t),
+          sizeof(uint32_t), sizeof(uint32_t) - 1, &required),
+          "descriptor too short for fixed metadata is rejected");
+    check(express_gpu_gl_counted_array_bytes_with_prefix(0, sizeof(uint32_t),
+          sizeof(uint32_t), sizeof(uint32_t), &required) &&
+          required == sizeof(uint32_t),
+          "zero-count output still reserves fixed metadata");
+    check(!express_gpu_gl_counted_array_bytes_with_prefix(1, 1, (size_t)-1,
+          (size_t)-1, &required), "metadata plus array addition overflow is rejected");
+    check(!express_gpu_gl_counted_array_bytes_with_prefix(0, sizeof(uint32_t),
+          sizeof(uint32_t), sizeof(uint32_t), NULL),
+          "missing prefixed output size pointer is rejected");
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL uniform-payload checks failed\n", failures, checks);
         return 1;
