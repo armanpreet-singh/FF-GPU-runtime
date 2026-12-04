@@ -47,6 +47,42 @@ after the aggregate report, and is not included in its own hash.
 
 The runner does not start QEMU, select a GPU or claim render-adapter identity.
 
+## Verify a completed capture (Chunk 47)
+
+Run the offline verifier against the manifest. It hashes every probe report and
+the aggregate report from the capture directory, checks each report's session
+metadata against the manifest, and cross-checks aggregate input report filenames
+and hashes against the corresponding probe records:
+
+~~~powershell
+python tools/ff-gpu/host-inventory/verify_capture_manifest.py ff-gpu-captures/$sessionId/capture-manifest.json
+~~~
+
+The command prints a JSON verification report and exits with code 0 when all
+capture-directory files match, code 1 when an integrity or consistency check
+fails, and code 2 when the manifest is malformed or unsafe to interpret.
+Manifest artifact names must be simple filenames in the capture directory;
+absolute paths, parent-directory traversal and symlink targets outside that
+directory are rejected.
+
+Probe executables and the optional QEMU log are external inputs, not copied into
+the session directory. Supply their current paths to re-hash those bytes too:
+
+~~~powershell
+python tools/ff-gpu/host-inventory/verify_capture_manifest.py ff-gpu-captures/$sessionId/capture-manifest.json `
+  --probe-executable dxgi=build/ff-gpu-adapter-probe/Release/ff-gpu-adapter-probe.exe `
+  --probe-executable vulkan=build/ff-gpu-vulkan-probe/Release/ff-gpu-vulkan-probe.exe `
+  --probe-executable wgl=build/ff-gpu-wgl-capability-probe/Release/ff-gpu-wgl-capability-probe.exe `
+  --probe-executable display_topology=build/ff-gpu-display-topology-probe/Release/ff-gpu-display-topology-probe.exe `
+  --emulator-log qemu-runtime.log
+~~~
+
+Unspecified external files are listed as not rechecked; this does not invalidate
+verification of files stored in the capture directory. The verifier never
+executes probes or modifies evidence. It does not authenticate publishers,
+establish binary safety, identify the OpenGL render adapter or prove physical
+display behavior. The manifest is not self-hashed or signed.
+
 ## Capture the source reports
 
 Create one session label for the complete probe collection and reuse it for every probe command below:

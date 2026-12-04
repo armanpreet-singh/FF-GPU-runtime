@@ -1,12 +1,22 @@
 # FF-GPU Runtime — Development Handoff
 
-## 0. Current checkpoint — Chunk 46 (2026-12-04)
+## 0. Current checkpoint — Chunk 47 (2026-12-04)
+
+- Chunk 46 is fully validated on main commit `c552ba97c9f83f6bc7cda648988047635d968fd2`. Host-inventory run [47317389665](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47317389665) passed 57 host-inventory tests, 9 matcher tests, 16 readiness tests and 48 Vulkan orchestration tests. Full Windows Trinity/QEMU run [47317389845](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47317389845) passed pinned submodule validation, UCRT64 dependency/toolchain preflight, configure, full build, binary smoke tests, runtime preflight and diagnostic artifact upload.
+- Chunk 47 adds `tools/ff-gpu/host-inventory/verify_capture_manifest.py`, an offline verifier for the Chunk 46 sidecar manifest. It validates manifest shape and session token, constrains artifact names to the capture directory (including symlink containment), hashes the stored probe reports and aggregate, checks report schema/session/timestamp fields, and cross-checks aggregate input report filenames/hashes against the corresponding manifest records.
+- Optional `--probe-executable LABEL=PATH` entries and `--emulator-log PATH` re-hash external inputs. Omitted external files are listed as not rechecked; their absence does not invalidate verification of files stored in the capture directory. The command prints JSON and returns 0 for verified, 1 for integrity/provenance failures and 2 for malformed/unsafe manifests.
+- The verifier never executes a probe or modifies evidence. The manifest is not self-hashed or signed. Hash matches do not authenticate publishers or prove executable safety, machine identity, actual OpenGL render-adapter identity, display routing or physical GPU behavior.
+- Chunk 47 host-inventory validation is pending. No physical laptop or Android guest tests have been run by this change.
+
+---
+
+## 0. Completed checkpoint — Chunk 46 (2026-12-04)
 
 - Starting main head: `fc90b159651676a5fae74bf663ba1275bc606aa8` (Chunk 45, all CI gates green). The host-inventory workflow passed in [47314075559](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47314075559): 57 host-inventory tests, 9 adapter-matcher tests, 16 selection-readiness tests and 48 Vulkan orchestration tests. The full Windows Trinity/QEMU build, binary smoke checks, runtime preflight and diagnostic artifact upload passed in [47314075565](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47314075565).
 - Chunk 46 extends `tools/ff-gpu/host-inventory/capture_host_inventory.py` to create a `capture-manifest.json` beside the aggregate report. The manifest records the shared capture session, capture start/end UTC timestamps, monotonic elapsed durations, per-probe timeout, Python/platform context, executable basenames and SHA-256 values, exact probe argument arrays, exit codes, per-probe run timestamps, probe capture timestamps/session IDs, raw report filenames/hashes and the aggregate report hash.
 - When a QEMU log is supplied, the manifest also records the log filename/hash and parsed capture timestamp/session ID, including null metadata for legacy logs. Absolute executable paths are intentionally omitted to keep the manifest portable and avoid disclosing local directory structure.
 - The manifest is written atomically after all probes and the aggregate report succeed; it is not self-hashed or embedded in the aggregate. On failure, the existing behavior remains: already written probe reports are preserved for diagnosis, but no complete aggregate/manifest pair is produced. SHA-256 fingerprints identify file bytes at capture time; they do not prove publisher identity, binary safety, hardware identity or physical GPU behavior.
-- Chunk 46 adds assertions for executable/report/aggregate hashes, timestamps, elapsed durations, optional QEMU provenance and path redaction to the existing mock-driven capture tests. Windows CI validation is pending.
+- Chunk 46 adds assertions for executable/report/aggregate hashes, timestamps, elapsed durations, optional QEMU provenance and path redaction to the existing mock-driven capture tests. Host-inventory validation passed in [47317389665](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47317389665): 57 host-inventory, 9 matcher, 16 readiness and 48 Vulkan orchestration tests. The full Windows Trinity/QEMU build, binary smoke, host preflight and diagnostic artifact upload passed in [47317389845](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47317389845).
 - The capture orchestrator still does not start QEMU, select a GPU or infer the GL execution adapter. Physical tests across Intel/AMD/NVIDIA hybrid systems, external displays, QEMU render-adapter identity and Android guest behavior remain outstanding.
 
 ---
