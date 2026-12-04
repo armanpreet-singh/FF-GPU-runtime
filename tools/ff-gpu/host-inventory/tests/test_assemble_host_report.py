@@ -57,8 +57,9 @@ def display_topology_report(
     target_luid="0x00000001:0x00000002",
     active=True,
     path_flags=1,
+    window_context=None,
 ):
-    return {
+    report = {
         "schema_version": 1,
         "report_kind": "ff-gpu-display-topology",
         "capture_source": "QueryDisplayConfig(QDC_ONLY_ACTIVE_PATHS)",
@@ -93,6 +94,43 @@ def display_topology_report(
             },
         }],
         "interpretation": "Active Windows desktop paths only.",
+    }
+    if window_context is not None:
+        report["window_context"] = window_context
+    return report
+
+
+def window_context_fixture(
+    *,
+    monitor_name=r"\\.\DISPLAY1",
+    indices=None,
+    status=None,
+    render_luid=None,
+):
+    indices = [0] if indices is None else indices
+    return {
+        "selection_method": "pid_largest_visible_top_level_window",
+        "hwnd": "0x12345",
+        "process_id": 4321,
+        "window_title": "FF-GPU test window",
+        "window_class": "SDL_app",
+        "window_visible": True,
+        "window_rect": {"left": 10, "top": 20, "right": 810, "bottom": 620},
+        "monitor": {
+            "gdi_device_name": monitor_name,
+            "monitor_rect": {"left": 0, "top": 0, "right": 1920, "bottom": 1080},
+            "work_area_rect": {"left": 0, "top": 0, "right": 1920, "bottom": 1040},
+            "is_primary": True,
+        },
+        "monitor_selection_policy": "MonitorFromWindow_largest_intersection_or_nearest",
+        "matched_active_path_count": len(indices),
+        "matched_active_path_indices": indices,
+        "path_match_status": status or (
+            "matched_active_display_path" if indices
+            else "no_active_path_matches_window_monitor"
+        ),
+        "window_render_adapter_luid": render_luid,
+        "qemu_render_adapter_identity": "unresolved",
     }
 
 
@@ -223,6 +261,61 @@ class BuildHostReportTests(unittest.TestCase):
         bad["active_path_count"] = 2
         with self.assertRaises(HostReportError):
             build_host_report(self.dxgi, self.vulkan, wgl_report(), display_topology=bad)
+
+    def test_window_context_maps_selected_monitor_to_active_display_path_without_render_claim(self):
+        topology = display_topology_report(
+            window_context=window_context_fixture()
+        )
+        report = build_host_report(
+            self.dxgi, self.vulkan, wgl_report(), display_topology=topology
+        )
+        context = report["windows_display_topology"]["window_context"]
+        self.assertEqual(context["window_monitor_source_adapter_luids"], ["0x00000001:0x00000002"])
+        self.assertEqual(context["window_monitor_target_adapter_luids"], ["0x00000001:0x00000002"])
+        self.assertEqual(len(context["matched_active_paths"]), 1)
+        self.assertEqual(
+            context["matched_active_paths"][0]["source_adapter_dxgi_correlation"]["status"],
+            "matched_exact_luid",
+        )
+        self.assertEqual(context["window_render_adapter_identity"], "unresolved")
+        self.assertIsNone(context["qemu_render_adapter_luid"])
+        self.assertEqual(report["summary"]["window_monitor_matched_path_count"], 1)
+
+    def test_window_context_rejects_path_index_out_of_range(self):
+        topology = display_topology_report(
+            window_context=window_context_fixture(indices=[1])
+        )
+        with self.assertRaises(HostReportError):
+            build_host_report(self.dxgi, self.vulkan, wgl_report(), display_topology=topology)
+
+    def test_window_context_rejects_path_for_another_monitor(self):
+        topology = display_topology_report(
+            window_context=window_context_fixture(monitor_name=r"\\.\DISPLAY2")
+        )
+        with self.assertRaises(HostReportError):
+            build_host_report(self.dxgi, self.vulkan, wgl_report(), display_topology=topology)
+
+    def test_window_context_rejects_a_claimed_render_adapter(self):
+        topology = display_topology_report(
+            window_context=window_context_fixture(render_luid="0x00000001:0x00000002")
+        )
+        with self.assertRaises(HostReportError):
+            build_host_report(self.dxgi, self.vulkan, wgl_report(), display_topology=topology)
+
+    def test_window_context_accepts_unmatched_monitor_without_guessing(self):
+        topology = display_topology_report(
+            window_context=window_context_fixture(
+                monitor_name=r"\\.\DISPLAY2", indices=[]
+            )
+        )
+        topology["window_context"]["path_match_status"] = "no_active_path_matches_window_monitor"
+        report = build_host_report(
+            self.dxgi, self.vulkan, wgl_report(), display_topology=topology
+        )
+        context = report["windows_display_topology"]["window_context"]
+        self.assertEqual(context["matched_active_paths"], [])
+        self.assertEqual(context["window_monitor_source_adapter_luids"], [])
+        self.assertEqual(context["window_render_adapter_identity"], "unresolved")
 
     def test_wgl_affinity_unknown_is_preserved_as_null(self):
         report = build_host_report(self.dxgi, self.vulkan, wgl_report())

@@ -199,6 +199,61 @@ def _validate_display_topology(report: dict[str, Any]) -> list[dict[str, Any]]:
             raise HostReportError(
                 f"display topology paths[{index}].target.output_technology must be an integer"
             )
+    window_context = report.get("window_context")
+    if window_context is not None:
+        if not isinstance(window_context, dict):
+            raise HostReportError("display topology window_context must be an object")
+        if window_context.get("selection_method") not in (
+            "explicit_hwnd", "pid_largest_visible_top_level_window"
+        ):
+            raise HostReportError("display topology window_context selection_method is invalid")
+        process_id = window_context.get("process_id")
+        if isinstance(process_id, bool) or not isinstance(process_id, int) or process_id <= 0:
+            raise HostReportError("display topology window_context process_id must be a positive integer")
+        hwnd = window_context.get("hwnd")
+        if not isinstance(hwnd, str) or not hwnd.lower().startswith("0x"):
+            raise HostReportError("display topology window_context hwnd must be a hexadecimal string")
+        try:
+            if int(hwnd[2:], 16) <= 0:
+                raise ValueError("zero HWND")
+        except ValueError as exc:
+            raise HostReportError("display topology window_context hwnd must be a non-zero hexadecimal handle") from exc
+        monitor = window_context.get("monitor")
+        if not isinstance(monitor, dict):
+            raise HostReportError("display topology window_context must contain a monitor object")
+        monitor_name = monitor.get("gdi_device_name")
+        if not isinstance(monitor_name, str) or not monitor_name:
+            raise HostReportError("display topology window_context monitor GDI name must be non-empty")
+        visible = window_context.get("window_visible")
+        primary = monitor.get("is_primary")
+        if not isinstance(visible, bool) or not isinstance(primary, bool):
+            raise HostReportError("display topology window visibility and primary-monitor flags must be boolean")
+        if window_context.get("monitor_selection_policy") != "MonitorFromWindow_largest_intersection_or_nearest":
+            raise HostReportError("display topology window monitor-selection policy is unsupported")
+        indices = window_context.get("matched_active_path_indices")
+        count = window_context.get("matched_active_path_count")
+        if not isinstance(indices, list):
+            raise HostReportError("display topology window_context matched path indices must be an array")
+        if isinstance(count, bool) or not isinstance(count, int) or count < 0 or count != len(indices):
+            raise HostReportError("display topology window_context matched path count must match its index array")
+        if len(set(indices)) != len(indices):
+            raise HostReportError("display topology window_context path indices must be unique")
+        for path_index in indices:
+            if isinstance(path_index, bool) or not isinstance(path_index, int) or not 0 <= path_index < len(paths):
+                raise HostReportError("display topology window_context contains an out-of-range path index")
+            source_name = paths[path_index]["source"].get("gdi_device_name")
+            if not isinstance(source_name, str) or source_name.casefold() != monitor_name.casefold():
+                raise HostReportError("display topology window_context path index does not belong to the selected monitor")
+        expected_status = (
+            "matched_active_display_path" if indices
+            else "no_active_path_matches_window_monitor"
+        )
+        if window_context.get("path_match_status") != expected_status:
+            raise HostReportError("display topology window_context path-match status is inconsistent")
+        if window_context.get("window_render_adapter_luid") is not None:
+            raise HostReportError("window-to-monitor mapping must not claim a window render-adapter LUID")
+        if window_context.get("qemu_render_adapter_identity") != "unresolved":
+            raise HostReportError("window-to-monitor mapping must leave QEMU render identity unresolved")
     return paths
 
 
@@ -297,14 +352,37 @@ def build_host_report(
                 "source_adapter_dxgi_correlation": source_match,
                 "target_adapter_dxgi_correlation": target_match,
             })
+        raw_window_context = display_topology.get("window_context")
+        correlated_window_context = None
+        if raw_window_context is not None:
+            matched_paths = [
+                correlated_paths[index]
+                for index in raw_window_context["matched_active_path_indices"]
+            ]
+            source_luids = sorted({
+                path["source"]["adapter_luid"] for path in matched_paths
+            })
+            target_luids = sorted({
+                path["target"]["adapter_luid"] for path in matched_paths
+            })
+            correlated_window_context = {
+                **raw_window_context,
+                "matched_active_paths": matched_paths,
+                "window_monitor_source_adapter_luids": source_luids,
+                "window_monitor_target_adapter_luids": target_luids,
+                "window_render_adapter_identity": "unresolved",
+                "qemu_render_adapter_luid": None,
+            }
         windows_display_topology = {
             "capture_source": display_topology.get("capture_source"),
             "active_path_count": len(display_paths),
             "paths": correlated_paths,
+            "window_context": correlated_window_context,
             "qemu_window_path_identified": False,
             "meaning": (
-                "Windows active desktop source-to-target topology. It is not a per-HWND "
-                "render/present trace and does not identify the physical MUX or cross-adapter copy path."
+                "Windows active desktop source-to-target topology. Optional window_context maps the "
+                "monitor selected for a specific HWND to its source path; it is not the HWND's render "
+                "adapter or a direct per-window GPU presentation trace."
             ),
         }
 
@@ -320,8 +398,12 @@ def build_host_report(
     ]
     if display_paths is not None:
         warnings.append(
-            "QueryDisplayConfig active paths identify Windows desktop source-to-target topology; they do not identify the adapter used by the emulator HWND or prove a hardware MUX route."
+            "QueryDisplayConfig active paths identify Windows desktop source-to-target topology; they do not identify a window's rendering adapter or prove a hardware MUX route."
         )
+        if display_topology.get("window_context") is not None:
+            warnings.append(
+                "The selected HWND is mapped to the monitor with the largest window intersection (nearest fallback); its display source path is not evidence of the GPU that rendered the HWND."
+            )
         if any(
             path["source_adapter_dxgi_correlation"]["status"] != "matched_exact_luid"
             or path["target_adapter_dxgi_correlation"]["status"] != "matched_exact_luid"
@@ -361,6 +443,15 @@ def build_host_report(
             "active_display_path_count": len(display_paths) if display_paths is not None else None,
             "display_path_source_adapter_dxgi_match_count": display_source_match_count,
             "display_path_target_adapter_dxgi_match_count": display_target_match_count,
+            "window_context_available": (
+                display_topology is not None and display_topology.get("window_context") is not None
+            ),
+            "window_monitor_matched_path_count": (
+                display_topology["window_context"]["matched_active_path_count"]
+                if display_topology is not None and display_topology.get("window_context") is not None
+                else None
+            ),
+            "window_render_adapter_identity": "unresolved",
             "render_adapter_identity": "unresolved",
             "presentation_window_adapter_identity": "unresolved",
             "adapter_selection_applied": False,

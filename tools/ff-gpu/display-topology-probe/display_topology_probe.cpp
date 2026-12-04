@@ -434,10 +434,10 @@ void print_json(
     if (!paths.empty()) {
         std::cout << "\n  ";
     }
-    std::cout << "],\\n";
+    std::cout << "],\n";
     if (window_context != nullptr) print_window_json(*window_context);
-    std::cout << "  \\"interpretation\\": \\"Active Windows desktop source-to-target paths only. A window context selects the monitor with the largest intersection with its bounding rectangle (or the nearest monitor when it intersects none) and joins its GDI display name to active source paths. It does not identify the GPU rendering that window or prove physical MUX wiring.\\"\\n"
-              << "}\\n";
+    std::cout << "  \"interpretation\": \"Active Windows desktop source-to-target paths only. A window context selects the monitor with the largest intersection with its bounding rectangle (or the nearest monitor when it intersects none) and joins its GDI display name to active source paths. It does not identify the GPU rendering that window or prove physical MUX wiring.\"\n"
+              << "}\n";
 }
 
 } // namespace
@@ -452,13 +452,13 @@ int main(int argc, char* argv[]) {
     for (int index = 1; index < argc; ++index) {
         const std::string_view argument(argv[index]);
         if (argument == "--help") {
-            std::cout << "Usage: ff-gpu-display-topology-probe --json [--pid PID | --hwnd HWND]\\n"
-                      << "       ff-gpu-display-topology-probe --self-test\\n";
+            std::cout << "Usage: ff-gpu-display-topology-probe --json [--pid PID | --hwnd HWND]\n"
+                      << "       ff-gpu-display-topology-probe --self-test\n";
             return 0;
         }
         if (argument == "--self-test") {
             if (argc != 2) {
-                std::cerr << "--self-test cannot be combined with other arguments.\\n";
+                std::cerr << "--self-test cannot be combined with other arguments.\n";
                 return 2;
             }
             self_test = true;
@@ -470,19 +470,19 @@ int main(int argc, char* argv[]) {
         }
         if (argument == "--pid" || argument == "--hwnd") {
             if (index + 1 >= argc || has_pid || has_hwnd) {
-                std::cerr << "Specify at most one --pid or --hwnd value.\\n";
+                std::cerr << "Specify at most one --pid or --hwnd value.\n";
                 return 2;
             }
             if (!parse_unsigned(argv[++index], requested_value) || requested_value == 0 ||
                 requested_value > std::numeric_limits<std::uintptr_t>::max()) {
-                std::cerr << "Invalid or out-of-range window identifier.\\n";
+                std::cerr << "Invalid or out-of-range window identifier.\n";
                 return 2;
             }
             has_pid = argument == "--pid";
             has_hwnd = argument == "--hwnd";
             continue;
         }
-        std::cerr << "Unknown argument: " << argument << "\\n";
+        std::cerr << "Unknown argument: " << argument << "\n";
         return 2;
     }
 
@@ -490,7 +490,7 @@ int main(int argc, char* argv[]) {
     const LONG topology_result = capture_paths(native_paths);
     if (topology_result != ERROR_SUCCESS) {
         std::cerr << "QueryDisplayConfig failed with Win32 error " << topology_result
-                  << ". A console desktop session and a WDDM display driver may be required.\\n";
+                  << ". A console desktop session and a WDDM display driver may be required.\n";
         return 1;
     }
     const auto enriched_paths = enrich_paths(native_paths);
@@ -498,7 +498,7 @@ int main(int argc, char* argv[]) {
     if (self_test) {
         HWND test_window = nullptr;
         if (!create_self_test_window(test_window)) {
-            std::cerr << "Could not create a hidden Win32 test window.\\n";
+            std::cerr << "Could not create a hidden Win32 test window.\n";
             return 1;
         }
         WindowContext test_context;
@@ -507,18 +507,18 @@ int main(int argc, char* argv[]) {
             test_window, "self_test", enriched_paths, test_context, error);
         DestroyWindow(test_window);
         if (!passed) {
-            std::cerr << "Window targeting self-test failed: " << error << "\\n";
+            std::cerr << "Window targeting self-test failed: " << error << "\n";
             return 1;
         }
         std::cout << "Window targeting APIs passed; monitor="
                   << wide_to_utf8(test_context.monitor_device_name)
                   << "; matched active path(s)="
-                  << test_context.matched_path_indices.size() << "\\n";
+                  << test_context.matched_path_indices.size() << "\n";
         return 0;
     }
 
     if (!json_output) {
-        std::cerr << "Usage: ff-gpu-display-topology-probe --json [--pid PID | --hwnd HWND]\\n";
+        std::cerr << "Usage: ff-gpu-display-topology-probe --json [--pid PID | --hwnd HWND]\n";
         return 2;
     }
 
@@ -530,7 +530,7 @@ int main(int argc, char* argv[]) {
         if (has_pid) {
             if (requested_value > std::numeric_limits<DWORD>::max() ||
                 !select_process_window(static_cast<DWORD>(requested_value), target_window)) {
-                std::cerr << "No visible unowned top-level window was found for the supplied PID.\\n";
+                std::cerr << "No visible unowned top-level window was found for the supplied PID.\n";
                 return 1;
             }
             selection_method = "pid_largest_visible_top_level_window";
@@ -542,7 +542,7 @@ int main(int argc, char* argv[]) {
         std::string error;
         if (!capture_window_context(target_window, selection_method,
                                     enriched_paths, window_context, error)) {
-            std::cerr << "Window display-path capture failed: " << error << "\\n";
+            std::cerr << "Window display-path capture failed: " << error << "\n";
             return 1;
         }
         window_context_pointer = &window_context;
