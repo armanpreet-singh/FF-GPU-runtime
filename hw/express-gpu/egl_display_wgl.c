@@ -10,6 +10,7 @@
  */
 #include "express-gpu/egl_display_wgl.h"
 #include "express-gpu/express_gpu_wgl_capabilities.h"
+#include "express-gpu/express_gpu_config_payload.h"
 #include "direct-express/express_log.h"
 #include <wingdi.h>
 
@@ -41,7 +42,7 @@ static void release_display_configs(Egl_Display *display)
     while (g_hash_table_iter_next(&iter, NULL, &value)) {
         eglConfig *config = (eglConfig *)value;
         if (config != NULL) {
-            g_free(config->pixel_format);
+            free(config->pixel_format);
             g_free(config);
         }
     }
@@ -127,11 +128,11 @@ int init_configs(Egl_Display *display)
 
     add_simple_config(display);
     add_window_independent_config(
-        display, EGL_DEPTH_SIZE, depth_vals, NUM_DEPTH_VAL);
+        display, EGL_DEPTH_SIZE, depth_vals, NUM_DEPTH_VAL, sizeof(PIXELFORMATDESCRIPTOR));
     add_window_independent_config(
-        display, EGL_STENCIL_SIZE, stencil_vals, NUM_STENCILE_VAL);
+        display, EGL_STENCIL_SIZE, stencil_vals, NUM_STENCILE_VAL, sizeof(PIXELFORMATDESCRIPTOR));
     add_window_independent_config(
-        display, EGL_SAMPLES, sample_vals, NUM_SAMPLE_VAL);
+        display, EGL_SAMPLES, sample_vals, NUM_SAMPLE_VAL, sizeof(PIXELFORMATDESCRIPTOR));
 
     success = g_hash_table_size(display->egl_config_set) > 0;
 

@@ -66,9 +66,12 @@ EGLBoolean is_config_in_table(eglConfig *config, GHashTable *table)
     for (GList *it = config_list; it; it = it->next)
     {
         eglConfig *cur_config = (eglConfig *)it->data;
-        if (is_config_equaled(config, cur_config))
+        if (is_config_equaled(config, cur_config)) {
+            g_list_free(config_list);
             return EGL_TRUE;
+        }
     }
+    g_list_free(config_list);
     return EGL_FALSE;
 }
 

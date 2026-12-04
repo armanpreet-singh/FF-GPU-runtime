@@ -217,6 +217,22 @@ or evidence of physical WGL driver compatibility. CI will compile the Windows
 integration, but it does not inject Win32 failures or replace physical
 Intel/AMD/NVIDIA WGL and hybrid-display testing.
 
+## EGL config pixel-format ownership (Chunk 54)
+
+Each retained native WGL config owns its own heap copy of the associated
+`PIXELFORMATDESCRIPTOR`. The window-independent variants generated for
+depth, stencil and sample-count alternatives deep-copy that opaque payload
+instead of inheriting the source config's pointer. The display failure cleanup
+can therefore free every config and its pixel-format payload exactly once.
+
+The pixel-format payload copy is a small QEMU-independent C99 helper. Its
+contract test verifies rejection of null/zero-size inputs, byte-for-byte copy,
+distinct storage and source independence. Config-table duplicate detection
+also releases the temporary GLib values list on both match and no-match paths.
+
+This is allocation/ownership hardening only. It does not change pixel-format
+selection, EGL matching policy, GPU choice or physical WGL compatibility.
+
 ## Main WGL HDC adapter association
 
 The provider optionally resolves `D3DKMTOpenAdapterFromHdc` and

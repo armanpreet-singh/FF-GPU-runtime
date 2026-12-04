@@ -414,3 +414,15 @@ A passing host-contract test is not guest compatibility evidence. Do not change 
 - [ ] Run both probes on physical Windows laptops and retain the original input captures plus the assembled report; physical visible-output and display-routing confirmation remain separate manual evidence.
 
 The pack correlates separate captures; it does not establish a shared process/session or workload, and it does not integrate either Vulkan probe into QEMU.
+
+
+## EGL config pixel-format ownership (Chunk 54)
+
+- [x] Make window-independent EGL config variants own independent copies of their opaque native pixel-format payload.
+- [x] Keep payload copying in a QEMU-independent C99 helper and add contract tests for independent storage and unchanged source bytes.
+- [x] Free temporary GLib config-value lists during duplicate detection.
+- [ ] Pass the seven-target host-contract CTest workflow and full Windows Trinity/QEMU build after Chunk 54.
+- [ ] Exercise WGL display/config initialization on physical Intel, AMD and NVIDIA systems; CI does not replace driver testing.
+
+The change only fixes allocation ownership. It does not alter EGL selection policy,
+pixel-format capabilities, GPU selection, guest ABI or display routing.
