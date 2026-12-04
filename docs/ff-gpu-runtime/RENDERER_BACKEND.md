@@ -1,6 +1,6 @@
-# Host renderer backend boundary — version 2
+# Host renderer backend boundary — version 3
 
-**Status:** version-2 context-lifecycle and host-GL-identity interface implemented; the inherited
+**Status:** version-3 context-lifecycle and host-GL-identity interface implemented; the inherited
 OpenGL/WGL provider now verifies native make-current/unbind results and binds its startup
 identity query to the emulator's main GLFW/WGL context. This is not a Vulkan/Direct3D backend and
 does not yet abstract the renderer's resource or presentation model.
@@ -25,13 +25,13 @@ command translation and resource bookkeeping on the legacy path.
 
 | Path | Responsibility |
 | --- | --- |
-| `include/express-gpu/express_gpu_backend.h` | Public C99-compatible opaque-handle vtable and context-mode enum |
+| `include/express-gpu/express_gpu_backend.h` | Public C99-compatible opaque-handle vtable, context-mode enum and bounded identity record |
 | `hw/express-gpu/express_gpu_backend.c` | Backend validation and lifecycle dispatch |
 | `hw/express-gpu/express_gpu_backend_gl.c` | Current OpenGL/WGL implementation and bounded host `glGetString` query |
 | `tools/ff-gpu/protocol-contract/renderer_backend_contract_tests.c` | Mock-backend ABI and dispatch tests |
 | `hw/express-gpu/Makefile.objs` | Registers dispatcher and GL implementation |
 
-## Version-2 contract
+## Version-3 contract
 
 The public vtable carries ABI version and struct size, a stable backend name,
 initialization of the main native window and sync context, context creation
@@ -81,7 +81,26 @@ success. A query/bind failure is reported explicitly instead of emitting
 uninitialised or unrelated identity data. The record does not alter the guest's
 synthesized ARM/Mali GLES identity or advertised extensions.
 
-## Explicitly outside version 2
+## Main WGL HDC adapter association
+
+The provider optionally resolves `D3DKMTOpenAdapterFromHdc` and
+`D3DKMTCloseAdapter` from the already loaded `gdi32.dll`. It passes the exact
+current HDC of the verified main compositor WGL context to the documented
+D3DKMT mapping call, captures the returned adapter LUID and VidPN source ID,
+and closes the temporary adapter handle. API absence or mapping failure leaves
+the GL identity query valid and records the mapping as unavailable with its
+NTSTATUS value when available.
+
+This record is deliberately named `context_dc_adapter`, not `render_adapter`.
+The documented API maps an HDC to the adapter and output associated with that
+device context. That is useful for correlating the main window's native DC with
+DXGI/display topology, but it does not prove which physical GPU's GL execution
+engine processed guest draw calls on a hybrid system. The runtime continues to
+emit `render_adapter_luid=unresolved`; no adapter is selected or inferred from
+the HDC mapping. The LUID is a system-local identifier and should be joined to
+DXGI inventory captured during the same host session.
+
+## Explicitly outside version 3
 
 - Adapter enumeration, adapter preference, DXGI LUID selection or render /
   presentation adapter identity.
@@ -104,9 +123,9 @@ simply swapping the implementation behind `make_current()`.
 The C99 contract test compiles the generic dispatcher with a mock backend.
 It verifies ABI/version and vtable-size rejection, callback dispatch for both
 context modes, NULL-context unbind, destruction, invalid-mode rejection,
-make-current and unbind error propagation and host-identity record dispatch/error handling.
+make-current and unbind error propagation, optional HDC-adapter metadata dispatch and host-identity record/error handling.
 
-Windows CI passed the host contract workflow in [run 47092704524](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47092704524): both CTest tests passed, including the new ABI-v2 host-identity dispatch cases. This validates the generic dispatcher and mock provider only. It does not compile the complete inherited QEMU/GL renderer or prove that a physical driver reports the expected context strings or creates/shares/switches WGL contexts. Physical Intel/AMD/NVIDIA and display-path tests remain unverified.
+Windows CI passed the host contract workflow in [run 47092704524](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47092704524): both CTest tests passed, including the ABI-v3 host-identity and HDC-adapter metadata dispatch cases. This validates the generic dispatcher and mock provider only. The full Windows QEMU CI build compiles the changed WGL provider and runtime logging path, but CI does not prove that a physical driver returns an HDC adapter LUID or that it matches the GL render GPU. Physical Intel/AMD/NVIDIA WGL and hybrid display-path tests remain unverified.
 
 ## Next engineering steps
 

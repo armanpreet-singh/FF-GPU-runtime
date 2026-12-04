@@ -1,11 +1,22 @@
 # FF-GPU Runtime — Development Handoff
 
+## 0. Current checkpoint — Chunk 39 (2026-12-04)
+
+- Starting main head: `9c90ee994dfcbee985590f484a6d4ae8db7b6f91` (Chunk 38). The previous WGL hardening contract workflow passed in [47287300547](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47287300547), and the full Windows QEMU build, binary smoke, host runtime preflight and diagnostic artifact upload passed in [47287300667](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47287300667).
+- Chunk 39 upgrades the renderer backend identity record to ABI v3 and adds an optional `context_dc_adapter` section containing D3DKMT API availability, open/close NTSTATUS, LUID high/low parts and VidPN source ID.
+- During startup identity capture, the actual current HDC of the verified main GLFW/WGL compositor context is passed to `D3DKMTOpenAdapterFromHdc`. The temporary D3DKMT adapter handle is closed through `D3DKMTCloseAdapter`. Function pointers are resolved dynamically from `gdi32.dll`, so absence of either entry point is non-fatal and does not add a hard import dependency.
+- The log uses the exact label `main WGL context HDC adapter association` and continues to emit `render_adapter_luid=unresolved`. The API maps an HDC to its associated adapter/output; this is evidence for the native context DC and source path, not proof of the physical GL render engine on hybrid laptops.
+- The C99 mock-backend test checks propagation of the optional HDC adapter fields, LUID and source ID and verifies identity-record clearing on failure. Protocol-contract CI and full Windows QEMU CI for this chunk are triggered by the implementation commit and must be checked before marking complete.
+- Remaining validation: exercise the D3DKMT lookup on physical Intel/AMD/NVIDIA systems, correlate the HDC LUID and VidPN source with same-session DXGI and QueryDisplayConfig captures, and separately determine actual render-engine use. No runtime adapter selection is added.
+
+---
+
 ## 0. Current checkpoint — Chunk 38 (2026-12-04)
 
 - Starting main head: `6da1980739429025a96161d7a7242dacf9574a0c` (Chunk 37 documentation checkpoint). Chunk 37's full Windows QEMU build passed in [47284325212](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47284325212); the later documentation-head QEMU build passed in [47284806329](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47284806329). The host-inventory suite passed in [47284806354](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47284806354).
 - Chunk 38 hardens the inherited WGL context lifecycle. `egl_makeCurrent` now returns a status instead of only logging errors. For pbuffer contexts it rejects missing context-to-DC mappings, checks `wglMakeCurrent`, and confirms that `wglGetCurrentContext()` and `wglGetCurrentDC()` equal the requested HGLRC/HDC. Explicit unbind succeeds only when WGL reports both current handles as null.
 - The generic backend propagates shared-pbuffer bind/unbind failure as `EXPRESS_GPU_BACKEND_ERROR_INITIALIZATION`. Initialization verifies the main GLFW window and its native WGL HGLRC/HDC are actually current. The startup identity query refuses to call `glGetString` unless the current GLFW window and WGL context are exactly the emulator's main compositor context.
-- The C99 contract test now also covers failed unbind-result propagation. The protocol-contract workflow and full Windows QEMU build triggered by this commit are pending; record their results here after checking the GitHub Actions runs.
+- The C99 contract test now also covers failed unbind-result propagation. Both CI workflows passed: the protocol-contract test in [47287300547](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47287300547), and the full Windows UCRT64 QEMU build, binary smoke, host preflight and artifact upload in [47287300667](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47287300667).
 - This is context-binding integrity, not GPU adapter selection. GL strings still do not expose a stable DXGI LUID; physical Intel/AMD/NVIDIA pbuffer creation/sharing, per-window routing, actual rendering and guest validation remain outstanding.
 
 ---

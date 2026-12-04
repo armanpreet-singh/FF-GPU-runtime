@@ -20,6 +20,74 @@
 static GLFWwindow *main_window;
 static unsigned int child_window_count;
 
+/*
+ * Local declarations follow the documented D3DKMT_OPENADAPTERFROMHDC and
+ * D3DKMT_CLOSEADAPTER layouts. Resolve the entry points dynamically so the
+ * normal Windows SDK build does not require a WDK header or static import.
+ */
+typedef UINT FF_D3DKMT_HANDLE;
+typedef UINT FF_D3DDDI_VIDEO_PRESENT_SOURCE_ID;
+
+typedef struct FF_D3DKMT_OPENADAPTERFROMHDC {
+    HDC hDc;
+    FF_D3DKMT_HANDLE hAdapter;
+    LUID AdapterLuid;
+    FF_D3DDDI_VIDEO_PRESENT_SOURCE_ID VidPnSourceId;
+} FF_D3DKMT_OPENADAPTERFROMHDC;
+
+typedef struct FF_D3DKMT_CLOSEADAPTER {
+    FF_D3DKMT_HANDLE hAdapter;
+} FF_D3DKMT_CLOSEADAPTER;
+
+typedef LONG (WINAPI *FF_PFN_D3DKMT_OPENADAPTERFROMHDC)(
+    FF_D3DKMT_OPENADAPTERFROMHDC *data);
+typedef LONG (WINAPI *FF_PFN_D3DKMT_CLOSEADAPTER)(
+    const FF_D3DKMT_CLOSEADAPTER *data);
+
+static void gl_query_context_dc_adapter(Express_GPU_Context_DC_Adapter *result)
+{
+    HMODULE gdi32;
+    FF_PFN_D3DKMT_OPENADAPTERFROMHDC open_adapter;
+    FF_PFN_D3DKMT_CLOSEADAPTER close_adapter;
+    FF_D3DKMT_OPENADAPTERFROMHDC open_data;
+    FF_D3DKMT_CLOSEADAPTER close_data;
+    HDC dc;
+    LONG status;
+
+    if (result == NULL) return;
+    memset(result, 0, sizeof(*result));
+    result->open_status = UINT32_MAX;
+    result->close_status = UINT32_MAX;
+
+    dc = wglGetCurrentDC();
+    if (dc == NULL) return;
+
+    gdi32 = GetModuleHandleW(L"gdi32.dll");
+    if (gdi32 == NULL) return;
+
+    open_adapter = (FF_PFN_D3DKMT_OPENADAPTERFROMHDC)
+        GetProcAddress(gdi32, "D3DKMTOpenAdapterFromHdc");
+    close_adapter = (FF_PFN_D3DKMT_CLOSEADAPTER)
+        GetProcAddress(gdi32, "D3DKMTCloseAdapter");
+    if (open_adapter == NULL || close_adapter == NULL) return;
+
+    result->api_available = 1;
+    memset(&open_data, 0, sizeof(open_data));
+    open_data.hDc = dc;
+    status = open_adapter(&open_data);
+    result->open_status = (uint32_t)status;
+    if (status != 0 || open_data.hAdapter == 0) return;
+
+    result->mapping_succeeded = 1;
+    result->luid_high = (uint32_t)open_data.AdapterLuid.HighPart;
+    result->luid_low = (uint32_t)open_data.AdapterLuid.LowPart;
+    result->vidpn_source_id = (uint32_t)open_data.VidPnSourceId;
+
+    close_data.hAdapter = open_data.hAdapter;
+    status = close_adapter(&close_data);
+    result->close_status = (uint32_t)status;
+}
+
 static int gl_initialize(void *window_ptr, void **sync_context)
 {
     GLFWwindow *window = (GLFWwindow *)window_ptr;
@@ -117,6 +185,12 @@ static int gl_query_identity(Express_GPU_Renderer_Identity *identity)
         copy_gl_string(identity->gl_version, GL_VERSION) != EXPRESS_GPU_BACKEND_OK ||
         copy_gl_string(identity->glsl_version, GL_SHADING_LANGUAGE_VERSION) != EXPRESS_GPU_BACKEND_OK)
         return EXPRESS_GPU_BACKEND_ERROR_IDENTITY;
+
+    /*
+     * This is the adapter associated with the current WGL HDC, not proof of
+     * which GPU executes GL work on hybrid systems. Failure is non-fatal.
+     */
+    gl_query_context_dc_adapter(&identity->context_dc_adapter);
     return EXPRESS_GPU_BACKEND_OK;
 }
 

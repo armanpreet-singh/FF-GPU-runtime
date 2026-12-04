@@ -1303,6 +1303,19 @@ void *native_window_thread(void *opaque)
             express_printf("[FF-GPU] host GL context identity: vendor=\"%s\" renderer=\"%s\" version=\"%s\" GLSL=\"%s\"\n",
                            identity.gl_vendor, identity.gl_renderer,
                            identity.gl_version, identity.glsl_version);
+            if (identity.context_dc_adapter.mapping_succeeded) {
+                express_printf("[FF-GPU] main WGL context HDC adapter association: luid=0x%08x:0x%08x vidpn_source_id=%u open_status=0x%08x close_status=0x%08x; render_adapter_luid=unresolved\n",
+                               (unsigned int)identity.context_dc_adapter.luid_high,
+                               (unsigned int)identity.context_dc_adapter.luid_low,
+                               (unsigned int)identity.context_dc_adapter.vidpn_source_id,
+                               (unsigned int)identity.context_dc_adapter.open_status,
+                               (unsigned int)identity.context_dc_adapter.close_status);
+            } else if (identity.context_dc_adapter.api_available) {
+                express_printf("[FF-GPU] main WGL context HDC adapter association unavailable: D3DKMTOpenAdapterFromHdc status=0x%08x; render_adapter_luid=unresolved\n",
+                               (unsigned int)identity.context_dc_adapter.open_status);
+            } else {
+                express_printf("[FF-GPU] main WGL context HDC adapter association unavailable: D3DKMT entrypoints or current HDC unavailable; render_adapter_luid=unresolved\n");
+            }
         } else {
             express_printf("[FF-GPU] host GL context identity unavailable; current context/driver query failed\n");
         }

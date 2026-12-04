@@ -29,6 +29,13 @@ static int mock_query_identity(Express_GPU_Renderer_Identity *identity) {
     (void)snprintf(identity->gl_renderer, sizeof(identity->gl_renderer), "%s", "Mock Renderer");
     (void)snprintf(identity->gl_version, sizeof(identity->gl_version), "%s", "4.6 Mock");
     (void)snprintf(identity->glsl_version, sizeof(identity->glsl_version), "%s", "4.60 Mock");
+    identity->context_dc_adapter.api_available = 1;
+    identity->context_dc_adapter.mapping_succeeded = 1;
+    identity->context_dc_adapter.open_status = 0;
+    identity->context_dc_adapter.close_status = 0;
+    identity->context_dc_adapter.luid_high = 0x11223344u;
+    identity->context_dc_adapter.luid_low = 0x55667788u;
+    identity->context_dc_adapter.vidpn_source_id = 7u;
     return EXPRESS_GPU_BACKEND_OK;
 }
 static Express_GPU_Backend mock_backend = {
@@ -79,12 +86,23 @@ int main(void) {
     check(identity_calls==1 && strcmp(identity.gl_vendor,"Mock Vendor")==0 &&
           strcmp(identity.gl_renderer,"Mock Renderer")==0 &&
           strcmp(identity.gl_version,"4.6 Mock")==0 &&
-          strcmp(identity.glsl_version,"4.60 Mock")==0,"identity fields");
+          strcmp(identity.glsl_version,"4.60 Mock")==0 &&
+          identity.context_dc_adapter.api_available==1 &&
+          identity.context_dc_adapter.mapping_succeeded==1 &&
+          identity.context_dc_adapter.open_status==0 &&
+          identity.context_dc_adapter.close_status==0 &&
+          identity.context_dc_adapter.luid_high==0x11223344u &&
+          identity.context_dc_adapter.luid_low==0x55667788u &&
+          identity.context_dc_adapter.vidpn_source_id==7u,
+          "GL strings and context-DC adapter metadata");
 
     identity_result=EXPRESS_GPU_BACKEND_ERROR_IDENTITY;
     memset(&identity,0xA5,sizeof(identity));
     check(express_gpu_backend_query_identity(&identity)==EXPRESS_GPU_BACKEND_ERROR_IDENTITY,"identity error propagation");
-    check(identity.gl_vendor[0]=='\0' && identity.gl_renderer[0]=='\0',"identity cleared on failure");
+    check(identity.gl_vendor[0]=='\0' && identity.gl_renderer[0]=='\0' &&
+          identity.context_dc_adapter.api_available==0 &&
+          identity.context_dc_adapter.mapping_succeeded==0,
+          "identity and optional DC metadata cleared on failure");
     check(express_gpu_backend_query_identity(NULL)==EXPRESS_GPU_BACKEND_ERROR_ARGUMENT,"NULL identity rejected");
 
     mock_backend.abi_version++;

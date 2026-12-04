@@ -178,3 +178,15 @@ Surface ownership, GL resource translation, graphic-buffer transfer, FBOs,
 readback, sync, composition and present remain coupled to the legacy GL
 renderer. No DXGI LUID or selected Vulkan device is passed into this backend.
 See [RENDERER_BACKEND.md](RENDERER_BACKEND.md).
+
+
+## Main WGL HDC association diagnostic (Chunk 39)
+
+The inherited WGL renderer now attempts the documented D3DKMT HDC-to-adapter
+mapping for the verified main compositor context. On success it records the
+adapter LUID and VidPN source ID, then closes the temporary adapter handle.
+This gives a native-DC association that can be compared with same-session DXGI
+inventory and active display topology. It is not the actual GL render-adapter
+identity, does not select a GPU and must not be used as a render-LUID
+substitute on hybrid systems. The log therefore retains
+`render_adapter_luid=unresolved`. See [RENDERER_BACKEND.md](RENDERER_BACKEND.md).

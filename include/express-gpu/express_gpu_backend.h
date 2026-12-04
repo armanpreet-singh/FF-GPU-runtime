@@ -8,7 +8,7 @@
 extern "C" {
 #endif
 
-#define EXPRESS_GPU_BACKEND_ABI_VERSION 2u
+#define EXPRESS_GPU_BACKEND_ABI_VERSION 3u
 #define EXPRESS_GPU_BACKEND_IDENTITY_STRING_CAPACITY 256u
 
 typedef enum Express_GPU_Context_Mode {
@@ -39,12 +39,30 @@ enum {
     EXPRESS_GPU_BACKEND_ERROR_IDENTITY = -5
 };
 
-/* Current host GL context strings, not stable OS adapter identifiers. */
+/*
+ * Optional mapping from the current WGL context's HDC to the Windows adapter
+ * and VidPN source associated with that device context. This is not a
+ * physical OpenGL render-adapter identity and must not populate render LUIDs.
+ * Status values use fixed-width integers; UINT32_MAX means unavailable or
+ * not attempted.
+ */
+typedef struct Express_GPU_Context_DC_Adapter {
+    uint32_t api_available;
+    uint32_t mapping_succeeded;
+    uint32_t open_status;
+    uint32_t close_status;
+    uint32_t luid_high;
+    uint32_t luid_low;
+    uint32_t vidpn_source_id;
+} Express_GPU_Context_DC_Adapter;
+
+/* Host GL strings and optional HDC-associated adapter metadata. */
 typedef struct Express_GPU_Renderer_Identity {
     char gl_vendor[EXPRESS_GPU_BACKEND_IDENTITY_STRING_CAPACITY];
     char gl_renderer[EXPRESS_GPU_BACKEND_IDENTITY_STRING_CAPACITY];
     char gl_version[EXPRESS_GPU_BACKEND_IDENTITY_STRING_CAPACITY];
     char glsl_version[EXPRESS_GPU_BACKEND_IDENTITY_STRING_CAPACITY];
+    Express_GPU_Context_DC_Adapter context_dc_adapter;
 } Express_GPU_Renderer_Identity;
 
 typedef struct Express_GPU_Backend {
