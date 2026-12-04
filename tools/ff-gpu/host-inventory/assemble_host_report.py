@@ -236,11 +236,15 @@ def _validate_display_topology(report: dict[str, Any]) -> list[dict[str, Any]]:
             raise HostReportError("display topology window_context matched path indices must be an array")
         if isinstance(count, bool) or not isinstance(count, int) or count < 0 or count != len(indices):
             raise HostReportError("display topology window_context matched path count must match its index array")
+        if any(
+            isinstance(path_index, bool) or not isinstance(path_index, int)
+            or not 0 <= path_index < len(paths)
+            for path_index in indices
+        ):
+            raise HostReportError("display topology window_context contains an out-of-range path index")
         if len(set(indices)) != len(indices):
             raise HostReportError("display topology window_context path indices must be unique")
         for path_index in indices:
-            if isinstance(path_index, bool) or not isinstance(path_index, int) or not 0 <= path_index < len(paths):
-                raise HostReportError("display topology window_context contains an out-of-range path index")
             source_name = paths[path_index]["source"].get("gdi_device_name")
             if not isinstance(source_name, str) or source_name.casefold() != monitor_name.casefold():
                 raise HostReportError("display topology window_context path index does not belong to the selected monitor")
