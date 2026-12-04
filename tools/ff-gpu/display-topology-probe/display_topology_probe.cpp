@@ -3,7 +3,9 @@
 #include <windows.h>
 
 #include <algorithm>
+#include <charconv>
 #include <cstdint>
+#include <limits>
 #include <iomanip>
 #include <iostream>
 #include <sstream>
@@ -28,6 +30,27 @@ struct DisplayPath {
     LONG source_adapter_name_error = ERROR_SUCCESS;
     LONG target_name_error = ERROR_SUCCESS;
     LONG target_adapter_name_error = ERROR_SUCCESS;
+};
+
+struct WindowContext {
+    HWND hwnd = nullptr;
+    DWORD process_id = 0;
+    std::wstring title;
+    std::wstring class_name;
+    std::wstring monitor_device_name;
+    RECT window_rect{};
+    RECT monitor_rect{};
+    RECT work_rect{};
+    bool visible = false;
+    bool primary_monitor = false;
+    std::string selection_method;
+    std::vector<std::size_t> matched_path_indices;
+};
+
+struct WindowSearchContext {
+    DWORD process_id = 0;
+    HWND best_window = nullptr;
+    long long best_area = -1;
 };
 
 std::string wide_to_utf8(const std::wstring& value) {
@@ -210,7 +233,151 @@ std::vector<DisplayPath> enrich_paths(
     return enriched;
 }
 
-void print_json(const std::vector<DisplayPath>& paths) {
+bool parse_unsigned(std::string_view text, std::uint64_t& value) {
+    if (text.empty()) return false;
+    int base = 10;
+    if (text.size() > 2 && text[0] == '0' && (text[1] == 'x' || text[1] == 'X')) {
+        base = 16;
+        text.remove_prefix(2);
+        if (text.empty()) return false;
+    }
+    const auto parsed = std::from_chars(text.data(), text.data() + text.size(), value, base);
+    return parsed.ec == std::errc{} && parsed.ptr == text.data() + text.size();
+}
+
+BOOL CALLBACK find_process_window(HWND hwnd, LPARAM parameter) {
+    auto* search = reinterpret_cast<WindowSearchContext*>(parameter);
+    if (search == nullptr || !IsWindowVisible(hwnd) || GetWindow(hwnd, GW_OWNER) != nullptr) return TRUE;
+    DWORD process_id = 0;
+    GetWindowThreadProcessId(hwnd, &process_id);
+    if (process_id != search->process_id) return TRUE;
+    RECT rect{};
+    if (!GetWindowRect(hwnd, &rect)) return TRUE;
+    const long long width = std::max<LONG>(0, rect.right - rect.left);
+    const long long height = std::max<LONG>(0, rect.bottom - rect.top);
+    const long long area = width * height;
+    if (area > search->best_area) {
+        search->best_area = area;
+        search->best_window = hwnd;
+    }
+    return TRUE;
+}
+
+bool select_process_window(DWORD process_id, HWND& hwnd) {
+    WindowSearchContext search;
+    search.process_id = process_id;
+    EnumWindows(find_process_window, reinterpret_cast<LPARAM>(&search));
+    hwnd = search.best_window;
+    return hwnd != nullptr;
+}
+
+bool capture_window_context(
+    HWND hwnd, std::string selection_method,
+    const std::vector<DisplayPath>& paths,
+    WindowContext& result, std::string& error) {
+    if (hwnd == nullptr || !IsWindow(hwnd)) {
+        error = "The supplied HWND is not a valid window in this desktop session.";
+        return false;
+    }
+    DWORD process_id = 0;
+    if (GetWindowThreadProcessId(hwnd, &process_id) == 0 || process_id == 0) {
+        error = "GetWindowThreadProcessId could not resolve the target window.";
+        return false;
+    }
+    RECT window_rect{};
+    if (!GetWindowRect(hwnd, &window_rect)) {
+        error = "GetWindowRect failed for the target window.";
+        return false;
+    }
+    const HMONITOR monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+    if (monitor == nullptr) {
+        error = "MonitorFromWindow could not resolve a monitor for the target window.";
+        return false;
+    }
+    MONITORINFOEXW monitor_info{};
+    monitor_info.cbSize = sizeof(monitor_info);
+    if (!GetMonitorInfoW(monitor, &monitor_info)) {
+        error = "GetMonitorInfoW failed for the target window's monitor.";
+        return false;
+    }
+    result.hwnd = hwnd;
+    result.process_id = process_id;
+    result.selection_method = std::move(selection_method);
+    result.window_rect = window_rect;
+    result.monitor_rect = monitor_info.rcMonitor;
+    result.work_rect = monitor_info.rcWork;
+    result.monitor_device_name = monitor_info.szDevice;
+    result.visible = IsWindowVisible(hwnd) != FALSE;
+    result.primary_monitor = (monitor_info.dwFlags & MONITORINFOF_PRIMARY) != 0;
+
+    const int title_length = std::max(0, GetWindowTextLengthW(hwnd));
+    if (title_length > 0) {
+        std::vector<wchar_t> buffer(static_cast<std::size_t>(title_length) + 1, L'\0');
+        const int copied = GetWindowTextW(hwnd, buffer.data(), static_cast<int>(buffer.size()));
+        if (copied > 0) result.title.assign(buffer.data(), static_cast<std::size_t>(copied));
+    }
+    wchar_t class_buffer[256]{};
+    const int class_length = GetClassNameW(hwnd, class_buffer, 256);
+    if (class_length > 0) result.class_name.assign(class_buffer, static_cast<std::size_t>(class_length));
+
+    for (std::size_t index = 0; index < paths.size(); ++index) {
+        const auto& source_name = paths[index].source_name;
+        if (!source_name.empty() &&
+            _wcsicmp(source_name.c_str(), result.monitor_device_name.c_str()) == 0) {
+            result.matched_path_indices.push_back(index);
+        }
+    }
+    return true;
+}
+
+bool create_self_test_window(HWND& hwnd) {
+    hwnd = CreateWindowExW(0, L"STATIC", L"FF-GPU display topology self-test",
+        WS_POPUP, 0, 0, 64, 64, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
+    return hwnd != nullptr;
+}
+
+void print_rect_json(const RECT& rect) {
+    std::cout << "{\"left\":" << rect.left << ",\"top\":" << rect.top
+              << ",\"right\":" << rect.right << ",\"bottom\":" << rect.bottom << "}";
+}
+
+void print_window_json(const WindowContext& window) {
+    const std::string status = window.matched_path_indices.empty()
+        ? "no_active_path_matches_window_monitor" : "matched_active_display_path";
+    std::cout << "  \"window_context\": {\n"
+              << "    \"selection_method\": \"" << window.selection_method << "\",\n"
+              << "    \"hwnd\": \"0x" << std::uppercase << std::hex
+              << reinterpret_cast<std::uintptr_t>(window.hwnd) << std::dec << "\",\n"
+              << "    \"process_id\": " << window.process_id << ",\n"
+              << "    \"window_title\": \"" << json_escape(wide_to_utf8(window.title)) << "\",\n"
+              << "    \"window_class\": \"" << json_escape(wide_to_utf8(window.class_name)) << "\",\n"
+              << "    \"window_visible\": " << (window.visible ? "true" : "false") << ",\n"
+              << "    \"window_rect\": ";
+    print_rect_json(window.window_rect);
+    std::cout << ",\n    \"monitor\": {\n"
+              << "      \"gdi_device_name\": \"" << json_escape(wide_to_utf8(window.monitor_device_name)) << "\",\n"
+              << "      \"monitor_rect\": ";
+    print_rect_json(window.monitor_rect);
+    std::cout << ",\n      \"work_area_rect\": ";
+    print_rect_json(window.work_rect);
+    std::cout << ",\n      \"is_primary\": " << (window.primary_monitor ? "true" : "false") << "\n"
+              << "    },\n"
+              << "    \"monitor_selection_policy\": \"MonitorFromWindow_largest_intersection_or_nearest\",\n"
+              << "    \"matched_active_path_count\": " << window.matched_path_indices.size() << ",\n"
+              << "    \"matched_active_path_indices\": [";
+    for (std::size_t i = 0; i < window.matched_path_indices.size(); ++i) {
+        if (i != 0) std::cout << ", ";
+        std::cout << window.matched_path_indices[i];
+    }
+    std::cout << "],\n    \"path_match_status\": \"" << status << "\",\n"
+              << "    \"window_render_adapter_luid\": null,\n"
+              << "    \"qemu_render_adapter_identity\": \"unresolved\"\n"
+              << "  },\n";
+}
+
+void print_json(
+    const std::vector<DisplayPath>& paths,
+    const WindowContext* window_context) {
     std::cout << "{\n"
               << "  \"schema_version\": 1,\n"
               << "  \"report_kind\": \"ff-gpu-display-topology\",\n"
@@ -267,31 +434,120 @@ void print_json(const std::vector<DisplayPath>& paths) {
     if (!paths.empty()) {
         std::cout << "\n  ";
     }
-    std::cout << "],\n"
-              << "  \"interpretation\": \"Active Windows desktop source-to-target paths only. Source and target adapter LUIDs describe the operating-system display topology; they do not identify the GPU rendering an arbitrary application window, QEMU's renderer, or the laptop's internal MUX wiring.\"\n"
-              << "}\n";
+    std::cout << "],\\n";
+    if (window_context != nullptr) print_window_json(*window_context);
+    std::cout << "  \\"interpretation\\": \\"Active Windows desktop source-to-target paths only. A window context selects the monitor with the largest intersection with its bounding rectangle (or the nearest monitor when it intersects none) and joins its GDI display name to active source paths. It does not identify the GPU rendering that window or prove physical MUX wiring.\\"\\n"
+              << "}\\n";
 }
 
 } // namespace
 
 int main(int argc, char* argv[]) {
-    if (argc == 2 && std::string_view(argv[1]) == "--help") {
-        std::cout << "Usage: ff-gpu-display-topology-probe --json\n";
-        return 0;
-    }
-    if (argc != 2 || std::string_view(argv[1]) != "--json") {
-        std::cerr << "Usage: ff-gpu-display-topology-probe --json\n";
+    bool json_output = false;
+    bool self_test = false;
+    bool has_pid = false;
+    bool has_hwnd = false;
+    std::uint64_t requested_value = 0;
+
+    for (int index = 1; index < argc; ++index) {
+        const std::string_view argument(argv[index]);
+        if (argument == "--help") {
+            std::cout << "Usage: ff-gpu-display-topology-probe --json [--pid PID | --hwnd HWND]\\n"
+                      << "       ff-gpu-display-topology-probe --self-test\\n";
+            return 0;
+        }
+        if (argument == "--self-test") {
+            if (argc != 2) {
+                std::cerr << "--self-test cannot be combined with other arguments.\\n";
+                return 2;
+            }
+            self_test = true;
+            continue;
+        }
+        if (argument == "--json") {
+            json_output = true;
+            continue;
+        }
+        if (argument == "--pid" || argument == "--hwnd") {
+            if (index + 1 >= argc || has_pid || has_hwnd) {
+                std::cerr << "Specify at most one --pid or --hwnd value.\\n";
+                return 2;
+            }
+            if (!parse_unsigned(argv[++index], requested_value) || requested_value == 0 ||
+                requested_value > std::numeric_limits<std::uintptr_t>::max()) {
+                std::cerr << "Invalid or out-of-range window identifier.\\n";
+                return 2;
+            }
+            has_pid = argument == "--pid";
+            has_hwnd = argument == "--hwnd";
+            continue;
+        }
+        std::cerr << "Unknown argument: " << argument << "\\n";
         return 2;
     }
 
-    std::vector<DISPLAYCONFIG_PATH_INFO> paths;
-    const LONG result = capture_paths(paths);
-    if (result != ERROR_SUCCESS) {
-        std::cerr << "QueryDisplayConfig failed with Win32 error " << result
-                  << ". A console desktop session and a WDDM display driver may be required.\n";
+    std::vector<DISPLAYCONFIG_PATH_INFO> native_paths;
+    const LONG topology_result = capture_paths(native_paths);
+    if (topology_result != ERROR_SUCCESS) {
+        std::cerr << "QueryDisplayConfig failed with Win32 error " << topology_result
+                  << ". A console desktop session and a WDDM display driver may be required.\\n";
         return 1;
     }
+    const auto enriched_paths = enrich_paths(native_paths);
 
-    print_json(enrich_paths(paths));
+    if (self_test) {
+        HWND test_window = nullptr;
+        if (!create_self_test_window(test_window)) {
+            std::cerr << "Could not create a hidden Win32 test window.\\n";
+            return 1;
+        }
+        WindowContext test_context;
+        std::string error;
+        const bool passed = capture_window_context(
+            test_window, "self_test", enriched_paths, test_context, error);
+        DestroyWindow(test_window);
+        if (!passed) {
+            std::cerr << "Window targeting self-test failed: " << error << "\\n";
+            return 1;
+        }
+        std::cout << "Window targeting APIs passed; monitor="
+                  << wide_to_utf8(test_context.monitor_device_name)
+                  << "; matched active path(s)="
+                  << test_context.matched_path_indices.size() << "\\n";
+        return 0;
+    }
+
+    if (!json_output) {
+        std::cerr << "Usage: ff-gpu-display-topology-probe --json [--pid PID | --hwnd HWND]\\n";
+        return 2;
+    }
+
+    WindowContext window_context;
+    const WindowContext* window_context_pointer = nullptr;
+    if (has_pid || has_hwnd) {
+        HWND target_window = nullptr;
+        std::string selection_method;
+        if (has_pid) {
+            if (requested_value > std::numeric_limits<DWORD>::max() ||
+                !select_process_window(static_cast<DWORD>(requested_value), target_window)) {
+                std::cerr << "No visible unowned top-level window was found for the supplied PID.\\n";
+                return 1;
+            }
+            selection_method = "pid_largest_visible_top_level_window";
+        } else {
+            target_window = reinterpret_cast<HWND>(
+                static_cast<std::uintptr_t>(requested_value));
+            selection_method = "explicit_hwnd";
+        }
+        std::string error;
+        if (!capture_window_context(target_window, selection_method,
+                                    enriched_paths, window_context, error)) {
+            std::cerr << "Window display-path capture failed: " << error << "\\n";
+            return 1;
+        }
+        window_context_pointer = &window_context;
+    }
+
+    print_json(enriched_paths, window_context_pointer);
     return 0;
 }
