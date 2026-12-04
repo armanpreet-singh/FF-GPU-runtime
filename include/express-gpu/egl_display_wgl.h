@@ -26,7 +26,7 @@ typedef struct
     LIST_WGL_EXT_FUNCTIONS(DECLARE_WGL_FUNCS);
 } WGL_Extension;
 
-void init_wgl_extension(Egl_Display *display);
+int init_wgl_extension(Egl_Display *display);
 void parse_pixel_format(Egl_Display *display, HDC dummy_ctx, PIXELFORMATDESCRIPTOR *pfd, int id);
 HWND create_dummy_window();
 LRESULT CALLBACK dummy_window_proc(HWND hwnd, UINT u_msg, WPARAM w_param, LPARAM l_param);

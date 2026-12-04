@@ -336,9 +336,20 @@ void render_context_init(Thread_Context *context)
                        EXPRESS_GPU_RENDER_STARTUP_STOPPED,
                        starting_state) == EXPRESS_GPU_RENDER_STARTUP_STOPPED) {
         express_printf("initialize EGL display and create native window\n");
-        init_display(&default_egl_display);
-        qemu_thread_create(&render_thread, "handle_thread", native_window_thread,
-                           context->direct_express_device, QEMU_THREAD_DETACHED);
+        if (!init_display(&default_egl_display)) {
+            const int failed_state = express_gpu_render_startup_transition(
+                EXPRESS_GPU_RENDER_STARTUP_STARTING,
+                EXPRESS_GPU_RENDER_STARTUP_EVENT_FAILED);
+            atomic_cmpxchg(&native_render_startup_state,
+                           EXPRESS_GPU_RENDER_STARTUP_STARTING,
+                           failed_state);
+            printf("[FF-GPU] renderer startup failed: stage=wgl-display-init state=%d\n",
+                   failed_state);
+            fflush(stdout);
+        } else {
+            qemu_thread_create(&render_thread, "handle_thread", native_window_thread,
+                               context->direct_express_device, QEMU_THREAD_DETACHED);
+        }
     }
 
     do {
