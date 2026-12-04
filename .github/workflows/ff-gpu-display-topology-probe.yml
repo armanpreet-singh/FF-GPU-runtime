@@ -51,10 +51,8 @@ jobs:
             throw "Window targeting self-test must not claim a rendering adapter"
           }
           $selfTestCapturedAt = $selfTestReport.capture_metadata.captured_at_utc
-          Write-Host "DEBUG self-test capture_metadata: $($selfTestReport.capture_metadata | ConvertTo-Json -Compress)"
-          Write-Host "DEBUG selfTestCapturedAt type=$($selfTestCapturedAt.GetType().FullName) value=[$selfTestCapturedAt] length=$($selfTestCapturedAt.Length)"
-          if ($selfTestReport.capture_metadata.capture_session_id -ne "ff-gpu-topology-ci" -or
-              $null -eq $selfTestCapturedAt -or [string]::IsNullOrWhiteSpace($selfTestCapturedAt) -or -not $selfTestCapturedAt.Trim().EndsWith("Z")) {
+          if ($selfTestReport.capture_metadata.capture_session_id -cne "ff-gpu-topology-ci" -or
+              $selfTestCapturedAt -isnot [DateTime] -or $selfTestCapturedAt.Kind -ne [DateTimeKind]::Utc) {
             throw "Display-topology self-test capture metadata is missing or malformed"
           }
 
@@ -72,10 +70,8 @@ jobs:
           }
           $report = ($output -join [Environment]::NewLine) | ConvertFrom-Json
           $capturedAt = $report.capture_metadata.captured_at_utc
-          Write-Host "DEBUG capture_metadata: $($report.capture_metadata | ConvertTo-Json -Compress)"
-          Write-Host "DEBUG capturedAt type=$($capturedAt.GetType().FullName) value=[$capturedAt] length=$($capturedAt.Length)"
-          if ($report.capture_metadata.capture_session_id -ne "ff-gpu-topology-ci" -or
-              $null -eq $capturedAt -or [string]::IsNullOrWhiteSpace($capturedAt) -or -not $capturedAt.Trim().EndsWith("Z")) {
+          if ($report.capture_metadata.capture_session_id -cne "ff-gpu-topology-ci" -or
+              $capturedAt -isnot [DateTime] -or $capturedAt.Kind -ne [DateTimeKind]::Utc) {
             throw "Display-topology capture metadata is missing or malformed"
           }
           if ($report.schema_version -ne 1 -or $report.report_kind -ne "ff-gpu-display-topology") {
