@@ -1137,13 +1137,21 @@ static void static_value_prepare()
     DSA_enable = gl_version_valid &&
         gl_capabilities.core_dsa_enabled &&
         (GLAD_GL_VERSION_4_5 || GLAD_GL_ARB_direct_state_access) ? 1 : 0;
+    Express_GPU_GL_EXT_DSA_EntryPoints ext_dsa_entrypoints = {
+        glTextureImage2DEXT != NULL ? 1u : 0u,
+        glTextureImage3DEXT != NULL ? 1u : 0u,
+        glCompressedTextureImage2DEXT != NULL ? 1u : 0u,
+        glCompressedTextureImage3DEXT != NULL ? 1u : 0u,
+        glVertexArrayVertexAttribOffsetEXT != NULL ? 1u : 0u,
+        glVertexArrayVertexAttribIOffsetEXT != NULL ? 1u : 0u,
+        glVertexArrayVertexAttribDivisorEXT != NULL ? 1u : 0u,
+        glEnableVertexArrayAttribEXT != NULL ? 1u : 0u,
+        glDisableVertexArrayAttribEXT != NULL ? 1u : 0u
+    };
     DSA_EXT_enable = gl_version_valid &&
         gl_capabilities.ext_dsa_enabled &&
         GLAD_GL_EXT_direct_state_access &&
-        glTextureImage2DEXT != NULL &&
-        glTextureImage3DEXT != NULL &&
-        glCompressedTextureImage2DEXT != NULL &&
-        glCompressedTextureImage3DEXT != NULL ? 1 : 0;
+        express_gpu_gl_ext_dsa_entrypoints_complete(&ext_dsa_entrypoints) ? 1 : 0;
 
     printf("[FF-GPU] host GL capabilities: version=%u.%u parsed=%d "
            "ARB_DSA=%u EXT_DSA=%u core_DSA_path=%d EXT_DSA_path=%d "

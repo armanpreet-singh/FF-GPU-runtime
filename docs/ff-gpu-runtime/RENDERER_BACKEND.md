@@ -81,16 +81,24 @@ The renderer distinguishes two different extension families:
 | Capability | Enables | Does not enable |
 | --- | --- | --- |
 | OpenGL 4.5+ core or exact `GL_ARB_direct_state_access` token | Core-named DSA functions such as `glNamedBufferData`, `glCreateBuffers` and `glTextureSubImage*` | EXT-suffixed texture image-definition functions |
-| Exact `GL_EXT_direct_state_access` token and all four required GLAD pointers loaded | `glTextureImage2DEXT`, `glTextureImage3DEXT`, `glCompressedTextureImage2DEXT` and `glCompressedTextureImage3DEXT` | Core/ARB named-object DSA functions |
+| Exact `GL_EXT_direct_state_access` token and all nine renderer-used GLAD entry points loaded | The four EXT texture image-definition functions plus `glVertexArrayVertexAttribOffsetEXT`, `glVertexArrayVertexAttribIOffsetEXT`, `glVertexArrayVertexAttribDivisorEXT`, `glEnableVertexArrayAttribEXT` and `glDisableVertexArrayAttribEXT` | Core/ARB named-object DSA functions |
 | Neither supported path, missing function pointer or unknown version | Existing bind-to-edit OpenGL calls | No optimistic DSA enablement |
 
 The old single DSA bit was incorrect for this call set: the EXT extension has
 EXT-suffixed entry points, while the host also uses core/ARB named-object
 entry points. The runtime now records these decisions separately as
-`DSA_enable` and `DSA_EXT_enable`. The legacy GL bind-to-edit branch remains
-the fallback for each operation family independently. These flags report
-entry-point capability only; they do not identify a GPU, select an adapter,
-change guest GLES/extension strings or prove visible rendering.
+`DSA_enable` and `DSA_EXT_enable`. The EXT path is enabled only when every
+EXT function used by the inherited renderer is loaded; this prevents core
+4.5/ARB support alone from entering EXT-only vertex-array calls. The small
+legacy draw-texture helper uses its mixed core-plus-EXT fast path only when
+both families are available. Attribute pointer operations fall back to
+bind-to-edit calls when the EXT family is unavailable, including explicitly
+binding the backing array buffer when the upload path used core named-buffer
+mapping. All former fixed-version branches in the translation dispatcher now
+use the evaluated core/ARB capability so ARB DSA is not accidentally
+restricted to OpenGL 4.5+. These flags report entry-point capability only;
+they do not identify a GPU, select an adapter, change guest GLES/extension
+strings or prove visible rendering.
 
 The parser and token evaluator are QEMU-independent and covered by a C99
 contract test, including overflow, malformed strings, prefix/suffix token

@@ -177,3 +177,18 @@ void express_gpu_gl_capabilities_finalize(
     capabilities->ext_dsa_enabled =
         capabilities->has_ext_direct_state_access != 0u ? 1u : 0u;
 }
+
+int express_gpu_gl_ext_dsa_entrypoints_complete(
+    const Express_GPU_GL_EXT_DSA_EntryPoints *entrypoints)
+{
+    return entrypoints != NULL &&
+           entrypoints->texture_image_2d != 0u &&
+           entrypoints->texture_image_3d != 0u &&
+           entrypoints->compressed_texture_image_2d != 0u &&
+           entrypoints->compressed_texture_image_3d != 0u &&
+           entrypoints->vertex_attrib_offset != 0u &&
+           entrypoints->vertex_attrib_i_offset != 0u &&
+           entrypoints->vertex_attrib_divisor != 0u &&
+           entrypoints->enable_vertex_array_attrib != 0u &&
+           entrypoints->disable_vertex_array_attrib != 0u;
+}

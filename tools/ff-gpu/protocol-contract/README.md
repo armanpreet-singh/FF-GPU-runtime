@@ -17,8 +17,8 @@ It contains four test executables:
   across multiple segments, empty segments, invalid pointers and
   out-of-range requests.
 - **OpenGL capability contract (C99):** desktop/ES version parsing, exact
-  ARB-versus-EXT DSA extension matching, and independent decisions for the
-  core-named and EXT texture-image entry-point families.
+  ARB-versus-EXT DSA extension matching, independent core/EXT path decisions,
+  and fail-closed validation of every EXT DSA entry point used by the renderer.
 
 ## Build and run on Windows
 

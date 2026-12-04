@@ -117,6 +117,36 @@ int main(void)
           capabilities.ext_dsa_enabled == 0u,
           "invalid version leaves all capabilities disabled");
 
+    {
+        Express_GPU_GL_EXT_DSA_EntryPoints entrypoints = {
+            1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u, 1u
+        };
+        uint32_t *required[] = {
+            &entrypoints.texture_image_2d,
+            &entrypoints.texture_image_3d,
+            &entrypoints.compressed_texture_image_2d,
+            &entrypoints.compressed_texture_image_3d,
+            &entrypoints.vertex_attrib_offset,
+            &entrypoints.vertex_attrib_i_offset,
+            &entrypoints.vertex_attrib_divisor,
+            &entrypoints.enable_vertex_array_attrib,
+            &entrypoints.disable_vertex_array_attrib
+        };
+        size_t index;
+
+        check(express_gpu_gl_ext_dsa_entrypoints_complete(&entrypoints),
+              "complete EXT DSA entry-point set is accepted");
+        for (index = 0; index < sizeof(required) / sizeof(required[0]); ++index)
+        {
+            *required[index] = 0u;
+            check(!express_gpu_gl_ext_dsa_entrypoints_complete(&entrypoints),
+                  "any missing renderer-used EXT DSA entry point disables the path");
+            *required[index] = 1u;
+        }
+        check(!express_gpu_gl_ext_dsa_entrypoints_complete(NULL),
+              "null EXT DSA entry-point set is rejected");
+    }
+
     if (failures != 0)
     {
         fprintf(stderr, "%d OpenGL capability contract check(s) failed\n",

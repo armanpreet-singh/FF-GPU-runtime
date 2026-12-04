@@ -111,7 +111,7 @@ void d_glDrawTexiOES_special(void *context, GLint x, GLint y, GLint z, GLint wid
         0, 1, 3,
         1, 2, 3};
 
-    if (DSA_enable == 1)
+    if (DSA_enable == 1 && DSA_EXT_enable == 1)
     {
         if (opengl_context->draw_texi_vao == 0)
         {

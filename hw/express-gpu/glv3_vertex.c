@@ -182,7 +182,7 @@ void d_glVertexAttribPointer_without_bound(void *context, GLuint index, GLint si
     Opengl_Context *opengl_context = (Opengl_Context *)context;
     Bound_Buffer *bound_buffer = &(opengl_context->bound_buffer_status);
     Buffer_Status *status = &(bound_buffer->buffer_status);
-    if(DSA_enable == 1)
+    if(DSA_EXT_enable == 1)
     {
         GLint loc = set_vertex_attrib_data(context, index, offset, length, pointer);
 
@@ -208,6 +208,7 @@ void d_glVertexAttribPointer_without_bound(void *context, GLuint index, GLint si
         GLint loc = set_vertex_attrib_data(context, index, offset, length, pointer);
 
         express_printf("d_glVertexAttribPointer_without_bound index %u size %d type %x normalized %d stride %d offset %u length %d origin vbo %d\n",index, size, type, normalized, stride, offset, length, vbo);  
+        glBindBuffer(GL_ARRAY_BUFFER, bound_buffer->attrib_point->buffer_object[index]);
         glVertexAttribPointer(index, size, type, normalized, stride, gl_buffer_offset((GLintptr)loc));
 
         glBindBuffer(GL_ARRAY_BUFFER, status->host_array_buffer);
@@ -221,7 +222,7 @@ void d_glVertexAttribIPointer_without_bound(void *context, GLuint index, GLint s
     Opengl_Context *opengl_context = (Opengl_Context *)context;
     Bound_Buffer *bound_buffer = &(opengl_context->bound_buffer_status);
     Buffer_Status *status = &(bound_buffer->buffer_status);
-    if(DSA_enable == 1)
+    if(DSA_EXT_enable == 1)
     {
         GLint loc = set_vertex_attrib_data(context, index, offset, length, pointer);
 
@@ -245,6 +246,7 @@ void d_glVertexAttribIPointer_without_bound(void *context, GLuint index, GLint s
         GLint loc = set_vertex_attrib_data(context, index, offset, length, pointer);
 
 
+        glBindBuffer(GL_ARRAY_BUFFER, bound_buffer->attrib_point->buffer_object[index]);
         glVertexAttribIPointer(index, size, type, stride, gl_buffer_offset((GLintptr)loc));
 
         glBindBuffer(GL_ARRAY_BUFFER, status->host_array_buffer);
@@ -259,7 +261,7 @@ void d_glVertexAttribPointer_offset(void *context, GLuint index, GLuint size, GL
     Attrib_Point *point_data = bound_buffer->attrib_point;
     Buffer_Status *status = &(bound_buffer->buffer_status);
 
-    if(DSA_enable == 1)
+    if(DSA_EXT_enable == 1)
     {
         express_printf("pointer offset vao %d %d obj %d  index %u size %d type %x stride %d offset %u real offset %d\n",
         status->guest_vao,status->host_vao, point_data->buffer_object[index], index, size, type, stride, offset, offset + point_data->buffer_loc[index_father]);
@@ -299,7 +301,7 @@ void d_glVertexAttribIPointer_offset(void *context, GLuint index, GLint size, GL
 
     Buffer_Status *status = &(bound_buffer->buffer_status);
 
-    if(DSA_enable == 1)
+    if(DSA_EXT_enable == 1)
     {
 
         glVertexArrayVertexAttribIOffsetEXT(status->guest_vao, point_data->buffer_object[index_father], index, size, type, stride, offset + point_data->buffer_loc[index_father]);
@@ -329,7 +331,7 @@ void d_glVertexAttribIPointer_offset(void *context, GLuint index, GLint size, GL
 
 void d_glVertexAttribPointer_with_bound(void *context, GLuint index, GLint size, GLenum type, GLboolean normalized, GLsizei stride, GLintptr pointer)
 {
-    if(DSA_enable == 1)
+    if(DSA_EXT_enable == 1)
     {
 
         Bound_Buffer *bound_buffer = &(((Opengl_Context *)context)->bound_buffer_status);
@@ -354,7 +356,7 @@ void d_glVertexAttribPointer_with_bound(void *context, GLuint index, GLint size,
 
 void d_glVertexAttribIPointer_with_bound(void *context, GLuint index, GLint size, GLenum type, GLsizei stride, GLintptr pointer)
 {
-    if(DSA_enable == 1)
+    if(DSA_EXT_enable == 1)
     {
 
         Bound_Buffer *bound_buffer = &(((Opengl_Context *)context)->bound_buffer_status);
@@ -385,7 +387,7 @@ void d_glVertexAttribDivisor_origin(void *context, GLuint index, GLuint divisor)
 {
     
     express_printf("%llx glVertexAttribDivisor %u %u\n",context, index, divisor);
-    if(DSA_enable == 1)
+    if(DSA_EXT_enable == 1)
     {
 
         Bound_Buffer *bound_buffer = &(((Opengl_Context *)context)->bound_buffer_status);
@@ -409,7 +411,7 @@ void d_glDisableVertexAttribArray_origin(void *context, GLuint index)
 {
     
     express_printf("%llx glDisableVertexAttribArray %u\n",context, index);
-    if(DSA_enable == 1)
+    if(DSA_EXT_enable == 1)
     {
 
         Bound_Buffer *bound_buffer = &(((Opengl_Context *)context)->bound_buffer_status);
@@ -426,7 +428,7 @@ void d_glEnableVertexAttribArray_origin(void *context, GLuint index)
 {
     
     express_printf("%llx glEnableVertexAttribArray %u\n",context, index);
-    if(DSA_enable == 1)
+    if(DSA_EXT_enable == 1)
     {
 
         Bound_Buffer *bound_buffer = &(((Opengl_Context *)context)->bound_buffer_status);
