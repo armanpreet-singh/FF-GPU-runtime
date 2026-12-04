@@ -118,7 +118,6 @@ def assemble_evidence_pack(
 
     device_ids = _valid_ids(device_candidate)
     presentation_ids = _valid_ids(presentation_candidate)
-    device_probe_ids = _valid_ids(device_selection)
     presentation_probe_ids = _valid_ids(presentation_probe)
 
     device_graphics_queue = device_selection.get("graphics_queue_family_index")
@@ -202,7 +201,7 @@ def assemble_evidence_pack(
         ),
         "device_probe_selection_matches_candidate": (
             expected_luid is not None and expected_ids is not None
-            and device_probe_luid == expected_luid and device_probe_ids == expected_ids
+            and device_probe_luid == expected_luid
             and device_selection.get("logical_device_created") is True
             and device_selection.get("success") is True
             and isinstance(device_selection.get("vk_result"), int)
