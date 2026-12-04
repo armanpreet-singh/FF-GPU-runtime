@@ -232,7 +232,8 @@ class BuildHostReportTests(unittest.TestCase):
     def test_probe_capture_metadata_rejects_mixed_sessions(self):
         dxgi = {**self.dxgi, "capture_metadata": capture_metadata_fixture()}
         vulkan = {**self.vulkan, "capture_metadata": capture_metadata_fixture("session-b")}
-        report = build_host_report(dxgi, vulkan, wgl_report())
+        wgl = {**wgl_report(), "capture_metadata": capture_metadata_fixture()}
+        report = build_host_report(dxgi, vulkan, wgl)
         self.assertEqual(
             report["probe_capture_consistency"]["status"],
             "mixed_capture_sessions",
