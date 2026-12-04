@@ -9,6 +9,7 @@
  * 
  */
 #include "express-gpu/egl_window.h"
+#include "express-gpu/express_gpu_wgl_capabilities.h"
 #include "direct-express/express_log.h"
 
 #include <glib.h>
@@ -44,31 +45,85 @@ static int static_context_attribs[1];
 
 WGLproc load_wgl_fun(const char *name);
 
-WGLproc load_wgl_fun(const char *name)
+static WGLproc load_wgl_fun(const char *name)
 {
+    WGLproc ret = NULL;
+
+    if (name == NULL || name[0] == '\0')
+    {
+        return NULL;
+    }
+
     if (opengl_dll_moudle == NULL)
     {
         opengl_dll_moudle = LoadLibraryA("opengl32.dll");
         if (opengl_dll_moudle == NULL)
         {
-            printf("error! no opengl dll!\n");
+            printf("[FF-GPU] WGL loader could not load opengl32.dll; error=%lu\n",
+                   (unsigned long)GetLastError());
+            return NULL;
         }
     }
 
-    WGLproc ret = NULL;
-    if (opengl_dll_moudle != NULL)
+    /* Some ICDs return 1, 2, 3 or -1 for unsupported procedures. */
+    ret = wglGetProcAddress(name);
+    if (!express_gpu_wgl_proc_address_is_valid((uintptr_t)ret))
     {
-        /* wglGetProcAddress is an imported Windows API function, not an
-         * optional function pointer. Fall back to opengl32 exports when the
-         * requested entry point is not available in the current context. */
-        ret = wglGetProcAddress(name);
-        if (ret == NULL)
+        ret = NULL;
+    }
+
+    /* Core WGL exports are not required to be returned by wglGetProcAddress. */
+    if (ret == NULL)
+    {
+        ret = GetProcAddress(opengl_dll_moudle, name);
+        if (!express_gpu_wgl_proc_address_is_valid((uintptr_t)ret))
         {
-            ret = GetProcAddress(opengl_dll_moudle, name);
+            ret = NULL;
         }
     }
+
     return ret;
 }
+
+static const char *query_wgl_extension_string(HDC dc, const char **source)
+{
+    PFNWGLGETEXTENSIONSSTRINGARBPROC get_arb;
+    PFNWGLGETEXTENSIONSSTRINGEXTPROC get_ext;
+    const char *extensions = NULL;
+
+    if (source != NULL)
+    {
+        *source = "unavailable";
+    }
+
+    get_arb = (PFNWGLGETEXTENSIONSSTRINGARBPROC)
+        load_wgl_fun("wglGetExtensionsStringARB");
+    if (get_arb != NULL && dc != NULL)
+    {
+        extensions = get_arb(dc);
+        if (extensions != NULL)
+        {
+            if (source != NULL) *source = "WGL_ARB_extensions_string";
+            return extensions;
+        }
+    }
+
+    get_ext = (PFNWGLGETEXTENSIONSSTRINGEXTPROC)
+        load_wgl_fun("wglGetExtensionsStringEXT");
+    if (get_ext != NULL)
+    {
+        extensions = get_ext();
+        if (extensions != NULL)
+        {
+            if (source != NULL) *source = "WGL_EXT_extensions_string";
+            return extensions;
+        }
+    }
+
+    return NULL;
+}
+
+
 
 #define LOAD_EGL_FUN(name)                        \
     name = (PFN_##name)load_wgl_fun(#name "ARB"); \
@@ -77,79 +132,211 @@ WGLproc load_wgl_fun(const char *name)
     if (name == NULL)                             \
         name = (PFN_##name)load_wgl_fun(#name "EXT");
 
-void egl_init(void *dpy, void *father_context)
+static int wgl_bootstrap_ready;
+
+int egl_init(void *dpy, void *father_context)
 {
+    const char *extension_source = "unavailable";
+    const char *extensions;
+    int extension_string_available;
+    int pixel_format_advertised = -1;
+    int pbuffer_advertised = -1;
+    int create_context_advertised = -1;
+    int swap_control_advertised = -1;
+    int pixel_format_entrypoints;
+    int pbuffer_entrypoints;
+    int create_context_attribs_available;
+    int swap_control_available;
+    int startup_ready;
+
+    main_window_hdc = (HDC)dpy;
+    main_window_context = (HGLRC)father_context;
+    wgl_bootstrap_ready = 0;
+
+    if (main_window_hdc == NULL || main_window_context == NULL ||
+        wglGetCurrentDC() != main_window_hdc ||
+        wglGetCurrentContext() != main_window_context)
+    {
+        printf("[FF-GPU] WGL bootstrap rejected: supplied main HDC/HGLRC is not current\n");
+        fflush(stdout);
+        return 0;
+    }
+
     LOAD_EGL_FUN(wglSwapInterval);
     LOAD_EGL_FUN(wglCreateContextAttribs);
     LOAD_EGL_FUN(wglCreatePbuffer);
     LOAD_EGL_FUN(wglGetPbufferDC);
     LOAD_EGL_FUN(wglReleasePbufferDC);
     LOAD_EGL_FUN(wglDestroyPbuffer);
-
     LOAD_EGL_FUN(wglGetPixelFormatAttribiv);
     LOAD_EGL_FUN(wglGetPixelFormatAttribfv);
     LOAD_EGL_FUN(wglChoosePixelFormat);
 
-    if (wglCreateContextAttribs == NULL)
+    extensions = query_wgl_extension_string(main_window_hdc, &extension_source);
+    extension_string_available = extensions != NULL;
+    if (extension_string_available)
     {
-        printf("note! wglCreateContextAttribs is NULL! \n");
+        pixel_format_advertised =
+            express_gpu_wgl_extension_string_has(extensions, "WGL_ARB_pixel_format") ||
+            express_gpu_wgl_extension_string_has(extensions, "WGL_EXT_pixel_format");
+        pbuffer_advertised =
+            express_gpu_wgl_extension_string_has(extensions, "WGL_ARB_pbuffer") ||
+            express_gpu_wgl_extension_string_has(extensions, "WGL_EXT_pbuffer");
+        create_context_advertised =
+            express_gpu_wgl_extension_string_has(extensions, "WGL_ARB_create_context");
+        swap_control_advertised =
+            express_gpu_wgl_extension_string_has(extensions, "WGL_EXT_swap_control");
+    }
+
+    pixel_format_entrypoints = wglChoosePixelFormat != NULL;
+    pbuffer_entrypoints =
+        wglCreatePbuffer != NULL &&
+        wglGetPbufferDC != NULL &&
+        wglReleasePbufferDC != NULL &&
+        wglDestroyPbuffer != NULL;
+    create_context_attribs_available =
+        create_context_advertised == 1 && wglCreateContextAttribs != NULL;
+    swap_control_available =
+        swap_control_advertised == 1 && wglSwapInterval != NULL;
+
+    if (!create_context_attribs_available)
+    {
+        wglCreateContextAttribs = NULL;
+    }
+    if (!swap_control_available)
+    {
+        wglSwapInterval = NULL;
+    }
+
+    startup_ready = extension_string_available &&
+        pixel_format_advertised == 1 &&
+        pbuffer_advertised == 1 &&
+        pixel_format_entrypoints &&
+        pbuffer_entrypoints;
+
+    printf("[FF-GPU] WGL runtime capabilities: extension_source=%s "
+           "extension_string_available=%d pixel_format_advertised=%d "
+           "pbuffer_advertised=%d create_context_advertised=%d "
+           "swap_control_advertised=%d choose_pixel_format_entrypoint=%d "
+           "pbuffer_entrypoints_complete=%d create_context_attribs_available=%d "
+           "legacy_context_fallback=%d swap_control_available=%d startup_ready=%d\n",
+           extension_source,
+           extension_string_available,
+           pixel_format_advertised,
+           pbuffer_advertised,
+           create_context_advertised,
+           swap_control_advertised,
+           pixel_format_entrypoints,
+           pbuffer_entrypoints,
+           create_context_attribs_available,
+           !create_context_attribs_available,
+           swap_control_available,
+           startup_ready);
+    fflush(stdout);
+
+    if (!startup_ready)
+    {
+        printf("[FF-GPU] WGL bootstrap unavailable: exact pixel-format/pbuffer "
+               "extensions and all required entry points are mandatory\n");
+        fflush(stdout);
+        return 0;
     }
 
     context_dc_map = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, NULL);
     context_pbuffer_map = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, NULL);
-    main_window_hdc = (HDC)dpy;
-    main_window_context = (HGLRC)father_context;
 
-    int iattribs[12];
-    iattribs[0] = WGL_DRAW_TO_PBUFFER_ARB;
-    iattribs[1] = 1;
-    iattribs[2] = WGL_RED_BITS_ARB;
-    iattribs[3] = 8;
-    iattribs[4] = WGL_GREEN_BITS_ARB;
-    iattribs[5] = 8;
-    iattribs[6] = WGL_BLUE_BITS_ARB;
-    iattribs[7] = 8;
-    iattribs[8] = WGL_ALPHA_BITS_ARB;
-    iattribs[9] = 8;
-    iattribs[10] = 0;
-    iattribs[11] = 0;
-
-    float fattribs[2];
-    fattribs[0] = 0;
-    fattribs[1] = 0;
-
-    int pFormats[1];
-    unsigned int nFromat;
-    nFromat = 0;
-    if (!wglChoosePixelFormat(main_window_hdc, iattribs, fattribs, 1, pFormats, &nFromat) || nFromat == 0)
     {
-        printf("error! cannot choose pixel format!\n");
-        exit(-1);
-    }
+        int iattribs[12] = {
+            WGL_DRAW_TO_PBUFFER_ARB, 1,
+            WGL_RED_BITS_ARB, 8,
+            WGL_GREEN_BITS_ARB, 8,
+            WGL_BLUE_BITS_ARB, 8,
+            WGL_ALPHA_BITS_ARB, 8,
+            0, 0
+        };
+        float fattribs[2] = {0, 0};
+        int pFormats[1] = {0};
+        UINT format_count = 0;
 
-    static_pixel_format = pFormats[0];
+        if (!wglChoosePixelFormat(
+                main_window_hdc, iattribs, fattribs, 1,
+                pFormats, &format_count) ||
+            format_count == 0 || pFormats[0] <= 0)
+        {
+            printf("[FF-GPU] WGL bootstrap failed: no pbuffer pixel format; error=%lu\n",
+                   (unsigned long)GetLastError());
+            fflush(stdout);
+            g_hash_table_destroy(context_dc_map);
+            g_hash_table_destroy(context_pbuffer_map);
+            context_dc_map = NULL;
+            context_pbuffer_map = NULL;
+            return 0;
+        }
+        static_pixel_format = pFormats[0];
+    }
 
     static_pbuffer_attribs[0] = WGL_PBUFFER_LARGEST_ARB;
     static_pbuffer_attribs[1] = 1;
     static_pbuffer_attribs[2] = 0;
-
     static_context_attribs[0] = 0;
+
+    wgl_bootstrap_ready = 1;
+    return 1;
 }
 
 void *egl_createContext(void)
 {
-    HPBUFFERARB pbuffer = wglCreatePbuffer(main_window_hdc, static_pixel_format, 1, 1, static_pbuffer_attribs);
-    HDC pbuffer_dc = wglGetPbufferDC(pbuffer);
+    HPBUFFERARB pbuffer;
+    HDC pbuffer_dc;
     HGLRC context = NULL;
-    if (wglCreateContextAttribs == NULL)
+
+    if (!wgl_bootstrap_ready ||
+        wglCreatePbuffer == NULL ||
+        wglGetPbufferDC == NULL ||
+        wglReleasePbufferDC == NULL ||
+        wglDestroyPbuffer == NULL)
+    {
+        printf("[FF-GPU] WGL shared context creation rejected: bootstrap is not ready\n");
+        return NULL;
+    }
+
+    pbuffer = wglCreatePbuffer(
+        main_window_hdc, static_pixel_format, 1, 1, static_pbuffer_attribs);
+    if (pbuffer == NULL)
+    {
+        printf("[FF-GPU] WGL pbuffer creation failed; error=%lu\n",
+               (unsigned long)GetLastError());
+        return NULL;
+    }
+
+    pbuffer_dc = wglGetPbufferDC(pbuffer);
+    if (pbuffer_dc == NULL)
+    {
+        (void)wglDestroyPbuffer(pbuffer);
+        printf("[FF-GPU] WGL pbuffer DC acquisition failed; error=%lu\n",
+               (unsigned long)GetLastError());
+        return NULL;
+    }
+
+    if (wglCreateContextAttribs != NULL)
+    {
+        context = wglCreateContextAttribs(
+            pbuffer_dc, main_window_context, static_context_attribs);
+    }
+
+    /* Legacy WGL context creation is the explicit optional fallback when
+     * ARB_create_context is absent or its entry point/context creation fails. */
+    if (context == NULL)
     {
         context = wglCreateContext(pbuffer_dc);
-        wglShareLists(main_window_context, context);
+        if (context != NULL &&
+            !wglShareLists(main_window_context, context))
+        {
+            (void)wglDeleteContext(context);
+            context = NULL;
+        }
     }
-    else
-    {
-        context = wglCreateContextAttribs(pbuffer_dc, main_window_context, static_context_attribs);
-    }
+
     if (context != NULL)
     {
         g_hash_table_insert(context_dc_map, (gpointer)context, pbuffer_dc);
@@ -157,11 +344,12 @@ void *egl_createContext(void)
     }
     else
     {
-        wglReleasePbufferDC(pbuffer, pbuffer_dc);
-        wglDestroyPbuffer(pbuffer);
-        printf("error! create context null! error is %lx\n",
+        (void)wglReleasePbufferDC(pbuffer, pbuffer_dc);
+        (void)wglDestroyPbuffer(pbuffer);
+        printf("[FF-GPU] WGL context creation failed, including legacy fallback; error=%lu\n",
                (unsigned long)GetLastError());
     }
+
     return context;
 }
 
@@ -211,9 +399,16 @@ void egl_destroyContext(void *context)
         HDC pbuffer_dc = g_hash_table_lookup(context_dc_map, (gpointer)context);
         HPBUFFERARB pbuffer = g_hash_table_lookup(context_pbuffer_map, (gpointer)context);
 
-        wglDeleteContext((HGLRC)context);
-        wglReleasePbufferDC(pbuffer, pbuffer_dc);
-        wglDestroyPbuffer(pbuffer);
+        (void)wglDeleteContext((HGLRC)context);
+        if (pbuffer != NULL && pbuffer_dc != NULL &&
+            wglReleasePbufferDC != NULL)
+        {
+            (void)wglReleasePbufferDC(pbuffer, pbuffer_dc);
+        }
+        if (pbuffer != NULL && wglDestroyPbuffer != NULL)
+        {
+            (void)wglDestroyPbuffer(pbuffer);
+        }
 
         g_hash_table_remove(context_dc_map, (gpointer)context);
         g_hash_table_remove(context_pbuffer_map, (gpointer)context);

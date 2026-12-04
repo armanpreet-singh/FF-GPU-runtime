@@ -25,7 +25,7 @@ typedef BOOL(WINAPI *PFN_wglGetPixelFormatAttribiv)(HDC hdc, int iPixelFormat, i
 typedef BOOL(WINAPI *PFN_wglGetPixelFormatAttribfv)(HDC hdc, int iPixelFormat, int iLayerPlane, UINT nAttributes, const int *piAttributes, FLOAT *pfValues);
 typedef BOOL(WINAPI *PFN_wglChoosePixelFormat)(HDC, const int *piAttribList, const FLOAT *pfAttribList, UINT nMaxFormats, int *piFormats, UINT *nNumFormats);
 
-void egl_init(void *dpy, void *father_context);
+int egl_init(void *dpy, void *father_context);
 void *egl_createContext(void);
 int egl_makeCurrent(void *context);
 void egl_destroyContext(void *context);

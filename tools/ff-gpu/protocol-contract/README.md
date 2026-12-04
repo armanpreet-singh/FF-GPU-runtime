@@ -4,7 +4,7 @@ This standalone test target validates selected host-side contracts from the
 imported Trinity/QEMU Express implementation without depending on the QEMU
 runtime, GLib, OpenGL or Vulkan build dependencies.
 
-It contains four test executables:
+It contains five test executables:
 
 - **Protocol contract (C++20):** packed function-ID extraction (device ID,
   operation ID and flag bits), plus the host declaration of
@@ -19,6 +19,9 @@ It contains four test executables:
 - **OpenGL capability contract (C99):** desktop/ES version parsing, exact
   ARB-versus-EXT DSA extension matching, independent core/EXT path decisions,
   and fail-closed validation of every EXT DSA entry point used by the renderer.
+- **WGL bootstrap capability contract (C99):** rejection of unsupported
+  `wglGetProcAddress` sentinel results and exact whitespace-delimited WGL
+  extension-token matching.
 
 ## Build and run on Windows
 
