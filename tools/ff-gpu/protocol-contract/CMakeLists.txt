@@ -117,3 +117,18 @@ else()
 endif()
 add_test(NAME ff-gpu-gl-string-payload-contract
   COMMAND ff-gpu-gl-string-payload-contract-tests)
+
+ 
+add_executable(ff-gpu-gl-uniform-payload-contract-tests
+  gl_uniform_payload_contract_tests.c
+  ../../../hw/express-gpu/express_gpu_gl_uniform_payload.c)
+target_include_directories(ff-gpu-gl-uniform-payload-contract-tests PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../../include")
+target_compile_features(ff-gpu-gl-uniform-payload-contract-tests PRIVATE c_std_99)
+if(MSVC)
+  target_compile_options(ff-gpu-gl-uniform-payload-contract-tests PRIVATE /W4)
+else()
+  target_compile_options(ff-gpu-gl-uniform-payload-contract-tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME ff-gpu-gl-uniform-payload-contract
+  COMMAND ff-gpu-gl-uniform-payload-contract-tests)

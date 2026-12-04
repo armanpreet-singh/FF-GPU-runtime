@@ -1,13 +1,15 @@
 # FF-GPU Runtime — Development Handoff
 
-## 0. Current checkpoint — Chunk 56 (2026-12-04)
+## 0. Current checkpoint — Chunk 57 (2026-12-04)
 
-- Verified starting main at ce6417b8c3d585143bdec36e9c062f3355adae16 (Chunk 55 merge commit). PR #8 is merged.
-- Chunk 55 PR host-contract run [47361515967](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47361515967) and full Windows Trinity/QEMU run [47361515707](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47361515707) passed. Merge-triggered host-contract run [47366014257](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47366014257) and full Windows build [47366014287](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47366014287) also passed.
-- Chunk 56 adds a QEMU-independent C99 parser for counted GL C-string arrays and packed length-prefixed shader-source arrays. It validates counts, length tables, bounded NUL terminators and source byte ranges before the host GL call.
-- glCreateShaderProgramv_special and glTransformFeedbackVaryings now build pointer arrays only after counted C strings fit inside the remaining descriptor. glShaderSource_special validates its count/length/string payload, normalizes negative lengths using an in-range NUL terminator, then copies source bytes into writable NUL-terminated storage for the existing host translator.
-- The portable GL string-payload contract passed 23 local C99 checks with -Wall -Wextra -Wpedantic -Werror. PR host-contract and full Windows Trinity/QEMU CI are pending.
-- This is host-side memory-boundary hardening only. No transport layout, guest function ID or documented guest ABI is changed. The proprietary guest producer remains unavailable; Android boot/ADB, physical Intel/AMD/NVIDIA rendering and Free Fire MAX behavior remain unverified.
+- Verified starting main at aeea2e2592bd2431d480f3847d69d69f4a2ad844, the PR #9 merge commit. PR #9 (Chunk 56) is merged.
+- Chunk 56's merge-triggered host-contract workflow [47370901211](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47370901211) passed all nine contract executables. Its merge-triggered full Windows Trinity/QEMU workflow [47370901367](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47370901367) passed UCRT64 setup, configure, the complete build, Windows binary smoke tests, runtime preflight and diagnostic artifact upload. Its PR host-contract and full Windows workflows [47369112326](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47369112326) and [47369112297](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47369112297) also passed.
+- Chunk 57 hardens the two count-driven uniform-query decoder paths. glGetUniformIndices validates a nonnegative count against the exact parameter descriptor count, bounds each name to its own descriptor and verifies output capacity before dispatch. glGetActiveUniformsiv validates index-array and output byte ranges, gathers multi-segment input safely and copies indices into aligned host storage.
+- A QEMU-independent C99 counted-array size helper and portable contract cover complete/short/empty arrays, negative counts, zero element size, missing output storage and multiplication overflow. The tenth host-contract executable is added to CMake/CTest.
+- The change does not alter guest function IDs, descriptor ordering, transport layout or a claimed guest ABI. Chunk 57 PR/CI validation is pending.
+- Android boot/ADB, guest producer ABI verification, physical Intel/AMD/NVIDIA rendering, display-route validation and Free Fire MAX behavior remain unverified.
+
+
 
 
 ---
@@ -992,3 +994,18 @@ The Chunk 14 Windows build [47100756677](https://github.com/armanpreet-singh/FF-
 Chunk 15 moves this compile-time policy into the shared host backend header as `express_gpu_sync_context_mode()`. Both `egl_sync.c` and `glv3_texture.c` now call the helper. It preserves the existing policy: `USE_GLFW_AS_WGL` selects the independent-window context; otherwise the shared-pbuffer context is selected. The texture-binding query in `glv3_texture.c` now supplies a `GLint *` to `glGetIntegerv`, and explicitly converts the retrieved name at the GLuint compare/bind sites.
 
 **Validation pending:** fresh full Windows UCRT64 build and host-contract CI for Chunk 15. Warnings in the previous log were not treated as build-stopping errors; only the undeclared mode macro was fatal. No full-build success is claimed.
+
+
+## Bounded GL uniform-query payloads (Chunk 57)
+
+- [x] Validate glGetUniformIndices uniformCount before calculating per-call descriptor indices or allocating host arrays.
+- [x] Require the complete set of name descriptors plus the output descriptor; bound each uniform name to its own descriptor terminator.
+- [x] Validate the output index array capacity before calling glGetUniformIndices.
+- [x] Validate glGetActiveUniformsiv input index and output parameter arrays against overflow-safe count-derived byte requirements.
+- [x] Gather multi-segment guest input with the checked Direct Express scatter helper and align GLuint indices in host storage before dispatch.
+- [x] Add a portable C99 counted-array byte-size helper and a tenth host-contract executable.
+- [ ] Pass the ten-target host-contract workflow and full Windows Trinity/QEMU build after Chunk 57.
+- [ ] Validate malformed uniform-query requests with a real Android guest; no guest-side producer ABI is available.
+
+This is host-side descriptor and buffer-boundary hardening only. It does
+not alter function IDs, parameter order, transport layout or guest ABI.

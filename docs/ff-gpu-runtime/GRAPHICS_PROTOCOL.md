@@ -22,6 +22,7 @@ The existing GPU probes do not alter this path. Creating a Vulkan logical device
 | GL command IDs and decoder | [glv3_trans.h](../../include/express-gpu/glv3_trans.h), hw/express-gpu/glv3_trans.c, hw/express-gpu/glv1.c |
 | EGL command IDs and decoder | [egl_trans.h](../../include/express-gpu/egl_trans.h), [egl_trans.c](../../hw/express-gpu/egl_trans.c); bounded EGLint parsing in [express_gpu_egl_attributes.c](../../hw/express-gpu/express_gpu_egl_attributes.c) |
 | Counted GL string payloads | [glv3_trans.c](../../hw/express-gpu/glv3_trans.c); bounded string parsing/copying in [express_gpu_gl_string_payload.c](../../hw/express-gpu/express_gpu_gl_string_payload.c) |
+| Counted GL uniform-query payloads | [glv3_trans.c](../../hw/express-gpu/glv3_trans.c); overflow-safe count sizing in [express_gpu_gl_uniform_payload.c](../../hw/express-gpu/express_gpu_gl_uniform_payload.c) |
 | Guest-handle to host-context/surface mapping | [offscreen_render_thread.c](../../hw/express-gpu/offscreen_render_thread.c), [offscreen_render_thread.h](../../include/express-gpu/offscreen_render_thread.h) |
 | Host WGL/EGL setup | [egl_display_wgl.c](../../hw/express-gpu/egl_display_wgl.c), [egl_window_wgl.c](../../hw/express-gpu/egl_window_wgl.c) |
 | FBO, surface and graphic-buffer management | [egl_draw.c](../../hw/express-gpu/egl_draw.c), [egl_surface.c](../../hw/express-gpu/egl_surface.c), hw/express-gpu/glv3_resource.c |
@@ -83,7 +84,7 @@ requires complete attribute/value pairs and uses `memcpy` for safe bounded
 inspection. The translator copies the validated list into aligned host storage
 before the existing EGL handlers read its entries. This is host-side input
 bounds hardening, not a guest-protocol or ABI change. EGLAttrib lists continue
-to use their separate pointer-width parser. The GL decoder also validates counted C-string arrays and the length-prefixed shader-source payload before building host pointer arrays. Shader source is copied into writable, NUL-terminated storage because the existing translator scans and rewrites source text.
+to use their separate pointer-width parser. The GL decoder also validates counted C-string arrays and the length-prefixed shader-source payload before building host pointer arrays. Shader source is copied into writable, NUL-terminated storage because the existing translator scans and rewrites source text. Chunk 57 applies the same boundary discipline to glGetUniformIndices and glGetActiveUniformsiv: parameter counts, each name terminator, the input index array and result capacity are checked before either host GL query.
 
 ## 5. Surface, buffer and presentation lifecycle
 
@@ -172,7 +173,6 @@ Do not assume a replacement of glfwSwapBuffers() or a Vulkan swapchain alone is 
 4. Define a C-compatible host renderer interface that can coexist with the existing renderer while the baseline remains buildable.
 5. Prototype a single EGL context/surface and buffer-composition path behind that interface before expanding to the complete GL operation set.
 6. Evaluate candidate translation layers and explicit backends only against the actual required EGL/GLES extensions and graphic-buffer/sync model.
-
 
 ## 10. First host renderer boundary (Chunk 9)
 
