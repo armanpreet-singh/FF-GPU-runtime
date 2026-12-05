@@ -647,7 +647,23 @@ Merged through [PR #22](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/
 - [x] Use checked zero-initialized result buffers and exact-length copy-back.
 - [x] Preserve the `GL_TEXTURE_EXTERNAL_OES` binding/active-texture restore path and the existing DSA branch.
 - [x] Extend C99 query-output contract coverage for scalar and four-element integer/float results, truncation and excess descriptor capacity.
-- [ ] Pass PR host-contract and full Windows Trinity/QEMU CI.
+- [x] Pass push and PR host-contract CI (11/11 CTest targets) and full Windows Trinity/QEMU PR CI, including binary smoke tests and runtime preflight.
 - [ ] Verify input/output descriptor conventions against a matching versioned guest producer ABI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+Merged through [PR #23](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/23) at `9f8422845aaab254c3c8c872744f8bd18eb47719`. Merge-triggered host-contract run [47504834721](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47504834721) passed; merge-triggered Windows run [47504834697](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47504834697) had configured QEMU successfully and was compiling Trinity/QEMU at the last check. Guest producer descriptor compatibility remains unverified.
+
+
+## Bounded sampler parameter query output (Chunk 71)
+
+- [x] Decode the fixed `GLuint sampler + GLenum pname` header through validated guest-payload memory and aligned `memcpy`.
+- [x] Replace direct pointer casts in `glGetSamplerParameteriv` and `glGetSamplerParameterfv`.
+- [x] Reuse pname-derived typed output sizing with the exact `GLint` or `GLfloat` element width.
+- [x] Validate complete guest output scatter capacity before host GL dispatch.
+- [x] Use checked zero-initialized result buffers and copy back only the exact required bytes.
+- [x] Extend the portable C99 contract with scalar/vector integer and float exact-size, truncated and excess-capacity cases.
+- [ ] Pass PR host-contract and full Windows Trinity/QEMU CI.
+- [ ] Verify the sampler handle and output descriptor conventions against a matching versioned guest producer ABI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.

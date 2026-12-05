@@ -362,20 +362,36 @@ outstanding.
 
 ## Chunk 70 — bounded texture parameter query output
 
-The paired `glGetTexParameteriv` and `glGetTexParameterfv` handlers
-previously read their target/pname header through direct guest-pointer casts,
-sized the result locally and copied back the complete output descriptor.
-Chunk 70 adds a bounded two-enum header decoder using the checked guest-payload
-helper and aligned `memcpy`. The integer and float handlers now use the
-shared pname-based sizing helper with the exact element width, validate the
-complete output scatter capacity before GL dispatch, allocate checked
-zero-initialized storage and copy back only the required bytes.
+The `glGetTexParameteriv` and `glGetTexParameterfv` handlers decode
+their fixed target/pname header through validated guest-payload memory and
+aligned `memcpy`. They use shared pname-derived typed output sizing, verify
+complete scatter capacity, allocate zero-initialized result storage and
+copy back only exact result bytes. The external-texture binding/restore
+sequence and DSA texture-name path are preserved.
 
-Both the `GL_TEXTURE_EXTERNAL_OES` binding/active-texture restore sequence
-and the existing DSA texture-name path are preserved. The C99 query-output
-contract now covers scalar and four-element results, integer and float
-widths, truncated descriptors and extra descriptor capacity.
+Push and PR host-contract checks passed (11/11 CTest targets), and the full
+Windows Trinity/QEMU PR workflow passed build, binary smoke tests and runtime
+preflight. Merged through [PR #23](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/23)
+at `9f8422845aaab254c3c8c872744f8bd18eb47719`. Merge-triggered host-contract
+run [47504834721](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47504834721)
+passed; merge-triggered Windows run
+[47504834697](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47504834697)
+had reached Trinity/QEMU compilation after successful configuration at the
+last check. Guest producer descriptor ABI, Android runtime and physical
+GPU/game validation remain outstanding.
 
-PR host-contract and full Windows Trinity/QEMU validation are pending.
-Guest producer ABI, Android runtime and physical GPU/game validation remain
-outstanding.
+## Chunk 71 — bounded sampler parameter query output
+
+The paired `glGetSamplerParameteriv` and `glGetSamplerParameterfv`
+handlers now decode the fixed `GLuint sampler + GLenum pname` header with
+a typed bounded guest-payload helper and aligned `memcpy`. They use the
+shared pname-derived output sizing helper with exact `GLint`/`GLfloat`
+widths, validate complete scatter capacity before dispatch, allocate
+zero-initialized output buffers and copy back only the exact result bytes.
+Eight portable C99 contract checks cover scalar/vector integer and float
+sizes, truncated descriptors and exclusion of excess descriptor capacity.
+
+No guest command IDs, parameter ordering or transport layout changed.
+PR/CI validation is pending. Matching guest producer ABI, Android runtime
+and physical GPU/game validation remain outstanding.
+

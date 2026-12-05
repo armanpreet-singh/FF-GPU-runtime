@@ -1183,3 +1183,23 @@ C99 contract adds scalar/four-element integer and float sizing, truncation
 and extra-descriptor-capacity cases. No command IDs, parameter order,
 transport layout or asserted ABI changed; matching guest producer
 compatibility remains unverified.
+
+
+## Bounded sampler parameter query output (Chunk 71)
+
+The `glGetSamplerParameteriv` and `glGetSamplerParameterfv` handlers
+previously decoded the fixed sampler-name/pname input through direct
+guest-pointer casts, calculated typed output length locally and copied the
+entire output descriptor. Chunk 71 replaces this with a bounded
+`GLuint + GLenum` header decoder using the checked guest-payload helper
+and aligned `memcpy`. It uses the shared pname-derived byte sizing helper
+with the exact `GLint`/`GLfloat` element width, validates complete output
+scatter capacity before GL dispatch, allocates zero-initialized result
+storage and copies back only the exact required bytes.
+
+The portable C99 counted-array contract adds eight scalar/vector integer
+and float cases covering exact capacity, truncation and exclusion of
+unused descriptor tail capacity. No guest function IDs, parameter order,
+transport layout or asserted ABI changed. The matching guest sampler-handle
+and output descriptor convention, Android runtime and physical GPU/game
+validation remain outstanding.

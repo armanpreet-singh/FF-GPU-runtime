@@ -160,6 +160,28 @@ static int glv3_get_enum_enum_params(const Call_Para *input,
     return 1;
 }
 
+/* Decode the fixed GLuint sampler + GLenum pname header from guest memory. */
+static int glv3_get_uint_enum_params(const Call_Para *input,
+                                     GLuint *first_uint, GLenum *second_enum)
+{
+    unsigned char *temp;
+    int temp_allocated = 0;
+    size_t header_bytes = sizeof(*first_uint) + sizeof(*second_enum);
+
+    if (first_uint == NULL || second_enum == NULL ||
+        input == NULL || input->data_len < header_bytes) {
+        return 0;
+    }
+
+    temp = glv3_get_guest_payload(input, header_bytes, &temp_allocated);
+    if (temp == NULL) return 0;
+
+    memcpy(first_uint, temp, sizeof(*first_uint));
+    memcpy(second_enum, temp + sizeof(*first_uint), sizeof(*second_enum));
+    if (temp_allocated) g_free(temp);
+    return 1;
+}
+
 void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *call)
 {
     Render_Thread_Context *render_context = (Render_Thread_Context *)r_context;
@@ -2662,166 +2684,70 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     }
     break;
     case FUNID_glGetSamplerParameteriv:
-
     {
-
         GLuint sampler;
         GLenum pname;
-
+        size_t output_bytes;
+        GLint *params;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glGetSamplerParameteriv)
-        {
+
+        if (para_num < PARA_NUM_MIN_glGetSamplerParameteriv) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 8 * 1)
-        {
+        if (!glv3_get_uint_enum_params(&all_para[0], &sampler, &pname) ||
+            !glv3_get_query_output_bytes(pname, sizeof(GLint), &all_para[1],
+                &output_bytes)) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        sampler = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        pname = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-        int out_buf_len = all_para[1].data_len;
-
-        unsigned char *ret_buf = NULL;
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            ret_buf = g_malloc(out_buf_len);
-        }
-        else
-        {
-            ret_buf = ret_local_buf;
-        }
-        int out_buf_loc = 0;
-
-        GLint *params = (GLint *)(ret_buf + out_buf_loc);
-        out_buf_loc += gl_pname_size(pname) * sizeof(GLint);
-
-        if (out_buf_loc > out_buf_len)
-        {
-            if (out_buf_len > MAX_OUT_BUF_LEN)
-            {
-                g_free(ret_buf);
-            }
+        params = g_try_malloc0(output_bytes);
+        if (params == NULL) {
             break;
         }
 
-        glGetSamplerParameteriv((GLuint)get_host_sampler_id(opengl_context, (unsigned int)sampler), pname, params);
+        glGetSamplerParameteriv(
+            (GLuint)get_host_sampler_id(opengl_context, (unsigned int)sampler),
+            pname, params);
 
-        guest_read(all_para[1].data, ret_buf, 0, out_buf_len);
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            g_free(ret_buf);
+        if (output_bytes != 0) {
+            guest_read(all_para[1].data, params, 0, output_bytes);
         }
+        g_free(params);
     }
     break;
 
     case FUNID_glGetSamplerParameterfv:
-
     {
-
         GLuint sampler;
         GLenum pname;
-
+        size_t output_bytes;
+        GLfloat *params;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glGetSamplerParameterfv)
-        {
+
+        if (para_num < PARA_NUM_MIN_glGetSamplerParameterfv) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 8 * 1)
-        {
+        if (!glv3_get_uint_enum_params(&all_para[0], &sampler, &pname) ||
+            !glv3_get_query_output_bytes(pname, sizeof(GLfloat), &all_para[1],
+                &output_bytes)) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        sampler = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        pname = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-        int out_buf_len = all_para[1].data_len;
-
-        unsigned char *ret_buf = NULL;
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            ret_buf = g_malloc(out_buf_len);
-        }
-        else
-        {
-            ret_buf = ret_local_buf;
-        }
-        int out_buf_loc = 0;
-
-        GLfloat *params = (GLfloat *)(ret_buf + out_buf_loc);
-        out_buf_loc += gl_pname_size(pname) * sizeof(GLfloat);
-
-        if (out_buf_loc > out_buf_len)
-        {
-            if (out_buf_len > MAX_OUT_BUF_LEN)
-            {
-                g_free(ret_buf);
-            }
+        params = g_try_malloc0(output_bytes);
+        if (params == NULL) {
             break;
         }
 
-        glGetSamplerParameterfv((GLuint)get_host_sampler_id(opengl_context, (unsigned int)sampler), pname, params);
+        glGetSamplerParameterfv(
+            (GLuint)get_host_sampler_id(opengl_context, (unsigned int)sampler),
+            pname, params);
 
-        guest_read(all_para[1].data, ret_buf, 0, out_buf_len);
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            g_free(ret_buf);
+        if (output_bytes != 0) {
+            guest_read(all_para[1].data, params, 0, output_bytes);
         }
+        g_free(params);
     }
     break;
 
