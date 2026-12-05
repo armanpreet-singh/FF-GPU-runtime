@@ -568,3 +568,17 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [ ] Verify the guest output descriptor convention against the matching versioned guest producer ABI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI changes are made.
+
+
+## Indexed GL state-query result bounds (Chunk 65)
+
+- [x] Add a checked decoder for the fixed `GLenum target + GLuint index` header.
+- [x] Replace direct pointer casts in `glGetBooleani_v`, `glGetIntegeri_v` and `glGetInteger64i_v`.
+- [x] Derive output element count from `gl_pname_size(target)` rather than reserving one scalar unconditionally.
+- [x] Validate typed byte-size arithmetic and complete guest scatter capacity before host GL calls.
+- [x] Use checked zero-initialized result buffers and exact-length guest copy-back.
+- [x] Extend C99 contract coverage to scalar and four-element results with 1-, 4- and 8-byte elements.
+- [ ] Pass PR host-contract and full Windows Trinity/QEMU CI.
+- [ ] Verify target/input and output descriptor conventions against a matching versioned guest producer ABI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI changes are made.
