@@ -294,3 +294,19 @@ the exact zero-initialized prefix-plus-`GLint` array bytes.
 This does not change the guest command ID, parameter order or transport
 layout. The serialized sync-handle and descriptor conventions are still
 not verified against matching guest producer source.
+
+
+## 18. Bounded texture-level parameter query results (Chunk 69)
+
+The `glGetTexLevelParameteriv` and `glGetTexLevelParameterfv` host
+decoders now read their fixed `GLenum target + GLint level + GLenum pname`
+header from a validated guest payload and extract each field with aligned
+`memcpy`. They derive result element count from `gl_pname_size(pname)`,
+calculate bytes using the exact `GLint` or `GLfloat` width, and verify the
+complete output scatter capacity before dispatch. Result storage is checked
+and zero-initialized; only the required result bytes are copied back.
+
+The existing legacy target-based and DSA texture-name query branches remain
+unchanged. This is host-side marshalling only: guest function IDs, parameter
+ordering and transport layout are not changed, and the matching guest
+producer's descriptor convention remains unverified.

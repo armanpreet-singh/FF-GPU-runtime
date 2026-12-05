@@ -112,6 +112,31 @@ static int glv3_get_enum_index_params(const Call_Para *input,
     return 1;
 }
 
+
+/* Decode the fixed texture-level query header from bounded guest payload memory. */
+static int glv3_get_texture_level_params(const Call_Para *input,
+                                         GLenum *target, GLint *level,
+                                         GLenum *pname)
+{
+    unsigned char *temp;
+    int temp_allocated = 0;
+    size_t header_bytes = sizeof(*target) + sizeof(*level) + sizeof(*pname);
+
+    if (target == NULL || level == NULL || pname == NULL ||
+        input == NULL || input->data_len < header_bytes) {
+        return 0;
+    }
+
+    temp = glv3_get_guest_payload(input, header_bytes, &temp_allocated);
+    if (temp == NULL) return 0;
+
+    memcpy(target, temp, sizeof(*target));
+    memcpy(level, temp + sizeof(*target), sizeof(*level));
+    memcpy(pname, temp + sizeof(*target) + sizeof(*level), sizeof(*pname));
+    if (temp_allocated) g_free(temp);
+    return 1;
+}
+
 void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *call)
 {
     Render_Thread_Context *render_context = (Render_Thread_Context *)r_context;
@@ -4078,189 +4103,80 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glGetTexLevelParameteriv:
-
     {
-
         GLenum target;
         GLint level;
         GLenum pname;
-
+        size_t output_bytes;
+        GLint *params;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glGetTexLevelParameteriv)
-        {
+
+        if (para_num < PARA_NUM_MIN_glGetTexLevelParameteriv) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 12 * 1)
-        {
+        if (!glv3_get_texture_level_params(&all_para[0], &target, &level,
+                &pname) ||
+            !glv3_get_query_output_bytes(pname, sizeof(GLint), &all_para[1],
+                &output_bytes)) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        level = *(GLint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        pname = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-        int out_buf_len = all_para[1].data_len;
-
-        unsigned char *ret_buf = NULL;
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            ret_buf = g_malloc(out_buf_len);
-        }
-        else
-        {
-            ret_buf = ret_local_buf;
-        }
-        int out_buf_loc = 0;
-
-        GLint *params = (GLint *)(ret_buf + out_buf_loc);
-        out_buf_loc += gl_pname_size(pname) * sizeof(GLint);
-
-        if (out_buf_loc > out_buf_len)
-        {
-            if (out_buf_len > MAX_OUT_BUF_LEN)
-            {
-                g_free(ret_buf);
-            }
+        params = g_try_malloc0(output_bytes);
+        if (params == NULL) {
             break;
         }
 
-        if (DSA_enable == 0)
-        {
+        if (DSA_enable == 0) {
             glGetTexLevelParameteriv(target, level, pname, params);
-        }
-        else
-        {
+        } else {
             GLuint bind_texture = get_guest_binding_texture(opengl_context, target);
             glGetTextureLevelParameteriv(bind_texture, level, pname, params);
         }
-        guest_read(all_para[1].data, ret_buf, 0, out_buf_len);
 
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            g_free(ret_buf);
+        if (output_bytes != 0) {
+            guest_read(all_para[1].data, params, 0, output_bytes);
         }
+        g_free(params);
     }
     break;
 
     case FUNID_glGetTexLevelParameterfv:
-
     {
-
         GLenum target;
         GLint level;
         GLenum pname;
-
+        size_t output_bytes;
+        GLfloat *params;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glGetTexLevelParameterfv)
-        {
+
+        if (para_num < PARA_NUM_MIN_glGetTexLevelParameterfv) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 12 * 1)
-        {
+        if (!glv3_get_texture_level_params(&all_para[0], &target, &level,
+                &pname) ||
+            !glv3_get_query_output_bytes(pname, sizeof(GLfloat), &all_para[1],
+                &output_bytes)) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        level = *(GLint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        pname = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-        int out_buf_len = all_para[1].data_len;
-
-        unsigned char *ret_buf = NULL;
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            ret_buf = g_malloc(out_buf_len);
-        }
-        else
-        {
-            ret_buf = ret_local_buf;
-        }
-        int out_buf_loc = 0;
-
-        GLfloat *params = (GLfloat *)(ret_buf + out_buf_loc);
-        out_buf_loc += gl_pname_size(pname) * sizeof(GLfloat);
-
-        if (out_buf_loc > out_buf_len)
-        {
-            if (out_buf_len > MAX_OUT_BUF_LEN)
-            {
-                g_free(ret_buf);
-            }
+        params = g_try_malloc0(output_bytes);
+        if (params == NULL) {
             break;
         }
 
-        if (DSA_enable == 0)
-        {
+        if (DSA_enable == 0) {
             glGetTexLevelParameterfv(target, level, pname, params);
-        }
-        else
-        {
+        } else {
             GLuint bind_texture = get_guest_binding_texture(opengl_context, target);
             glGetTextureLevelParameterfv(bind_texture, level, pname, params);
         }
 
-        guest_read(all_para[1].data, ret_buf, 0, out_buf_len);
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            g_free(ret_buf);
+        if (output_bytes != 0) {
+            guest_read(all_para[1].data, params, 0, output_bytes);
         }
+        g_free(params);
     }
     break;
 
