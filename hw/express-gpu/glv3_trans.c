@@ -1980,90 +1980,55 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glGetShaderSource:
-
     {
-
         GLuint shader;
         GLsizei bufSize;
-
+        size_t header_bytes = sizeof(shader) + sizeof(bufSize);
+        size_t out_buf_len;
+        size_t required_out_bytes = 0;
+        int temp_allocated = 0;
+        unsigned char *temp;
+        unsigned char *ret_buf;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glGetShaderSource)
-        {
+
+        if (para_num < PARA_NUM_MIN_glGetShaderSource ||
+            all_para[0].data_len < header_bytes) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 8 * 1)
-        {
+        temp = glv3_get_guest_payload(&all_para[0], header_bytes, &temp_allocated);
+        if (temp == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
+        memcpy(&shader, temp, sizeof(shader));
+        memcpy(&bufSize, temp + sizeof(shader), sizeof(bufSize));
+        if (temp_allocated) {
+            g_free(temp);
         }
 
-        unsigned int temp_loc = 0;
-
-        shader = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        bufSize = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-        int out_buf_len = all_para[1].data_len;
-
-        unsigned char *ret_buf = NULL;
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            ret_buf = g_malloc(out_buf_len);
-        }
-        else
-        {
-            ret_buf = ret_local_buf;
-        }
-        int out_buf_loc = 0;
-
-        GLsizei *length = (GLsizei *)(ret_buf + out_buf_loc);
-        out_buf_loc += sizeof(GLsizei);
-
-        GLchar *source = (GLchar *)(ret_buf + out_buf_loc);
-        out_buf_loc += bufSize;
-
-        if (out_buf_loc > out_buf_len)
-        {
-            if (out_buf_len > MAX_OUT_BUF_LEN)
-            {
-                g_free(ret_buf);
-            }
+        out_buf_len = all_para[1].data_len;
+        if (!express_gpu_gl_query_output_bytes((int32_t)bufSize,
+                sizeof(GLsizei), out_buf_len, &required_out_bytes) ||
+            !glv3_guest_payload_capacity(&all_para[1], out_buf_len)) {
             break;
         }
 
-        glGetShaderSource((GLuint)get_host_shader_id(opengl_context, (unsigned int)shader), bufSize, length, source);
+        ret_buf = g_try_malloc0(out_buf_len);
+        if (ret_buf == NULL) {
+            break;
+        }
+
+        GLsizei *length = (GLsizei *)ret_buf;
+        GLchar *source = (GLchar *)(ret_buf + sizeof(GLsizei));
+
+        glGetShaderSource((GLuint)get_host_shader_id(opengl_context,
+            (unsigned int)shader), bufSize, length, source);
 
         guest_read(all_para[1].data, ret_buf, 0, out_buf_len);
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            g_free(ret_buf);
-        }
+        g_free(ret_buf);
     }
     break;
-
     case FUNID_glGetTexParameterfv:
 
     {
@@ -2896,94 +2861,59 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glGetProgramBinary:
-
     {
-
         GLuint program;
         GLsizei bufSize;
-
+        size_t header_bytes = sizeof(program) + sizeof(bufSize);
+        size_t out_buf_len;
+        size_t required_out_bytes = 0;
+        int temp_allocated = 0;
+        unsigned char *temp;
+        unsigned char *ret_buf;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glGetProgramBinary)
-        {
+
+        if (para_num < PARA_NUM_MIN_glGetProgramBinary ||
+            all_para[0].data_len < header_bytes) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 8 * 1)
-        {
+        temp = glv3_get_guest_payload(&all_para[0], header_bytes, &temp_allocated);
+        if (temp == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
+        memcpy(&program, temp, sizeof(program));
+        memcpy(&bufSize, temp + sizeof(program), sizeof(bufSize));
+        if (temp_allocated) {
+            g_free(temp);
         }
 
-        unsigned int temp_loc = 0;
-
-        program = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        bufSize = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-        int out_buf_len = all_para[1].data_len;
-
-        unsigned char *ret_buf = NULL;
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            ret_buf = g_malloc(out_buf_len);
-        }
-        else
-        {
-            ret_buf = ret_local_buf;
-        }
-        int out_buf_loc = 0;
-
-        GLsizei *length = (GLsizei *)(ret_buf + out_buf_loc);
-        out_buf_loc += sizeof(GLsizei);
-
-        GLenum *binaryFormat = (GLenum *)(ret_buf + out_buf_loc);
-        out_buf_loc += sizeof(GLenum);
-
-        void *binary = (void *)(ret_buf + out_buf_loc);
-        out_buf_loc += bufSize;
-
-        if (out_buf_loc > out_buf_len)
-        {
-            if (out_buf_len > MAX_OUT_BUF_LEN)
-            {
-                g_free(ret_buf);
-            }
+        out_buf_len = all_para[1].data_len;
+        if (!express_gpu_gl_query_output_bytes((int32_t)bufSize,
+                sizeof(GLsizei) + sizeof(GLenum), out_buf_len,
+                &required_out_bytes) ||
+            !glv3_guest_payload_capacity(&all_para[1], out_buf_len)) {
             break;
         }
 
-        glGetProgramBinary((GLuint)get_host_program_id(opengl_context, (unsigned int)program), bufSize, length, binaryFormat, binary);
+        ret_buf = g_try_malloc0(out_buf_len);
+        if (ret_buf == NULL) {
+            break;
+        }
 
-        express_printf("glGetProgramBinary len %u format %lld\n", *length, *binaryFormat);
+        GLsizei *length = (GLsizei *)ret_buf;
+        GLenum *binary_format = (GLenum *)(ret_buf + sizeof(GLsizei));
+        void *binary = ret_buf + sizeof(GLsizei) + sizeof(GLenum);
+
+        glGetProgramBinary((GLuint)get_host_program_id(opengl_context,
+            (unsigned int)program), bufSize, length, binary_format, binary);
+
+        express_printf("glGetProgramBinary len %d format %u\n",
+            *length, *binary_format);
         guest_read(all_para[1].data, ret_buf, 0, out_buf_len);
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            g_free(ret_buf);
-        }
+        g_free(ret_buf);
     }
     break;
-
     case FUNID_glGetInternalformativ:
 
     {
@@ -4073,90 +4003,55 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glGetProgramPipelineInfoLog:
-
     {
-
         GLuint pipeline;
         GLsizei bufSize;
-
+        size_t header_bytes = sizeof(pipeline) + sizeof(bufSize);
+        size_t out_buf_len;
+        size_t required_out_bytes = 0;
+        int temp_allocated = 0;
+        unsigned char *temp;
+        unsigned char *ret_buf;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glGetProgramPipelineInfoLog)
-        {
+
+        if (para_num < PARA_NUM_MIN_glGetProgramPipelineInfoLog ||
+            all_para[0].data_len < header_bytes) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 8 * 1)
-        {
+        temp = glv3_get_guest_payload(&all_para[0], header_bytes, &temp_allocated);
+        if (temp == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
+        memcpy(&pipeline, temp, sizeof(pipeline));
+        memcpy(&bufSize, temp + sizeof(pipeline), sizeof(bufSize));
+        if (temp_allocated) {
+            g_free(temp);
         }
 
-        unsigned int temp_loc = 0;
-
-        pipeline = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        bufSize = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-        int out_buf_len = all_para[1].data_len;
-
-        unsigned char *ret_buf = NULL;
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            ret_buf = g_malloc(out_buf_len);
-        }
-        else
-        {
-            ret_buf = ret_local_buf;
-        }
-        int out_buf_loc = 0;
-
-        GLsizei *length = (GLsizei *)(ret_buf + out_buf_loc);
-        out_buf_loc += sizeof(GLsizei);
-
-        GLchar *infoLog = (GLchar *)(ret_buf + out_buf_loc);
-        out_buf_loc += bufSize;
-
-        if (out_buf_loc > out_buf_len)
-        {
-            if (out_buf_len > MAX_OUT_BUF_LEN)
-            {
-                g_free(ret_buf);
-            }
+        out_buf_len = all_para[1].data_len;
+        if (!express_gpu_gl_query_output_bytes((int32_t)bufSize,
+                sizeof(GLsizei), out_buf_len, &required_out_bytes) ||
+            !glv3_guest_payload_capacity(&all_para[1], out_buf_len)) {
             break;
         }
 
-        glGetProgramPipelineInfoLog((GLuint)get_host_pipeline_id(opengl_context, (unsigned int)pipeline), bufSize, length, infoLog);
+        ret_buf = g_try_malloc0(out_buf_len);
+        if (ret_buf == NULL) {
+            break;
+        }
+
+        GLsizei *length = (GLsizei *)ret_buf;
+        GLchar *info_log = (GLchar *)(ret_buf + sizeof(GLsizei));
+
+        glGetProgramPipelineInfoLog((GLuint)get_host_pipeline_id(opengl_context,
+            (unsigned int)pipeline), bufSize, length, info_log);
 
         guest_read(all_para[1].data, ret_buf, 0, out_buf_len);
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            g_free(ret_buf);
-        }
+        g_free(ret_buf);
     }
     break;
-
     case FUNID_glGetMultisamplefv:
 
     {

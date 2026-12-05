@@ -42,8 +42,8 @@ It contains eleven test executables:
   calculations, optional fixed metadata prefixes, negative counts, short buffers,
   multiplication/addition overflow and invalid sizes.
 - **GL query-output contract (C99):** validates fixed metadata plus variable
-  string/log output sizing, negative capacities, short descriptors and addition
-  overflow.
+  string/log/program-binary output sizing, including the distinct length-only and
+  length-plus-format prefixes, negative capacities, short descriptors and overflow.
 
 ## Build and run on Windows
 
