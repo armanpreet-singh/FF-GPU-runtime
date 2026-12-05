@@ -1247,26 +1247,12 @@ capacity before dispatch, allocate zero-initialized result storage and
 copy back only exact required bytes.
 
 Six portable C99 checks cover exact scalar capacity, truncated output and
-excess descriptor tail capacity for each getter. No guest function IDs,
-parameter order, transport layout or asserted ABI changed. Guest output
-descriptor compatibility, Android runtime and physical GPU/game testing
-remain outstanding.
+excess descriptor tail capacity for each getter. Push and PR host-contract
+checks passed (11/11 CTest targets), as did the full Windows Trinity/QEMU
+PR build, binary smoke tests and runtime preflight. Merged through [PR #26]
+(https://github.com/armanpreet-singh/FF-GPU-runtime/pull/26) at
+`589175649fd00bf6a12c8813cf96cd4dda5ed9b8`. The separate
+merge-triggered Windows workflow was still running at the latest check.
+Guest output descriptor compatibility, Android runtime and physical
+GPU/game validation remain outstanding.
 
-
-## Bounded program and shader query output (Chunk 74)
-
-The legacy `glGetProgramiv` and `glGetShaderiv` handlers directly cast
-their `GLuint object + GLenum pname` input headers, calculated output
-lengths locally and copied the complete output descriptors. Chunk 74
-reuses the typed bounded decoder and the shared pname-derived output-size
-helper with `sizeof(GLint)`. Both handlers now validate complete guest
-scatter capacity before host dispatch, allocate checked zero-initialized
-result storage and copy back only exact result bytes.
-
-The program query retains its three-`GLint` result for
-`GL_COMPUTE_WORK_GROUP_SIZE`; it is not treated as a scalar. Nine portable
-C99 checks cover scalar program/shader results and the three-component
-program result, including truncated and oversized descriptors. No guest
-function IDs, parameter order, transport layout or asserted ABI changed.
-Matching guest object-handle/output descriptor compatibility, Android
-runtime and physical GPU/game validation remain outstanding.
