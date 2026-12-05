@@ -162,6 +162,26 @@ int main(void) {
           sizeof(int64_t), &required) && required == sizeof(int64_t),
           "indexed scalar 64-bit output remains one element");
 
+
+    const int32_t internalformat_result_count = 7;
+    check(express_gpu_gl_counted_array_bytes(internalformat_result_count,
+          sizeof(int32_t),
+          (size_t)internalformat_result_count * sizeof(int32_t), &required),
+          "glGetInternalformativ accepts its explicit GLint result count");
+    check(required == (size_t)internalformat_result_count * sizeof(int32_t),
+          "glGetInternalformativ result capacity is sized in GLint bytes");
+    check(!express_gpu_gl_counted_array_bytes(internalformat_result_count,
+          sizeof(int32_t),
+          (size_t)internalformat_result_count * sizeof(int32_t) - 1,
+          &required) && required == 0,
+          "glGetInternalformativ rejects a truncated result descriptor");
+    check(!express_gpu_gl_counted_array_bytes(-1, sizeof(int32_t), 0,
+          &required),
+          "glGetInternalformativ rejects a negative guest count");
+    check(express_gpu_gl_counted_array_bytes(0, sizeof(int32_t), 0,
+          &required) && required == 0,
+          "glGetInternalformativ accepts a zero-count empty result");
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;

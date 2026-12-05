@@ -582,3 +582,16 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [ ] Verify target/input and output descriptor conventions against a matching versioned guest producer ABI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI changes are made.
+
+
+
+## Bounded glGetInternalformativ result-array output (Chunk 66)
+
+- [x] Decode the fixed target, internalformat, pname and count header through the bounded guest-payload helper and aligned `memcpy` reads.
+- [x] Reject negative counts, count-to-byte overflow and incomplete output scatter capacity before the host GL query.
+- [x] Allocate checked, zero-initialized `GLint` result storage and copy back only the exact count-derived bytes.
+- [x] Extend the portable C99 counted-array contract with exact, truncated, zero-count and negative-count cases for `glGetInternalformativ`.
+- [ ] Pass PR host-contract and full Windows Trinity/QEMU CI.
+- [ ] Verify the input and output descriptor conventions against a matching versioned guest producer ABI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
