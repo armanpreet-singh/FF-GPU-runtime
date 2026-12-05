@@ -263,3 +263,19 @@ signed multiplication and full-descriptor copy-back in this handler.
 The change is host-side marshalling only. It does not change the command ID,
 parameter order, VirtIO/Direct Express envelope or claim guest descriptor ABI
 compatibility; the corresponding guest producer source remains unavailable.
+
+
+
+## 16. Bounded multisample-position query output (Chunk 67)
+
+The `glGetMultisamplefv` decoder now copies its fixed `GLenum pname +
+GLuint index` header from validated guest payload memory using `memcpy`,
+rather than direct pointer casts. It reuses the common typed query-result
+sizing helper, which resolves `GL_SAMPLE_POSITION` to two `GLfloat`
+elements, and checks the complete output scatter capacity before dispatch.
+The result buffer is zero-initialized and only the exact result bytes are
+copied back, not the full output descriptor.
+
+This is host-side marshalling only; command IDs, parameter ordering and
+transport layout remain unchanged. The matching guest producer descriptor
+convention is still unverified.
