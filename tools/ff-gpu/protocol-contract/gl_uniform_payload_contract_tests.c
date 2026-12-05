@@ -46,6 +46,20 @@ int main(void) {
           sizeof(uint32_t), sizeof(uint32_t), NULL),
           "missing prefixed output size pointer is rejected");
 
+    check(express_gpu_gl_counted_array_bytes(5, sizeof(int32_t),
+          5 * sizeof(int32_t), &required) &&
+          required == 5 * sizeof(int32_t),
+          "active uniform index array fits the reported active-uniform count");
+    check(!express_gpu_gl_counted_array_bytes(5, sizeof(int32_t),
+          5 * sizeof(int32_t) - 1, &required),
+          "active uniform index array rejects a truncated output descriptor");
+    check(express_gpu_gl_counted_array_bytes(0, sizeof(int32_t), 0,
+          &required) && required == 0,
+          "uniform block with no active uniforms requires no index bytes");
+    check(!express_gpu_gl_counted_array_bytes(-1, sizeof(int32_t), 0,
+          &required),
+          "invalid active-uniform count is rejected");
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL uniform-payload checks failed\n", failures, checks);
         return 1;

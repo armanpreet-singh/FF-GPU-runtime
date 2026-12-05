@@ -1,12 +1,12 @@
 # FF-GPU Runtime — Development Handoff
 
-## 0. Current checkpoint — Chunk 60 (2026-12-05)
+## 0. Current checkpoint — Chunk 61 (2026-12-05)
 
-- Verified PR #12 (Chunk 59) merged to `main` at `cf45997b4baa9f1fc7c936233a2a42bd483081a5`.
-- Merge-triggered host-contract run [47481877778](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47481877778) passed configure, build and all eleven CTest executables. Merge-triggered Windows Trinity/QEMU run [47481877718](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47481877718) passed initial checkout and harness checks, then remained in MSYS2 UCRT64 dependency installation at the last check; do not treat it as a completed build.
-- Chunk 60 hardens the variable-length GL result paths `glGetProgramBinary`, `glGetShaderSource` and `glGetProgramPipelineInfoLog`. Each checks its fixed input header, safely extracts fields with `memcpy`, rejects negative guest `bufSize`, includes fixed output metadata in capacity calculations, validates the complete guest output scatter descriptor, and uses checked zero-initialized result storage.
-- The existing QEMU-independent GL query-output contract is expanded with separate program-binary (length + format) and source/log (length-only) prefix cases.
-- Chunk 60 is submitted in [PR #13](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/13); PR CI validation is pending.
+- Verified PR #13 (Chunk 60) merged to `main` at `64356dba5c30c843c541e90e096e342bb7389077`.
+- PR host-contract workflow [47482236018](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47482236018), PR full Windows Trinity/QEMU workflow [47482236058](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47482236058), and push host-contract workflow [47482225842](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47482225842) passed. Merge-triggered host-contract run [47483471298](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47483471298) passed all eleven CTest executables. Merge-triggered Windows run [47483471296](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47483471296) passed UCRT64 dependency/toolchain setup and QEMU configure and was compiling Trinity/QEMU at the last check.
+- Chunk 61 hardens `glGetActiveUniformBlockiv`. The previous handler never incremented its output offset, so the output-size check compared zero against the descriptor length. It also assumed one `GLint` for every pname even though `GL_UNIFORM_BLOCK_ACTIVE_UNIFORM_INDICES` writes an array whose element count is `GL_UNIFORM_BLOCK_ACTIVE_UNIFORMS`.
+- The revised handler reads its fixed input header through the checked guest-payload helper and `memcpy`, obtains the active-uniform count for the array pname, validates count-to-byte size plus scatter capacity before the result call, and uses checked zero-initialized storage. The existing QEMU-independent C99 uniform-payload test is expanded with active-index array capacity, truncation, zero-count and negative-count cases.
+- Chunk 61 is submitted in [PR #14](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/14); PR CI validation is pending.
 - No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 - Android boot/ADB, guest producer ABI verification, physical Intel/AMD/NVIDIA rendering, display-route validation and Free Fire MAX behavior remain unverified.
 
