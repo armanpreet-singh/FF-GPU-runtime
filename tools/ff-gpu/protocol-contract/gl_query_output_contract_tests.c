@@ -8,6 +8,9 @@ static void check(int condition, const char *message) {
 }
 int main(void) {
     size_t required = 99;
+    const size_t binary_prefix = sizeof(int32_t) + sizeof(uint32_t);
+    const size_t length_prefix = sizeof(int32_t);
+
     check(express_gpu_gl_query_output_bytes(8, 12, 20, &required),
           "metadata plus requested string capacity is accepted");
     check(required == 20, "required size includes fixed header");
@@ -23,6 +26,27 @@ int main(void) {
           "fixed header plus variable result overflow is rejected");
     check(!express_gpu_gl_query_output_bytes(1, 4, 5, NULL),
           "missing result-size output pointer is rejected");
+
+    check(express_gpu_gl_query_output_bytes(256, binary_prefix,
+          binary_prefix + 256, &required),
+          "program-binary capacity includes length and format metadata");
+    check(required == binary_prefix + 256,
+          "program-binary result size is exact");
+    check(!express_gpu_gl_query_output_bytes(256, binary_prefix,
+          binary_prefix + 255, &required),
+          "truncated program-binary output is rejected");
+    check(express_gpu_gl_query_output_bytes(64, length_prefix,
+          length_prefix + 64, &required),
+          "shader-source capacity includes length metadata");
+    check(required == length_prefix + 64,
+          "shader-source result size is exact");
+    check(express_gpu_gl_query_output_bytes(0, length_prefix,
+          length_prefix, &required) && required == length_prefix,
+          "empty pipeline info log still reserves length metadata");
+    check(!express_gpu_gl_query_output_bytes(0, length_prefix,
+          length_prefix - 1, &required),
+          "short pipeline log header is rejected");
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;

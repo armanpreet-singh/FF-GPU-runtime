@@ -1,13 +1,12 @@
 # FF-GPU Runtime — Development Handoff
 
-## 0. Current checkpoint — Chunk 59 (2026-12-04)
+## 0. Current checkpoint — Chunk 60 (2026-12-05)
 
-- Verified PR #11 (Chunk 58) merged to `main` at `fa7a81f9b0e81e7d957af6942c888b4260f0323a`.
-- Merge-triggered host-contract run [47386196724](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47386196724) passed configure, build and all eleven CTest executables. The merge-triggered full Windows Trinity/QEMU run [47386196337](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47386196337) passed dependency/toolchain setup and was still in QEMU configure at the last check; do not record it as a complete build until it finishes.
-- Chunk 59 hardens the count-driven GL output paths `glGetProgramResourceiv` and `glGetAttachedShaders`. Signed counts are checked before multiplication or pointer formation, output sizing includes the fixed `GLsizei` result prefix, and complete output descriptor scatter capacity is verified before the host GL call.
-- `glGetProgramResourceiv` also validates the `propCount`/ `GLenum` input array, copies it into aligned host storage, and handles a zero-property request without dereferencing an unused descriptor.
-- The existing QEMU-independent C99 counted-array helper now supports a fixed metadata prefix; its existing CTest target is expanded with 17 boundary/overflow checks. Result buffers are checked-zero-allocated, and only bounded descriptors are copied back to guest memory.
-- Standalone C99 helper/test compiled with strict warnings, ASan and UBSan: 17/17 checks passed. PR host-contract workflow [47387215236](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47387215236) passed all eleven CTest executables. PR Windows Trinity/QEMU workflow [47387214847](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47387214847) is still running at UCRT64 dependency installation and has not yet reached the full build. Chunk 59 is submitted in [PR #12](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/12).
+- Verified PR #12 (Chunk 59) merged to `main` at `cf45997b4baa9f1fc7c936233a2a42bd483081a5`.
+- Merge-triggered host-contract run [47481877778](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47481877778) passed configure, build and all eleven CTest executables. Merge-triggered Windows Trinity/QEMU run [47481877718](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47481877718) passed initial checkout and harness checks, then remained in MSYS2 UCRT64 dependency installation at the last check; do not treat it as a completed build.
+- Chunk 60 hardens the variable-length GL result paths `glGetProgramBinary`, `glGetShaderSource` and `glGetProgramPipelineInfoLog`. Each checks its fixed input header, safely extracts fields with `memcpy`, rejects negative guest `bufSize`, includes fixed output metadata in capacity calculations, validates the complete guest output scatter descriptor, and uses checked zero-initialized result storage.
+- The existing QEMU-independent GL query-output contract is expanded with separate program-binary (length + format) and source/log (length-only) prefix cases.
+- Chunk 60 is submitted in [PR #13](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/13); PR CI validation is pending.
 - No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 - Android boot/ADB, guest producer ABI verification, physical Intel/AMD/NVIDIA rendering, display-route validation and Free Fire MAX behavior remain unverified.
 

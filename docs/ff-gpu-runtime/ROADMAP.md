@@ -499,3 +499,17 @@ No function IDs, descriptor ordering, transport layout or asserted guest ABI are
 - [ ] Validate these calls against a pinned Android guest producer ABI once the matching guest-side source/specification is available.
 
 No function IDs, parameter ordering, transport layout or asserted guest ABI changes are made.
+
+
+## GL program-result string/binary outputs (Chunk 60)
+
+- [x] Validate fixed input headers and safely extract shader/program/pipeline handles and `bufSize`.
+- [x] Apply overflow-safe fixed-prefix sizing to `glGetProgramBinary` (length + format + binary bytes).
+- [x] Apply bounded length-prefix sizing to `glGetShaderSource` and `glGetProgramPipelineInfoLog`.
+- [x] Validate complete guest output scatter capacity before host GL calls and guest copy-back.
+- [x] Use checked zero-initialized host result buffers.
+- [x] Extend the QEMU-independent C99 query-output contract for binary and text/log result layouts.
+- [ ] Pass PR host-contract and full Windows Trinity/QEMU CI.
+- [ ] Validate these queries on Android after the matching guest producer ABI is pinned.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI changes are made.
