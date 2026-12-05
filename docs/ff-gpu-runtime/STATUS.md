@@ -389,7 +389,10 @@ shared pname-derived output sizing helper with exact `GLint`/`GLfloat`
 widths, validate complete scatter capacity before dispatch, allocate
 zero-initialized output buffers and copy back only the exact result bytes.
 Eight portable C99 contract checks cover scalar/vector integer and float
-sizes, truncated descriptors and exclusion of excess descriptor capacity.
+sizes, truncated descriptors and exclusion of excess descriptor capacity. The shared
+`gl_pname_size()` table now also maps `GL_TEXTURE_BORDER_COLOR` to four
+components, preventing the vector query from falling through to the one-element
+default.
 
 No guest command IDs, parameter ordering or transport layout changed.
 PR/CI validation is pending. Matching guest producer ABI, Android runtime

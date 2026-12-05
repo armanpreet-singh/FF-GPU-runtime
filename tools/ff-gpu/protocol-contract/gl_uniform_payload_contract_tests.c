@@ -328,6 +328,6 @@ int main(void) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;
     }
-    printf("bounded indexed GL query-output contract: %d checks passed\n", checks);
+    printf("bounded GL query-output contract: %d checks passed\n", checks);
     return 0;
 }
