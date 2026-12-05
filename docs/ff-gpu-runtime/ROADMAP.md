@@ -595,3 +595,17 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [ ] Verify the input and output descriptor conventions against a matching versioned guest producer ABI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+
+## Bounded glGetMultisamplefv query output (Chunk 67)
+
+- [x] Generalize the fixed `GLenum + GLuint` guest-header decoder for both indexed getters and multisample query input.
+- [x] Replace direct guest-pointer casts in `glGetMultisamplefv` with the bounded aligned header decoder.
+- [x] Reuse typed query-output sizing and complete guest scatter-capacity validation before the host GL call.
+- [x] Use checked zero-initialized `GLfloat` storage and copy back only the exact result bytes.
+- [x] Extend the portable C99 counted-array contract for the two-float `GL_SAMPLE_POSITION` result, truncation and excess descriptor capacity.
+- [ ] Pass PR host-contract and full Windows Trinity/QEMU CI.
+- [ ] Verify the input and output descriptor conventions against a matching versioned guest producer ABI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.

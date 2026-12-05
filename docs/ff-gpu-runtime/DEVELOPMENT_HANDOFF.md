@@ -1102,3 +1102,24 @@ No guest function IDs, parameter ordering, transport layout or asserted
 guest ABI changed. Android guest producer compatibility and physical GPU/game
 validation remain outstanding. PR/CI status is recorded in the latest
 checkpoint below.
+
+
+
+## Bounded glGetMultisamplefv query output (Chunk 67)
+
+The `glGetMultisamplefv` path was another remaining getter that directly
+cast a guest `GLenum pname + GLuint index` header, calculated a local
+output extent using `gl_pname_size`, and copied the full output descriptor.
+Chunk 67 generalizes the bounded two-field header decoder already used by
+indexed queries, then uses the shared typed output-size helper with
+`sizeof(GLfloat)`. The known `GL_SAMPLE_POSITION` pname maps to two
+floats. The handler validates the complete scatter capacity before host GL,
+uses checked zero-initialized storage and copies back exactly those bytes.
+
+The C99 contract adds exact two-float sizing, short-descriptor rejection and
+a larger descriptor case proving that the required copy-back size excludes
+unused tail capacity. The indexed GL getter call sites continue using the
+renamed generic header helper without changing their payload layout.
+
+No command IDs, parameter ordering, transport layout or asserted guest ABI
+changed. Guest ABI and physical GPU/game validation remain outstanding.

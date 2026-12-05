@@ -42,7 +42,7 @@ A first versioned C-compatible host renderer context-lifecycle boundary is imple
 | Main WGL HDC adapter association | Implemented in source; CI validation pending for Chunk 39 | Queries D3DKMTOpenAdapterFromHdc on the verified main WGL HDC, records the associated adapter LUID and VidPN source, and closes the temporary handle; API failure is non-fatal. It does not establish the GL render adapter or choose a GPU |
 | Emulator HDC evidence ingestion | Implemented in host-inventory assembler; Chunk 40 CI pending | Optional `--emulator-log` parses exactly one main-WGL-HDC record, hashes the source log, joins the LUID to DXGI and joins (LUID, VidPnSourceId) to active display-source paths; render LUID remains null |
 | Direct Express descriptor/scatter validation | Merged; PR host-contract and full Windows QEMU checks passed | Enforces host header/parameter descriptor directions, validates scatter segment pointers and overflow-safe aggregate lengths, bounds copies by declared segment count/range, reads the complete 56-byte header into a local structure and caps call parameter counts at the existing 60-element limit. Does not establish the proprietary guest producer ABI. |
-| GL counted-query result marshalling | Chunks 62–65 merged; Chunk 66 implemented, PR pending | Uses checked typed/count-derived sizing, complete guest scatter-capacity validation, zero-initialized storage and exact-length copy-back across compressed-format, 64-bit, indexed and internal-format query outputs. Guest producer ABI and physical GPU validation remain outstanding. |
+| GL counted-query result marshalling | Chunks 62–66 merged; Chunk 67 implemented, PR pending | Uses checked typed/count-derived sizing, complete guest scatter-capacity validation, zero-initialized storage and exact-length copy-back across compressed-format, 64-bit, indexed, internal-format and multisample query outputs. Guest producer ABI and physical GPU validation remain outstanding. |
 | Host OpenGL capability and DSA fallback gates | Implemented in Chunk 49; PR validation pending | Parses the numeric GL version; enables core-named DSA only for GL 4.5+ or exact ARB DSA; enables EXT texture-image calls only for exact EXT DSA plus all required GLAD pointers; otherwise preserves bind-to-edit calls. Does not select or identify a GPU. |
 | Runtime renderer adapter selection | Not implemented | Requires actual selected-device creation, identity reporting and presentation integration |
 | Guest-visible GL identity | Synthesized by inherited renderer | ARM / Mali-G77 guest strings are fixed compatibility values; use host GL/OS telemetry to identify physical hardware |
@@ -303,3 +303,20 @@ back only the exact required bytes. The portable C99 counted-array suite now
 has explicit exact, truncated, zero-count and negative-count cases for this
 query. PR and full Windows validation are pending; guest ABI and physical GPU
 validation remain unverified.
+
+
+
+## Chunk 67 — bounded glGetMultisamplefv output
+
+The legacy `glGetMultisamplefv` handler directly cast its guest
+pname/index header and calculated its output extent locally, then copied the
+entire output descriptor. Chunk 67 reuses a generalized bounded
+`GLenum + GLuint` header decoder and the shared typed query-output helper.
+For `GL_SAMPLE_POSITION`, the helper derives the two-`GLfloat` result size,
+checks the complete guest scatter capacity before dispatch, uses checked
+zero-initialized storage and copies back only the exact result bytes.
+The C99 counted-array suite now includes exact two-float, truncated and
+oversized-descriptor cases.
+
+PR host-contract and full Windows validation are pending. Guest producer ABI,
+Android runtime and physical GPU/game validation remain outstanding.

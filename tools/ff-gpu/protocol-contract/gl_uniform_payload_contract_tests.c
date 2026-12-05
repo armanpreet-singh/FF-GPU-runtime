@@ -182,6 +182,21 @@ int main(void) {
           &required) && required == 0,
           "glGetInternalformativ accepts a zero-count empty result");
 
+
+    const int32_t multisample_position_components = 2;
+    check(express_gpu_gl_counted_array_bytes(multisample_position_components,
+          sizeof(float), 2 * sizeof(float), &required),
+          "glGetMultisamplefv GL_SAMPLE_POSITION accepts two GLfloat values");
+    check(required == 2 * sizeof(float),
+          "multisample-position result uses the exact two-float byte size");
+    check(!express_gpu_gl_counted_array_bytes(multisample_position_components,
+          sizeof(float), 2 * sizeof(float) - 1, &required) && required == 0,
+          "multisample-position result rejects a truncated output descriptor");
+    check(express_gpu_gl_counted_array_bytes(multisample_position_components,
+          sizeof(float), 3 * sizeof(float), &required) &&
+          required == 2 * sizeof(float),
+          "multisample-position copy-back extent excludes descriptor tail capacity");
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;

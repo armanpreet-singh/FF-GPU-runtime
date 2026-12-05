@@ -89,24 +89,25 @@ static int glv3_get_query_output_bytes(GLenum pname, size_t element_size,
     return 1;
 }
 
-/* Decode the fixed target/index header without trusting a direct guest pointer. */
-static int glv3_get_indexed_query_params(const Call_Para *input,
-                                         GLenum *target, GLuint *index)
+/* Decode a fixed GLenum + GLuint header without trusting a direct guest pointer. */
+static int glv3_get_enum_index_params(const Call_Para *input,
+                                      GLenum *enum_name, GLuint *index)
 {
     unsigned char *temp;
     int temp_allocated = 0;
 
-    if (target == NULL || index == NULL) return 0;
-    if (input == NULL || input->data_len < sizeof(*target) + sizeof(*index)) {
+    if (enum_name == NULL || index == NULL) return 0;
+    if (input == NULL ||
+        input->data_len < sizeof(*enum_name) + sizeof(*index)) {
         return 0;
     }
 
-    temp = glv3_get_guest_payload(input, sizeof(*target) + sizeof(*index),
+    temp = glv3_get_guest_payload(input, sizeof(*enum_name) + sizeof(*index),
         &temp_allocated);
     if (temp == NULL) return 0;
 
-    memcpy(target, temp, sizeof(*target));
-    memcpy(index, temp + sizeof(*target), sizeof(*index));
+    memcpy(enum_name, temp, sizeof(*enum_name));
+    memcpy(index, temp + sizeof(*enum_name), sizeof(*index));
     if (temp_allocated) g_free(temp);
     return 1;
 }
@@ -4044,84 +4045,35 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     }
     break;
     case FUNID_glGetMultisamplefv:
-
     {
-
         GLenum pname;
         GLuint index;
-
+        size_t output_bytes;
+        size_t allocation_bytes;
+        GLfloat *val;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glGetMultisamplefv)
-        {
+
+        if (para_num < PARA_NUM_MIN_glGetMultisamplefv ||
+            !glv3_get_enum_index_params(&all_para[0], &pname, &index)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 8 * 1)
-        {
+        if (!glv3_get_query_output_bytes(pname, sizeof(GLfloat),
+                &all_para[1], &output_bytes)) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        pname = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        index = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-        int out_buf_len = all_para[1].data_len;
-
-        unsigned char *ret_buf = NULL;
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            ret_buf = g_malloc(out_buf_len);
-        }
-        else
-        {
-            ret_buf = ret_local_buf;
-        }
-        int out_buf_loc = 0;
-
-        GLfloat *val = (GLfloat *)(ret_buf + out_buf_loc);
-        out_buf_loc += gl_pname_size(pname) * sizeof(GLfloat);
-
-        if (out_buf_loc > out_buf_len)
-        {
-            if (out_buf_len > MAX_OUT_BUF_LEN)
-            {
-                g_free(ret_buf);
-            }
+        allocation_bytes = output_bytes == 0 ? sizeof(GLfloat) : output_bytes;
+        val = g_try_malloc0(allocation_bytes);
+        if (val == NULL) {
             break;
         }
 
         glGetMultisamplefv(pname, index, val);
-
-        guest_read(all_para[1].data, ret_buf, 0, out_buf_len);
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            g_free(ret_buf);
+        if (output_bytes != 0) {
+            guest_read(all_para[1].data, val, 0, output_bytes);
         }
+        g_free(val);
     }
     break;
 
@@ -6247,7 +6199,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
 
         if (para_num < PARA_NUM_MIN_glGetBooleani_v ||
-            !glv3_get_indexed_query_params(&all_para[0], &target, &index)) {
+            !glv3_get_enum_index_params(&all_para[0], &target, &index)) {
             break;
         }
 
@@ -6375,7 +6327,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
 
         if (para_num < PARA_NUM_MIN_glGetIntegeri_v ||
-            !glv3_get_indexed_query_params(&all_para[0], &target, &index)) {
+            !glv3_get_enum_index_params(&all_para[0], &target, &index)) {
             break;
         }
 
@@ -6458,7 +6410,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
 
         if (para_num < PARA_NUM_MIN_glGetInteger64i_v ||
-            !glv3_get_indexed_query_params(&all_para[0], &target, &index)) {
+            !glv3_get_enum_index_params(&all_para[0], &target, &index)) {
             break;
         }
 
