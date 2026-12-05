@@ -383,3 +383,18 @@ storage and copy back only the exact scalar bytes.
 This is host-side marshalling only. Guest command IDs, parameter ordering
 and transport layout are unchanged; guest producer descriptor conventions
 remain unverified.
+
+
+## 23. Bounded program and shader query results (Chunk 74)
+
+The `glGetProgramiv` and `glGetShaderiv` host decoders now read their
+fixed `GLuint object + GLenum pname` headers from validated guest payload
+memory through the typed bounded decoder and aligned `memcpy`. Both use
+pname-derived `GLint` result sizing, validate the complete output scatter
+capacity before GL dispatch, allocate zero-initialized storage and copy
+back only the exact required bytes.
+
+The program query preserves the three-element
+`GL_COMPUTE_WORK_GROUP_SIZE` result. No command IDs, parameter order or
+transport layout changed; guest producer handle and output descriptor
+conventions remain unverified.

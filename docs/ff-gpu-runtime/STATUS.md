@@ -430,3 +430,20 @@ capacity, truncation and excess descriptor capacity for both handlers.
 No guest command IDs, argument ordering or transport layout changed.
 PR/CI validation is pending. Matching guest output descriptor ABI,
 Android runtime and physical GPU/game validation remain outstanding.
+
+
+## Chunk 74 — bounded program and shader query output
+
+The paired `glGetProgramiv` and `glGetShaderiv` handlers now decode
+their fixed `GLuint object + GLenum pname` headers with the existing
+typed bounded guest-payload decoder and aligned `memcpy`. They use
+pname-derived `GLint` output sizing, validate full scatter capacity before
+host GL dispatch, allocate zero-initialized result buffers and copy back
+only the exact result bytes. The program path preserves the three-element
+`GL_COMPUTE_WORK_GROUP_SIZE` result. Nine portable C99 checks cover
+scalar program/shader results and three-component work-group sizing,
+truncation and excess descriptor capacity.
+
+No guest command IDs, argument ordering or transport layout changed.
+PR/CI validation is pending. Matching guest object-handle/output descriptor
+ABI, Android runtime and physical GPU/game validation remain outstanding.

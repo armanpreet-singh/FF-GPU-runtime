@@ -1251,3 +1251,22 @@ excess descriptor tail capacity for each getter. No guest function IDs,
 parameter order, transport layout or asserted ABI changed. Guest output
 descriptor compatibility, Android runtime and physical GPU/game testing
 remain outstanding.
+
+
+## Bounded program and shader query output (Chunk 74)
+
+The legacy `glGetProgramiv` and `glGetShaderiv` handlers directly cast
+their `GLuint object + GLenum pname` input headers, calculated output
+lengths locally and copied the complete output descriptors. Chunk 74
+reuses the typed bounded decoder and the shared pname-derived output-size
+helper with `sizeof(GLint)`. Both handlers now validate complete guest
+scatter capacity before host dispatch, allocate checked zero-initialized
+result storage and copy back only exact result bytes.
+
+The program query retains its three-`GLint` result for
+`GL_COMPUTE_WORK_GROUP_SIZE`; it is not treated as a scalar. Nine portable
+C99 checks cover scalar program/shader results and the three-component
+program result, including truncated and oversized descriptors. No guest
+function IDs, parameter order, transport layout or asserted ABI changed.
+Matching guest object-handle/output descriptor compatibility, Android
+runtime and physical GPU/game validation remain outstanding.

@@ -376,6 +376,46 @@ int main(void) {
           required == sizeof(int32_t),
           "glGetRenderbufferParameteriv copy-back excludes descriptor tail capacity");
 
+    const int32_t program_scalar_result_count = 1;
+    const int32_t program_work_group_result_count = 3;
+    const int32_t shader_scalar_result_count = 1;
+
+    check(express_gpu_gl_counted_array_bytes(program_scalar_result_count,
+          sizeof(int32_t), sizeof(int32_t), &required) &&
+          required == sizeof(int32_t),
+          "glGetProgramiv scalar GLint output has exact byte capacity");
+    check(!express_gpu_gl_counted_array_bytes(program_scalar_result_count,
+          sizeof(int32_t), sizeof(int32_t) - 1, &required) && required == 0,
+          "glGetProgramiv rejects a truncated scalar result descriptor");
+    check(express_gpu_gl_counted_array_bytes(program_scalar_result_count,
+          sizeof(int32_t), 2 * sizeof(int32_t), &required) &&
+          required == sizeof(int32_t),
+          "glGetProgramiv scalar copy-back excludes descriptor tail capacity");
+
+    check(express_gpu_gl_counted_array_bytes(program_work_group_result_count,
+          sizeof(int32_t), 3 * sizeof(int32_t), &required) &&
+          required == 3 * sizeof(int32_t),
+          "glGetProgramiv compute work-group result reserves three GLint components");
+    check(!express_gpu_gl_counted_array_bytes(program_work_group_result_count,
+          sizeof(int32_t), 3 * sizeof(int32_t) - 1, &required) && required == 0,
+          "glGetProgramiv rejects a truncated three-component result descriptor");
+    check(express_gpu_gl_counted_array_bytes(program_work_group_result_count,
+          sizeof(int32_t), 4 * sizeof(int32_t), &required) &&
+          required == 3 * sizeof(int32_t),
+          "glGetProgramiv three-component copy-back excludes descriptor tail capacity");
+
+    check(express_gpu_gl_counted_array_bytes(shader_scalar_result_count,
+          sizeof(int32_t), sizeof(int32_t), &required) &&
+          required == sizeof(int32_t),
+          "glGetShaderiv scalar GLint output has exact byte capacity");
+    check(!express_gpu_gl_counted_array_bytes(shader_scalar_result_count,
+          sizeof(int32_t), sizeof(int32_t) - 1, &required) && required == 0,
+          "glGetShaderiv rejects a truncated scalar result descriptor");
+    check(express_gpu_gl_counted_array_bytes(shader_scalar_result_count,
+          sizeof(int32_t), 2 * sizeof(int32_t), &required) &&
+          required == sizeof(int32_t),
+          "glGetShaderiv scalar copy-back excludes descriptor tail capacity");
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;
