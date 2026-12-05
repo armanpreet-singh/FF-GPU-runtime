@@ -205,3 +205,19 @@ transport or guest function-ID changes were made. See
 The host decoder's `glGetIntegerv(GL_COMPRESSED_TEXTURE_FORMATS, ...)` path must not treat the format list as a scalar. The correct result count is obtained from the same current host context with `glGetIntegerv(GL_NUM_COMPRESSED_TEXTURE_FORMATS, &count)`. The decoder validates the count, byte-size arithmetic and complete guest output scatter capacity before issuing the list query, allocates checked zero-initialized storage, and copies back exactly the number of bytes reported by the count.
 
 This hardens the host-side result buffer only. It does not infer the guest producer's descriptor convention, alter the command ID or transport, or prove Android guest compatibility.
+
+
+## 12. Typed compressed-format GL query results (Chunk 63)
+
+The `GL_COMPRESSED_TEXTURE_FORMATS` pname is a variable-length array whose
+element count is `GL_NUM_COMPRESSED_TEXTURE_FORMATS`. The host decoder applies
+that count to `glGetIntegerv`, `glGetBooleanv` and `glGetFloatv`, computing
+bytes with the corresponding `GLint`, `GLboolean` or `GLfloat` element size.
+The shared sizing path rejects negative counts, overflow and incomplete guest
+scatter capacity before the list query.
+
+The boolean and float paths also use bounded pname extraction, checked
+zero-initialized host result buffers and exact-length guest copy-back instead
+of copying the full descriptor length. No function IDs, parameter ordering,
+transport layout or asserted guest ABI changed. The matching guest producer
+descriptor convention remains unverified.

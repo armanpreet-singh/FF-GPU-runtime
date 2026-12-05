@@ -1,15 +1,14 @@
 # FF-GPU Runtime — Development Handoff
 
-## 0. Current checkpoint — Chunk 62 (2026-12-05)
+## 0. Current checkpoint — Chunk 63 (2026-12-05)
 
-- Chunk 61 is merged through [PR #14](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/14) at `0ad39142d444134295c30e43ad1cf283e3ef0ba7`. Merge-triggered host-contract run [47486922997](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47486922997) passed. Merge-triggered Windows run [47486922940](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47486922940) passed UCRT64 setup and QEMU configure and was compiling Trinity/QEMU at the last check.
-- Chunk 62 bounds the variable-length `glGetIntegerv(GL_COMPRESSED_TEXTURE_FORMATS)` result. The handler first queries `GL_NUM_COMPRESSED_TEXTURE_FORMATS`, rejects negative counts, validates overflow-safe count-to-byte sizing and the complete guest scatter capacity, and uses checked zero-initialized output storage before the result query.
-- The existing QEMU-independent C99 counted-array contract is extended with reported compressed-format count, exact byte sizing, truncated descriptor, cleared failed-size output, negative-count and zero-count cases.
-- Chunk 62 is submitted on branch `chunk-62-bounded-compressed-format-query-output`; PR CI validation is pending.
+- Chunk 62 is merged through [PR #15](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/15) at `841f64cda2820c2a0b50be9f04184b5b0fb38547`. Merge-triggered Express host-contract run [47488872531](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47488872531) passed. Merge-triggered Windows Trinity/QEMU run [47488872535](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47488872535) passed UCRT64 setup and QEMU configure and was compiling Trinity/QEMU at the last check.
+- Chunk 62 adds driver-count-sized `glGetIntegerv(GL_COMPRESSED_TEXTURE_FORMATS)` output, validating negative counts, overflow-safe byte sizing and complete guest scatter capacity before the format-list query; it uses checked zero-initialized storage and copies back only the exact result byte count.
+- Chunk 63 extends the same bounded result handling to `glGetBooleanv` and `glGetFloatv`, which also accept `GL_COMPRESSED_TEXTURE_FORMATS`. The three `glGet*v` paths now share one count/descriptor sizing helper, use bounded header extraction, checked zero-initialized result storage and exact-length copy-back.
+- The portable C99 counted-array contract now tests the compressed-format count with `GLint`, `GLboolean`-sized and `GLfloat`-sized elements, including exact, truncated, zero-count and negative-count cases.
+- Chunk 63 is submitted on branch `chunk-63-safe-compressed-format-getters`; PR host-contract and full Windows Trinity/QEMU validation are pending.
 - No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 - Android boot/ADB, guest producer ABI verification, physical Intel/AMD/NVIDIA rendering, display-route validation and Free Fire MAX behavior remain unverified.
-
-
 ---
 
 ## 0. Completed checkpoint — Chunk 48 (2026-12-04)
@@ -1037,3 +1036,18 @@ or physical GPU/game compatibility.
 - [ ] Verify the guest output descriptor convention against the matching versioned guest producer ABI.
 
 This is host-side GL query marshalling only; it does not establish Android guest ABI compatibility or physical GPU/game validation.
+
+
+## GL compressed-format typed getter bounds (Chunk 63)
+
+The host decoder now shares one result-size helper across `glGetBooleanv`,
+`glGetFloatv` and `glGetIntegerv`. For
+`GL_COMPRESSED_TEXTURE_FORMATS`, the helper queries
+`GL_NUM_COMPRESSED_TEXTURE_FORMATS`, validates the count and overflow-safe
+byte length using the getter's actual element type, and checks the complete
+guest scatter descriptor before the list query. The boolean and float handlers
+also replace their legacy direct-pointer parsing and descriptor-length
+copy-back with checked header extraction, zero-initialized result storage and
+an exact-length copy. The C99 contract covers one-byte, four-byte and integer
+element widths. This remains host-side marshalling only; guest ABI and physical
+GPU/game behavior are not established.

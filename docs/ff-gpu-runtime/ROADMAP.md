@@ -540,3 +540,18 @@ No function IDs, parameter ordering, transport layout or asserted guest ABI chan
 - [ ] Confirm result descriptor conventions against a version-pinned guest producer ABI.
 
 No function IDs, parameter ordering, transport layout or asserted guest ABI changes are made.
+
+
+## Typed compressed-format GL query result bounds (Chunk 63)
+
+- [x] Share variable-length result sizing across `glGetIntegerv`, `glGetBooleanv` and `glGetFloatv`.
+- [x] Query `GL_NUM_COMPRESSED_TEXTURE_FORMATS` before reading `GL_COMPRESSED_TEXTURE_FORMATS`.
+- [x] Size output bytes using the exact `GLint`, `GLboolean` or `GLfloat` element width.
+- [x] Validate nonnegative counts, overflow-safe multiplication and complete guest scatter capacity before the list query.
+- [x] Replace boolean/float direct-pointer header reads with checked bounded payload extraction.
+- [x] Use checked zero-initialized result storage and copy back only the exact required bytes.
+- [x] Extend the portable C99 count contract with typed exact, truncated, zero-count and negative-count cases.
+- [ ] Pass PR host-contract and full Windows Trinity/QEMU CI.
+- [ ] Verify the guest output descriptor convention against a matching versioned guest producer ABI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI changes are made.
