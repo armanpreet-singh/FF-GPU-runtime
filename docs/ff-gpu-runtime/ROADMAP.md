@@ -633,6 +633,20 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Verify complete output scatter capacity before dispatch and use checked zero-initialized result buffers.
 - [x] Copy back only the exact result bytes while preserving both legacy target-based and DSA texture-query branches.
 - [x] Extend portable C99 counted-array tests for scalar and four-element integer/float results, truncation and excess descriptor capacity.
+- [x] Pass push and PR host-contract CI (11/11 CTest targets) and full Windows Trinity/QEMU PR CI, including binary smoke tests and runtime preflight.
+- [ ] Verify input/output descriptor conventions against a matching versioned guest producer ABI.
+
+Merged through [PR #22](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/22) at `3f17f819c86a4ed5debba0161b602d39b0a663c3`. Merge-triggered host-contract run [47503571971](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47503571971) passed; merge-triggered Windows run [47503571984](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47503571984) was still running at the last check. No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded texture parameter query output (Chunk 70)
+
+- [x] Decode the fixed `GLenum target + GLenum pname` header through checked guest-payload memory and aligned `memcpy`.
+- [x] Replace direct pointer casts in `glGetTexParameteriv` and `glGetTexParameterfv`.
+- [x] Reuse pname-derived output sizing with the exact `GLint` or `GLfloat` width and validate full guest scatter capacity before dispatch.
+- [x] Use checked zero-initialized result buffers and exact-length copy-back.
+- [x] Preserve the `GL_TEXTURE_EXTERNAL_OES` binding/active-texture restore path and the existing DSA branch.
+- [x] Extend C99 query-output contract coverage for scalar and four-element integer/float results, truncation and excess descriptor capacity.
 - [ ] Pass PR host-contract and full Windows Trinity/QEMU CI.
 - [ ] Verify input/output descriptor conventions against a matching versioned guest producer ABI.
 
