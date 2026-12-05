@@ -398,3 +398,19 @@ No guest command IDs, parameter ordering or transport layout changed.
 PR/CI validation is pending. Matching guest producer ABI, Android runtime
 and physical GPU/game validation remain outstanding.
 
+
+
+## Chunk 72 — bounded query-object getter output
+
+The `glGetQueryiv` and `glGetQueryObjectuiv` handlers now decode their
+fixed two-field guest headers through the established bounded
+`GLenum + GLenum` and `GLuint + GLenum` helpers rather than direct
+guest-pointer casts. Both use the shared pname-derived typed output sizing
+helper, validate complete scatter capacity before GL dispatch, allocate
+zero-initialized result buffers and copy back only the exact required bytes.
+The C99 contract adds scalar `GLint` and `GLuint` exact-size, truncation
+and excess-descriptor-capacity cases.
+
+No guest command IDs, argument ordering or transport layout changed.
+PR/CI validation is pending. Guest query-handle/descriptor ABI, Android
+runtime and physical GPU/game validation remain outstanding.

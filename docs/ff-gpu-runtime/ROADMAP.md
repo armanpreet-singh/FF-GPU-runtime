@@ -668,3 +668,16 @@ Merged through [PR #23](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/
 - [ ] Verify the sampler handle and output descriptor conventions against a matching versioned guest producer ABI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded query-object getter output (Chunk 72)
+
+- [x] Decode the fixed `GLenum target + GLenum pname` header for `glGetQueryiv` through bounded guest-payload memory and aligned `memcpy`.
+- [x] Decode the fixed `GLuint query + GLenum pname` header for `glGetQueryObjectuiv` through the typed bounded decoder.
+- [x] Apply pname-derived output sizing with the exact `GLint` or `GLuint` element width and validate complete output scatter capacity before host dispatch.
+- [x] Use checked zero-initialized result buffers and copy back only the exact scalar result bytes.
+- [x] Add portable C99 checks for exact, truncated and excess-capacity scalar integer/unsigned-integer result descriptors.
+- [ ] Pass push and PR host-contract CI and full Windows Trinity/QEMU PR CI, including binary smoke tests and runtime preflight.
+- [ ] Verify the query-object handle and guest output descriptor conventions against a matching versioned guest producer ABI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
