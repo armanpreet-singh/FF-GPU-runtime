@@ -291,10 +291,43 @@ int main(void) {
           sizeof(float), 4 * sizeof(float) - 1, &required) && required == 0,
           "texture-parameter vector GLfloat output rejects a truncated descriptor");
 
+    const int32_t sampler_parameter_scalar_count = 1;
+    const int32_t sampler_parameter_vector_count = 4;
+
+    check(express_gpu_gl_counted_array_bytes(sampler_parameter_scalar_count,
+          sizeof(int32_t), sizeof(int32_t), &required) &&
+          required == sizeof(int32_t),
+          "sampler-parameter scalar GLint output has exact byte capacity");
+    check(!express_gpu_gl_counted_array_bytes(sampler_parameter_scalar_count,
+          sizeof(int32_t), sizeof(int32_t) - 1, &required) && required == 0,
+          "sampler-parameter scalar GLint output rejects a short descriptor");
+    check(express_gpu_gl_counted_array_bytes(sampler_parameter_vector_count,
+          sizeof(int32_t), 5 * sizeof(int32_t), &required) &&
+          required == 4 * sizeof(int32_t),
+          "sampler GL_TEXTURE_BORDER_COLOR vector GLint output excludes descriptor tail capacity");
+    check(!express_gpu_gl_counted_array_bytes(sampler_parameter_vector_count,
+          sizeof(int32_t), 4 * sizeof(int32_t) - 1, &required) && required == 0,
+          "sampler GL_TEXTURE_BORDER_COLOR vector GLint output rejects a truncated descriptor");
+
+    check(express_gpu_gl_counted_array_bytes(sampler_parameter_scalar_count,
+          sizeof(float), sizeof(float), &required) &&
+          required == sizeof(float),
+          "sampler-parameter scalar GLfloat output has exact byte capacity");
+    check(!express_gpu_gl_counted_array_bytes(sampler_parameter_scalar_count,
+          sizeof(float), sizeof(float) - 1, &required) && required == 0,
+          "sampler-parameter scalar GLfloat output rejects a short descriptor");
+    check(express_gpu_gl_counted_array_bytes(sampler_parameter_vector_count,
+          sizeof(float), 5 * sizeof(float), &required) &&
+          required == 4 * sizeof(float),
+          "sampler GL_TEXTURE_BORDER_COLOR vector GLfloat output excludes descriptor tail capacity");
+    check(!express_gpu_gl_counted_array_bytes(sampler_parameter_vector_count,
+          sizeof(float), 4 * sizeof(float) - 1, &required) && required == 0,
+          "sampler GL_TEXTURE_BORDER_COLOR vector GLfloat output rejects a truncated descriptor");
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;
     }
-    printf("bounded indexed GL query-output contract: %d checks passed\n", checks);
+    printf("bounded GL query-output contract: %d checks passed\n", checks);
     return 0;
 }

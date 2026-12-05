@@ -327,3 +327,28 @@ texture restoration behavior is preserved, as is the DSA texture-name query
 branch. This is host-side marshalling only; command IDs, input ordering and
 transport layout are unchanged. Guest producer descriptor compatibility
 remains unverified.
+
+
+## 20. Bounded sampler parameter query results (Chunk 71)
+
+The `glGetSamplerParameteriv` and `glGetSamplerParameterfv` host
+decoders now copy their fixed `GLuint sampler + GLenum pname` input header
+from validated guest payload memory using aligned `memcpy`. They reuse the
+pname-derived typed output-size helper with the exact `GLint`/`GLfloat`
+element width, verify complete output scatter capacity before host GL
+dispatch, allocate checked zero-initialized result buffers and copy back
+only the exact required bytes.
+
+This change is host-side marshalling only. Guest command IDs, parameter
+ordering and transport layout are unchanged; the matching guest producer
+sampler-handle and output descriptor conventions remain unverified.
+
+
+### Sampler border-color result extent
+
+The shared `gl_pname_size()` mapping now classifies
+`GL_TEXTURE_BORDER_COLOR` as a four-component result. This prevents the
+sampler parameter handlers from allocating a one-element buffer for the
+four-component border-color query. Both integer and float output paths use
+the same corrected pname mapping and then apply their respective element
+width.
