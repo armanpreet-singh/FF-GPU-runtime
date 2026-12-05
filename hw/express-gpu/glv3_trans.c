@@ -2940,92 +2940,58 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     }
     break;
     case FUNID_glGetInternalformativ:
-
     {
-
         GLenum target;
         GLenum internalformat;
         GLenum pname;
         GLsizei count;
-
+        size_t output_bytes;
+        size_t allocation_bytes;
+        GLint *params;
+        unsigned char *payload;
+        int payload_allocated = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glGetInternalformativ)
-        {
+
+        if (para_num < PARA_NUM_MIN_glGetInternalformativ) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 16 * 1)
-        {
+        payload = glv3_get_guest_payload(&all_para[0],
+            sizeof(target) + sizeof(internalformat) + sizeof(pname) +
+                sizeof(count),
+            &payload_allocated);
+        if (payload == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
+        memcpy(&target, payload, sizeof(target));
+        memcpy(&internalformat, payload + sizeof(target),
+            sizeof(internalformat));
+        memcpy(&pname, payload + sizeof(target) + sizeof(internalformat),
+            sizeof(pname));
+        memcpy(&count, payload + sizeof(target) + sizeof(internalformat) +
+            sizeof(pname), sizeof(count));
+        if (payload_allocated) {
+            g_free(payload);
         }
 
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        internalformat = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        pname = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        count = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-        int out_buf_len = all_para[1].data_len;
-
-        unsigned char *ret_buf = NULL;
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            ret_buf = g_malloc(out_buf_len);
+        if (!express_gpu_gl_counted_array_bytes((int32_t)count,
+                sizeof(GLint), all_para[1].data_len, &output_bytes) ||
+            !glv3_guest_payload_capacity(&all_para[1], output_bytes)) {
+            break;
         }
-        else
-        {
-            ret_buf = ret_local_buf;
-        }
-        int out_buf_loc = 0;
 
-        GLint *params = (GLint *)(ret_buf + out_buf_loc);
-        out_buf_loc += count * sizeof(GLint);
-
-        if (out_buf_loc > out_buf_len)
-        {
-            if (out_buf_len > MAX_OUT_BUF_LEN)
-            {
-                g_free(ret_buf);
-            }
+        allocation_bytes = output_bytes == 0 ? sizeof(GLint) : output_bytes;
+        params = g_try_malloc0(allocation_bytes);
+        if (params == NULL) {
             break;
         }
 
         glGetInternalformativ(target, internalformat, pname, count, params);
-
-        guest_read(all_para[1].data, ret_buf, 0, out_buf_len);
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            g_free(ret_buf);
+        if (output_bytes != 0) {
+            guest_read(all_para[1].data, params, 0, output_bytes);
         }
+        g_free(params);
     }
     break;
 

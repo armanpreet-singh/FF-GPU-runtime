@@ -42,7 +42,7 @@ A first versioned C-compatible host renderer context-lifecycle boundary is imple
 | Main WGL HDC adapter association | Implemented in source; CI validation pending for Chunk 39 | Queries D3DKMTOpenAdapterFromHdc on the verified main WGL HDC, records the associated adapter LUID and VidPN source, and closes the temporary handle; API failure is non-fatal. It does not establish the GL render adapter or choose a GPU |
 | Emulator HDC evidence ingestion | Implemented in host-inventory assembler; Chunk 40 CI pending | Optional `--emulator-log` parses exactly one main-WGL-HDC record, hashes the source log, joins the LUID to DXGI and joins (LUID, VidPnSourceId) to active display-source paths; render LUID remains null |
 | Direct Express descriptor/scatter validation | Merged; PR host-contract and full Windows QEMU checks passed | Enforces host header/parameter descriptor directions, validates scatter segment pointers and overflow-safe aggregate lengths, bounds copies by declared segment count/range, reads the complete 56-byte header into a local structure and caps call parameter counts at the existing 60-element limit. Does not establish the proprietary guest producer ABI. |
-| GL counted-query result marshalling | Chunks 62–64 merged; Chunk 65 submitted | Uses typed result sizing and exact-length copy-back for compressed-format and 64-bit getters; Chunk 65 extends bounded input/output handling to indexed boolean, integer and 64-bit getters with scalar/vector target sizes. PR CI pending; guest producer ABI and physical GPU validation remain outstanding. |
+| GL counted-query result marshalling | Chunks 62–65 merged; Chunk 66 implemented, PR pending | Uses checked typed/count-derived sizing, complete guest scatter-capacity validation, zero-initialized storage and exact-length copy-back across compressed-format, 64-bit, indexed and internal-format query outputs. Guest producer ABI and physical GPU validation remain outstanding. |
 | Host OpenGL capability and DSA fallback gates | Implemented in Chunk 49; PR validation pending | Parses the numeric GL version; enables core-named DSA only for GL 4.5+ or exact ARB DSA; enables EXT texture-image calls only for exact EXT DSA plus all required GLAD pointers; otherwise preserves bind-to-edit calls. Does not select or identify a GPU. |
 | Runtime renderer adapter selection | Not implemented | Requires actual selected-device creation, identity reporting and presentation integration |
 | Guest-visible GL identity | Synthesized by inherited renderer | ARM / Mali-G77 guest strings are fixed compatibility values; use host GL/OS telemetry to identify physical hardware |
@@ -288,3 +288,18 @@ Chunk 61 fixes `glGetActiveUniformBlockiv` output sizing. For `GL_UNIFORM_BLOCK_
 ## Compressed-texture format query output bounds (Chunk 62)
 
 The `glGetIntegerv` decoder now handles `GL_COMPRESSED_TEXTURE_FORMATS` as a variable-length `GLint` array. It queries `GL_NUM_COMPRESSED_TEXTURE_FORMATS` to obtain the current host driver's element count, validates nonnegative count, overflow-safe byte sizing and complete output scatter capacity before issuing the format-list query, then uses checked zero-initialized storage and copies back only the exact result bytes. The portable C99 counted-array contract is extended with six compressed-format cases. The change is isolated to host query marshalling; PR CI is pending and guest ABI/physical GPU validation remain outstanding.
+
+
+
+## Chunk 66 — bounded glGetInternalformativ result output
+
+The `glGetInternalformativ` handler no longer reads its four-field guest
+header through direct pointer casts or computes `count * sizeof(GLint)` in
+signed `int` arithmetic. It copies the fixed header from a validated guest
+payload, checks the signed element count with the shared overflow-safe
+counted-array helper, validates the complete output scatter capacity before
+calling host GL, uses checked zero-initialized `GLint` storage, and copies
+back only the exact required bytes. The portable C99 counted-array suite now
+has explicit exact, truncated, zero-count and negative-count cases for this
+query. PR and full Windows validation are pending; guest ABI and physical GPU
+validation remain unverified.

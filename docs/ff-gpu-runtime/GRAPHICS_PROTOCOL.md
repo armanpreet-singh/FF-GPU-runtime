@@ -247,3 +247,19 @@ This covers both scalar indexed state and vector-valued targets such as
 indexed color masks, viewport and scissor rectangles. No guest function IDs,
 parameter ordering or transport layout is changed; the guest descriptor
 convention remains to be checked against matching producer source.
+
+
+
+## 15. Count-bounded internal-format query output (Chunk 66)
+
+The `glGetInternalformativ` decoder now treats its `GLsizei count` as an
+untrusted guest-supplied result element count. It reads the fixed
+target/internalformat/pname/count header through a validated guest payload,
+checks nonnegative count-to-byte arithmetic and complete output scatter
+capacity before the host call, and returns only the exact number of
+zero-initialized `GLint` result bytes requested. This removes the legacy
+signed multiplication and full-descriptor copy-back in this handler.
+
+The change is host-side marshalling only. It does not change the command ID,
+parameter order, VirtIO/Direct Express envelope or claim guest descriptor ABI
+compatibility; the corresponding guest producer source remains unavailable.

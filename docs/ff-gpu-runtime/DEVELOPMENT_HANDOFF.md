@@ -1079,3 +1079,26 @@ and only the exact required byte count is copied back. C99 tests cover one-
 and four-element outputs with all three element widths. This is host-side
 query marshalling only; guest descriptor ABI and physical GPU behaviour
 remain unverified.
+
+
+
+## Bounded glGetInternalformativ result output (Chunk 66)
+
+The next remaining count-sized output path was `glGetInternalformativ`. Its
+legacy handler decoded target, internalformat, pname and count with direct
+casts from the guest pointer, computed the output extent using signed
+`int` arithmetic, and copied the entire output descriptor back regardless
+of the requested element count.
+
+Chunk 66 replaces that path with the existing checked guest-payload decoder
+and `memcpy` field extraction. The signed `GLsizei` count is validated by
+`express_gpu_gl_counted_array_bytes` using the `GLint` element width, and
+the complete output scatter capacity is verified before dispatch. The handler
+uses checked zero-initialized storage and copies back only the exact
+count-derived byte length. The QEMU-independent C99 contract adds explicit
+exact-capacity, truncated, zero-count and negative-count cases.
+
+No guest function IDs, parameter ordering, transport layout or asserted
+guest ABI changed. Android guest producer compatibility and physical GPU/game
+validation remain outstanding. PR/CI status is recorded in the latest
+checkpoint below.
