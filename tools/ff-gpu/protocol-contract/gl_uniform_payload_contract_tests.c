@@ -112,10 +112,26 @@ int main(void) {
     check(!express_gpu_gl_counted_array_bytes(-1, sizeof(float), 0, &required),
           "negative compressed format count is rejected for GLfloat output");
 
+    check(express_gpu_gl_counted_array_bytes(compressed_format_count,
+          sizeof(int64_t), (size_t)compressed_format_count * sizeof(int64_t),
+          &required),
+          "integer64 compressed format query result fits its counted byte size");
+    check(required == (size_t)compressed_format_count * sizeof(int64_t),
+          "GLint64 compressed format output size is exact");
+    check(!express_gpu_gl_counted_array_bytes(compressed_format_count,
+          sizeof(int64_t), (size_t)compressed_format_count * sizeof(int64_t) - 1,
+          &required) && required == 0,
+          "GLint64 compressed format output rejects a truncated descriptor");
+    check(express_gpu_gl_counted_array_bytes(0, sizeof(int64_t), 0, &required) &&
+          required == 0,
+          "zero compressed format count is valid for GLint64 output");
+    check(!express_gpu_gl_counted_array_bytes(-1, sizeof(int64_t), 0, &required),
+          "negative compressed format count is rejected for GLint64 output");
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;
     }
-    printf("bounded GL query-output contract: %d checks passed\n", checks);
+    printf("bounded typed GL query-output contract: %d checks passed\n", checks);
     return 0;
 }
