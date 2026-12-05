@@ -221,3 +221,15 @@ zero-initialized host result buffers and exact-length guest copy-back instead
 of copying the full descriptor length. No function IDs, parameter ordering,
 transport layout or asserted guest ABI changed. The matching guest producer
 descriptor convention remains unverified.
+
+
+## 13. 64-bit GL state-query output bounds (Chunk 64)
+
+The `glGetInteger64v` host decoder now uses the shared checked pname
+extraction, result-size calculation and guest scatter-capacity validation
+used by the other typed state getters. It allocates zero-initialized
+`GLint64` storage and copies back only the required result bytes, rather than
+the complete guest descriptor length. The portable counted-array contract
+covers eight-byte elements. Function IDs, parameter order and transport
+layout are unchanged; guest producer descriptor compatibility remains
+unverified.

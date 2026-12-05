@@ -1,12 +1,12 @@
 # FF-GPU Runtime — Development Handoff
 
-## 0. Current checkpoint — Chunk 63 (2026-12-05)
+## 0. Current checkpoint — Chunk 64 (2026-12-05)
 
-- Chunk 62 is merged through [PR #15](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/15) at `841f64cda2820c2a0b50be9f04184b5b0fb38547`. Merge-triggered Express host-contract run [47488872531](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47488872531) passed. Merge-triggered Windows Trinity/QEMU run [47488872535](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47488872535) passed UCRT64 setup and QEMU configure and was compiling Trinity/QEMU at the last check.
-- Chunk 62 adds driver-count-sized `glGetIntegerv(GL_COMPRESSED_TEXTURE_FORMATS)` output, validating negative counts, overflow-safe byte sizing and complete guest scatter capacity before the format-list query; it uses checked zero-initialized storage and copies back only the exact result byte count.
-- Chunk 63 extends the same bounded result handling to `glGetBooleanv` and `glGetFloatv`, which also accept `GL_COMPRESSED_TEXTURE_FORMATS`. The three `glGet*v` paths now share one count/descriptor sizing helper, use bounded header extraction, checked zero-initialized result storage and exact-length copy-back.
-- The portable C99 counted-array contract now tests the compressed-format count with `GLint`, `GLboolean`-sized and `GLfloat`-sized elements, including exact, truncated, zero-count and negative-count cases.
-- Chunk 63 is submitted on branch `chunk-63-safe-compressed-format-getters`; PR host-contract and full Windows Trinity/QEMU validation are pending.
+- Chunk 63 is merged through [PR #16](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/16) at `b8eab8585423e1a511a10a49eae5c57efc0befba`. PR host-contract run [47489632020](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47489632020) and full Windows Trinity/QEMU run [47489632029](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47489632029) passed. Merge-triggered host-contract run [47492242810](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47492242810) passed; merge-triggered Windows run [47492242853](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47492242853) remains in the Trinity/QEMU compile step.
+- Chunk 63 adds shared variable-length result sizing to `glGetBooleanv`, `glGetFloatv` and `glGetIntegerv`, including exact type-width capacity checks and exact-length copy-back for `GL_COMPRESSED_TEXTURE_FORMATS`.
+- Chunk 64 hardens `glGetInteger64v`: the legacy direct-pointer pname read and full-descriptor copy-back are replaced by checked payload extraction, the shared getter output-sizing helper, checked zero-initialized `GLint64` storage and exact-length result copy-back.
+- The portable C99 counted-array contract now includes 64-bit element sizing with exact, truncated, zero-count and negative-count cases.
+- Chunk 64 is submitted on branch `chunk-64-bounded-integer64-query`; PR host-contract and full Windows Trinity/QEMU validation are pending.
 - No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 - Android boot/ADB, guest producer ABI verification, physical Intel/AMD/NVIDIA rendering, display-route validation and Free Fire MAX behavior remain unverified.
 ---
@@ -1051,3 +1051,16 @@ copy-back with checked header extraction, zero-initialized result storage and
 an exact-length copy. The C99 contract covers one-byte, four-byte and integer
 element widths. This remains host-side marshalling only; guest ABI and physical
 GPU/game behavior are not established.
+
+
+## 64-bit GL state-query output bounds (Chunk 64)
+
+The `glGetInteger64v` decoder used the older pname direct-pointer read and
+copied the entire guest output descriptor after the host query. It now uses
+the shared checked pname extraction and output-sizing path, validates the
+result capacity against `gl_pname_size(pname) * sizeof(GLint64)` through the
+overflow-safe counted-array helper, allocates checked zero-initialized
+storage, and copies back only the required result bytes. The portable C99
+contract adds exact, truncated, zero-count and negative-count cases for
+64-bit elements. This changes only host result marshalling; guest descriptor
+ABI compatibility and physical GPU/game behavior remain unverified.

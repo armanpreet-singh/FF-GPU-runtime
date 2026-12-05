@@ -555,3 +555,16 @@ No function IDs, parameter ordering, transport layout or asserted guest ABI chan
 - [ ] Verify the guest output descriptor convention against a matching versioned guest producer ABI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI changes are made.
+
+
+## 64-bit GL state-query output bounds (Chunk 64)
+
+- [x] Replace the legacy direct-pointer pname extraction in `glGetInteger64v` with bounded guest-payload extraction.
+- [x] Reuse the shared GL getter output-size and guest scatter-capacity validation.
+- [x] Allocate checked zero-initialized `GLint64` result storage.
+- [x] Copy back only the exact required result bytes, not the full output descriptor.
+- [x] Add C99 counted-array cases for 64-bit exact, truncated, zero-count and negative-count sizing.
+- [ ] Pass PR host-contract and full Windows Trinity/QEMU CI.
+- [ ] Verify the guest output descriptor convention against the matching versioned guest producer ABI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI changes are made.
