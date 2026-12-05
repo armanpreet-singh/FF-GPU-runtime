@@ -324,6 +324,32 @@ int main(void) {
           sizeof(float), 4 * sizeof(float) - 1, &required) && required == 0,
           "sampler GL_TEXTURE_BORDER_COLOR vector GLfloat output rejects a truncated descriptor");
 
+    const int32_t query_scalar_count = 1;
+
+    check(express_gpu_gl_counted_array_bytes(query_scalar_count,
+          sizeof(int32_t), sizeof(int32_t), &required) &&
+          required == sizeof(int32_t),
+          "glGetQueryiv scalar GLint output has exact byte capacity");
+    check(!express_gpu_gl_counted_array_bytes(query_scalar_count,
+          sizeof(int32_t), sizeof(int32_t) - 1, &required) && required == 0,
+          "glGetQueryiv rejects a truncated scalar GLint descriptor");
+    check(express_gpu_gl_counted_array_bytes(query_scalar_count,
+          sizeof(int32_t), 2 * sizeof(int32_t), &required) &&
+          required == sizeof(int32_t),
+          "glGetQueryiv copy-back excludes excess descriptor capacity");
+
+    check(express_gpu_gl_counted_array_bytes(query_scalar_count,
+          sizeof(uint32_t), sizeof(uint32_t), &required) &&
+          required == sizeof(uint32_t),
+          "glGetQueryObjectuiv scalar GLuint output has exact byte capacity");
+    check(!express_gpu_gl_counted_array_bytes(query_scalar_count,
+          sizeof(uint32_t), sizeof(uint32_t) - 1, &required) && required == 0,
+          "glGetQueryObjectuiv rejects a truncated scalar GLuint descriptor");
+    check(express_gpu_gl_counted_array_bytes(query_scalar_count,
+          sizeof(uint32_t), 2 * sizeof(uint32_t), &required) &&
+          required == sizeof(uint32_t),
+          "glGetQueryObjectuiv copy-back excludes excess descriptor capacity");
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;

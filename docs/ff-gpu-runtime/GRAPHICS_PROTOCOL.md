@@ -352,3 +352,18 @@ sampler parameter handlers from allocating a one-element buffer for the
 four-component border-color query. Both integer and float output paths use
 the same corrected pname mapping and then apply their respective element
 width.
+
+
+## 21. Bounded query-object query results (Chunk 72)
+
+The `glGetQueryiv` and `glGetQueryObjectuiv` host decoders now extract
+their fixed `GLenum target + GLenum pname` and `GLuint query + GLenum
+pname` headers from validated guest payload memory using bounded helpers
+and aligned `memcpy`. They use pname-derived output sizing with the precise
+`GLint`/`GLuint` element width, validate the complete output scatter
+capacity before GL dispatch, allocate zero-initialized result buffers and
+copy back only the exact result bytes.
+
+This is host-side marshalling only. Guest command IDs, parameter order and
+transport layout are unchanged; the guest query-object handle and output
+descriptor conventions remain unverified against matching producer source.

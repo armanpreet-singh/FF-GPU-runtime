@@ -1213,3 +1213,21 @@ one-element default even though it returns four components. Chunk 71 adds
 it to the four-component case. The scalar/vector C99 sizing labels now make
 the four-element border-color result explicit for both integer and float
 queries.
+
+
+## Bounded query-object getter output (Chunk 72)
+
+The paired `glGetQueryiv` and `glGetQueryObjectuiv` handlers previously
+read their fixed target/query-name plus pname headers using direct guest
+pointer casts, sized result storage locally and copied back the complete
+output descriptor. Chunk 72 now uses the bounded `GLenum + GLenum` and
+`GLuint + GLenum` decoders, then the shared pname-derived result sizing
+helper with the precise `GLint` and `GLuint` element widths. The handlers
+validate full scatter capacity before the host GL query, use checked
+zero-initialized buffers and copy back only exact result bytes.
+
+Six portable C99 contract checks cover scalar integer and unsigned-integer
+output, truncated descriptors and excess descriptor capacity. No guest
+function IDs, parameter order, transport layout or asserted ABI changed.
+The matching guest query-object handle/output descriptor convention, Android
+runtime and physical GPU/game validation remain outstanding.
