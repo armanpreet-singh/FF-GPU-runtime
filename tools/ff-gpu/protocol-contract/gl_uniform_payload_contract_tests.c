@@ -80,10 +80,42 @@ int main(void) {
           &required) && required == 0,
           "zero compressed texture format count accepts an empty result");
 
+    check(express_gpu_gl_counted_array_bytes(compressed_format_count,
+          sizeof(uint8_t), (size_t)compressed_format_count * sizeof(uint8_t),
+          &required),
+          "compressed format query supports GLboolean-sized output");
+    check(required == (size_t)compressed_format_count * sizeof(uint8_t),
+          "GLboolean compressed format output size is exact");
+    check(!express_gpu_gl_counted_array_bytes(compressed_format_count,
+          sizeof(uint8_t), (size_t)compressed_format_count * sizeof(uint8_t) - 1,
+          &required) && required == 0,
+          "GLboolean compressed format output rejects a truncated descriptor");
+    check(express_gpu_gl_counted_array_bytes(0, sizeof(uint8_t), 0, &required) &&
+          required == 0,
+          "zero compressed format count is valid for GLboolean output");
+    check(!express_gpu_gl_counted_array_bytes(-1, sizeof(uint8_t), 0, &required),
+          "negative compressed format count is rejected for GLboolean output");
+
+    check(express_gpu_gl_counted_array_bytes(compressed_format_count,
+          sizeof(float), (size_t)compressed_format_count * sizeof(float),
+          &required),
+          "compressed format query supports GLfloat-sized output");
+    check(required == (size_t)compressed_format_count * sizeof(float),
+          "GLfloat compressed format output size is exact");
+    check(!express_gpu_gl_counted_array_bytes(compressed_format_count,
+          sizeof(float), (size_t)compressed_format_count * sizeof(float) - 1,
+          &required) && required == 0,
+          "GLfloat compressed format output rejects a truncated descriptor");
+    check(express_gpu_gl_counted_array_bytes(0, sizeof(float), 0, &required) &&
+          required == 0,
+          "zero compressed format count is valid for GLfloat output");
+    check(!express_gpu_gl_counted_array_bytes(-1, sizeof(float), 0, &required),
+          "negative compressed format count is rejected for GLfloat output");
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL uniform-payload checks failed\n", failures, checks);
         return 1;
     }
-    printf("bounded GL uniform-payload contract: %d checks passed\n", checks);
+    printf("bounded GL query-output contract: %d checks passed\n", checks);
     return 0;
 }
