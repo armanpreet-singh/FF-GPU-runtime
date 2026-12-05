@@ -696,6 +696,7 @@ size_t gl_pname_size(GLenum pname)
     case GL_COLOR_WRITEMASK:
     case GL_AMBIENT_AND_DIFFUSE:
     case GL_BLEND_COLOR:
+    case GL_TEXTURE_BORDER_COLOR:
         s = 4;
         break;
     case GL_MODELVIEW_MATRIX:

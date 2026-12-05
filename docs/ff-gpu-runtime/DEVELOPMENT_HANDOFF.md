@@ -1203,3 +1203,13 @@ unused descriptor tail capacity. No guest function IDs, parameter order,
 transport layout or asserted ABI changed. The matching guest sampler-handle
 and output descriptor convention, Android runtime and physical GPU/game
 validation remain outstanding.
+
+
+### Sampler border-color component sizing
+
+The bounded sampler query path also exposed a missing entry in the shared
+`gl_pname_size()` table: `GL_TEXTURE_BORDER_COLOR` fell through to the
+one-element default even though it returns four components. Chunk 71 adds
+it to the four-component case. The scalar/vector C99 sizing labels now make
+the four-element border-color result explicit for both integer and float
+queries.

@@ -660,6 +660,7 @@ Merged through [PR #23](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/
 - [x] Decode the fixed `GLuint sampler + GLenum pname` header through validated guest-payload memory and aligned `memcpy`.
 - [x] Replace direct pointer casts in `glGetSamplerParameteriv` and `glGetSamplerParameterfv`.
 - [x] Reuse pname-derived typed output sizing with the exact `GLint` or `GLfloat` element width.
+- [x] Classify `GL_TEXTURE_BORDER_COLOR` as a four-component pname in the shared `gl_pname_size()` table.
 - [x] Validate complete guest output scatter capacity before host GL dispatch.
 - [x] Use checked zero-initialized result buffers and copy back only the exact required bytes.
 - [x] Extend the portable C99 contract with scalar/vector integer and float exact-size, truncated and excess-capacity cases.

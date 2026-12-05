@@ -342,3 +342,13 @@ only the exact required bytes.
 This change is host-side marshalling only. Guest command IDs, parameter
 ordering and transport layout are unchanged; the matching guest producer
 sampler-handle and output descriptor conventions remain unverified.
+
+
+### Sampler border-color result extent
+
+The shared `gl_pname_size()` mapping now classifies
+`GL_TEXTURE_BORDER_COLOR` as a four-component result. This prevents the
+sampler parameter handlers from allocating a one-element buffer for the
+four-component border-color query. Both integer and float output paths use
+the same corrected pname mapping and then apply their respective element
+width.
