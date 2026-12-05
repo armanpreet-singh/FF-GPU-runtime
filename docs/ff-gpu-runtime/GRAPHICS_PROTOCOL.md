@@ -233,3 +233,17 @@ the complete guest descriptor length. The portable counted-array contract
 covers eight-byte elements. Function IDs, parameter order and transport
 layout are unchanged; guest producer descriptor compatibility remains
 unverified.
+
+
+## 14. Indexed GL state-query output bounds (Chunk 65)
+
+The indexed `glGetBooleani_v`, `glGetIntegeri_v` and
+`glGetInteger64i_v` decoders now copy their fixed target/index inputs from a
+validated guest payload rather than direct casts. They derive result element
+count from `gl_pname_size(target)`, multiply by the exact `GLboolean`,
+`GLint` or `GLint64` width with overflow and descriptor-capacity validation,
+use zero-initialized host buffers, and copy back only the required bytes.
+This covers both scalar indexed state and vector-valued targets such as
+indexed color masks, viewport and scissor rectangles. No guest function IDs,
+parameter ordering or transport layout is changed; the guest descriptor
+convention remains to be checked against matching producer source.

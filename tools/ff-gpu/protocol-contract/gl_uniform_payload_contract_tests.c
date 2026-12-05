@@ -128,10 +128,44 @@ int main(void) {
     check(!express_gpu_gl_counted_array_bytes(-1, sizeof(int64_t), 0, &required),
           "negative compressed format count is rejected for GLint64 output");
 
+    const int32_t indexed_vector_count = 4;
+    check(express_gpu_gl_counted_array_bytes(indexed_vector_count,
+          sizeof(uint8_t), 4 * sizeof(uint8_t), &required) &&
+          required == 4 * sizeof(uint8_t),
+          "indexed four-boolean vector output has exact byte capacity");
+    check(!express_gpu_gl_counted_array_bytes(indexed_vector_count,
+          sizeof(uint8_t), 4 * sizeof(uint8_t) - 1, &required) && required == 0,
+          "indexed four-boolean vector rejects a short descriptor");
+    check(express_gpu_gl_counted_array_bytes(1, sizeof(uint8_t),
+          sizeof(uint8_t), &required) && required == sizeof(uint8_t),
+          "indexed scalar boolean output remains one byte");
+
+    check(express_gpu_gl_counted_array_bytes(indexed_vector_count,
+          sizeof(int32_t), 4 * sizeof(int32_t), &required) &&
+          required == 4 * sizeof(int32_t),
+          "indexed four-integer vector output has exact byte capacity");
+    check(!express_gpu_gl_counted_array_bytes(indexed_vector_count,
+          sizeof(int32_t), 4 * sizeof(int32_t) - 1, &required) && required == 0,
+          "indexed four-integer vector rejects a short descriptor");
+    check(express_gpu_gl_counted_array_bytes(1, sizeof(int32_t),
+          sizeof(int32_t), &required) && required == sizeof(int32_t),
+          "indexed scalar integer output remains one element");
+
+    check(express_gpu_gl_counted_array_bytes(indexed_vector_count,
+          sizeof(int64_t), 4 * sizeof(int64_t), &required) &&
+          required == 4 * sizeof(int64_t),
+          "indexed four-64-bit vector output has exact byte capacity");
+    check(!express_gpu_gl_counted_array_bytes(indexed_vector_count,
+          sizeof(int64_t), 4 * sizeof(int64_t) - 1, &required) && required == 0,
+          "indexed four-64-bit vector rejects a short descriptor");
+    check(express_gpu_gl_counted_array_bytes(1, sizeof(int64_t),
+          sizeof(int64_t), &required) && required == sizeof(int64_t),
+          "indexed scalar 64-bit output remains one element");
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;
     }
-    printf("bounded typed GL query-output contract: %d checks passed\n", checks);
+    printf("bounded indexed GL query-output contract: %d checks passed\n", checks);
     return 0;
 }

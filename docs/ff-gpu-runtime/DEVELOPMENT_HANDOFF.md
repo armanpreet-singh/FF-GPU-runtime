@@ -1,12 +1,12 @@
 # FF-GPU Runtime — Development Handoff
 
-## 0. Current checkpoint — Chunk 64 (2026-12-05)
+## 0. Current checkpoint — Chunk 65 (2026-12-05)
 
-- Chunk 63 is merged through [PR #16](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/16) at `b8eab8585423e1a511a10a49eae5c57efc0befba`. PR host-contract run [47489632020](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47489632020) and full Windows Trinity/QEMU run [47489632029](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47489632029) passed. Merge-triggered host-contract run [47492242810](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47492242810) passed; merge-triggered Windows run [47492242853](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47492242853) remains in the Trinity/QEMU compile step.
-- Chunk 63 adds shared variable-length result sizing to `glGetBooleanv`, `glGetFloatv` and `glGetIntegerv`, including exact type-width capacity checks and exact-length copy-back for `GL_COMPRESSED_TEXTURE_FORMATS`.
-- Chunk 64 hardens `glGetInteger64v`: the legacy direct-pointer pname read and full-descriptor copy-back are replaced by checked payload extraction, the shared getter output-sizing helper, checked zero-initialized `GLint64` storage and exact-length result copy-back.
-- The portable C99 counted-array contract now includes 64-bit element sizing with exact, truncated, zero-count and negative-count cases.
-- Chunk 64 is submitted on branch `chunk-64-bounded-integer64-query`; PR host-contract and full Windows Trinity/QEMU validation are pending.
+- Chunk 64 is merged through [PR #17](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/17) at `938bf6cec5a60415628c163e9136c20adae10958`. PR host-contract run [47492872253](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47492872253) and full Windows Trinity/QEMU run [47492872225](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47492872225) passed. Merge-triggered host-contract run [47494304055](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47494304055) and Windows run [47494304144](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47494304144) are in progress at the last check.
+- Chunk 64 hardens `glGetInteger64v` with bounded pname extraction, shared output-sizing and scatter-capacity validation, checked zero-initialized `GLint64` result storage and exact-length copy-back.
+- Chunk 65 applies the same bounded-header/output discipline to `glGetBooleani_v`, `glGetIntegeri_v` and `glGetInteger64i_v`. Result capacity is derived from `gl_pname_size(target)` and the exact output element width, covering indexed scalar and vector pnames without hard-coding one element.
+- The portable C99 counted-array contract adds scalar and four-element output sizing, exact/truncated capacities, and 1-, 4- and 8-byte element widths.
+- Chunk 65 is submitted on branch `chunk-65-bounded-indexed-gl-getters`. The initial Windows build exposed three misspelled `PARA_NUM_MIN_*` macro references in the indexed handlers; the names were corrected on the PR branch. The host-contract checks passed, and fresh host/Windows workflows are required for the corrected head.
 - No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 - Android boot/ADB, guest producer ABI verification, physical Intel/AMD/NVIDIA rendering, display-route validation and Free Fire MAX behavior remain unverified.
 ---
@@ -1064,3 +1064,18 @@ storage, and copies back only the required result bytes. The portable C99
 contract adds exact, truncated, zero-count and negative-count cases for
 64-bit elements. This changes only host result marshalling; guest descriptor
 ABI compatibility and physical GPU/game behavior remain unverified.
+
+
+## Indexed GL state-query output bounds (Chunk 65)
+
+The indexed getters `glGetBooleani_v`, `glGetIntegeri_v` and
+`glGetInteger64i_v` previously decoded the combined target/index header
+through direct pointer casts and reserved only one output element. They now
+share a bounded header decoder and the typed query-output sizing helper. The
+number of result elements is derived from `gl_pname_size(target)`, with bytes
+calculated using `GLboolean`, `GLint` or `GLint64` width; full scatter
+capacity is checked before calling GL. Temporary results are zero-initialized
+and only the exact required byte count is copied back. C99 tests cover one-
+and four-element outputs with all three element widths. This is host-side
+query marshalling only; guest descriptor ABI and physical GPU behaviour
+remain unverified.
