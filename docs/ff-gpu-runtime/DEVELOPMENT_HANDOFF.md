@@ -1,6 +1,6 @@
 # FF-GPU Runtime — Development Handoff
 
-## 0. Current checkpoint — Chunk 65 (2026-12-05)
+## 0. Current checkpoint — Chunk 69 (PR pending, 2026-12-05)
 
 - Chunk 64 is merged through [PR #17](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/17) at `938bf6cec5a60415628c163e9136c20adae10958`. PR host-contract run [47492872253](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47492872253) and full Windows Trinity/QEMU run [47492872225](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47492872225) passed. Merge-triggered host-contract run [47494304055](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47494304055) and Windows run [47494304144](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47494304144) are in progress at the last check.
 - Chunk 64 hardens `glGetInteger64v` with bounded pname extraction, shared output-sizing and scatter-capacity validation, checked zero-initialized `GLint64` result storage and exact-length copy-back.
@@ -1144,3 +1144,23 @@ zero-count prefix reservation, negative count and excess descriptor tail
 capacity. No guest function IDs, parameter ordering or transport layout
 changed. The guest sync-handle/output descriptor convention remains
 unverified pending matching producer source.
+
+
+## Bounded texture-level parameter query output (Chunk 69)
+
+The paired `glGetTexLevelParameteriv` and `glGetTexLevelParameterfv`
+handlers previously used direct target/level/pname pointer casts, local
+`gl_pname_size(pname) * sizeof(element)` arithmetic and full-descriptor
+copy-back. Chunk 69 replaces the input path with a bounded three-field
+header decoder that copies the fields using `memcpy`. It reuses
+`glv3_get_query_output_bytes` with the precise `GLint`/`GLfloat` width,
+checks the full guest scatter capacity before the host GL call, allocates
+zero-initialized result storage and copies back only the required bytes.
+Both the legacy target-based calls and the DSA texture-name calls retain
+their existing dispatch semantics.
+
+The C99 counted-array contract includes scalar/four-element integer and float
+result sizing, truncated descriptor rejection and exclusion of unused
+descriptor tail capacity. No command ID, argument order, guest transport or
+asserted ABI was changed. PR/CI validation is pending; the guest-side
+producer descriptor convention remains unverified.

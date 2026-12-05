@@ -337,3 +337,24 @@ negative-count and extra-descriptor-capacity cases.
 
 PR host-contract and full Windows validation are pending. Guest sync-handle
 ABI, Android runtime and physical GPU/game validation remain outstanding.
+
+
+## Chunk 69 — bounded texture-level parameter query output
+
+The legacy `glGetTexLevelParameteriv` and `glGetTexLevelParameterfv`
+handlers directly cast the guest target/level/pname header, sized the output
+with local signed arithmetic and copied the entire output descriptor back.
+Chunk 69 adds a bounded three-field header decoder using the checked guest
+payload helper and aligned `memcpy`. Both typed handlers now use the common
+pname-derived output count, validate complete guest scatter capacity, allocate
+checked zero-initialized `GLint`/`GLfloat` result storage and copy back only
+the exact bytes. Existing target-based and DSA query dispatch is preserved.
+
+The portable C99 counted-array contract now covers scalar and four-element
+results for both integer and float widths, short descriptors and extra
+descriptor capacity. No guest command IDs, parameter ordering or transport
+layout changed.
+
+PR host-contract and full Windows validation are pending. Guest producer
+descriptor ABI, Android runtime and physical GPU/game validation remain
+outstanding.

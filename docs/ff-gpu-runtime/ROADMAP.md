@@ -623,3 +623,17 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [ ] Verify the guest sync-handle and output descriptor conventions against a matching versioned guest producer ABI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded texture-level parameter query output (Chunk 69)
+
+- [x] Add a bounded decoder for the fixed `GLenum target + GLint level + GLenum pname` input header.
+- [x] Replace direct guest-pointer casts in `glGetTexLevelParameteriv` and `glGetTexLevelParameterfv`.
+- [x] Reuse checked pname-derived result counts with the exact `GLint` or `GLfloat` element width.
+- [x] Verify complete output scatter capacity before dispatch and use checked zero-initialized result buffers.
+- [x] Copy back only the exact result bytes while preserving both legacy target-based and DSA texture-query branches.
+- [x] Extend portable C99 counted-array tests for scalar and four-element integer/float results, truncation and excess descriptor capacity.
+- [ ] Pass PR host-contract and full Windows Trinity/QEMU CI.
+- [ ] Verify input/output descriptor conventions against a matching versioned guest producer ABI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
