@@ -692,7 +692,23 @@ Merged through [PR #25](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/
 - [x] Apply pname-derived output sizing with the exact `GLint` element width and validate complete output scatter capacity before host dispatch.
 - [x] Use checked zero-initialized result buffers and copy back only the exact scalar result bytes.
 - [x] Add portable C99 checks for exact, truncated and excess-capacity scalar result descriptors for both getters.
-- [ ] Pass push and PR host-contract CI and full Windows Trinity/QEMU PR CI, including binary smoke tests and runtime preflight.
+- [x] Pass push and PR host-contract CI (11/11 CTest targets) and full Windows Trinity/QEMU PR CI, including binary smoke tests and runtime preflight.
 - [ ] Verify input/output descriptor conventions against a matching versioned guest producer ABI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+
+Merged through [PR #26](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/26) at `589175649fd00bf6a12c8813cf96cd4dda5ed9b8`. Push host-contract run [47509284272](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47509284272), PR host-contract run [47509289004](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47509289004) and full Windows Trinity/QEMU PR run [47509288998](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47509288998) passed. Merge-triggered host-contract run [47510207892](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47510207892) and Windows run [47510207888](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47510207888) were still running at the latest check. Matching guest producer descriptor ABI remains unverified.
+## Bounded program and shader query output (Chunk 74)
+
+- [x] Decode the fixed `GLuint program + GLenum pname` header for `glGetProgramiv` through the existing validated guest-payload helper and aligned `memcpy`.
+- [x] Decode the fixed `GLuint shader + GLenum pname` header for `glGetShaderiv` through the same typed bounded decoder.
+- [x] Reuse pname-derived output sizing with `GLint` elements and verify complete output scatter capacity before host GL dispatch.
+- [x] Use checked zero-initialized result buffers and copy back only exact result bytes.
+- [x] Preserve the three-component `GL_COMPUTE_WORK_GROUP_SIZE` program query result.
+- [x] Add portable C99 checks for scalar program/shader output and three-component work-group output, including truncation and excess descriptor capacity.
+- [ ] Pass push and PR host-contract CI and full Windows Trinity/QEMU PR CI, including binary smoke tests and runtime preflight.
+- [ ] Verify program/shader handle and output descriptor conventions against a matching versioned guest producer ABI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.

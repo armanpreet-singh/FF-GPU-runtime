@@ -427,6 +427,11 @@ host GL dispatch, allocate checked zero-initialized result buffers and copy
 back only the exact scalar bytes. Six portable C99 cases cover exact
 capacity, truncation and excess descriptor capacity for both handlers.
 
-No guest command IDs, argument ordering or transport layout changed.
-PR/CI validation is pending. Matching guest output descriptor ABI,
-Android runtime and physical GPU/game validation remain outstanding.
+Push and PR host-contract CI (11/11 CTest targets) and the full Windows
+Trinity/QEMU PR build, binary smoke tests and runtime preflight passed.
+Merged through [PR #26](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/26)
+at `589175649fd00bf6a12c8813cf96cd4dda5ed9b8`. Merge-triggered
+host-contract and Windows workflows were still running at the latest check.
+Matching guest output descriptor ABI, Android runtime and physical
+GPU/game validation remain outstanding.
+
