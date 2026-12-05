@@ -6,7 +6,7 @@
 - Chunk 64 hardens `glGetInteger64v` with bounded pname extraction, shared output-sizing and scatter-capacity validation, checked zero-initialized `GLint64` result storage and exact-length copy-back.
 - Chunk 65 applies the same bounded-header/output discipline to `glGetBooleani_v`, `glGetIntegeri_v` and `glGetInteger64i_v`. Result capacity is derived from `gl_pname_size(target)` and the exact output element width, covering indexed scalar and vector pnames without hard-coding one element.
 - The portable C99 counted-array contract adds scalar and four-element output sizing, exact/truncated capacities, and 1-, 4- and 8-byte element widths.
-- Chunk 65 is submitted on branch `chunk-65-bounded-indexed-gl-getters`; PR host-contract and full Windows Trinity/QEMU validation are pending.
+- Chunk 65 is submitted on branch `chunk-65-bounded-indexed-gl-getters`. The initial Windows build exposed three misspelled `PARA_NUM_MIN_*` macro references in the indexed handlers; the names were corrected on the PR branch. The host-contract checks passed, and fresh host/Windows workflows are required for the corrected head.
 - No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 - Android boot/ADB, guest producer ABI verification, physical Intel/AMD/NVIDIA rendering, display-route validation and Free Fire MAX behavior remain unverified.
 ---

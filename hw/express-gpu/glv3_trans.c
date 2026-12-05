@@ -6280,7 +6280,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         GLboolean *data;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
 
-        if (para_num < PARA_NUM_MIN_FUNID_glGetBooleani_v ||
+        if (para_num < PARA_NUM_MIN_glGetBooleani_v ||
             !glv3_get_indexed_query_params(&all_para[0], &target, &index)) {
             break;
         }
@@ -6408,7 +6408,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         GLint *data;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
 
-        if (para_num < PARA_NUM_MIN_FUNID_glGetIntegeri_v ||
+        if (para_num < PARA_NUM_MIN_glGetIntegeri_v ||
             !glv3_get_indexed_query_params(&all_para[0], &target, &index)) {
             break;
         }
@@ -6491,7 +6491,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         GLint64 *data;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
 
-        if (para_num < PARA_NUM_MIN_FUNID_glGetInteger64i_v ||
+        if (para_num < PARA_NUM_MIN_glGetInteger64i_v ||
             !glv3_get_indexed_query_params(&all_para[0], &target, &index)) {
             break;
         }
