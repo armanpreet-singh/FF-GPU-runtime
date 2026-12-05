@@ -113,7 +113,7 @@ int main(void) {
           "negative compressed format count is rejected for GLfloat output");
 
     if (failures != 0) {
-        fprintf(stderr, "%d/%d GL uniform-payload checks failed\n", failures, checks);
+        fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;
     }
     printf("bounded GL query-output contract: %d checks passed\n", checks);
