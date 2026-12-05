@@ -198,3 +198,10 @@ selection or LUID plumbing, and it does not connect the standalone Vulkan
 probe to Express GPU. The guest-side producer ABI remains unverified; no
 transport or guest function-ID changes were made. See
 [RENDERER_BACKEND.md](RENDERER_BACKEND.md) for scope and source map.
+
+
+## 11. Variable-length GL state-query result (Chunk 62)
+
+The host decoder's `glGetIntegerv(GL_COMPRESSED_TEXTURE_FORMATS, ...)` path must not treat the format list as a scalar. The correct result count is obtained from the same current host context with `glGetIntegerv(GL_NUM_COMPRESSED_TEXTURE_FORMATS, &count)`. The decoder validates the count, byte-size arithmetic and complete guest output scatter capacity before issuing the list query, allocates checked zero-initialized storage, and copies back exactly the number of bytes reported by the count.
+
+This hardens the host-side result buffer only. It does not infer the guest producer's descriptor convention, alter the command ID or transport, or prove Android guest compatibility.

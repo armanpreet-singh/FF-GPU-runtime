@@ -60,6 +60,26 @@ int main(void) {
           &required),
           "invalid active-uniform count is rejected");
 
+    const int32_t compressed_format_count = 13;
+    check(express_gpu_gl_counted_array_bytes(compressed_format_count,
+          sizeof(int32_t), (size_t)compressed_format_count * sizeof(int32_t),
+          &required),
+          "compressed texture format array accepts its reported element count");
+    check(required == (size_t)compressed_format_count * sizeof(int32_t),
+          "compressed texture format array byte size is exact");
+    check(!express_gpu_gl_counted_array_bytes(compressed_format_count,
+          sizeof(int32_t), (size_t)compressed_format_count * sizeof(int32_t) - 1,
+          &required),
+          "compressed texture format array rejects a truncated descriptor");
+    check(required == 0,
+          "failed compressed texture format size check clears output");
+    check(!express_gpu_gl_counted_array_bytes(-1, sizeof(int32_t), 0,
+          &required),
+          "negative compressed texture format count is rejected");
+    check(express_gpu_gl_counted_array_bytes(0, sizeof(int32_t), 0,
+          &required) && required == 0,
+          "zero compressed texture format count accepts an empty result");
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL uniform-payload checks failed\n", failures, checks);
         return 1;

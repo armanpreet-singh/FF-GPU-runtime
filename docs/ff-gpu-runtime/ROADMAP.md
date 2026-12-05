@@ -527,3 +527,16 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [ ] Verify the guest producer's result descriptor convention once a matching versioned guest ABI is available.
 
 No function IDs, parameter ordering, transport layout or asserted guest ABI changes are made.
+
+
+## Compressed texture-format query-array bounds (Chunk 62)
+
+- [x] Identify `GL_COMPRESSED_TEXTURE_FORMATS` as variable-length output whose size comes from `GL_NUM_COMPRESSED_TEXTURE_FORMATS`.
+- [x] Replace the scalar fallback in the `glGetIntegerv` result path with a driver-count query.
+- [x] Validate nonnegative count, count-to-byte arithmetic and complete guest scatter capacity before querying the format list.
+- [x] Allocate checked, zero-initialized output storage and copy back only the exact result bytes.
+- [x] Extend the C99 counted-array contract with exact-capacity, truncation, zero-count and negative-count coverage.
+- [ ] Pass PR host-contract and full Windows Trinity/QEMU CI.
+- [ ] Confirm result descriptor conventions against a version-pinned guest producer ABI.
+
+No function IDs, parameter ordering, transport layout or asserted guest ABI changes are made.
