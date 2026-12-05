@@ -1123,3 +1123,24 @@ renamed generic header helper without changing their payload layout.
 
 No command IDs, parameter ordering, transport layout or asserted guest ABI
 changed. Guest ABI and physical GPU/game validation remain outstanding.
+
+
+
+## Bounded glGetSynciv query output (Chunk 68)
+
+The legacy `glGetSynciv` handler decoded its fixed sync-handle/pname/bufSize
+header through direct pointer casts, calculated `bufSize * sizeof(GLint)`
+in signed `int` arithmetic, and copied back the complete output descriptor.
+Chunk 68 replaces the header read with the bounded guest-payload helper and
+`memcpy`. It uses
+`express_gpu_gl_counted_array_bytes_with_prefix` to reject a negative
+`bufSize`, validate overflow-safe array sizing, include the fixed
+`GLsizei length` prefix, and verify complete output descriptor capacity
+before host GL dispatch. Checked zero-initialized storage is copied back for
+only the exact required prefix-plus-array extent.
+
+The C99 counted-array contract now covers exact capacity, truncation,
+zero-count prefix reservation, negative count and excess descriptor tail
+capacity. No guest function IDs, parameter ordering or transport layout
+changed. The guest sync-handle/output descriptor convention remains
+unverified pending matching producer source.

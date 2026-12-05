@@ -197,6 +197,34 @@ int main(void) {
           required == 2 * sizeof(float),
           "multisample-position copy-back extent excludes descriptor tail capacity");
 
+
+    const int32_t sync_result_count = 3;
+    const size_t sync_length_prefix = sizeof(int32_t);
+    check(express_gpu_gl_counted_array_bytes_with_prefix(sync_result_count,
+          sizeof(int32_t), sync_length_prefix,
+          sync_length_prefix + 3 * sizeof(int32_t), &required),
+          "glGetSynciv accepts length metadata plus its requested GLint array");
+    check(required == sync_length_prefix + 3 * sizeof(int32_t),
+          "glGetSynciv result extent includes the length prefix exactly");
+    check(!express_gpu_gl_counted_array_bytes_with_prefix(sync_result_count,
+          sizeof(int32_t), sync_length_prefix,
+          sync_length_prefix + 3 * sizeof(int32_t) - 1, &required) &&
+          required == 0,
+          "glGetSynciv rejects output shorter than its length prefix and array");
+    check(express_gpu_gl_counted_array_bytes_with_prefix(0,
+          sizeof(int32_t), sync_length_prefix, sync_length_prefix, &required) &&
+          required == sync_length_prefix,
+          "glGetSynciv zero-count result still reserves the length prefix");
+    check(!express_gpu_gl_counted_array_bytes_with_prefix(-1,
+          sizeof(int32_t), sync_length_prefix,
+          sync_length_prefix + sizeof(int32_t), &required),
+          "glGetSynciv rejects a negative guest bufSize");
+    check(express_gpu_gl_counted_array_bytes_with_prefix(sync_result_count,
+          sizeof(int32_t), sync_length_prefix,
+          sync_length_prefix + 4 * sizeof(int32_t), &required) &&
+          required == sync_length_prefix + 3 * sizeof(int32_t),
+          "glGetSynciv exact copy-back excludes excess descriptor tail capacity");
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;
