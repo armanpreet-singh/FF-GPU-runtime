@@ -282,3 +282,8 @@ Chunk 60 applies the existing fixed-prefix result-size and descriptor-capacity c
 ## Uniform-block active-index output bounds (Chunk 61)
 
 Chunk 61 fixes `glGetActiveUniformBlockiv` output sizing. For `GL_UNIFORM_BLOCK_ACTIVE_UNIFORM_INDICES`, the handler first queries `GL_UNIFORM_BLOCK_ACTIVE_UNIFORMS`, then validates the complete `GLint` output-array size and scatter descriptor before the result query. Scalar pnames require one `GLint`. The input header is copied from a validated guest payload and result memory uses checked zero initialization. The existing C99 uniform-payload tests now include active-index array, truncation, zero-count and negative-count cases. Submitted in [PR #14](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/14); PR CI is pending.
+
+
+## Compressed-texture format query output bounds (Chunk 62)
+
+The `glGetIntegerv` decoder now handles `GL_COMPRESSED_TEXTURE_FORMATS` as a variable-length `GLint` array. It queries `GL_NUM_COMPRESSED_TEXTURE_FORMATS` to obtain the current host driver's element count, validates nonnegative count, overflow-safe byte sizing and complete output scatter capacity before issuing the format-list query, then uses checked zero-initialized storage and copies back only the exact result bytes. The portable C99 counted-array contract is extended with six compressed-format cases. The change is isolated to host query marshalling; PR CI is pending and guest ABI/physical GPU validation remain outstanding.

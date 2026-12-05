@@ -1,12 +1,11 @@
 # FF-GPU Runtime — Development Handoff
 
-## 0. Current checkpoint — Chunk 61 (2026-12-05)
+## 0. Current checkpoint — Chunk 62 (2026-12-05)
 
-- Verified PR #13 (Chunk 60) merged to `main` at `64356dba5c30c843c541e90e096e342bb7389077`.
-- PR host-contract workflow [47482236018](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47482236018), PR full Windows Trinity/QEMU workflow [47482236058](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47482236058), and push host-contract workflow [47482225842](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47482225842) passed. Merge-triggered host-contract run [47483471298](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47483471298) passed all eleven CTest executables. Merge-triggered Windows run [47483471296](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47483471296) passed UCRT64 dependency/toolchain setup and QEMU configure and was compiling Trinity/QEMU at the last check.
-- Chunk 61 hardens `glGetActiveUniformBlockiv`. The previous handler never incremented its output offset, so the output-size check compared zero against the descriptor length. It also assumed one `GLint` for every pname even though `GL_UNIFORM_BLOCK_ACTIVE_UNIFORM_INDICES` writes an array whose element count is `GL_UNIFORM_BLOCK_ACTIVE_UNIFORMS`.
-- The revised handler reads its fixed input header through the checked guest-payload helper and `memcpy`, obtains the active-uniform count for the array pname, validates count-to-byte size plus scatter capacity before the result call, and uses checked zero-initialized storage. The existing QEMU-independent C99 uniform-payload test is expanded with active-index array capacity, truncation, zero-count and negative-count cases.
-- Chunk 61 is submitted in [PR #14](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/14); PR CI validation is pending.
+- Chunk 61 is merged through [PR #14](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/14) at `0ad39142d444134295c30e43ad1cf283e3ef0ba7`. Merge-triggered host-contract run [47486922997](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47486922997) passed. Merge-triggered Windows run [47486922940](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47486922940) passed UCRT64 setup and QEMU configure and was compiling Trinity/QEMU at the last check.
+- Chunk 62 bounds the variable-length `glGetIntegerv(GL_COMPRESSED_TEXTURE_FORMATS)` result. The handler first queries `GL_NUM_COMPRESSED_TEXTURE_FORMATS`, rejects negative counts, validates overflow-safe count-to-byte sizing and the complete guest scatter capacity, and uses checked zero-initialized output storage before the result query.
+- The existing QEMU-independent C99 counted-array contract is extended with reported compressed-format count, exact byte sizing, truncated descriptor, cleared failed-size output, negative-count and zero-count cases.
+- Chunk 62 is submitted on branch `chunk-62-bounded-compressed-format-query-output`; PR CI validation is pending.
 - No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 - Android boot/ADB, guest producer ABI verification, physical Intel/AMD/NVIDIA rendering, display-route validation and Free Fire MAX behavior remain unverified.
 
@@ -1025,3 +1024,16 @@ not alter function IDs, parameter order, transport layout or guest ABI.
 This change bounds host-side output capacity and prevents uninitialized result-buffer
 tail bytes from being returned. It does not establish the guest-side transport ABI
 or physical GPU/game compatibility.
+
+
+## Compressed-texture format query bounds (Chunk 62)
+
+- [x] Treat `GL_COMPRESSED_TEXTURE_FORMATS` as a driver-sized array rather than the scalar fallback in `gl_pname_size()`.
+- [x] Query `GL_NUM_COMPRESSED_TEXTURE_FORMATS` before requesting the format list.
+- [x] Reject negative counts and validate overflow-safe output bytes plus full guest scatter capacity before the result call.
+- [x] Use checked zero-initialized storage and copy back only the exact result byte count.
+- [x] Extend the portable C99 counted-array test with exact, truncated, zero-count and negative-count cases.
+- [ ] Pass PR host-contract and full Windows Trinity/QEMU CI.
+- [ ] Verify the guest output descriptor convention against the matching versioned guest producer ABI.
+
+This is host-side GL query marshalling only; it does not establish Android guest ABI compatibility or physical GPU/game validation.
