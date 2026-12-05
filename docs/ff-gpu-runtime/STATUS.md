@@ -277,3 +277,8 @@ Chunk 59 hardens `glGetProgramResourceiv` and `glGetAttachedShaders`: negative c
 ## GL program-result output bounds (Chunk 60)
 
 Chunk 60 applies the existing fixed-prefix result-size and descriptor-capacity checks to `glGetProgramBinary`, `glGetShaderSource` and `glGetProgramPipelineInfoLog`. It safely reads the guest argument header, rejects negative `bufSize`, accounts for output length/format metadata, and zero-initializes checked result storage before guest copy-back. The QEMU-independent query-output contract now includes length-only and length-plus-format layouts. Submitted in [PR #13](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/13); PR CI is pending.
+
+
+## Uniform-block active-index output bounds (Chunk 61)
+
+Chunk 61 fixes `glGetActiveUniformBlockiv` output sizing. For `GL_UNIFORM_BLOCK_ACTIVE_UNIFORM_INDICES`, the handler first queries `GL_UNIFORM_BLOCK_ACTIVE_UNIFORMS`, then validates the complete `GLint` output-array size and scatter descriptor before the result query. Scalar pnames require one `GLint`. The input header is copied from a validated guest payload and result memory uses checked zero initialization. The existing C99 uniform-payload tests now include active-index array, truncation, zero-count and negative-count cases. Submitted in [PR #14](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/14); PR CI is pending.

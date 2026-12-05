@@ -513,3 +513,17 @@ No function IDs, parameter ordering, transport layout or asserted guest ABI chan
 - [ ] Validate these queries on Android after the matching guest producer ABI is pinned.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI changes are made.
+
+
+## Uniform-block active-index result bounds (Chunk 61)
+
+- [x] Replace the ineffective zero-offset output check in `glGetActiveUniformBlockiv`.
+- [x] Recognize `GL_UNIFORM_BLOCK_ACTIVE_UNIFORM_INDICES` as a variable-length result.
+- [x] Query `GL_UNIFORM_BLOCK_ACTIVE_UNIFORMS` to determine the exact result element count.
+- [x] Validate count-to-byte sizing and complete guest scatter capacity before the array query.
+- [x] Use checked zero-initialized result storage and bounded header extraction.
+- [x] Extend C99 count-size contracts with active-index exact, truncated, zero-count and negative-count cases.
+- [ ] Pass PR host-contract and full Windows Trinity/QEMU CI.
+- [ ] Verify the guest producer's result descriptor convention once a matching versioned guest ABI is available.
+
+No function IDs, parameter ordering, transport layout or asserted guest ABI changes are made.
