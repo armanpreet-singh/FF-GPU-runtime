@@ -1231,3 +1231,23 @@ output, truncated descriptors and excess descriptor capacity. No guest
 function IDs, parameter order, transport layout or asserted ABI changed.
 The matching guest query-object handle/output descriptor convention, Android
 runtime and physical GPU/game validation remain outstanding.
+
+
+## Bounded framebuffer query getter output (Chunk 73)
+
+The legacy `glGetFramebufferAttachmentParameteriv` and
+`glGetRenderbufferParameteriv` handlers previously used direct guest
+pointer casts for fixed input headers, constructed output lengths locally
+and copied the full output descriptor. Chunk 73 introduces a bounded
+three-`GLenum` decoder for the framebuffer target/attachment/pname header
+and reuses the existing two-`GLenum` decoder for the renderbuffer
+target/pname header. Both handlers use the shared pname-derived result
+sizing helper with `sizeof(GLint)`, validate complete guest scatter
+capacity before dispatch, allocate zero-initialized result storage and
+copy back only exact required bytes.
+
+Six portable C99 checks cover exact scalar capacity, truncated output and
+excess descriptor tail capacity for each getter. No guest function IDs,
+parameter order, transport layout or asserted ABI changed. Guest output
+descriptor compatibility, Android runtime and physical GPU/game testing
+remain outstanding.

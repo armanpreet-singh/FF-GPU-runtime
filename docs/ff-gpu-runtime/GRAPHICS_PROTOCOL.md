@@ -367,3 +367,19 @@ copy back only the exact result bytes.
 This is host-side marshalling only. Guest command IDs, parameter order and
 transport layout are unchanged; the guest query-object handle and output
 descriptor conventions remain unverified against matching producer source.
+
+
+## 22. Bounded framebuffer and renderbuffer query results (Chunk 73)
+
+The `glGetFramebufferAttachmentParameteriv` and
+`glGetRenderbufferParameteriv` host decoders now read fixed input headers
+from validated guest payload memory using bounded helpers and aligned
+`memcpy`. The framebuffer attachment header is three `GLenum` values;
+the renderbuffer header is two. Both paths calculate result capacity with
+the pname-derived helper and `GLint` element width, verify the complete
+output scatter descriptor before GL dispatch, allocate zero-initialized
+storage and copy back only the exact scalar bytes.
+
+This is host-side marshalling only. Guest command IDs, parameter ordering
+and transport layout are unchanged; guest producer descriptor conventions
+remain unverified.
