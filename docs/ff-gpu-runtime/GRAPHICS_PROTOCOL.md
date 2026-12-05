@@ -279,3 +279,18 @@ copied back, not the full output descriptor.
 This is host-side marshalling only; command IDs, parameter ordering and
 transport layout remain unchanged. The matching guest producer descriptor
 convention is still unverified.
+
+
+
+## 17. Bounded sync query result output (Chunk 68)
+
+The `glGetSynciv` decoder now copies its fixed sync-handle, pname and
+`GLsizei bufSize` header from validated guest payload memory using
+`memcpy`. It calculates result capacity with the shared counted-array
+helper including the fixed `GLsizei length` prefix, rejects negative counts
+and overflow/short descriptors before the host GL call, and copies back only
+the exact zero-initialized prefix-plus-`GLint` array bytes.
+
+This does not change the guest command ID, parameter order or transport
+layout. The serialized sync-handle and descriptor conventions are still
+not verified against matching guest producer source.

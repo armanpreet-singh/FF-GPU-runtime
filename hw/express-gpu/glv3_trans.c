@@ -4265,91 +4265,55 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glGetSynciv:
-
     {
-
         GLsync sync;
         GLenum pname;
         GLsizei bufSize;
-
+        size_t output_bytes;
+        unsigned char *payload;
+        unsigned char *ret_buf;
+        GLsizei *length;
+        GLint *values;
+        int payload_allocated = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glGetSynciv)
-        {
+
+        if (para_num < PARA_NUM_MIN_glGetSynciv) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 16 * 1)
-        {
+        payload = glv3_get_guest_payload(&all_para[0],
+            sizeof(sync) + sizeof(pname) + sizeof(bufSize),
+            &payload_allocated);
+        if (payload == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
+        memcpy(&sync, payload, sizeof(sync));
+        memcpy(&pname, payload + sizeof(sync), sizeof(pname));
+        memcpy(&bufSize, payload + sizeof(sync) + sizeof(pname),
+            sizeof(bufSize));
+        if (payload_allocated) {
+            g_free(payload);
         }
 
-        unsigned int temp_loc = 0;
-
-        sync = *(GLsync *)(temp + temp_loc);
-        temp_loc += 8;
-
-        pname = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        bufSize = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-        int out_buf_len = all_para[1].data_len;
-
-        unsigned char *ret_buf = NULL;
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            ret_buf = g_malloc(out_buf_len);
-        }
-        else
-        {
-            ret_buf = ret_local_buf;
-        }
-        int out_buf_loc = 0;
-
-        GLsizei *length = (GLsizei *)(ret_buf + out_buf_loc);
-        out_buf_loc += sizeof(GLsizei);
-
-        GLint *values = (GLint *)(ret_buf + out_buf_loc);
-        out_buf_loc += bufSize * sizeof(GLint);
-
-        if (out_buf_loc > out_buf_len)
-        {
-            if (out_buf_len > MAX_OUT_BUF_LEN)
-            {
-                g_free(ret_buf);
-            }
+        if (!express_gpu_gl_counted_array_bytes_with_prefix(
+                (int32_t)bufSize, sizeof(GLint), sizeof(GLsizei),
+                all_para[1].data_len, &output_bytes) ||
+            !glv3_guest_payload_capacity(&all_para[1], output_bytes)) {
             break;
         }
 
-        glGetSynciv((GLsync)get_host_sync_id(opengl_context, (unsigned int)sync), pname, bufSize, length, values);
-
-        guest_read(all_para[1].data, ret_buf, 0, out_buf_len);
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            g_free(ret_buf);
+        ret_buf = g_try_malloc0(output_bytes);
+        if (ret_buf == NULL) {
+            break;
         }
+
+        length = (GLsizei *)ret_buf;
+        values = (GLint *)(ret_buf + sizeof(GLsizei));
+        glGetSynciv((GLsync)get_host_sync_id(opengl_context,
+            (unsigned int)sync), pname, bufSize, length, values);
+        guest_read(all_para[1].data, ret_buf, 0, output_bytes);
+        g_free(ret_buf);
     }
     break;
 

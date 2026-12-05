@@ -609,3 +609,17 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [ ] Verify the input and output descriptor conventions against a matching versioned guest producer ABI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+
+## Bounded glGetSynciv result-array output (Chunk 68)
+
+- [x] Decode the fixed sync-handle/pname/bufSize header through the bounded guest-payload helper and aligned `memcpy` reads.
+- [x] Validate nonnegative `bufSize`, overflow-safe `GLint` result sizing and the fixed `GLsizei length` prefix.
+- [x] Verify complete output scatter capacity before dispatching `glGetSynciv`.
+- [x] Use checked zero-initialized result storage and copy back only the prefix plus the exact requested value-array bytes.
+- [x] Extend the portable C99 counted-array contract with exact, truncated, zero-count, negative-count and excess-descriptor cases for this prefixed result.
+- [ ] Pass PR host-contract and full Windows Trinity/QEMU CI.
+- [ ] Verify the guest sync-handle and output descriptor conventions against a matching versioned guest producer ABI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
