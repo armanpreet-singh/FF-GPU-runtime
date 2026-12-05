@@ -310,3 +310,20 @@ The existing legacy target-based and DSA texture-name query branches remain
 unchanged. This is host-side marshalling only: guest function IDs, parameter
 ordering and transport layout are not changed, and the matching guest
 producer's descriptor convention remains unverified.
+
+
+## 19. Bounded texture parameter query results (Chunk 70)
+
+The `glGetTexParameteriv` and `glGetTexParameterfv` host decoders now
+extract their fixed `GLenum target + GLenum pname` input header from a
+validated guest payload using aligned `memcpy`. They reuse the typed
+pname-derived output sizing helper with the exact `GLint`/`GLfloat`
+element width, verify complete scatter capacity before host GL dispatch,
+use checked zero-initialized result storage and copy back only the exact
+result bytes.
+
+The existing `GL_TEXTURE_EXTERNAL_OES` temporary 2D binding and active
+texture restoration behavior is preserved, as is the DSA texture-name query
+branch. This is host-side marshalling only; command IDs, input ordering and
+transport layout are unchanged. Guest producer descriptor compatibility
+remains unverified.

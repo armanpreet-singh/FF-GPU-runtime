@@ -1,12 +1,11 @@
 # FF-GPU Runtime — Development Handoff
 
-## 0. Current checkpoint — Chunk 69 (PR pending, 2026-12-05)
+## 0. Current checkpoint — Chunk 70 (PR pending, 2026-12-05)
 
-- Chunk 64 is merged through [PR #17](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/17) at `938bf6cec5a60415628c163e9136c20adae10958`. PR host-contract run [47492872253](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47492872253) and full Windows Trinity/QEMU run [47492872225](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47492872225) passed. Merge-triggered host-contract run [47494304055](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47494304055) and Windows run [47494304144](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47494304144) are in progress at the last check.
-- Chunk 64 hardens `glGetInteger64v` with bounded pname extraction, shared output-sizing and scatter-capacity validation, checked zero-initialized `GLint64` result storage and exact-length copy-back.
-- Chunk 65 applies the same bounded-header/output discipline to `glGetBooleani_v`, `glGetIntegeri_v` and `glGetInteger64i_v`. Result capacity is derived from `gl_pname_size(target)` and the exact output element width, covering indexed scalar and vector pnames without hard-coding one element.
-- The portable C99 counted-array contract adds scalar and four-element output sizing, exact/truncated capacities, and 1-, 4- and 8-byte element widths.
-- Chunk 65 is submitted on branch `chunk-65-bounded-indexed-gl-getters`. The initial Windows build exposed three misspelled `PARA_NUM_MIN_*` macro references in the indexed handlers; the names were corrected on the PR branch. The host-contract checks passed, and fresh host/Windows workflows are required for the corrected head.
+- Chunk 69 is merged through [PR #22](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/22) at main commit `3f17f819c86a4ed5debba0161b602d39b0a663c3`. The push host-contract run [47502283358](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47502283358) and PR host-contract run [47502341003](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47502341003) passed all 11 CTest targets. The full Windows Trinity/QEMU PR run [47502340995](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47502340995) passed pinned submodule/toolchain checks, configure, full build, binary smoke tests, runtime preflight and artifact upload.
+- Chunk 69's merge-triggered host-contract workflow [47503571971](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47503571971) passed. Its merge-triggered full Windows workflow [47503571984](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47503571984) was still installing UCRT64 dependencies at the last check.
+- Chunk 69 bounded `glGetTexLevelParameteriv` and `glGetTexLevelParameterfv` using a checked three-field header, typed result sizing, zero-initialized storage and exact-length copy-back while preserving target-based and DSA dispatch.
+- Chunk 70 replaces the legacy direct-header/full-descriptor paths in `glGetTexParameteriv` and `glGetTexParameterfv` with a bounded target/pname decoder and typed exact-length results. It retains the external-texture binding/active-texture restore sequence and DSA path.
 - No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 - Android boot/ADB, guest producer ABI verification, physical Intel/AMD/NVIDIA rendering, display-route validation and Free Fire MAX behavior remain unverified.
 ---
@@ -1164,3 +1163,23 @@ result sizing, truncated descriptor rejection and exclusion of unused
 descriptor tail capacity. No command ID, argument order, guest transport or
 asserted ABI was changed. PR/CI validation is pending; the guest-side
 producer descriptor convention remains unverified.
+
+
+## Bounded texture parameter query output (Chunk 70)
+
+The `glGetTexParameteriv` and `glGetTexParameterfv` handlers previously
+decoded the fixed target/pname input with direct casts, sized the typed result
+using local arithmetic, and copied back the entire output descriptor. Chunk
+70 uses a new bounded two-`GLenum` header decoder and the shared typed query
+output-size helper. It verifies complete guest scatter capacity before
+dispatch, allocates zero-initialized `GLint`/`GLfloat` storage and copies
+back only the exact required result bytes.
+
+The existing `GL_TEXTURE_EXTERNAL_OES` path is retained, including its
+active-texture selection, temporary `GL_TEXTURE_2D` binding and restoration
+of the prior 2D binding/active texture. The DSA branch continues to resolve
+the guest texture name and use the texture-object query API. The portable
+C99 contract adds scalar/four-element integer and float sizing, truncation
+and extra-descriptor-capacity cases. No command IDs, parameter order,
+transport layout or asserted ABI changed; matching guest producer
+compatibility remains unverified.

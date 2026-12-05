@@ -355,6 +355,27 @@ results for both integer and float widths, short descriptors and extra
 descriptor capacity. No guest command IDs, parameter ordering or transport
 layout changed.
 
-PR host-contract and full Windows validation are pending. Guest producer
+Push and PR host-contract checks passed (11/11 CTest targets), and the full Windows Trinity/QEMU PR workflow passed build, binary smoke tests and runtime preflight. Merged through [PR #22](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/22) at `3f17f819c86a4ed5debba0161b602d39b0a663c3`. Merge-triggered host-contract run [47503571971](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47503571971) passed; merge-triggered Windows run [47503571984](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47503571984) was still running at the last check. Guest producer
 descriptor ABI, Android runtime and physical GPU/game validation remain
+outstanding.
+
+
+## Chunk 70 — bounded texture parameter query output
+
+The paired `glGetTexParameteriv` and `glGetTexParameterfv` handlers
+previously read their target/pname header through direct guest-pointer casts,
+sized the result locally and copied back the complete output descriptor.
+Chunk 70 adds a bounded two-enum header decoder using the checked guest-payload
+helper and aligned `memcpy`. The integer and float handlers now use the
+shared pname-based sizing helper with the exact element width, validate the
+complete output scatter capacity before GL dispatch, allocate checked
+zero-initialized storage and copy back only the required bytes.
+
+Both the `GL_TEXTURE_EXTERNAL_OES` binding/active-texture restore sequence
+and the existing DSA texture-name path are preserved. The C99 query-output
+contract now covers scalar and four-element results, integer and float
+widths, truncated descriptors and extra descriptor capacity.
+
+PR host-contract and full Windows Trinity/QEMU validation are pending.
+Guest producer ABI, Android runtime and physical GPU/game validation remain
 outstanding.
