@@ -350,6 +350,32 @@ int main(void) {
           required == sizeof(uint32_t),
           "glGetQueryObjectuiv copy-back excludes excess descriptor capacity");
 
+    const int32_t framebuffer_query_scalar_count = 1;
+
+    check(express_gpu_gl_counted_array_bytes(framebuffer_query_scalar_count,
+          sizeof(int32_t), sizeof(int32_t), &required) &&
+          required == sizeof(int32_t),
+          "glGetFramebufferAttachmentParameteriv scalar GLint output has exact byte capacity");
+    check(!express_gpu_gl_counted_array_bytes(framebuffer_query_scalar_count,
+          sizeof(int32_t), sizeof(int32_t) - 1, &required) && required == 0,
+          "glGetFramebufferAttachmentParameteriv rejects a truncated scalar output");
+    check(express_gpu_gl_counted_array_bytes(framebuffer_query_scalar_count,
+          sizeof(int32_t), 2 * sizeof(int32_t), &required) &&
+          required == sizeof(int32_t),
+          "glGetFramebufferAttachmentParameteriv copy-back excludes descriptor tail capacity");
+
+    check(express_gpu_gl_counted_array_bytes(framebuffer_query_scalar_count,
+          sizeof(int32_t), sizeof(int32_t), &required) &&
+          required == sizeof(int32_t),
+          "glGetRenderbufferParameteriv scalar GLint output has exact byte capacity");
+    check(!express_gpu_gl_counted_array_bytes(framebuffer_query_scalar_count,
+          sizeof(int32_t), sizeof(int32_t) - 1, &required) && required == 0,
+          "glGetRenderbufferParameteriv rejects a truncated scalar output");
+    check(express_gpu_gl_counted_array_bytes(framebuffer_query_scalar_count,
+          sizeof(int32_t), 2 * sizeof(int32_t), &required) &&
+          required == sizeof(int32_t),
+          "glGetRenderbufferParameteriv copy-back excludes descriptor tail capacity");
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;

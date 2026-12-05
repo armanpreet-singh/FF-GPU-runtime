@@ -677,7 +677,22 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Apply pname-derived output sizing with the exact `GLint` or `GLuint` element width and validate complete output scatter capacity before host dispatch.
 - [x] Use checked zero-initialized result buffers and copy back only the exact scalar result bytes.
 - [x] Add portable C99 checks for exact, truncated and excess-capacity scalar integer/unsigned-integer result descriptors.
-- [ ] Pass push and PR host-contract CI and full Windows Trinity/QEMU PR CI, including binary smoke tests and runtime preflight.
+- [x] Pass push and PR host-contract CI (11/11 CTest targets) and full Windows Trinity/QEMU PR CI, including binary smoke tests and runtime preflight.
 - [ ] Verify the query-object handle and guest output descriptor conventions against a matching versioned guest producer ABI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+Merged through [PR #25](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/25) at `6cee0844961c2953d98c0543b995536b2f52b66b`. Push host-contract run [47506714437](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47506714437), PR host-contract run [47506719568](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47506719568) and PR Windows Trinity/QEMU run [47506719561](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47506719561) passed. Merge-triggered host-contract run [47509118103](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47509118103) and Windows run [47509118118](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47509118118) were still running at the last check. Matching guest producer ABI remains unverified.
+
+## Bounded framebuffer query getter output (Chunk 73)
+
+- [x] Decode the fixed `GLenum target + GLenum attachment + GLenum pname` header for `glGetFramebufferAttachmentParameteriv` through validated guest payload memory and aligned `memcpy`.
+- [x] Decode the fixed `GLenum target + GLenum pname` header for `glGetRenderbufferParameteriv` through the existing bounded decoder.
+- [x] Apply pname-derived output sizing with the exact `GLint` element width and validate complete output scatter capacity before host dispatch.
+- [x] Use checked zero-initialized result buffers and copy back only the exact scalar result bytes.
+- [x] Add portable C99 checks for exact, truncated and excess-capacity scalar result descriptors for both getters.
+- [ ] Pass push and PR host-contract CI and full Windows Trinity/QEMU PR CI, including binary smoke tests and runtime preflight.
+- [ ] Verify input/output descriptor conventions against a matching versioned guest producer ABI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.

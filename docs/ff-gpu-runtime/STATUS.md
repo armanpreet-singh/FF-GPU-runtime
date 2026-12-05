@@ -414,3 +414,19 @@ and excess-descriptor-capacity cases.
 No guest command IDs, argument ordering or transport layout changed.
 PR/CI validation is pending. Guest query-handle/descriptor ABI, Android
 runtime and physical GPU/game validation remain outstanding.
+
+
+## Chunk 73 — bounded framebuffer query getter output
+
+The paired `glGetFramebufferAttachmentParameteriv` and
+`glGetRenderbufferParameteriv` handlers now decode their fixed guest
+headers through bounded payload helpers and aligned `memcpy`, replacing
+the old direct guest-pointer casts. Both use shared pname-derived
+`GLint` output sizing, validate the complete guest scatter capacity before
+host GL dispatch, allocate checked zero-initialized result buffers and copy
+back only the exact scalar bytes. Six portable C99 cases cover exact
+capacity, truncation and excess descriptor capacity for both handlers.
+
+No guest command IDs, argument ordering or transport layout changed.
+PR/CI validation is pending. Matching guest output descriptor ABI,
+Android runtime and physical GPU/game validation remain outstanding.
