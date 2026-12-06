@@ -398,3 +398,19 @@ The program query preserves the three-element
 `GL_COMPUTE_WORK_GROUP_SIZE` result. No command IDs, parameter order or
 transport layout changed; guest producer handle and output descriptor
 conventions remain unverified.
+
+
+## 24. Bounded framebuffer and program-pipeline query results (Chunk 75)
+
+The `glGetFramebufferParameteriv` and `glGetProgramPipelineiv` host
+decoders now extract their fixed `GLenum target + GLenum pname` and
+`GLuint pipeline + GLenum pname` input headers from validated guest
+payload memory through bounded decoders and aligned `memcpy`. Both use
+the common pname-derived output-size helper with the exact `GLint`
+element width, verify complete output scatter capacity before dispatch,
+allocate zero-initialized result buffers and copy back only exact result
+bytes.
+
+This is host-side marshalling only. Guest command IDs, parameter ordering
+and transport layout are unchanged; guest producer input/output descriptor
+conventions remain unverified.

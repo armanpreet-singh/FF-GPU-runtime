@@ -1255,3 +1255,42 @@ merge-triggered Windows workflow was still running at the latest check.
 Guest output descriptor compatibility, Android runtime and physical
 GPU/game validation remain outstanding.
 
+
+
+## Bounded program and shader query output (Chunk 74)
+
+The legacy `glGetProgramiv` and `glGetShaderiv` handlers directly cast
+their `GLuint object + GLenum pname` input headers, calculated output
+lengths locally and copied the complete output descriptors. Chunk 74
+reuses the typed bounded decoder and shared pname-derived output-size
+helper with `sizeof(GLint)`. Both handlers validate complete guest
+scatter capacity before host dispatch, allocate checked zero-initialized
+result storage and copy back only exact result bytes.
+
+The program query retains its three-`GLint` result for
+`GL_COMPUTE_WORK_GROUP_SIZE`; it is not treated as a scalar. Nine portable
+C99 checks cover scalar program/shader results and three-component
+program output, including truncated and oversized descriptors. Final
+PR host-contract and full Windows Trinity/QEMU PR checks passed, including
+binary smoke tests and runtime preflight. Merged through
+[PR #27](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/27) at
+`2622fa28da591c60beed78680bc1517096317a4c`. Merge-push checks also
+passed. Guest object-handle/output descriptor compatibility, Android
+runtime and physical GPU/game validation remain outstanding.
+
+## Bounded framebuffer and program-pipeline parameter getters (Chunk 75)
+
+The paired `glGetFramebufferParameteriv` and
+`glGetProgramPipelineiv` handlers previously used direct guest-pointer
+casts for fixed input headers, computed output capacity locally and copied
+the entire guest output descriptor. Chunk 75 reuses the bounded
+`GLenum + GLenum` and `GLuint + GLenum` header decoders and the shared
+pname-derived byte-sizing helper with `sizeof(GLint)`. Both handlers
+validate complete output scatter capacity before host GL dispatch, allocate
+zero-initialized result buffers and copy back only the exact required bytes.
+
+Six portable C99 checks cover exact scalar capacity, truncated output and
+excess descriptor tail capacity for both getters. No guest function IDs,
+parameter order, transport layout or asserted ABI changed. Matching guest
+output descriptor compatibility, Android runtime and physical GPU/game
+validation remain outstanding pending PR and hardware validation.

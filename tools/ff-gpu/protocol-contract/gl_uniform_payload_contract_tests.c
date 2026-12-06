@@ -416,6 +416,33 @@ int main(void) {
           required == sizeof(int32_t),
           "glGetShaderiv scalar copy-back excludes descriptor tail capacity");
 
+    const int32_t framebuffer_parameter_scalar_count = 1;
+    const int32_t pipeline_parameter_scalar_count = 1;
+
+    check(express_gpu_gl_counted_array_bytes(framebuffer_parameter_scalar_count,
+          sizeof(int32_t), sizeof(int32_t), &required) &&
+          required == sizeof(int32_t),
+          "glGetFramebufferParameteriv scalar GLint output has exact byte capacity");
+    check(!express_gpu_gl_counted_array_bytes(framebuffer_parameter_scalar_count,
+          sizeof(int32_t), sizeof(int32_t) - 1, &required) && required == 0,
+          "glGetFramebufferParameteriv rejects a truncated scalar descriptor");
+    check(express_gpu_gl_counted_array_bytes(framebuffer_parameter_scalar_count,
+          sizeof(int32_t), 2 * sizeof(int32_t), &required) &&
+          required == sizeof(int32_t),
+          "glGetFramebufferParameteriv copy-back excludes descriptor tail capacity");
+
+    check(express_gpu_gl_counted_array_bytes(pipeline_parameter_scalar_count,
+          sizeof(int32_t), sizeof(int32_t), &required) &&
+          required == sizeof(int32_t),
+          "glGetProgramPipelineiv scalar GLint output has exact byte capacity");
+    check(!express_gpu_gl_counted_array_bytes(pipeline_parameter_scalar_count,
+          sizeof(int32_t), sizeof(int32_t) - 1, &required) && required == 0,
+          "glGetProgramPipelineiv rejects a truncated scalar descriptor");
+    check(express_gpu_gl_counted_array_bytes(pipeline_parameter_scalar_count,
+          sizeof(int32_t), 2 * sizeof(int32_t), &required) &&
+          required == sizeof(int32_t),
+          "glGetProgramPipelineiv copy-back excludes descriptor tail capacity");
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;
