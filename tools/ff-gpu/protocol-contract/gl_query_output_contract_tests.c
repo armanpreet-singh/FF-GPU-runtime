@@ -1,4 +1,5 @@
 #include "express-gpu/express_gpu_gl_query_output.h"
+#include "express-gpu/express_gpu_gl_uniform_payload.h"
 #include <stdint.h>
 #include <stdio.h>
 static int checks, failures;
@@ -124,6 +125,57 @@ int main(void) {
         check(!express_gpu_gl_query_output_bytes(-1, resource_name_prefix,
                   resource_name_prefix, &resource_name_bytes),
               "program resource name rejects negative bufSize");
+    }
+
+
+    {
+        size_t props_bytes = 99;
+        size_t resourceiv_bytes = 99;
+        const size_t value_size = sizeof(int32_t);
+        const size_t length_prefix = sizeof(int32_t);
+
+        check(express_gpu_gl_counted_array_bytes(3, sizeof(uint32_t),
+                  3 * sizeof(uint32_t), &props_bytes) &&
+                  props_bytes == 3 * sizeof(uint32_t),
+              "program resource property list accepts exact GLenum array capacity");
+        check(!express_gpu_gl_counted_array_bytes(3, sizeof(uint32_t),
+                  3 * sizeof(uint32_t) - 1, &props_bytes) &&
+                  props_bytes == 0,
+              "program resource property list rejects a truncated input array");
+        check(!express_gpu_gl_counted_array_bytes(-1, sizeof(uint32_t),
+                  sizeof(uint32_t), &props_bytes) && props_bytes == 0,
+              "program resource property list rejects negative propCount");
+
+        check(express_gpu_gl_counted_array_bytes_with_prefix(4, value_size,
+                  length_prefix, length_prefix + 4 * value_size,
+                  &resourceiv_bytes) &&
+                  resourceiv_bytes == length_prefix + 4 * value_size,
+              "program resource values accept exact length-prefix and GLint capacity");
+        check(!express_gpu_gl_counted_array_bytes_with_prefix(4, value_size,
+                  length_prefix, length_prefix + 4 * value_size - 1,
+                  &resourceiv_bytes) && resourceiv_bytes == 0,
+              "program resource values reject a one-byte-short output descriptor");
+        check(express_gpu_gl_counted_array_bytes_with_prefix(4, value_size,
+                  length_prefix, length_prefix + 4 * value_size + 24,
+                  &resourceiv_bytes) &&
+                  resourceiv_bytes == length_prefix + 4 * value_size,
+              "program resource copy extent excludes unused output descriptor tail");
+        check(express_gpu_gl_counted_array_bytes_with_prefix(0, value_size,
+                  length_prefix, length_prefix, &resourceiv_bytes) &&
+                  resourceiv_bytes == length_prefix,
+              "zero-sized program resource result still reserves length metadata");
+        check(!express_gpu_gl_counted_array_bytes_with_prefix(-1, value_size,
+                  length_prefix, length_prefix, &resourceiv_bytes) &&
+                  resourceiv_bytes == 0,
+              "program resource values reject negative bufSize");
+        check(!express_gpu_gl_counted_array_bytes_with_prefix(INT32_MAX,
+                  SIZE_MAX, length_prefix, SIZE_MAX, &resourceiv_bytes) &&
+                  resourceiv_bytes == 0,
+              "program resource value count rejects multiplication overflow");
+        check(!express_gpu_gl_counted_array_bytes_with_prefix(1, 0,
+                  length_prefix, length_prefix, &resourceiv_bytes) &&
+                  resourceiv_bytes == 0,
+              "program resource value count rejects zero element width");
     }
 
     if (failures != 0) {

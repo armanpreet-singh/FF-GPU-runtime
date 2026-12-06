@@ -3691,7 +3691,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             }
         }
 
-        ret_buf = g_try_malloc0(output_len);
+        ret_buf = g_try_malloc0(output_bytes);
         if (ret_buf == NULL) {
             g_free(props);
             break;
@@ -3704,7 +3704,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
                 (unsigned int)program), programInterface, index, propCount,
             props, bufSize, length, params);
 
-        guest_read(all_para[2].data, ret_buf, 0, output_len);
+        guest_read(all_para[2].data, ret_buf, 0, output_bytes);
         g_free(ret_buf);
         g_free(props);
     }

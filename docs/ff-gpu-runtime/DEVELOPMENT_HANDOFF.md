@@ -1,16 +1,25 @@
 # FF-GPU Runtime — Development Handoff
 
 
-## 0. Current checkpoint — Chunk 83 (PR preparation, 2026-12-06)
+## 0. Current checkpoint — Chunk 84 (2026-12-06)
 
-- Main is at Chunk 82, merged through [PR #36](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/36) at `49355b031ed4671e4f68b51278ba04f5026b28d6`.
-- Chunk 82 PR-head host-contract [47655735841](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47655735841), full Windows Trinity/QEMU [47655735833](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47655735833) and MergeGuard [47655735785](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47655735785) checks passed. Its merge-push host-contract run [47657064232](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47657064232) passed; merge-push Windows run [47657064144](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47657064144) had configured successfully and was compiling Trinity/QEMU at the last check.
-- The continuation branch is `chunk-83-bounded-program-resource-name`.
-- Chunk 83 replaces the direct guest-pointer/fallback header read in `glGetProgramResourceName` with the checked guest-payload decoder and aligned `memcpy`.
-- The handler now validates the fixed `GLsizei length` prefix and requested name capacity against the complete output descriptor/scatter destination before host GL dispatch. It allocates zero-initialized storage for the exact required result extent and copies back only those bytes.
-- The portable C99 query-output contract adds exact, truncated, zero-length, negative-capacity and excess-descriptor-tail cases for the program-resource name result.
-- PR [#37](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/37) is open and ready for review; the host-contract and full Windows Trinity/QEMU checks have started on its exact PR head. No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+- Main is at Chunk 83, merged through [PR #37](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/37) at `8165259bb27b520976113465ac334afb5f12dac9`.
+- Chunk 83 PR-head host-contract [47657376189](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47657376189), Windows Trinity/QEMU [47657376255](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47657376255) and MergeGuard [47657376187](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47657376187) all passed. Merge-push host contracts [47658680938](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47658680938) passed; merge-push Windows Trinity/QEMU [47658681104](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47658681104) was still running at the last check.
+- Chunk 84 continues on `chunk-84-bounded-program-resourceiv-output`.
+- `glGetProgramResourceiv` already bounded its fixed header, property count and property-array input. This chunk retains those checks and changes the host result allocation and guest copy-back from the complete output descriptor length to the exact `GLsizei length + bufSize * sizeof(GLint)` result extent.
+- The complete guest output descriptor/scatter capacity is still validated before host GL dispatch. Only the exact length prefix and requested `GLint` result array are allocated and copied back.
+- The portable C99 query-output contract now exercises property-array capacities and prefixed counted arrays, including exact, truncated, zero-count, negative-count, overflow and excess-tail cases.
+- No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 - Matching versioned guest producer ABI, Android boot/ADB, physical Intel/AMD/NVIDIA rendering, display-route validation and Free Fire MAX behavior remain unverified.
+
+---
+
+## Historical checkpoint — Chunk 83 (2026-12-06)
+
+- PR [#37](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/37) merged at `8165259bb27b520976113465ac334afb5f12dac9`.
+- It bounded the `glGetProgramResourceName` input header, checked the fixed length prefix and requested name capacity, and copied back only the exact result extent.
+- PR-head host-contract, MergeGuard and full Windows Trinity/QEMU checks passed. Merge-push host-contract passed; merge-push Windows Trinity/QEMU was still running at the last recorded check.
+- Guest producer ABI, Android runtime and physical GPU/game validation remain outstanding.
 
 ---
 

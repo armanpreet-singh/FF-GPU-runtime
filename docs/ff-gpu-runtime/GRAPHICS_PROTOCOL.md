@@ -536,3 +536,20 @@ zero-length names, negative capacities and excess descriptor tail space.
 The change preserves guest function IDs, parameter ordering, transport
 layout and the unverified status of the matching guest producer ABI.
 Android guest and physical GPU validation remain separate gates.
+
+
+## 32. Bounded program-resource property query output (Chunk 84)
+
+The `glGetProgramResourceiv` decoder retains bounded extraction of its
+fixed program/interface/index/property-count/result-capacity header and
+checked materialization of the requested `GLenum` property array. The
+counted output-size helper calculates the exact result extent as the
+`GLsizei length` prefix plus `bufSize` `GLint` values. The complete guest
+output descriptor and scatter capacity are still checked before the host
+query, while result storage allocation and guest copy-back are limited to
+that exact extent rather than the descriptor's unused tail.
+
+Portable C99 tests cover property-array sizing, negative counts, exact and
+short result capacities, zero result values, excess descriptor capacity and
+multiplication overflow. The guest function ID, parameter ordering,
+transport layout and unverified guest producer ABI are unchanged.
