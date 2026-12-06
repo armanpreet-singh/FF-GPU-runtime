@@ -618,3 +618,19 @@ Portable C99 tests cover exact and truncated binary capacities, excess
 descriptor tails, zero-byte binary payloads and negative capacities.
 The guest function ID, parameter ordering, transport layout and
 unverified guest producer ABI remain unchanged.
+
+
+## 37. Bounded shader-source query output (Chunk 89)
+
+The `glGetShaderSource` decoder retains bounded extraction of its fixed
+`GLuint shader + GLsizei bufSize` request header and validates the requested
+source capacity against the complete guest output descriptor and scatter
+destination before host GL dispatch. The result extent is exactly the
+`GLsizei length` prefix plus the requested source bytes. Host result storage
+allocation and guest copy-back are limited to that extent, excluding unused
+descriptor tail capacity.
+
+Portable C99 tests cover exact and truncated source capacities, empty
+source, negative capacities, result-size overflow and unused descriptor tails.
+The guest function ID, parameter ordering, transport layout and unverified
+guest producer ABI remain unchanged.

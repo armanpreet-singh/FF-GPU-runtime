@@ -949,7 +949,23 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Allocate zero-initialized result storage only for the exact metadata-plus-`bufSize` binary extent.
 - [x] Copy back only the fixed metadata and requested binary bytes, excluding unused descriptor tail capacity.
 - [x] Add portable C99 checks for exact and truncated binary capacity, excess descriptor tail, zero-byte binaries and negative capacities.
-- [ ] Pass branch-push and PR host-contract CI and full Windows Trinity/QEMU CI, including binary smoke tests and runtime preflight.
+- [x] Pass PR-head host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
+- [x] Pass merge-push host-contract CI.
+- [ ] Pass merge-push full Windows Trinity/QEMU CI, including binary smoke tests and runtime preflight.
 - [ ] Verify program-binary request/output descriptor conventions against the matching versioned guest producer ABI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded shader-source query output (Chunk 89)
+
+- [x] Preserve checked decoding of the fixed `GLuint shader + GLsizei bufSize` request header through the bounded guest-payload helper.
+- [x] Validate the requested source capacity against the fixed `GLsizei length` prefix and the complete guest output descriptor/scatter capacity before host GL dispatch.
+- [x] Allocate zero-initialized host result storage only for the exact `sizeof(GLsizei) + bufSize` extent.
+- [x] Copy back only the length prefix and requested source-byte capacity, excluding unused descriptor tail bytes.
+- [x] Add portable C99 regression cases for exact capacity, truncation, empty source, negative capacity, size overflow and excess descriptor tails.
+- [ ] Pass branch-push and PR host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
+- [ ] Pass merge-push host-contract and full Windows Trinity/QEMU CI.
+- [ ] Verify shader-handle and source-output descriptor conventions against the matching versioned guest producer ABI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.

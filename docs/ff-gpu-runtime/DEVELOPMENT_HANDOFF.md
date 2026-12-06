@@ -1,13 +1,22 @@
-## 0. Current checkpoint — Chunk 88 (2026-12-06)
+## 0. Current checkpoint — Chunk 89 (2026-12-06)
 
-- Main is at Chunk 87, merged through [PR #41](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/41) at `df543a1ac2af845bc4ebe58f12d9e75e1b91816f`.
-- Chunk 87 PR-head host-contract [47665220204](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47665220204), MergeGuard [47665220155](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47665220155) and Windows Trinity/QEMU [47665220116](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47665220116) all passed. Merge-push host-contract [47666368701](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47666368701) and merge-push Windows Trinity/QEMU [47666368747](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47666368747) passed.
-- Chunk 88 continues on `chunk-88-bounded-program-binary-output`.
-- `glGetProgramBinary` already decodes its fixed `GLuint program + GLsizei bufSize` header through the checked guest-payload helper and validates the complete output descriptor against its length prefix, binary-format metadata and requested binary capacity.
-- Chunk 88 retains these checks but limits zero-initialized result allocation and guest copy-back to the exact `GLsizei length + GLenum binary format + bufSize` byte extent, excluding unused output descriptor tails.
-- Portable C99 regression cases cover exact, truncated, zero-byte, negative-capacity and excess-tail binary output descriptors.
+- Main is at Chunk 88, merged through [PR #42](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/42) at `8ee5c00e72b0be34eb1ac7fce6db62ce8c28a894`.
+- Chunk 88 PR-head host-contract [47667864640](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47667864640), MergeGuard [47667864667](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47667864667) and Windows Trinity/QEMU [47667864636](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47667864636) all passed. Merge-push host-contract [47668878800](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47668878800) passed; merge-push Windows Trinity/QEMU [47668878823](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47668878823) was in progress at the last check.
+- Chunk 89 continues on `chunk-89-bounded-shader-source-output`.
+- `glGetShaderSource` already decodes its fixed `GLuint shader + GLsizei bufSize` request header through the checked guest-payload helper and validates the full output descriptor/scatter capacity against the fixed length prefix and requested source capacity.
+- Chunk 89 retains those validations but limits zero-initialized host result allocation and guest copy-back to the exact `sizeof(GLsizei) + bufSize` extent, excluding unused output descriptor tails.
+- Portable C99 regression cases cover exact and truncated capacities, empty source, negative capacities, size overflow and excess descriptor tails.
 - No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 - Matching versioned guest producer ABI, Android boot/ADB, physical Intel/AMD/NVIDIA rendering, display-route validation and Free Fire MAX behavior remain unverified.
+
+
+---
+
+## Historical checkpoint — Chunk 88 (2026-12-06)
+
+- PR [#42](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/42) merged at `8ee5c00e72b0be34eb1ac7fce6db62ce8c28a894`.
+- It bounded `glGetProgramBinary` output allocation and guest copy-back to the fixed length and binary-format metadata plus the requested binary capacity.
+- PR-head host-contract, MergeGuard and full Windows Trinity/QEMU checks passed. Merge-push host-contract passed; merge-push Windows Trinity/QEMU was still running at the last recorded check.
 
 ---
 
