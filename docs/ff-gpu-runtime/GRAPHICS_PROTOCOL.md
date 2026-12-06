@@ -462,3 +462,19 @@ capacity and complete guest scatter destination before dispatch, then
 uses zero-initialized output storage and exact-length copy-back. Guest
 command IDs, argument ordering and transport layout are unchanged; the
 guest producer descriptor convention remains unverified.
+
+
+## 28. Bounded program-name lookup results (Chunk 80)
+
+The `glGetAttribLocation`, `glGetUniformLocation` and
+`glGetFragDataLocation` decoders now extract their fixed `GLuint program`
+input through a bounded payload helper. The name descriptor is materialized
+only after the existing GL C-string validator confirms one NUL-terminated
+string within its byte bounds. Direct guest memory and scatter-backed
+payloads are supported; unterminated input is rejected and temporary
+storage ownership is tracked explicitly.
+
+The three host calls validate complete guest scatter capacity for exactly
+one `GLint` result before dispatch and copy back only that scalar result.
+Guest command IDs, argument ordering and transport layout are unchanged;
+guest producer descriptor conventions remain unverified.

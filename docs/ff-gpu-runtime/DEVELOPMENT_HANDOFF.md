@@ -1405,3 +1405,28 @@ size-output pointer are rejected or handled explicitly. No guest IDs,
 argument order or transport layout changed. Matching guest producer
 descriptor ABI, Android runtime and physical GPU/game validation remain
 outstanding.
+
+
+## Bounded program-name lookup getters (Chunk 80)
+
+The `glGetAttribLocation`, `glGetUniformLocation` and
+`glGetFragDataLocation` handlers previously cast the fixed program ID
+directly from guest memory, acquired the name pointer with an unchecked
+direct-pointer/fallback path and copied the full result descriptor after
+writing one `GLint`. Chunk 80 introduces a typed bounded `GLuint`
+decoder and a single-string materializer using the existing C-string
+payload validator.
+
+The string path validates one NUL terminator within the exact guest
+descriptor bounds and works with both contiguous guest memory and
+scatter-backed descriptors. The materializer reports whether it owns a
+temporary host allocation, frees only that allocation and rejects
+unterminated inputs before host GL is called. All three handlers validate
+a complete scalar `GLint` output descriptor before lookup and copy back
+only the exact result bytes.
+
+Portable C99 tests cover exact single-name payloads, a valid empty name,
+missing NUL, and pointer-array capacity rejection. No guest function IDs,
+parameter ordering or transport layout changed. The producer's versioned
+input/output descriptor ABI, Android runtime and physical GPU/game
+validation remain outstanding.
