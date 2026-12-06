@@ -4386,105 +4386,58 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glBeginQuery:
-
     {
-
         GLenum target;
         GLuint id;
-
+        size_t header_bytes = sizeof(target) + sizeof(id);
+        unsigned char *payload;
+        int payload_allocated = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glBeginQuery)
-        {
+
+        if (para_num < PARA_NUM_MIN_glBeginQuery ||
+            all_para[0].data_len < header_bytes) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 8 * 1)
-        {
+        payload = glv3_get_guest_payload(&all_para[0], header_bytes,
+            &payload_allocated);
+        if (payload == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
+        memcpy(&target, payload, sizeof(target));
+        memcpy(&id, payload + sizeof(target), sizeof(id));
+        if (payload_allocated) {
+            g_free(payload);
         }
 
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        id = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-
-        glBeginQuery(target, (GLuint)get_host_query_id(opengl_context, (unsigned int)id));
+        glBeginQuery(target, (GLuint)get_host_query_id(opengl_context,
+            (unsigned int)id));
     }
     break;
 
     case FUNID_glEndQuery:
-
     {
-
         GLenum target;
-
+        size_t header_bytes = sizeof(target);
+        unsigned char *payload;
+        int payload_allocated = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glEndQuery)
-        {
+
+        if (para_num < PARA_NUM_MIN_glEndQuery ||
+            all_para[0].data_len < header_bytes) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 4 * 1)
-        {
+        payload = glv3_get_guest_payload(&all_para[0], header_bytes,
+            &payload_allocated);
+        if (payload == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
-            break;
+        memcpy(&target, payload, sizeof(target));
+        if (payload_allocated) {
+            g_free(payload);
         }
 
         glEndQuery(target);

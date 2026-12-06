@@ -1,10 +1,19 @@
-## 0. Current checkpoint — Chunk 96 in progress (2026-12-06)
+## 0. Current checkpoint — Chunk 97 in progress (2026-12-07)
 
-- Main baseline: `6a5b3c71f5fcef9e3991b75620c8f61c7f0920d4` (Chunk 95 merged through PR #49).
-- Chunk 95 PR #49 merged at `6a5b3c7`. PR-head Express host-contract run [47679442264] and full Windows Trinity/QEMU run [47679442267] both passed. The host-contract workflow completed the 12-target suite; Windows CI completed the integrated build, binary smoke tests, runtime preflight and diagnostic artifact upload. The initial MergeGuard run [47679442671] encountered a GitHub API 502 while listing workflow runs, but the PR was subsequently merged after the required CI passed.
-- Chunk 96 branch: `chunk-96-bounded-wait-sync-payload`.
-- Scope: replace the legacy `glWaitSync` direct guest-pointer payload read with bounded decoding of its existing 20-byte sync-handle/flags/timeout header. Use aligned `memcpy` field extraction, validate before host dispatch and free only owned temporary storage. Preserve guest sync-ID mapping, function ID, argument ordering and transport layout. Add portable C99 contract checks for exact, truncated and oversized header descriptors.
-- No guest function IDs, parameter ordering, payload layout or Direct Express transport layout is changed. The matching guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
+- Main baseline: `0e66dce141a2e20c98b2bc47a4eeeacdee81ab98` (Chunk 96 merged through PR #50).
+- Chunk 96 PR #50 merged at `0e66dce141a2e20c98b2bc47a4eeeacdee81ab98`. PR-head Express host-contract run [47681317535], full Windows Trinity/QEMU run [47681317482] and MergeGuard run [47681317547] all passed. The host-contract workflow completed all 12 CTest targets; Windows CI completed the integrated build and smoke/preflight checks.
+- Chunk 97 branch: `chunk-97-bounded-query-begin-end-payloads`.
+- Scope: replace direct guest-pointer reads in `glBeginQuery` and `glEndQuery` with bounded decoding of their existing 8-byte target/id and 4-byte target headers. Use `glv3_get_guest_payload`, aligned `memcpy` extraction and ownership-aware temporary cleanup. Preserve guest query-ID mapping, GL dispatch, function IDs, parameter order and transport layout. Add portable C99 contract checks for exact, truncated and oversized header descriptors.
+- Guest producer ABI matching, Android runtime, physical GPU rendering and game compatibility remain unverified.
+
+---
+
+## Historical checkpoint — Chunk 96 (2026-12-06)
+
+- PR [#50](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/50) merged at `0e66dce141a2e20c98b2bc47a4eeeacdee81ab98`.
+- It replaced the legacy `glWaitSync` direct guest-pointer read with bounded decoding of its existing 20-byte sync-handle/flags/timeout header, aligned `memcpy` extraction and ownership-aware temporary cleanup. It retained the existing guest sync-ID mapping and dispatch.
+- PR-head Express host contracts [47681317535], Windows Trinity/QEMU [47681317482] and MergeGuard [47681317547] all passed.
+- Guest sync descriptor ABI matching, Android runtime, physical GPU rendering and game compatibility remain unverified.
 
 ---
 

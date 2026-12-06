@@ -529,10 +529,52 @@ int main(void) {
               "glWaitSync bounded header extent excludes unused descriptor tail");
     }
 
+    {
+        size_t begin_query_header_bytes = 99;
+        const size_t begin_query_header_size = 2 * sizeof(uint32_t);
+
+        check(express_gpu_gl_counted_array_bytes(1,
+                  begin_query_header_size, begin_query_header_size,
+                  &begin_query_header_bytes) &&
+                  begin_query_header_bytes == begin_query_header_size,
+              "glBeginQuery accepts its exact 8-byte target/id input header");
+        check(!express_gpu_gl_counted_array_bytes(1,
+                  begin_query_header_size, begin_query_header_size - 1,
+                  &begin_query_header_bytes) &&
+                  begin_query_header_bytes == 0,
+              "glBeginQuery rejects a truncated input header");
+        check(express_gpu_gl_counted_array_bytes(1,
+                  begin_query_header_size, begin_query_header_size + 16,
+                  &begin_query_header_bytes) &&
+                  begin_query_header_bytes == begin_query_header_size,
+              "glBeginQuery header extent excludes unused descriptor tail");
+    }
+
+    {
+        size_t end_query_header_bytes = 99;
+        const size_t end_query_header_size = sizeof(uint32_t);
+
+        check(express_gpu_gl_counted_array_bytes(1,
+                  end_query_header_size, end_query_header_size,
+                  &end_query_header_bytes) &&
+                  end_query_header_bytes == end_query_header_size,
+              "glEndQuery accepts its exact 4-byte target input header");
+        check(!express_gpu_gl_counted_array_bytes(1,
+                  end_query_header_size, end_query_header_size - 1,
+                  &end_query_header_bytes) &&
+                  end_query_header_bytes == 0,
+              "glEndQuery rejects a truncated input header");
+        check(express_gpu_gl_counted_array_bytes(1,
+                  end_query_header_size, end_query_header_size + 16,
+                  &end_query_header_bytes) &&
+                  end_query_header_bytes == end_query_header_size,
+              "glEndQuery header extent excludes unused descriptor tail");
+    }
+
     if (failures != 0) {
-        fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
+        fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
     }
-    printf("bounded GL query-output contract: %d checks passed\n", checks);
+    printf("bounded GL query-payload contract: %d checks passed\n", checks);
     return 0;
 }
