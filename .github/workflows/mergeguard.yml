@@ -1,0 +1,210 @@
+name: MergeGuard Auto-Merge
+
+on:
+  workflow_run:
+    types: [completed]
+
+permissions:
+  actions: read
+  checks: read
+  contents: read
+  pull-requests: read
+  statuses: read
+
+concurrency:
+  group: mergeguard-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    if: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.name != 'MergeGuard Auto-Merge' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Wait for all PR checks and merge with the dedicated bot
+        uses: actions/github-script@v7
+        env:
+          MERGEGUARD_BOT_TOKEN: ${{ secrets.MERGEGUARD_BOT_TOKEN }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const eventRun = context.payload.workflow_run;
+            const botToken = process.env.MERGEGUARD_BOT_TOKEN;
+
+            if (!botToken) {
+              core.warning('MergeGuard is installed but inactive: add the MERGEGUARD_BOT_TOKEN Actions secret before enabling merges.');
+              return;
+            }
+
+            const bot = github.getOctokit(botToken);
+            const { data: repository } = await github.rest.repos.get({ owner, repo });
+            const defaultBranch = repository.default_branch;
+
+            const { data: associatedPullRequests } =
+              await github.rest.repos.listPullRequestsAssociatedWithCommit({
+                owner,
+                repo,
+                commit_sha: eventRun.head_sha,
+              });
+
+            const pullRequests = associatedPullRequests.filter((pr) =>
+              pr.state === 'open' &&
+              !pr.draft &&
+              pr.head.sha === eventRun.head_sha &&
+              pr.base.ref === defaultBranch
+            );
+
+            if (pullRequests.length === 0) {
+              core.info('No open, non-draft pull request to the default branch matches this workflow run.');
+              return;
+            }
+
+            const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+            for (const pr of pullRequests) {
+              const deadline = Date.now() + 30 * 60 * 1000;
+              let previousSignature = '';
+              let stableRounds = 0;
+              let prWorkflowRuns = [];
+
+              while (Date.now() < deadline) {
+                const allRuns = await github.paginate(
+                  github.rest.actions.listWorkflowRunsForRepo,
+                  { owner, repo, head_sha: pr.head.sha, per_page: 100 }
+                );
+
+                prWorkflowRuns = allRuns.filter((run) =>
+                  run.event === 'pull_request' && run.head_sha === pr.head.sha
+                );
+
+                if (prWorkflowRuns.length === 0) {
+                  await sleep(15000);
+                  continue;
+                }
+
+                if (prWorkflowRuns.some((run) => run.status !== 'completed')) {
+                  previousSignature = '';
+                  stableRounds = 0;
+                  await sleep(15000);
+                  continue;
+                }
+
+                const signature = prWorkflowRuns
+                  .map((run) => `${run.id}:${run.run_attempt}:${run.conclusion}`)
+                  .sort()
+                  .join('|');
+
+                if (signature === previousSignature) {
+                  stableRounds += 1;
+                } else {
+                  previousSignature = signature;
+                  stableRounds = 0;
+                }
+
+                if (stableRounds >= 2) break;
+                await sleep(15000);
+              }
+
+              if (
+                prWorkflowRuns.length === 0 ||
+                prWorkflowRuns.some((run) => run.status !== 'completed') ||
+                stableRounds < 2
+              ) {
+                core.warning(`PR #${pr.number}: CI did not reach a stable completed state before timeout. Not merging.`);
+                continue;
+              }
+
+              const failedWorkflowRuns = prWorkflowRuns.filter(
+                (run) => run.conclusion !== 'success'
+              );
+
+              if (failedWorkflowRuns.length > 0) {
+                core.warning(
+                  `PR #${pr.number}: ${failedWorkflowRuns.length} pull_request workflow run(s) did not conclude successfully. Not merging.`
+                );
+                continue;
+              }
+
+              const checksDeadline = Date.now() + 10 * 60 * 1000;
+              let checksReady = false;
+              let checkRuns = [];
+              let commitStatuses = [];
+
+              while (Date.now() < checksDeadline) {
+                checkRuns = await github.paginate(
+                  github.rest.checks.listForRef,
+                  { owner, repo, ref: pr.head.sha, per_page: 100 }
+                );
+
+                commitStatuses = await github.paginate(
+                  github.rest.repos.listCommitStatuses,
+                  { owner, repo, ref: pr.head.sha, per_page: 100 }
+                );
+
+                const hasSuccessfulActionsCheck = checkRuns.some(
+                  (check) =>
+                    check.app?.slug === 'github-actions' &&
+                    check.status === 'completed' &&
+                    check.conclusion === 'success'
+                );
+
+                const failedChecks = checkRuns.filter(
+                  (check) =>
+                    check.status === 'completed' &&
+                    check.conclusion !== 'success'
+                );
+
+                const failedStatuses = commitStatuses.filter(
+                  (status) => status.state === 'failure' || status.state === 'error'
+                );
+
+                if (failedChecks.length > 0 || failedStatuses.length > 0) {
+                  core.warning(`PR #${pr.number}: a check run or commit status failed, was skipped, or was cancelled. Not merging.`);
+                  break;
+                }
+
+                const checksPending =
+                  checkRuns.length === 0 ||
+                  !hasSuccessfulActionsCheck ||
+                  checkRuns.some((check) => check.status !== 'completed') ||
+                  commitStatuses.some((status) => status.state !== 'success');
+
+                if (!checksPending) {
+                  checksReady = true;
+                  break;
+                }
+
+                await sleep(15000);
+              }
+
+              if (!checksReady) {
+                core.warning(`PR #${pr.number}: checks are missing, pending, or did not all succeed before timeout. Not merging.`);
+                continue;
+              }
+
+              const { data: latestPr } = await github.rest.pulls.get({
+                owner,
+                repo,
+                pull_number: pr.number,
+              });
+
+              if (
+                latestPr.state !== 'open' ||
+                latestPr.draft ||
+                latestPr.head.sha !== pr.head.sha ||
+                latestPr.base.ref !== defaultBranch
+              ) {
+                core.warning(`PR #${pr.number}: pull request changed or is no longer eligible. Not merging.`);
+                continue;
+              }
+
+              await bot.rest.pulls.merge({
+                owner,
+                repo,
+                pull_number: pr.number,
+                merge_method: 'merge',
+                sha: pr.head.sha,
+              });
+
+              core.notice(`MergeGuard merged PR #${pr.number} using a merge commit after all PR checks succeeded.`);
+            }
