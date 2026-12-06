@@ -495,3 +495,24 @@ path checks the full guest scatter destination and copies back only the
 exact scalar width. Guest command IDs, argument ordering and transport
 layout remain unchanged; guest producer descriptor conventions remain
 unverified.
+
+
+
+## 30. Bounded active attribute and uniform name results (Chunk 82)
+
+The `glGetActiveAttrib` and `glGetActiveUniform` handlers now decode
+their fixed `GLuint program + GLuint index + GLsizei bufSize` inputs
+through the checked guest-payload helper and aligned `memcpy`. They no
+longer use a direct guest-pointer/fallback read for these headers.
+
+Before host GL dispatch, each path validates a result extent containing
+the fixed `GLsizei length + GLint size + GLenum type` metadata and the
+guest-requested name capacity, plus the complete destination scatter
+capacity. Host result storage is zero-initialized and allocated only for
+the computed required extent. Copy-back excludes unused descriptor tail
+bytes. The portable C99 query-output tests cover exact, truncated,
+zero-length, negative-capacity and oversized descriptor cases.
+
+The change preserves function IDs, parameter ordering, transport layout
+and the unverified status of the guest producer ABI. Android guest and
+physical GPU validation remain separate gates.
