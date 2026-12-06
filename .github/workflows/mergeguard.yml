@@ -44,24 +44,24 @@ jobs:
             }
 
             const botToken = process.env.MERGEGUARD_BOT_TOKEN;
-            
-                        if (!botToken) {
-                          core.setFailed('MERGEGUARD_BOT_TOKEN is missing from repository Actions secrets.');
-                          return;
-                        }
-            
-                        const bot = getOctokit(botToken);
-                        try {
-                          const { data: botUser } = await bot.rest.users.getAuthenticated();
-                          if (botUser.login !== 'FunctionFox-star') {
-                            core.setFailed(`MERGEGUARD_BOT_TOKEN authenticated as ${botUser.login}; expected FunctionFox-star.`);
-                            return;
-                          }
-                          core.info(`Dedicated bot identity verified: ${botUser.login}`);
-                        } catch (error) {
-                          core.setFailed(`MERGEGUARD_BOT_TOKEN could not authenticate: ${error.message}`);
-                          return;
-                        }
+            if (!botToken) {
+              core.setFailed('MERGEGUARD_BOT_TOKEN is missing from repository Actions secrets.');
+              return;
+            }
+
+            const bot = getOctokit(botToken);
+            try {
+              const { data: botUser } = await bot.rest.users.getAuthenticated();
+              if (botUser.login !== 'FunctionFox-star') {
+                core.setFailed(`MERGEGUARD_BOT_TOKEN authenticated as ${botUser.login}; expected FunctionFox-star.`);
+                return;
+              }
+              core.info(`Dedicated bot identity verified: ${botUser.login}`);
+            } catch (error) {
+              core.setFailed(`MERGEGUARD_BOT_TOKEN could not authenticate: ${error.message}`);
+              return;
+            }
+
             const { data: repository } = await github.rest.repos.get({ owner, repo });
             const defaultBranch = repository.default_branch;
 
