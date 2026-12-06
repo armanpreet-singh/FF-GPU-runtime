@@ -699,7 +699,7 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 
 
 
-Merged through [PR #26](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/26) at `589175649fd00bf6a12c8813cf96cd4dda5ed9b8`. Push host-contract run [47509284272](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47509284272), PR host-contract run [47509289004](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47509289004) and full Windows Trinity/QEMU PR run [47509288998](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47509288998) passed. Merge-triggered host-contract run [47510207892](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47510207892) and Windows run [47510207888](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47510207888) were still running at the latest check. Matching guest producer descriptor ABI remains unverified.
+
 
 Merged through [PR #26](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/26) at `589175649fd00bf6a12c8813cf96cd4dda5ed9b8`. Push host-contract [47509284272](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47509284272), PR host-contract [47509289004](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47509289004), full Windows PR build [47509288998](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47509288998), merge host-contract [47510207892](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47510207892) and merge Windows build [47510207888](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47510207888) all passed. Guest producer descriptor compatibility remains unverified.
 ## Bounded program and shader query output (Chunk 74)
