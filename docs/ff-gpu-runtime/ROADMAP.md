@@ -849,7 +849,24 @@ Merged through [PR #35](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/
 - [x] Validate the fixed `GLsizei length + GLint size + GLenum type` metadata and requested name-byte capacity before host GL dispatch.
 - [x] Allocate zero-initialized host result storage using only the exact required byte count and copy back only that range, excluding unused descriptor tail bytes.
 - [x] Add portable C99 regression cases for exact, truncated, zero-length, negative-capacity and oversized descriptor cases.
-- [ ] Pass branch-push and PR host-contract CI and full Windows Trinity/QEMU PR CI, including binary smoke tests and runtime preflight.
+- [x] Pass PR-head host-contract CI and full Windows Trinity/QEMU PR CI, including binary smoke tests and runtime preflight.
+- [x] Pass merge-push host-contract CI.
+- [ ] Pass merge-push full Windows Trinity/QEMU CI, including binary smoke tests and runtime preflight.
 - [ ] Verify input/output descriptor conventions against the matching versioned guest producer ABI.
+
+Merged through [PR #36](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/36) at `49355b031ed4671e4f68b51278ba04f5026b28d6`. PR-head host contracts [47655735841](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47655735841), PR Windows Trinity/QEMU [47655735833](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47655735833) and MergeGuard [47655735785](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47655735785) passed. Merge-push host contracts [47657064232](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47657064232) passed; merge-push Windows [47657064144](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47657064144) had configured successfully and was compiling Trinity/QEMU at the last check.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded program-resource name result (Chunk 83)
+
+- [x] Decode the fixed `GLuint program + GLenum programInterface + GLuint index + GLsizei bufSize` header through the bounded guest-payload helper and aligned `memcpy`.
+- [x] Remove the direct guest-pointer/fallback header read from `glGetProgramResourceName`.
+- [x] Validate the fixed `GLsizei length` metadata plus requested name-byte capacity and complete guest scatter destination before host GL dispatch.
+- [x] Allocate zero-initialized result storage using only the exact required byte extent and copy back only that range.
+- [x] Add portable C99 exact, truncated, zero-length, negative-capacity and excess-descriptor-tail regression cases.
+- [ ] Pass branch-push and PR host-contract CI and full Windows Trinity/QEMU CI, including binary smoke tests and runtime preflight.
+- [ ] Verify program/interface/index/bufSize and output descriptor conventions against the matching versioned guest producer ABI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.

@@ -99,6 +99,33 @@ int main(void) {
               "active getter rejects negative name capacity");
     }
 
+    {
+        size_t resource_name_bytes = 0;
+        const size_t resource_name_prefix = sizeof(int32_t);
+
+        check(express_gpu_gl_query_output_bytes(32, resource_name_prefix,
+                  resource_name_prefix + 32, &resource_name_bytes),
+              "program resource name accepts exact length metadata and name capacity");
+        check(resource_name_bytes == resource_name_prefix + 32,
+              "program resource name extent includes its fixed length prefix");
+        check(!express_gpu_gl_query_output_bytes(32, resource_name_prefix,
+                  resource_name_prefix + 31, &resource_name_bytes),
+              "program resource name rejects a one-byte-short output descriptor");
+        check(resource_name_bytes == 0,
+              "truncated program resource name clears required byte count");
+        check(express_gpu_gl_query_output_bytes(32, resource_name_prefix,
+                  resource_name_prefix + 48, &resource_name_bytes) &&
+                  resource_name_bytes == resource_name_prefix + 32,
+              "program resource name copy extent excludes unused descriptor tail");
+        check(express_gpu_gl_query_output_bytes(0, resource_name_prefix,
+                  resource_name_prefix, &resource_name_bytes) &&
+                  resource_name_bytes == resource_name_prefix,
+              "zero-length program resource name still reserves length metadata");
+        check(!express_gpu_gl_query_output_bytes(-1, resource_name_prefix,
+                  resource_name_prefix, &resource_name_bytes),
+              "program resource name rejects negative bufSize");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;

@@ -516,3 +516,23 @@ zero-length, negative-capacity and oversized descriptor cases.
 The change preserves function IDs, parameter ordering, transport layout
 and the unverified status of the guest producer ABI. Android guest and
 physical GPU validation remain separate gates.
+
+
+## 31. Bounded program-resource name output (Chunk 83)
+
+The `glGetProgramResourceName` handler now decodes its fixed
+`GLuint program + GLenum programInterface + GLuint index + GLsizei bufSize`
+header through the checked guest-payload helper and aligned `memcpy`.
+The direct guest-pointer/fallback header read has been removed.
+
+Before host GL dispatch, the handler validates the fixed `GLsizei length`
+result prefix plus the guest-requested name capacity and the complete
+guest scatter destination. It allocates zero-initialized result storage
+for only the exact required extent, then copies back only the metadata
+and requested name bytes, excluding unused descriptor tail capacity.
+
+Portable C99 tests cover exact capacity, one-byte truncation,
+zero-length names, negative capacities and excess descriptor tail space.
+The change preserves guest function IDs, parameter ordering, transport
+layout and the unverified status of the matching guest producer ABI.
+Android guest and physical GPU validation remain separate gates.

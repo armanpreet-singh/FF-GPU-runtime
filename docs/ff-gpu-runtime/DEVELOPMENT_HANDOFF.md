@@ -1,20 +1,29 @@
 # FF-GPU Runtime — Development Handoff
 
 
-## 0. Current checkpoint — Chunk 82 (PR preparation, 2026-12-06)
+## 0. Current checkpoint — Chunk 83 (PR preparation, 2026-12-06)
 
-- Main is at Chunk 81, merged through [PR #35](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/35) at `90f05522be6b34771945386e84999e3130c0ffe2`. PR #35 and preceding PRs #29-#34 are merged; no open PR existed when work resumed.
-- The continuation branch is `chunk-82-bounded-active-name-getters`.
-- Chunk 82 replaces the direct guest-pointer/fallback input reads in `glGetActiveAttrib` and `glGetActiveUniform` with bounded guest-payload extraction and aligned `memcpy`.
-- Both handlers validate the complete fixed metadata plus guest-requested name capacity before host GL dispatch, allocate zero-initialized result storage for the exact required byte extent, and copy back only that extent rather than the entire output descriptor.
-- The existing portable C99 query-output contract adds exact, truncated, zero-length, negative-capacity and excess-descriptor-tail cases for active attribute/uniform result layouts.
-- PR [#36](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/36) is open and ready for review; host-contract and full Windows Trinity/QEMU pull-request checks are running at this checkpoint. No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
-- The versioned guest producer ABI, Android boot/ADB, physical Intel/AMD/NVIDIA rendering, display-route validation and Free Fire MAX behavior remain unverified.
+- Main is at Chunk 82, merged through [PR #36](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/36) at `49355b031ed4671e4f68b51278ba04f5026b28d6`.
+- Chunk 82 PR-head host-contract [47655735841](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47655735841), full Windows Trinity/QEMU [47655735833](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47655735833) and MergeGuard [47655735785](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47655735785) checks passed. Its merge-push host-contract run [47657064232](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47657064232) passed; merge-push Windows run [47657064144](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47657064144) had configured successfully and was compiling Trinity/QEMU at the last check.
+- The continuation branch is `chunk-83-bounded-program-resource-name`.
+- Chunk 83 replaces the direct guest-pointer/fallback header read in `glGetProgramResourceName` with the checked guest-payload decoder and aligned `memcpy`.
+- The handler now validates the fixed `GLsizei length` prefix and requested name capacity against the complete output descriptor/scatter destination before host GL dispatch. It allocates zero-initialized storage for the exact required result extent and copies back only those bytes.
+- The portable C99 query-output contract adds exact, truncated, zero-length, negative-capacity and excess-descriptor-tail cases for the program-resource name result.
+- PR [#37](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/37) is open and ready for review; the host-contract and full Windows Trinity/QEMU checks have started on its exact PR head. No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+- Matching versioned guest producer ABI, Android boot/ADB, physical Intel/AMD/NVIDIA rendering, display-route validation and Free Fire MAX behavior remain unverified.
 
 ---
 
+## Historical checkpoint — Chunk 82 (2026-12-06)
+
+- PR [#36](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/36) merged at `49355b031ed4671e4f68b51278ba04f5026b28d6`.
+- It bounded `glGetActiveAttrib` and `glGetActiveUniform` input headers, validated fixed metadata plus name-buffer output capacity, and copied back only the exact result extent.
+- PR-head host-contract and full Windows Trinity/QEMU checks passed. Merge-push host-contract passed; merge-push Windows Trinity/QEMU had reached the compile stage at the last recorded check.
+
+---
 
 ## Historical checkpoint — Chunk 70 (2026-12-05)
+
 
 - Chunk 69 is merged through [PR #22](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/22) at main commit `3f17f819c86a4ed5debba0161b602d39b0a663c3`. The push host-contract run [47502283358](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47502283358) and PR host-contract run [47502341003](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47502341003) passed all 11 CTest targets. The full Windows Trinity/QEMU PR run [47502340995](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47502340995) passed pinned submodule/toolchain checks, configure, full build, binary smoke tests, runtime preflight and artifact upload.
 - Chunk 69's merge-triggered host-contract workflow [47503571971](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47503571971) passed. Its merge-triggered full Windows workflow [47503571984](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47503571984) was still installing UCRT64 dependencies at the last check.
