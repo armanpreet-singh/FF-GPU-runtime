@@ -509,6 +509,26 @@ int main(void) {
               "glClientWaitSync copy extent excludes unused result descriptor tail");
     }
 
+
+    {
+        size_t wait_sync_header_bytes = 99;
+        const size_t wait_sync_header_size =
+            sizeof(uint64_t) + sizeof(uint32_t) + sizeof(uint64_t);
+
+        check(express_gpu_gl_query_output_bytes(0, wait_sync_header_size,
+                  wait_sync_header_size, &wait_sync_header_bytes) &&
+                  wait_sync_header_bytes == wait_sync_header_size,
+              "glWaitSync accepts its exact 20-byte input header");
+        check(!express_gpu_gl_query_output_bytes(0, wait_sync_header_size,
+                  wait_sync_header_size - 1, &wait_sync_header_bytes) &&
+                  wait_sync_header_bytes == 0,
+              "glWaitSync rejects a truncated input header");
+        check(express_gpu_gl_query_output_bytes(0, wait_sync_header_size,
+                  wait_sync_header_size + 16, &wait_sync_header_bytes) &&
+                  wait_sync_header_bytes == wait_sync_header_size,
+              "glWaitSync bounded header extent excludes unused descriptor tail");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;

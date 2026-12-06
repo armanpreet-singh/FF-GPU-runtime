@@ -1,11 +1,19 @@
-## 0. Current checkpoint — Chunk 95 in progress (2026-12-06)
+## 0. Current checkpoint — Chunk 96 in progress (2026-12-06)
 
-- Main baseline: `1064f6b323466fffee168c81f6e34e5146854d4b` (Chunk 94 merged through PR #48).
-- Chunk 94 PR #48 merged at `1064f6b`. PR-head Express host contracts [47678299087], MergeGuard [47678299085] and full Windows Trinity/QEMU build [47678299084] all passed. The host-contract workflow ran the complete 12-target CTest suite; Windows validation completed dependency/toolchain checks, configure, full build, binary smoke tests, runtime preflight and diagnostic artifact upload.
-- Merge-push Express host-contract run [47679131569] passed; merge-push Windows Trinity/QEMU run [47679131558] was in progress at the last recorded check.
-- Chunk 95 branch: `chunk-95-bounded-client-sync-wait`.
-- Scope: replace the legacy `glClientWaitSync` direct-pointer read with bounded decoding of its existing 20-byte sync-handle/flags/timeout header. Validate the scalar result descriptor before GL dispatch, use a stack `GLenum` and copy back exactly one enum. Preserve the current guest sync-ID mapping and argument order. Extend the existing portable C99 contract with exact/truncated/oversized header and result cases.
-- No guest function IDs, parameter ordering, input layout or Direct Express transport layout is changed. The matching guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
+- Main baseline: `6a5b3c71f5fcef9e3991b75620c8f61c7f0920d4` (Chunk 95 merged through PR #49).
+- Chunk 95 PR #49 merged at `6a5b3c7`. PR-head Express host-contract run [47679442264] and full Windows Trinity/QEMU run [47679442267] both passed. The host-contract workflow completed the 12-target suite; Windows CI completed the integrated build, binary smoke tests, runtime preflight and diagnostic artifact upload. The initial MergeGuard run [47679442671] encountered a GitHub API 502 while listing workflow runs, but the PR was subsequently merged after the required CI passed.
+- Chunk 96 branch: `chunk-96-bounded-wait-sync-payload`.
+- Scope: replace the legacy `glWaitSync` direct guest-pointer payload read with bounded decoding of its existing 20-byte sync-handle/flags/timeout header. Use aligned `memcpy` field extraction, validate before host dispatch and free only owned temporary storage. Preserve guest sync-ID mapping, function ID, argument ordering and transport layout. Add portable C99 contract checks for exact, truncated and oversized header descriptors.
+- No guest function IDs, parameter ordering, payload layout or Direct Express transport layout is changed. The matching guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
+
+---
+
+## Historical checkpoint — Chunk 95 (2026-12-06)
+
+- PR [#49](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/49) merged at `6a5b3c71f5fcef9e3991b75620c8f61c7f0920d4`.
+- It replaced direct pointer casts in `glClientWaitSync` with bounded 20-byte sync-handle/flags/timeout decoding, ownership-aware temporary cleanup and exact four-byte `GLenum` copy-back.
+- PR-head Express host contracts [47679442264] and Windows Trinity/QEMU [47679442267] both passed. MergeGuard first encountered a transient GitHub API 502 and did not pass, but the PR was later merged after both required CI workflows succeeded.
+- The matching guest sync descriptor ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
 
 ---
 
