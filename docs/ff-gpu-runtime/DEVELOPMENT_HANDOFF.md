@@ -23,7 +23,7 @@
 
 - PR [#39](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/39) merged at `d4c999894c2428e390bcb59b058c87594ca2eb20`.
 - It limited `glGetAttachedShaders` result allocation and copy-back to the count prefix plus requested shader-ID array, while retaining full descriptor validation.
-- PR-head host-contract, MergeGuard and full Windows Trinity/QEMU checks passed. Merge-push host-contract passed; merge-push Windows Trinity/QEMU was still running at the last recorded check.
+- PR-head host-contract, MergeGuard and full Windows Trinity/QEMU checks passed. Merge-push host-contract and full Windows Trinity/QEMU checks passed.
 
 ---
 
