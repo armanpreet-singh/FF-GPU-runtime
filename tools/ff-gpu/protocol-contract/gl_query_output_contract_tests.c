@@ -398,6 +398,37 @@ int main(void) {
               "active uniform block name rejects result-size addition overflow");
     }
 
+
+    {
+        size_t varying_bytes = 99;
+        const size_t varying_prefix =
+            sizeof(int32_t) * 2 + sizeof(uint32_t);
+        const int32_t name_capacity = 80;
+
+        check(express_gpu_gl_query_output_bytes(name_capacity, varying_prefix,
+                  varying_prefix + (size_t)name_capacity, &varying_bytes) &&
+                  varying_bytes == varying_prefix + (size_t)name_capacity,
+              "transform-feedback varying accepts exact length, size, type and name capacity");
+        check(!express_gpu_gl_query_output_bytes(name_capacity, varying_prefix,
+                  varying_prefix + (size_t)name_capacity - 1, &varying_bytes) &&
+                  varying_bytes == 0,
+              "transform-feedback varying rejects a one-byte-short descriptor");
+        check(express_gpu_gl_query_output_bytes(name_capacity, varying_prefix,
+                  varying_prefix + (size_t)name_capacity + 28, &varying_bytes) &&
+                  varying_bytes == varying_prefix + (size_t)name_capacity,
+              "transform-feedback varying copy extent excludes unused descriptor tail");
+        check(express_gpu_gl_query_output_bytes(0, varying_prefix,
+                  varying_prefix, &varying_bytes) &&
+                  varying_bytes == varying_prefix,
+              "empty transform-feedback varying name still reserves all metadata fields");
+        check(!express_gpu_gl_query_output_bytes(-1, varying_prefix,
+                  varying_prefix, &varying_bytes) && varying_bytes == 0,
+              "transform-feedback varying rejects negative bufSize");
+        check(!express_gpu_gl_query_output_bytes(1, SIZE_MAX,
+                  SIZE_MAX, &varying_bytes) && varying_bytes == 0,
+              "transform-feedback varying rejects result-size addition overflow");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;
