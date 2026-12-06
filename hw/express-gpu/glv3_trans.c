@@ -4250,14 +4250,14 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         }
 
         if (required_out_bytes > MAX_OUT_BUF_LEN) {
-            ret_buf = g_try_malloc0(output_len);
+            ret_buf = g_try_malloc0(required_out_bytes);
             if (ret_buf == NULL) {
                 break;
             }
             ret_buf_allocated = 1;
         } else {
             ret_buf = ret_local_buf;
-            memset(ret_buf, 0, output_len);
+            memset(ret_buf, 0, required_out_bytes);
         }
 
         GLsizei *length = (GLsizei *)ret_buf;
