@@ -13,4 +13,11 @@ int express_gpu_gl_query_output_bytes(int32_t variable_bytes, size_t fixed_bytes
  */
 int express_gpu_gl_query_matrix_output_bytes(size_t element_size,
     size_t available_bytes, size_t *required_bytes);
+
+/* Exact glGetShaderPrecisionFormat output: two GLint range values followed
+ * by one GLint precision value.
+ */
+int express_gpu_gl_shader_precision_output_bytes(size_t element_size,
+    size_t available_bytes, size_t *required_bytes);
+
 #endif /* EXPRESS_GPU_GL_QUERY_OUTPUT_H */
