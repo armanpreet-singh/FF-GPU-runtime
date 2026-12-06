@@ -834,7 +834,21 @@ Merged through [PR #33](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/
 - [x] Require exact scalar `GLuint` capacity for uniform-block/resource indexes and `GLint` capacity for resource locations.
 - [x] Validate complete guest output scatter capacity before GL dispatch and copy back only the exact scalar result.
 - [x] Add C99 tests for exact, truncated and oversized 32-bit scalar outputs.
-- [ ] Pass branch-push and PR host-contract CI and full Windows Trinity/QEMU PR CI, including binary smoke tests and runtime preflight.
+- [x] Pass branch-push and PR host-contract CI and full Windows Trinity/QEMU PR CI, including binary smoke tests and runtime preflight.
 - [ ] Verify program/interface/name/output descriptor conventions against matching versioned guest producer ABI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+
+## Bounded active attribute and uniform name getters (Chunk 82)
+
+- [x] Decode the fixed `GLuint program + GLuint index + GLsizei bufSize` input headers through the checked guest-payload helper and aligned `memcpy`.
+- [x] Remove the direct guest-pointer/fallback reads from `glGetActiveAttrib` and `glGetActiveUniform`.
+- [x] Validate the fixed `GLsizei length + GLint size + GLenum type` metadata and requested name-byte capacity before host GL dispatch.
+- [x] Allocate zero-initialized host result storage using only the exact required byte count and copy back only that range, excluding unused descriptor tail bytes.
+- [x] Add portable C99 regression cases for exact, truncated, zero-length, negative-capacity and oversized descriptor cases.
+- [ ] Pass branch-push and PR host-contract CI and full Windows Trinity/QEMU PR CI, including binary smoke tests and runtime preflight.
+- [ ] Verify input/output descriptor conventions against the matching versioned guest producer ABI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
