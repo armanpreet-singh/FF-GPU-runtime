@@ -568,3 +568,19 @@ Portable C99 tests cover exact and truncated output capacities, zero
 capacity, negative counts, multiplication overflow and excess descriptor
 tail capacity. The guest function ID, parameter ordering, transport layout
 and unverified guest producer ABI remain unchanged.
+
+
+## 34. Bounded program-pipeline info-log output (Chunk 86)
+
+The `glGetProgramPipelineInfoLog` decoder retains bounded extraction of
+its `GLuint pipeline + GLsizei bufSize` input header and validates the
+requested log capacity against the complete guest output descriptor and
+scatter destination before host GL dispatch. The result extent is exactly
+the `GLsizei length` prefix plus the requested log bytes. Host result
+storage allocation and guest copy-back are limited to that extent, excluding
+unused descriptor tail capacity.
+
+Portable C99 tests cover exact and truncated capacities, empty logs,
+negative capacities, result-size overflow and unused descriptor tails.
+The guest function ID, parameter order, transport layout and unverified
+guest producer ABI remain unchanged.
