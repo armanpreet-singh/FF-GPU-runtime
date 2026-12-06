@@ -44,7 +44,8 @@ It contains twelve test executables:
   string/log/program-binary output sizing, distinct length-only and
   length-plus-format prefixes, negative capacities, short descriptors and
   overflow, plus the exact 132-byte `glQueryMatrixxOES`, 12-byte
-  `glGetShaderPrecisionFormat`, scalar `glClientWaitSync` results and the 20-byte `glWaitSync` header.
+  `glGetShaderPrecisionFormat`, scalar `glClientWaitSync` results and the
+  20-byte `glWaitSync` header.
 
 ## Build and run on Windows
 

@@ -6022,7 +6022,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             g_free(payload);
         }
 
-        express_printf("glWaitSync context %llx guest %u host %llu timeout %llu\\n",
+        express_printf("glWaitSync context %llx guest %u host %llu timeout %llu\n",
             opengl_context, (unsigned int)sync_handle,
             (GLsync)get_host_sync_id(opengl_context, (unsigned int)sync_handle),
             timeout);
