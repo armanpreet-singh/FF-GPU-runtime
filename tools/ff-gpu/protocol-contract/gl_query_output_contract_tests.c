@@ -455,6 +455,26 @@ int main(void) {
               "framebuffer-status scalar rejects truncated output capacity");
     }
 
+
+    {
+        size_t shader_precision_bytes = 99;
+
+        check(express_gpu_gl_shader_precision_output_bytes(4, 12,
+                  &shader_precision_bytes) && shader_precision_bytes == 12,
+              "glGetShaderPrecisionFormat accepts its exact three-GLint result");
+        check(!express_gpu_gl_shader_precision_output_bytes(4, 11,
+                  &shader_precision_bytes) && shader_precision_bytes == 0,
+              "glGetShaderPrecisionFormat rejects a truncated result descriptor");
+        check(express_gpu_gl_shader_precision_output_bytes(4, 20,
+                  &shader_precision_bytes) && shader_precision_bytes == 12,
+              "glGetShaderPrecisionFormat copy extent excludes descriptor tail");
+        check(!express_gpu_gl_shader_precision_output_bytes(8, 24,
+                  &shader_precision_bytes) && shader_precision_bytes == 0,
+              "glGetShaderPrecisionFormat rejects an unsupported element width");
+        check(!express_gpu_gl_shader_precision_output_bytes(4, 12, NULL),
+              "glGetShaderPrecisionFormat rejects a missing size output");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;

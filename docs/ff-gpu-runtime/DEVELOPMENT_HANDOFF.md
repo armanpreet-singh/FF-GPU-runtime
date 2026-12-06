@@ -1,11 +1,21 @@
-## 0. Current checkpoint — Chunk 93 in progress (2026-12-06)
+## 0. Current checkpoint — Chunk 94 in progress (2026-12-06)
 
-- Main baseline: `9894cedc7bf8c95317431c6502f1748f0f47a606` (Chunk 92 merged through PR #46).
-- Chunk 92 PR #46 merged at `9894ced`; PR-head Express host contracts (12/12 CTest targets) and Windows Trinity/QEMU build plus binary smoke tests all passed.
-- Chunk 93 branch: `chunk-93-bounded-string-matrix-status-queries`.
-- Scope: bound legacy `glGetString_special` and `glGetStringi_special` headers and their fixed 1,024-byte result area; make host strings safely NUL-terminated; bound `glQueryMatrixxOES` to its exact 132-byte result layout; and harden `glCheckFramebufferStatus` to bounded enum input and exact scalar copy-back.
-- Added portable bounded host-string copying and exact matrix output sizing contracts. Preserve guest function IDs, argument order, the 1,024-byte string result area and existing Direct Express transport layout.
-- PR CI validation for Chunk 93 is pending. No guest ABI, Android runtime, physical GPU rendering or game compatibility claim is made.
+- Main baseline: `83df517fe566e4e3953274fd75a9a377f586e97c` (Chunk 93 merged through PR #47).
+- Chunk 93 PR #47 merged at `83df517`. PR-head Express host contracts passed all 12 CTest targets [47676958725], MergeGuard passed [47676958743], and the full Windows Trinity/QEMU build, binary smoke tests and runtime preflight passed [47676958819].
+- Merge-push Express host-contract run [47677855748] passed. Merge-push Windows Trinity/QEMU run [47677855837] was in progress at the last recorded check; PR-head Windows validation was green.
+- Chunk 94 branch: `chunk-94-bounded-shader-precision-query`.
+- Scope: replace the legacy `glGetShaderPrecisionFormat` direct guest-pointer header read with bounded two-`GLenum` decoding, reserve exactly three `GLint` output values (12 bytes), and copy back only those bytes. Add portable C99 sizing tests for exact, truncated, oversized and invalid-width descriptors.
+- No guest function IDs, parameter ordering, transport layout or asserted guest ABI is changed. Android runtime, physical GPU rendering and game compatibility remain unverified.
+
+---
+
+## Historical checkpoint — Chunk 93 (2026-12-06)
+
+- PR [#47](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/47) merged at `83df517fe566e4e3953274fd75a9a377f586e97c`.
+- It bounded `glGetString_special` and `glGetStringi_special` inputs/results, made host GL strings safely NUL-terminated, bounded `glQueryMatrixxOES` to its exact 132-byte result and hardened `glCheckFramebufferStatus` to exact scalar copy-back.
+- PR-head Express host contracts [47676958725], MergeGuard [47676958743] and Windows Trinity/QEMU [47676958819] all passed. The Windows workflow included the full QEMU build, binary smoke tests, runtime preflight and diagnostic artifact upload.
+- The merge-push host-contract workflow [47677855748] passed; the merge-push Windows workflow [47677855837] was still running at the last recorded check.
+- Guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
 
 ---
 

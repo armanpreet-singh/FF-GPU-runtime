@@ -1873,87 +1873,25 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     }
     break;
     case FUNID_glGetShaderPrecisionFormat:
-
     {
-
         GLenum shadertype;
         GLenum precisiontype;
-
+        GLint result[3] = {0};
+        size_t output_bytes = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glGetShaderPrecisionFormat)
-        {
+
+        if (para_num < PARA_NUM_MIN_glGetShaderPrecisionFormat ||
+            !glv3_get_enum_enum_params(&all_para[0], &shadertype,
+                &precisiontype) ||
+            !express_gpu_gl_shader_precision_output_bytes(sizeof(GLint),
+                all_para[1].data_len, &output_bytes) ||
+            !glv3_guest_payload_capacity(&all_para[1], output_bytes)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 8 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        shadertype = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        precisiontype = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-        int out_buf_len = all_para[1].data_len;
-
-        unsigned char *ret_buf = NULL;
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            ret_buf = g_malloc(out_buf_len);
-        }
-        else
-        {
-            ret_buf = ret_local_buf;
-        }
-        int out_buf_loc = 0;
-
-        GLint *range = (GLint *)(ret_buf + out_buf_loc);
-        out_buf_loc += 2 * sizeof(GLint);
-
-        GLint *precision = (GLint *)(ret_buf + out_buf_loc);
-        out_buf_loc += sizeof(GLint);
-
-        if (out_buf_loc > out_buf_len)
-        {
-            if (out_buf_len > MAX_OUT_BUF_LEN)
-            {
-                g_free(ret_buf);
-            }
-            break;
-        }
-
-        glGetShaderPrecisionFormat(shadertype, precisiontype, range, precision);
-
-        guest_read(all_para[1].data, ret_buf, 0, out_buf_len);
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            g_free(ret_buf);
-        }
+        glGetShaderPrecisionFormat(shadertype, precisiontype,
+            &result[0], &result[2]);
+        guest_read(all_para[1].data, result, 0, output_bytes);
     }
     break;
 

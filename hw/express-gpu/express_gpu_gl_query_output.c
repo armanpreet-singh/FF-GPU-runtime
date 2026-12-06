@@ -25,3 +25,14 @@ int express_gpu_gl_query_matrix_output_bytes(size_t element_size,
     return express_gpu_gl_query_output_bytes(
         (int32_t)(33 * sizeof(uint32_t)), 0, available_bytes, required_bytes);
 }
+
+int express_gpu_gl_shader_precision_output_bytes(size_t element_size,
+    size_t available_bytes, size_t *required_bytes)
+{
+    if (required_bytes == NULL) return 0;
+    *required_bytes = 0;
+    if (element_size != sizeof(uint32_t)) return 0;
+    return express_gpu_gl_query_output_bytes(
+        (int32_t)(2 * sizeof(uint32_t)), sizeof(uint32_t),
+        available_bytes, required_bytes);
+}
