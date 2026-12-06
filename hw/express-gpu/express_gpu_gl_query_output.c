@@ -47,10 +47,13 @@ int express_gpu_gl_signed_output_bytes(int64_t requested_bytes,
     if (requested_bytes <= 0) return 0;
 
     requested_size = (uint64_t)requested_bytes;
-    if (requested_size > SIZE_MAX || (size_t)requested_size > available_bytes) {
-        return 0;
+    {
+        size_t converted_size = (size_t)requested_size;
+        if ((uint64_t)converted_size != requested_size ||
+            converted_size > available_bytes) {
+            return 0;
+        }
+        *required_bytes = converted_size;
     }
-
-    *required_bytes = (size_t)requested_size;
     return 1;
 }
