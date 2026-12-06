@@ -47,6 +47,30 @@ int main(void) {
           length_prefix - 1, &required),
           "short pipeline log header is rejected");
 
+    {
+        size_t scalar_result_bytes = 99;
+        check(express_gpu_gl_query_output_bytes(0, sizeof(uint32_t),
+                  sizeof(uint32_t), &scalar_result_bytes) &&
+                  scalar_result_bytes == sizeof(uint32_t),
+              "GLuint program-resource index accepts exact scalar result capacity");
+        check(express_gpu_gl_query_output_bytes(0, sizeof(uint32_t),
+                  2 * sizeof(uint32_t), &scalar_result_bytes) &&
+                  scalar_result_bytes == sizeof(uint32_t),
+              "GLuint program-resource result excludes excess descriptor tail");
+        check(!express_gpu_gl_query_output_bytes(0, sizeof(uint32_t),
+                  sizeof(uint32_t) - 1, &scalar_result_bytes) &&
+                  scalar_result_bytes == 0,
+              "GLuint program-resource result rejects truncated descriptor");
+        check(express_gpu_gl_query_output_bytes(0, sizeof(int32_t),
+                  sizeof(int32_t), &scalar_result_bytes) &&
+                  scalar_result_bytes == sizeof(int32_t),
+              "GLint program-resource location accepts exact scalar result capacity");
+        check(!express_gpu_gl_query_output_bytes(0, sizeof(int32_t),
+                  sizeof(int32_t) - 1, &scalar_result_bytes) &&
+                  scalar_result_bytes == 0,
+              "GLint program-resource location rejects truncated descriptor");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;

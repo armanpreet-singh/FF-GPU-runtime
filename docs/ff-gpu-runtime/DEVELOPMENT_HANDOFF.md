@@ -1430,3 +1430,26 @@ missing NUL, and pointer-array capacity rejection. No guest function IDs,
 parameter ordering or transport layout changed. The producer's versioned
 input/output descriptor ABI, Android runtime and physical GPU/game
 validation remain outstanding.
+
+
+## Bounded program resource scalar lookups (Chunk 81)
+
+The legacy `glGetUniformBlockIndex`,
+`glGetProgramResourceIndex` and `glGetProgramResourceLocation`
+handlers used direct pointer casts for their program and optional
+program-interface headers, unchecked name-pointer fallback paths and
+full-descriptor output copies after writing one scalar value.
+
+Chunk 81 reuses the bounded single-`GLuint` decoder for uniform-block
+indexes and the bounded `GLuint + GLenum` decoder for program-resource
+queries. All three reuse the Chunk 80 single-C-string materializer, which
+validates one terminator inside the descriptor bounds and explicitly
+tracks temporary storage ownership. The two index queries validate one
+`GLuint` result; the resource location query validates one `GLint`
+result. Complete scatter capacity is required before host GL dispatch,
+and only the exact scalar result is copied back.
+
+Portable C99 tests cover exact, truncated and oversized 32-bit scalar
+outputs. No guest IDs, argument order or transport layout changed. The
+versioned producer ABI, Android runtime and physical GPU/game validation
+remain outstanding.
