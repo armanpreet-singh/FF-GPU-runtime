@@ -613,6 +613,25 @@ int main(void) {
               "glMapBufferRange_read rejects a missing required-size output");
     }
 
+
+    {
+        size_t pipeline_header_bytes = 99;
+        const size_t pipeline_header_size = sizeof(uint32_t);
+
+        check(express_gpu_gl_counted_array_bytes(1, pipeline_header_size,
+                  pipeline_header_size, &pipeline_header_bytes) &&
+                  pipeline_header_bytes == pipeline_header_size,
+              "glValidateProgramPipeline accepts its exact GLuint input header");
+        check(!express_gpu_gl_counted_array_bytes(1, pipeline_header_size,
+                  pipeline_header_size - 1, &pipeline_header_bytes) &&
+                  pipeline_header_bytes == 0,
+              "glValidateProgramPipeline rejects a truncated input header");
+        check(express_gpu_gl_counted_array_bytes(1, pipeline_header_size,
+                  pipeline_header_size + 16, &pipeline_header_bytes) &&
+                  pipeline_header_bytes == pipeline_header_size,
+              "glValidateProgramPipeline header extent excludes descriptor tail");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
