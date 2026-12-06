@@ -1,13 +1,21 @@
-## 0. Current checkpoint — Chunk 87 (2026-12-06)
+## 0. Current checkpoint — Chunk 88 (2026-12-06)
 
-- Main is at Chunk 86, merged through [PR #40](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/40) at `5fd28efdd9e048f278796b02bed9d981d68e32c3`.
-- Chunk 86 PR-head host-contract [47662771992](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47662771992), MergeGuard [47662771998](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47662771998) and Windows Trinity/QEMU [47662771988](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47662771988) all passed. Merge-push host contracts [47663803461](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47663803461) and merge-push Windows Trinity/QEMU [47663803428](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47663803428) passed.
-- Chunk 87 continues on `chunk-87-bounded-program-shader-info-logs`.
-- The legacy `glGetProgramInfoLog` and `glGetShaderInfoLog` decoders both used direct guest-pointer/fallback reads for fixed headers, allocated result buffers using the complete output descriptor length and copied that full range back.
-- Chunk 87 replaces both header paths with checked bounded guest-payload decoding and aligned `memcpy`, keeps complete output descriptor/scatter validation before GL dispatch, and limits allocation/copy-back to the exact `GLsizei length + bufSize` byte extent.
-- Portable C99 query-output tests cover exact, truncated, empty, negative-capacity, overflow and excess-descriptor-tail cases independently for program and shader info logs.
+- Main is at Chunk 87, merged through [PR #41](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/41) at `df543a1ac2af845bc4ebe58f12d9e75e1b91816f`.
+- Chunk 87 PR-head host-contract [47665220204](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47665220204), MergeGuard [47665220155](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47665220155) and Windows Trinity/QEMU [47665220116](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47665220116) all passed. Merge-push host-contract [47666368701](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47666368701) and merge-push Windows Trinity/QEMU [47666368747](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47666368747) passed.
+- Chunk 88 continues on `chunk-88-bounded-program-binary-output`.
+- `glGetProgramBinary` already decodes its fixed `GLuint program + GLsizei bufSize` header through the checked guest-payload helper and validates the complete output descriptor against its length prefix, binary-format metadata and requested binary capacity.
+- Chunk 88 retains these checks but limits zero-initialized result allocation and guest copy-back to the exact `GLsizei length + GLenum binary format + bufSize` byte extent, excluding unused output descriptor tails.
+- Portable C99 regression cases cover exact, truncated, zero-byte, negative-capacity and excess-tail binary output descriptors.
 - No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 - Matching versioned guest producer ABI, Android boot/ADB, physical Intel/AMD/NVIDIA rendering, display-route validation and Free Fire MAX behavior remain unverified.
+
+---
+
+## Historical checkpoint — Chunk 87 (2026-12-06)
+
+- PR [#41](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/41) merged at `df543a1ac2af845bc4ebe58f12d9e75e1b91816f`.
+- It replaced direct-pointer/fallback header reads in `glGetProgramInfoLog` and `glGetShaderInfoLog` with bounded guest-payload decoding, and limited result allocation/copy-back to the exact length-prefix-plus-log-byte extent.
+- PR-head host-contract, MergeGuard, Windows Trinity/QEMU and merge-push host-contract and Windows Trinity/QEMU checks all passed.
 
 ---
 
