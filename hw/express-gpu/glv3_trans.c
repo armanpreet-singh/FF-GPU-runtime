@@ -4305,7 +4305,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        ret_buf = g_try_malloc0(output_len);
+        ret_buf = g_try_malloc0(output_bytes);
         if (ret_buf == NULL) {
             break;
         }
@@ -4316,7 +4316,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         glGetAttachedShaders((GLuint)get_host_program_id(opengl_context,
             (unsigned int)program), maxCount, count, shaders);
 
-        guest_read(all_para[1].data, ret_buf, 0, output_len);
+        guest_read(all_para[1].data, ret_buf, 0, output_bytes);
         g_free(ret_buf);
     }
     break;
