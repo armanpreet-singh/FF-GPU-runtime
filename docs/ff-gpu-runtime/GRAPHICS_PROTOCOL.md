@@ -584,3 +584,21 @@ Portable C99 tests cover exact and truncated capacities, empty logs,
 negative capacities, result-size overflow and unused descriptor tails.
 The guest function ID, parameter order, transport layout and unverified
 guest producer ABI remain unchanged.
+
+
+## 35. Bounded program and shader info-log outputs (Chunk 87)
+
+The `glGetProgramInfoLog` and `glGetShaderInfoLog` decoders now read
+their fixed `GLuint object + GLsizei bufSize` headers from validated
+guest payload memory using aligned `memcpy`, replacing direct guest-pointer
+and fallback reads. Both validate the nonnegative requested log capacity,
+the fixed `GLsizei length` prefix and complete guest output descriptor and
+scatter destination before host GL dispatch.
+
+Zero-initialized host result storage is allocated only for the exact
+length-prefix-plus-requested-log-byte extent, and guest copy-back excludes
+unused descriptor tails. Portable C99 query-output tests cover exact,
+truncated, empty, negative-capacity, overflow and excess-tail cases for
+both log types. Guest function IDs, parameter ordering and transport
+layout remain unchanged; the matching guest producer ABI remains
+unverified.
