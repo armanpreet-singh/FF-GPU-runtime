@@ -292,24 +292,31 @@ static int glv3_get_uniform_components(GLuint host_program, GLint location,
 
         {
             char *array_zero = strstr(uniform_name, "[0]");
-            if (array_zero == NULL) continue;
+            size_t prefix_length = array_zero != NULL
+                ? (size_t)(array_zero - uniform_name)
+                : strlen(uniform_name);
+            const char *suffix = array_zero != NULL ? array_zero + 3 : "";
 
-            {
-                size_t prefix_length = (size_t)(array_zero - uniform_name);
-                const char *suffix = array_zero + 3;
-                for (GLint element = 0; element < array_size; ++element) {
-                    int written = g_snprintf(candidate_name,
+            for (GLint element = 0; element < array_size; ++element) {
+                int written;
+                if (array_zero != NULL) {
+                    written = g_snprintf(candidate_name,
                         (gsize)candidate_capacity, "%.*s[%d]%s",
                         (int)prefix_length, uniform_name, element, suffix);
-                    if (written < 0 || (size_t)written >= candidate_capacity) {
-                        break;
-                    }
-                    if (glGetUniformLocation(host_program, candidate_name) ==
-                        location) {
-                        matched_type = uniform_type;
-                        matched = 1;
-                        break;
-                    }
+                } else {
+                    written = g_snprintf(candidate_name,
+                        (gsize)candidate_capacity, "%s[%d]",
+                        uniform_name, element);
+                }
+
+                if (written < 0 || (size_t)written >= candidate_capacity) {
+                    break;
+                }
+                if (glGetUniformLocation(host_program, candidate_name) ==
+                    location) {
+                    matched_type = uniform_type;
+                    matched = 1;
+                    break;
                 }
             }
         }
