@@ -1317,3 +1317,27 @@ descriptor rejection and excess-descriptor-capacity cases. No command IDs,
 argument ordering, transport layout or asserted guest ABI changed.
 PR/CI validation is pending. Matching guest producer descriptor convention,
 Android runtime and physical GPU/game validation remain outstanding.
+
+
+## Bounded uniform value getters (Chunk 77)
+
+The paired host decoder paths `glGetUniformfv`, `glGetUniformiv` and
+`glGetUniformuiv` previously read their fixed program/location header
+through direct pointer casts and copied the complete output descriptor
+without deriving its extent from the linked uniform type. Chunk 77 now
+uses a typed bounded input decoder, resolves the host program ID and scans
+the live linked program's active uniforms to match the requested nonnegative
+location. Array elements are identified using their exact generated names,
+so arrays of structures do not depend on a false assumption that every
+element location is contiguous.
+
+A fail-closed type mapper supplies exact component counts for supported
+scalar, vector, matrix, sampler, image and atomic-counter types. The common
+typed output helper checks the required component bytes and full guest
+scatter capacity before the GL getter is called. Results are zero-initialized
+and only exact required bytes are copied back. The C99 contract tests cover
+the type/component mapping, including unknown-type rejection.
+
+No guest IDs, argument ordering or transport layout changed. The matching
+guest producer descriptor convention, Android runtime and physical GPU/game
+validation remain outstanding.

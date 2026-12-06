@@ -744,3 +744,16 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [ ] Verify input/output descriptor conventions against matching versioned guest producer ABI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded uniform value getters (Chunk 77)
+
+- [x] Decode the fixed `GLuint program + GLint location` header through validated guest payload memory and aligned `memcpy`.
+- [x] Resolve each nonnegative location against live active-uniform metadata from the mapped host program; identify array elements by exact names, including arrays of structures.
+- [x] Map supported scalar, vector, matrix, sampler, image and atomic-counter GLSL types to exact component counts; reject unknown types and unmatched locations.
+- [x] Validate exact typed output capacity before GL dispatch and use checked zero-initialized buffers with exact copy-back for `glGetUniformfv`, `glGetUniformiv` and `glGetUniformuiv`.
+- [x] Add portable C99 component-count contract cases, including unknown-type rejection.
+- [ ] Pass push and PR host-contract CI and full Windows Trinity/QEMU PR CI, including binary smoke tests and runtime preflight.
+- [ ] Verify input/output descriptor conventions against matching versioned guest producer ABI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.

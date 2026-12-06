@@ -500,3 +500,25 @@ output and exclusion of excess descriptor tail capacity. No guest command
 IDs, argument ordering or transport layout changed. PR/CI validation is
 pending. Guest producer descriptor ABI, Android runtime and physical
 GPU/game validation remain outstanding.
+
+
+## Chunk 77 — bounded uniform value getters
+
+The `glGetUniformfv`, `glGetUniformiv` and `glGetUniformuiv`
+handlers now decode the fixed program/location header through validated
+guest payload memory and aligned `memcpy`. They resolve the guest program
+to its host object and match each nonnegative location against live active
+uniform metadata. Array elements are checked by their generated uniform
+names, including arrays of structures.
+
+The fail-closed type table maps supported scalar, vector, matrix, sampler,
+image and atomic-counter types to exact component counts. Unknown types,
+unmatched locations and incomplete output scatter capacity are rejected
+before the host getter call. Each typed output uses checked zero-initialized
+storage and copies back only the exact number of `GLfloat`, `GLint` or
+`GLuint` elements.
+
+The portable C99 contract covers scalar, vector, matrix, double and
+extension types, opaque types and unknown-type rejection. PR/CI validation
+is pending. Guest producer descriptor ABI, Android runtime and physical
+GPU/game validation remain outstanding.

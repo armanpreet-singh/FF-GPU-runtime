@@ -1,4 +1,5 @@
 #include "express-gpu/express_gpu_gl_uniform_payload.h"
+#include "glad/glad.h"
 #include <stdint.h>
 #include <stdio.h>
 static int failures, checks;
@@ -455,6 +456,36 @@ int main(void) {
           sizeof(int32_t), 2 * sizeof(int32_t), &required) &&
           required == sizeof(int32_t),
           "glGetProgramInterfaceiv copy-back excludes descriptor tail capacity");
+
+    size_t components = 99;
+    check(express_gpu_gl_uniform_component_count(GL_FLOAT, &components) &&
+          components == 1, "scalar float uniform has one component");
+    check(express_gpu_gl_uniform_component_count(GL_BOOL_VEC3, &components) &&
+          components == 3, "boolean vec3 uniform has three components");
+    check(express_gpu_gl_uniform_component_count(GL_UNSIGNED_INT_VEC4, &components) &&
+          components == 4, "unsigned integer vec4 uniform has four components");
+    check(express_gpu_gl_uniform_component_count(GL_FLOAT_MAT2, &components) &&
+          components == 4, "mat2 uniform has four components");
+    check(express_gpu_gl_uniform_component_count(GL_FLOAT_MAT3x4, &components) &&
+          components == 12, "mat3x4 uniform has twelve components");
+    check(express_gpu_gl_uniform_component_count(GL_DOUBLE_MAT4x3, &components) &&
+          components == 12, "double mat4x3 uniform has twelve components");
+    check(express_gpu_gl_uniform_component_count(GL_INT64_VEC2_NV, &components) &&
+          components == 2, "int64 vec2 extension uniform has two components");
+    check(express_gpu_gl_uniform_component_count(GL_FLOAT16_MAT4x3_AMD, &components) &&
+          components == 12, "float16 mat4x3 extension uniform has twelve components");
+    check(express_gpu_gl_uniform_component_count(GL_SAMPLER_2D_ARRAY_SHADOW, &components) &&
+          components == 1, "array shadow sampler uniform is a scalar");
+    check(express_gpu_gl_uniform_component_count(GL_UNSIGNED_INT_SAMPLER_2D_MULTISAMPLE_ARRAY, &components) &&
+          components == 1, "unsigned multisample sampler uniform is a scalar");
+    check(express_gpu_gl_uniform_component_count(GL_IMAGE_CUBE_MAP_ARRAY, &components) &&
+          components == 1, "image uniform is a scalar");
+    check(express_gpu_gl_uniform_component_count(GL_UNSIGNED_INT_ATOMIC_COUNTER, &components) &&
+          components == 1, "atomic counter uniform is a scalar");
+    check(!express_gpu_gl_uniform_component_count(0xffffffffu, &components) &&
+          components == 0, "unknown uniform type is rejected and clears component count");
+    check(!express_gpu_gl_uniform_component_count(GL_FLOAT, NULL),
+          "missing uniform component-count output is rejected");
 
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
