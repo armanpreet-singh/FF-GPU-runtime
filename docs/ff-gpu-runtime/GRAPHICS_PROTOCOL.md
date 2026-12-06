@@ -634,3 +634,21 @@ Portable C99 tests cover exact and truncated source capacities, empty
 source, negative capacities, result-size overflow and unused descriptor tails.
 The guest function ID, parameter ordering, transport layout and unverified
 guest producer ABI remain unchanged.
+
+
+## 38. Bounded active-uniform-block name output (Chunk 90)
+
+The `glGetActiveUniformBlockName` decoder now reads its fixed
+`GLuint program + GLuint uniformBlockIndex + GLsizei bufSize` request
+header through the checked guest-payload helper and aligned `memcpy`,
+replacing its direct guest-pointer and fallback-buffer path. It validates
+the nonnegative requested name capacity, the fixed `GLsizei length`
+prefix and the complete guest output descriptor/scatter destination before
+host GL dispatch.
+
+Zero-initialized result storage and guest copy-back are limited to the exact
+length-prefix-plus-requested-name-capacity extent, excluding unused
+descriptor tails. Portable C99 tests cover exact and truncated capacities,
+empty names, negative capacities, result-size overflow and excess tails.
+The guest function ID, parameter ordering, transport layout and unverified
+guest producer ABI remain unchanged.
