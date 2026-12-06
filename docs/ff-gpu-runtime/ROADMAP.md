@@ -769,7 +769,7 @@ Merged through [PR #31](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/
 - [x] Add C99 contract checks for 32-bit/64-bit exact capacity, truncated and oversized descriptors, invalid pnames and width mismatches.
 - [x] Pass branch-push and PR host-contract CI and full Windows Trinity/QEMU PR CI, including binary smoke tests and runtime preflight.
 - [x] Pass merge-push host-contract CI.
-- [ ] Pass merge-push full Windows Trinity/QEMU CI, including binary smoke tests and runtime preflight.
+- [x] Pass merge-push full Windows Trinity/QEMU CI, including binary smoke tests and runtime preflight.
 - [ ] Verify input/output descriptor conventions against matching versioned guest producer ABI.
 
 Merged through [PR #32](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/32) at `1f9def54ece57dfe2309a1b67943f4f0a1e749cc`. PR host contracts [47635999883](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47635999883), PR Windows Trinity/QEMU [47635999884](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47635999884), branch-push host contracts [47635995853](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47635995853) and merge-push host contracts [47637139401](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47637139401) passed. Merge-push Windows Trinity/QEMU [47637139422](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47637139422) is still building.
@@ -854,7 +854,7 @@ Merged through [PR #35](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/
 - [ ] Pass merge-push full Windows Trinity/QEMU CI, including binary smoke tests and runtime preflight.
 - [ ] Verify input/output descriptor conventions against the matching versioned guest producer ABI.
 
-Merged through [PR #36](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/36) at `49355b031ed4671e4f68b51278ba04f5026b28d6`. PR-head host contracts [47655735841](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47655735841), PR Windows Trinity/QEMU [47655735833](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47655735833) and MergeGuard [47655735785](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47655735785) passed. Merge-push host contracts [47657064232](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47657064232) passed; merge-push Windows [47657064144](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47657064144) had configured successfully and was compiling Trinity/QEMU at the last check.
+Merged through [PR #36](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/36) at `49355b031ed4671e4f68b51278ba04f5026b28d6`. PR-head host contracts [47655735841](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47655735841), PR Windows Trinity/QEMU [47655735833](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47655735833) and MergeGuard [47655735785](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47655735785) passed. Merge-push host contracts [47657064232](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47657064232) passed; merge-push Windows [47657064144](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47657064144) passed the full Trinity/QEMU workflow.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 
@@ -866,7 +866,24 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Validate the fixed `GLsizei length` metadata plus requested name-byte capacity and complete guest scatter destination before host GL dispatch.
 - [x] Allocate zero-initialized result storage using only the exact required byte extent and copy back only that range.
 - [x] Add portable C99 exact, truncated, zero-length, negative-capacity and excess-descriptor-tail regression cases.
-- [ ] Pass branch-push and PR host-contract CI and full Windows Trinity/QEMU CI, including binary smoke tests and runtime preflight.
+- [x] Pass PR-head host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
+- [x] Pass merge-push host-contract CI.
+- [ ] Pass merge-push full Windows Trinity/QEMU CI, including binary smoke tests and runtime preflight.
 - [ ] Verify program/interface/index/bufSize and output descriptor conventions against the matching versioned guest producer ABI.
+
+Merged through [PR #37](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/37) at `8165259bb27b520976113465ac334afb5f12dac9`. PR-head host contracts [47657376189](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47657376189), Windows Trinity/QEMU [47657376255](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47657376255) and MergeGuard [47657376187](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47657376187) passed. Merge-push host contracts [47658680938](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47658680938) passed; merge-push Windows Trinity/QEMU [47658681104](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47658681104) is still running at this checkpoint.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded program-resource property query output (Chunk 84)
+
+- [x] Preserve checked guest decoding of the fixed `GLuint program + GLenum programInterface + GLuint index + GLsizei propCount + GLsizei bufSize` header.
+- [x] Preserve checked `GLenum` property-array sizing and guest scatter materialization.
+- [x] Allocate the result buffer using only the exact `GLsizei length + bufSize * sizeof(GLint)` extent rather than the complete output descriptor length.
+- [x] Copy back only the length prefix and requested `GLint` values, while retaining validation of the complete output descriptor/scatter capacity before host GL dispatch.
+- [x] Add portable C99 coverage for exact and truncated property arrays, negative counts, exact result sizing, short output, zero values, unused descriptor tails and multiplication overflow.
+- [ ] Pass branch-push and PR host-contract CI and full Windows Trinity/QEMU CI, including binary smoke tests and runtime preflight.
+- [ ] Verify property-array and output descriptor conventions against the matching versioned guest producer ABI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
