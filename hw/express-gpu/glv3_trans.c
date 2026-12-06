@@ -3564,70 +3564,64 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         GLenum programInterface;
         GLuint index;
         GLsizei bufSize;
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-        int null_flag = 0;
-        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        size_t input_offset = 0;
-        size_t out_buf_len;
+        size_t header_bytes = sizeof(program) + sizeof(programInterface) +
+            sizeof(index) + sizeof(bufSize);
+        size_t output_len;
         size_t required_out_bytes = 0;
-        unsigned char *ret_buf = NULL;
+        int temp_allocated = 0;
+        unsigned char *temp;
+        unsigned char *ret_buf;
         int ret_buf_allocated = 0;
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
 
-        if (para_num < PARA_NUM_MIN_glGetProgramResourceName) {
+        if (para_num < PARA_NUM_MIN_glGetProgramResourceName ||
+            all_para[0].data_len < header_bytes) {
             break;
         }
-        temp_len = all_para[0].data_len;
-        if (temp_len < sizeof(program) + sizeof(programInterface) + sizeof(index) + sizeof(bufSize)) {
-            break;
-        }
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
+
+        temp = glv3_get_guest_payload(&all_para[0], header_bytes,
+            &temp_allocated);
         if (temp == NULL) {
-            if (temp_len == 0 || null_flag != 0) {
-                break;
-            }
-            temp = g_try_malloc(temp_len);
-            if (temp == NULL) {
-                break;
-            }
-            no_ptr_buf = temp;
-            guest_write(all_para[0].data, temp, 0, temp_len);
-        }
-
-        memcpy(&program, temp + input_offset, sizeof(program));
-        input_offset += sizeof(program);
-        memcpy(&programInterface, temp + input_offset, sizeof(programInterface));
-        input_offset += sizeof(programInterface);
-        memcpy(&index, temp + input_offset, sizeof(index));
-        input_offset += sizeof(index);
-        memcpy(&bufSize, temp + input_offset, sizeof(bufSize));
-        input_offset += sizeof(bufSize);
-
-        out_buf_len = all_para[1].data_len;
-        if (!express_gpu_gl_query_output_bytes(
-                (int32_t)bufSize, sizeof(GLsizei), out_buf_len,
-                &required_out_bytes) ||
-            !glv3_guest_payload_capacity(&all_para[1], out_buf_len)) {
             break;
         }
 
-        if (out_buf_len > MAX_OUT_BUF_LEN) {
-            ret_buf = g_try_malloc0(out_buf_len);
+        memcpy(&program, temp, sizeof(program));
+        memcpy(&programInterface, temp + sizeof(program),
+            sizeof(programInterface));
+        memcpy(&index, temp + sizeof(program) + sizeof(programInterface),
+            sizeof(index));
+        memcpy(&bufSize, temp + sizeof(program) + sizeof(programInterface) +
+            sizeof(index), sizeof(bufSize));
+        if (temp_allocated) {
+            g_free(temp);
+        }
+
+        output_len = all_para[1].data_len;
+        if (!express_gpu_gl_query_output_bytes((int32_t)bufSize,
+                sizeof(GLsizei), output_len, &required_out_bytes) ||
+            !glv3_guest_payload_capacity(&all_para[1], output_len)) {
+            break;
+        }
+
+        if (required_out_bytes > MAX_OUT_BUF_LEN) {
+            ret_buf = g_try_malloc0(required_out_bytes);
             if (ret_buf == NULL) {
                 break;
             }
             ret_buf_allocated = 1;
         } else {
             ret_buf = ret_local_buf;
-            memset(ret_buf, 0, out_buf_len);
+            memset(ret_buf, 0, required_out_bytes);
         }
 
         GLsizei *length = (GLsizei *)ret_buf;
         GLchar *name = (GLchar *)(ret_buf + sizeof(GLsizei));
 
-        glGetProgramResourceName((GLuint)get_host_program_id(opengl_context, (unsigned int)program), programInterface, index, bufSize, length, name);
+        glGetProgramResourceName((GLuint)get_host_program_id(opengl_context,
+            (unsigned int)program), programInterface, index, bufSize, length,
+            name);
 
-        guest_read(all_para[1].data, ret_buf, 0, out_buf_len);
+        guest_read(all_para[1].data, ret_buf, 0, required_out_bytes);
         if (ret_buf_allocated) {
             g_free(ret_buf);
         }
