@@ -34,16 +34,17 @@ It contains twelve test executables:
   packed input without reading beyond the supplied byte range.
 
 
-- **GL string-payload contract (C99):** validates bounded counted C-string arrays and length-prefixed shader-source arrays, including negative NUL-terminated lengths, truncation, output capacities, safe shader-translator copies and fixed-capacity NUL-terminated GL string results.
-  arrays and length-prefixed shader-source arrays, including negative
-  NUL-terminated lengths, truncation, output capacities and safe NUL-terminated
-  copies for the host shader translator.
+- **GL string-payload contract (C99):** validates bounded counted C-string
+  arrays and length-prefixed shader-source arrays, truncation, output capacities,
+  safe shader-translator copies and fixed-capacity NUL-terminated GL strings.
 - **GL uniform-payload contract (C99):** validates overflow-safe count-to-byte
   calculations, optional fixed metadata prefixes, negative counts, short buffers,
   multiplication/addition overflow and invalid sizes.
-- **GL query-output contract (C99):** validates fixed metadata plus variable string/log/program-binary output sizing, including distinct length-only and length-plus-format prefixes, negative capacities, short descriptors and overflow, plus the exact 132-byte `glQueryMatrixxOES`, 12-byte `glGetShaderPrecisionFormat` and scalar `glClientWaitSync` results.
-  string/log/program-binary output sizing, including the distinct length-only and
-  length-plus-format prefixes, negative capacities, short descriptors and overflow.
+- **GL query-output contract (C99):** validates fixed metadata plus variable
+  string/log/program-binary output sizing, distinct length-only and
+  length-plus-format prefixes, negative capacities, short descriptors and
+  overflow, plus the exact 132-byte `glQueryMatrixxOES`, 12-byte
+  `glGetShaderPrecisionFormat` and scalar `glClientWaitSync` results.
 
 ## Build and run on Windows
 
