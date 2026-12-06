@@ -1,10 +1,19 @@
-## 0. Current checkpoint — Chunk 97 in progress (2026-12-07)
+## 0. Current checkpoint — Chunk 98 in progress (2026-12-07)
 
-- Main baseline: `0e66dce141a2e20c98b2bc47a4eeeacdee81ab98` (Chunk 96 merged through PR #50).
-- Chunk 96 PR #50 merged at `0e66dce141a2e20c98b2bc47a4eeeacdee81ab98`. PR-head Express host-contract run [47681317535], full Windows Trinity/QEMU run [47681317482] and MergeGuard run [47681317547] all passed. The host-contract workflow completed all 12 CTest targets; Windows CI completed the integrated build and smoke/preflight checks.
-- Chunk 97 branch: `chunk-97-bounded-query-begin-end-payloads`.
-- Scope: replace direct guest-pointer reads in `glBeginQuery` and `glEndQuery` with bounded decoding of their existing 8-byte target/id and 4-byte target headers. Use `glv3_get_guest_payload`, aligned `memcpy` extraction and ownership-aware temporary cleanup. Preserve guest query-ID mapping, GL dispatch, function IDs, parameter order and transport layout. Add portable C99 contract checks for exact, truncated and oversized header descriptors.
-- Guest producer ABI matching, Android runtime, physical GPU rendering and game compatibility remain unverified.
+- Main baseline: `3c06ede9f7fef713a0cea6bd4b669c613059b952` (Chunk 97 merged through PR #51).
+- Chunk 97 PR #51 merged at `3c06ede9f7fef713a0cea6bd4b669c613059b952`. PR-head Express host-contract run [47689733591], full Windows Trinity/QEMU run [47689733567] and MergeGuard run [47689733837] all passed. The host-contract workflow completed all 12 CTest targets; Windows CI completed the integrated build, binary smoke tests and runtime preflight.
+- Chunk 98 branch: `chunk-98-bounded-map-buffer-range-read-payload`.
+- Scope: replace the legacy direct guest-pointer read in `glMapBufferRange_read` with bounded decoding of its existing target/offset/length/access header. Extract the fields with aligned `memcpy`, and free temporary payload storage only when owned by the bounded helper. Reject negative offsets and non-positive lengths before host dispatch. When `GL_MAP_READ_BIT` is set, validate that the requested read length fits the second guest descriptor's declared length, `Guest_Mem.all_len` and validated scatter/gather capacity before invoking the existing mapping/copy path.
+- Preserve the function ID, 24-byte x64 host-side header shape, argument order, mapping helper, output descriptor and Direct Express transport layout. The guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified. Extend portable C99 checks for exact/truncated/oversized headers and exact/short/zero/negative destination sizes.
+
+---
+
+## Historical checkpoint — Chunk 97 (2026-12-07)
+
+- PR [#51](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/51) merged at `3c06ede9f7fef713a0cea6bd4b669c613059b952`.
+- It replaced legacy direct guest-pointer reads in `glBeginQuery` and `glEndQuery` with bounded fixed-header decoding, aligned `memcpy` extraction and ownership-aware temporary cleanup. Existing query-ID mapping, GL dispatch and parameter order were preserved.
+- PR-head Express host-contract [47689733591], MergeGuard [47689733837] and full Windows Trinity/QEMU [47689733567] all passed.
+- Guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
 
 ---
 

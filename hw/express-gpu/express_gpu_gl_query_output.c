@@ -36,3 +36,21 @@ int express_gpu_gl_shader_precision_output_bytes(size_t element_size,
         (int32_t)(2 * sizeof(uint32_t)), sizeof(uint32_t),
         available_bytes, required_bytes);
 }
+
+int express_gpu_gl_signed_output_bytes(int64_t requested_bytes,
+    size_t available_bytes, size_t *required_bytes)
+{
+    uint64_t requested_size;
+
+    if (required_bytes == NULL) return 0;
+    *required_bytes = 0;
+    if (requested_bytes <= 0) return 0;
+
+    requested_size = (uint64_t)requested_bytes;
+    if (requested_size > SIZE_MAX || (size_t)requested_size > available_bytes) {
+        return 0;
+    }
+
+    *required_bytes = (size_t)requested_size;
+    return 1;
+}
