@@ -1984,69 +1984,51 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     {
         GLuint program;
         GLsizei bufSize;
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-        int null_flag = 0;
-        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        size_t input_offset = 0;
+        size_t header_bytes = sizeof(program) + sizeof(bufSize);
         size_t out_buf_len;
         size_t required_out_bytes = 0;
-        unsigned char *ret_buf = NULL;
-        int ret_buf_allocated = 0;
+        int temp_allocated = 0;
+        unsigned char *temp;
+        unsigned char *ret_buf;
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
 
-        if (para_num < PARA_NUM_MIN_glGetProgramInfoLog) {
+        if (para_num < PARA_NUM_MIN_glGetProgramInfoLog ||
+            all_para[0].data_len < header_bytes) {
             break;
         }
-        temp_len = all_para[0].data_len;
-        if (temp_len < sizeof(program) + sizeof(bufSize)) {
-            break;
-        }
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
+
+        temp = glv3_get_guest_payload(&all_para[0], header_bytes,
+            &temp_allocated);
         if (temp == NULL) {
-            if (temp_len == 0 || null_flag != 0) {
-                break;
-            }
-            temp = g_try_malloc(temp_len);
-            if (temp == NULL) {
-                break;
-            }
-            no_ptr_buf = temp;
-            guest_write(all_para[0].data, temp, 0, temp_len);
+            break;
         }
 
-        memcpy(&program, temp + input_offset, sizeof(program));
-        input_offset += sizeof(program);
-        memcpy(&bufSize, temp + input_offset, sizeof(bufSize));
-        input_offset += sizeof(bufSize);
+        memcpy(&program, temp, sizeof(program));
+        memcpy(&bufSize, temp + sizeof(program), sizeof(bufSize));
+        if (temp_allocated) {
+            g_free(temp);
+        }
 
         out_buf_len = all_para[1].data_len;
-        if (!express_gpu_gl_query_output_bytes(
-                (int32_t)bufSize, sizeof(GLsizei), out_buf_len,
-                &required_out_bytes) ||
+        if (!express_gpu_gl_query_output_bytes((int32_t)bufSize,
+                sizeof(GLsizei), out_buf_len, &required_out_bytes) ||
             !glv3_guest_payload_capacity(&all_para[1], out_buf_len)) {
             break;
         }
 
-        if (out_buf_len > MAX_OUT_BUF_LEN) {
-            ret_buf = g_try_malloc0(out_buf_len);
-            if (ret_buf == NULL) {
-                break;
-            }
-            ret_buf_allocated = 1;
-        } else {
-            ret_buf = ret_local_buf;
-            memset(ret_buf, 0, out_buf_len);
+        ret_buf = g_try_malloc0(required_out_bytes);
+        if (ret_buf == NULL) {
+            break;
         }
 
         GLsizei *length = (GLsizei *)ret_buf;
         GLchar *infoLog = (GLchar *)(ret_buf + sizeof(GLsizei));
 
-        glGetProgramInfoLog((GLuint)get_host_program_id(opengl_context, (unsigned int)program), bufSize, length, infoLog);
+        glGetProgramInfoLog((GLuint)get_host_program_id(opengl_context,
+            (unsigned int)program), bufSize, length, infoLog);
 
-        guest_read(all_para[1].data, ret_buf, 0, out_buf_len);
-        if (ret_buf_allocated) {
-            g_free(ret_buf);
-        }
+        guest_read(all_para[1].data, ret_buf, 0, required_out_bytes);
+        g_free(ret_buf);
     }
     break;
     case FUNID_glGetRenderbufferParameteriv:
@@ -2085,69 +2067,51 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     {
         GLuint shader;
         GLsizei bufSize;
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-        int null_flag = 0;
-        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        size_t input_offset = 0;
+        size_t header_bytes = sizeof(shader) + sizeof(bufSize);
         size_t out_buf_len;
         size_t required_out_bytes = 0;
-        unsigned char *ret_buf = NULL;
-        int ret_buf_allocated = 0;
+        int temp_allocated = 0;
+        unsigned char *temp;
+        unsigned char *ret_buf;
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
 
-        if (para_num < PARA_NUM_MIN_glGetShaderInfoLog) {
+        if (para_num < PARA_NUM_MIN_glGetShaderInfoLog ||
+            all_para[0].data_len < header_bytes) {
             break;
         }
-        temp_len = all_para[0].data_len;
-        if (temp_len < sizeof(shader) + sizeof(bufSize)) {
-            break;
-        }
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
+
+        temp = glv3_get_guest_payload(&all_para[0], header_bytes,
+            &temp_allocated);
         if (temp == NULL) {
-            if (temp_len == 0 || null_flag != 0) {
-                break;
-            }
-            temp = g_try_malloc(temp_len);
-            if (temp == NULL) {
-                break;
-            }
-            no_ptr_buf = temp;
-            guest_write(all_para[0].data, temp, 0, temp_len);
+            break;
         }
 
-        memcpy(&shader, temp + input_offset, sizeof(shader));
-        input_offset += sizeof(shader);
-        memcpy(&bufSize, temp + input_offset, sizeof(bufSize));
-        input_offset += sizeof(bufSize);
+        memcpy(&shader, temp, sizeof(shader));
+        memcpy(&bufSize, temp + sizeof(shader), sizeof(bufSize));
+        if (temp_allocated) {
+            g_free(temp);
+        }
 
         out_buf_len = all_para[1].data_len;
-        if (!express_gpu_gl_query_output_bytes(
-                (int32_t)bufSize, sizeof(GLsizei), out_buf_len,
-                &required_out_bytes) ||
+        if (!express_gpu_gl_query_output_bytes((int32_t)bufSize,
+                sizeof(GLsizei), out_buf_len, &required_out_bytes) ||
             !glv3_guest_payload_capacity(&all_para[1], out_buf_len)) {
             break;
         }
 
-        if (out_buf_len > MAX_OUT_BUF_LEN) {
-            ret_buf = g_try_malloc0(out_buf_len);
-            if (ret_buf == NULL) {
-                break;
-            }
-            ret_buf_allocated = 1;
-        } else {
-            ret_buf = ret_local_buf;
-            memset(ret_buf, 0, out_buf_len);
+        ret_buf = g_try_malloc0(required_out_bytes);
+        if (ret_buf == NULL) {
+            break;
         }
 
         GLsizei *length = (GLsizei *)ret_buf;
         GLchar *infoLog = (GLchar *)(ret_buf + sizeof(GLsizei));
 
-        glGetShaderInfoLog((GLuint)get_host_shader_id(opengl_context, (unsigned int)shader), bufSize, length, infoLog);
+        glGetShaderInfoLog((GLuint)get_host_shader_id(opengl_context,
+            (unsigned int)shader), bufSize, length, infoLog);
 
-        guest_read(all_para[1].data, ret_buf, 0, out_buf_len);
-        if (ret_buf_allocated) {
-            g_free(ret_buf);
-        }
+        guest_read(all_para[1].data, ret_buf, 0, required_out_bytes);
+        g_free(ret_buf);
     }
     break;
     case FUNID_glGetShaderPrecisionFormat:
