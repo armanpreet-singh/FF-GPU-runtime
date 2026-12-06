@@ -71,6 +71,34 @@ int main(void) {
               "GLint program-resource location rejects truncated descriptor");
     }
 
+    {
+        size_t active_name_bytes = 0;
+        const size_t active_name_prefix =
+            sizeof(int32_t) + sizeof(int32_t) + sizeof(uint32_t);
+
+        check(express_gpu_gl_query_output_bytes(48, active_name_prefix,
+                  active_name_prefix + 48, &active_name_bytes),
+              "active attribute name accepts exact metadata and name capacity");
+        check(active_name_bytes == active_name_prefix + 48,
+              "active attribute result extent includes all fixed metadata");
+        check(!express_gpu_gl_query_output_bytes(48, active_name_prefix,
+                  active_name_prefix + 47, &active_name_bytes),
+              "active uniform name rejects a one-byte-short result descriptor");
+        check(active_name_bytes == 0,
+              "truncated active uniform result clears required byte count");
+        check(express_gpu_gl_query_output_bytes(48, active_name_prefix,
+                  active_name_prefix + 64, &active_name_bytes) &&
+                  active_name_bytes == active_name_prefix + 48,
+              "active getter copy extent excludes unused descriptor tail");
+        check(express_gpu_gl_query_output_bytes(0, active_name_prefix,
+                  active_name_prefix, &active_name_bytes) &&
+                  active_name_bytes == active_name_prefix,
+              "zero-length active name still reserves length, size and type metadata");
+        check(!express_gpu_gl_query_output_bytes(-1, active_name_prefix,
+                  active_name_prefix, &active_name_bytes),
+              "active getter rejects negative name capacity");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;
