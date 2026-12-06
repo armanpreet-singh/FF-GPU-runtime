@@ -2,6 +2,15 @@ name: MergeGuard Auto-Merge
 
 on:
   workflow_run:
+    workflows:
+      - FF-GPU DXGI adapter probe
+      - FF-GPU Windows display topology probe
+      - FF-GPU host graphics inventory assembler
+      - FF-GPU DXGI and Vulkan adapter matching
+      - FF-GPU Express host contracts
+      - FF-GPU Vulkan physical-device probe
+      - FF-GPU WGL capability probe
+      - CI-Build Trinity
     types: [completed]
 
 permissions:
@@ -17,7 +26,6 @@ concurrency:
 
 jobs:
   merge:
-    if: ${{ github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.name != 'MergeGuard Auto-Merge' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -29,14 +37,31 @@ jobs:
           script: |
             const { owner, repo } = context.repo;
             const eventRun = context.payload.workflow_run;
-            const botToken = process.env.MERGEGUARD_BOT_TOKEN;
 
-            if (!botToken) {
-              core.warning('MergeGuard is installed but inactive: add the MERGEGUARD_BOT_TOKEN Actions secret before enabling merges.');
+            if (eventRun.event !== 'pull_request') {
+              core.info(`MergeGuard ignored '${eventRun.event}' completion; only pull_request runs are eligible.`);
               return;
             }
 
-            const bot = getOctokit(botToken);
+            const botToken = process.env.MERGEGUARD_BOT_TOKEN;
+            
+                        if (!botToken) {
+                          core.setFailed('MERGEGUARD_BOT_TOKEN is missing from repository Actions secrets.');
+                          return;
+                        }
+            
+                        const bot = getOctokit(botToken);
+                        try {
+                          const { data: botUser } = await bot.rest.users.getAuthenticated();
+                          if (botUser.login !== 'FunctionFox-star') {
+                            core.setFailed(`MERGEGUARD_BOT_TOKEN authenticated as ${botUser.login}; expected FunctionFox-star.`);
+                            return;
+                          }
+                          core.info(`Dedicated bot identity verified: ${botUser.login}`);
+                        } catch (error) {
+                          core.setFailed(`MERGEGUARD_BOT_TOKEN could not authenticate: ${error.message}`);
+                          return;
+                        }
             const { data: repository } = await github.rest.repos.get({ owner, repo });
             const defaultBranch = repository.default_branch;
 
