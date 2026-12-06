@@ -1619,295 +1619,87 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glGetString_special:
-
     {
-
+        GLuint name_value;
         GLenum name;
-
+        GLubyte result[1024] = {0};
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glGetString_special)
-        {
+
+        if (para_num < PARA_NUM_MIN_glGetString_special ||
+            !glv3_get_uint_param(&all_para[0], &name_value) ||
+            !glv3_guest_payload_capacity(&all_para[1], sizeof(result))) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 4 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        name = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-        int out_buf_len = all_para[1].data_len;
-
-        unsigned char *ret_buf = NULL;
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            ret_buf = g_malloc(out_buf_len);
-        }
-        else
-        {
-            ret_buf = ret_local_buf;
-        }
-        int out_buf_loc = 0;
-
-        GLubyte *buffer = (GLubyte *)(ret_buf + out_buf_loc);
-        out_buf_loc += 1024;
-
-        if (out_buf_loc > out_buf_len)
-        {
-            if (out_buf_len > MAX_OUT_BUF_LEN)
-            {
-                g_free(ret_buf);
-            }
-            break;
-        }
-
-        d_glGetString_special(opengl_context, name, buffer);
-
-        guest_read(all_para[1].data, ret_buf, 0, out_buf_len);
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            g_free(ret_buf);
-        }
+        name = (GLenum)name_value;
+        d_glGetString_special(opengl_context, name, result, sizeof(result));
+        guest_read(all_para[1].data, result, 0, sizeof(result));
     }
     break;
 
     case FUNID_glGetStringi_special:
-
     {
-
         GLenum name;
         GLuint index;
-
+        GLubyte result[1024] = {0};
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glGetStringi_special)
-        {
+
+        if (para_num < PARA_NUM_MIN_glGetStringi_special ||
+            !glv3_get_enum_index_params(&all_para[0], &name, &index) ||
+            !glv3_guest_payload_capacity(&all_para[1], sizeof(result))) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 8 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        name = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        index = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-        int out_buf_len = all_para[1].data_len;
-
-        unsigned char *ret_buf = NULL;
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            ret_buf = g_malloc(out_buf_len);
-        }
-        else
-        {
-            ret_buf = ret_local_buf;
-        }
-        int out_buf_loc = 0;
-
-        GLubyte *buffer = (GLubyte *)(ret_buf + out_buf_loc);
-        out_buf_loc += 1024;
-
-        if (out_buf_loc > out_buf_len)
-        {
-            if (out_buf_len > MAX_OUT_BUF_LEN)
-            {
-                g_free(ret_buf);
-            }
-            break;
-        }
-
-        d_glGetStringi_special(opengl_context, name, index, buffer);
-
-        guest_read(all_para[1].data, ret_buf, 0, out_buf_len);
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            g_free(ret_buf);
-        }
+        d_glGetStringi_special(opengl_context, name, index, result,
+            sizeof(result));
+        guest_read(all_para[1].data, result, 0, sizeof(result));
     }
     break;
 
     case FUNID_glCheckFramebufferStatus:
-
     {
-
+        GLuint target_value;
         GLenum target;
-
+        GLenum result;
+        size_t output_bytes = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glCheckFramebufferStatus)
-        {
+
+        if (para_num < PARA_NUM_MIN_glCheckFramebufferStatus ||
+            !glv3_get_uint_param(&all_para[0], &target_value) ||
+            !express_gpu_gl_query_output_bytes((int32_t)sizeof(result), 0,
+                all_para[1].data_len, &output_bytes) ||
+            !glv3_guest_payload_capacity(&all_para[1], output_bytes)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 4 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-        int out_buf_len = all_para[1].data_len;
-
-        unsigned char *ret_buf = NULL;
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            ret_buf = g_malloc(out_buf_len);
-        }
-        else
-        {
-            ret_buf = ret_local_buf;
-        }
-        int out_buf_loc = 0;
-
-        GLenum *ret_ptr = (GLenum *)(ret_buf + out_buf_loc);
-        out_buf_loc += sizeof(GLenum);
-
-        if (out_buf_loc > out_buf_len)
-        {
-            if (out_buf_len > MAX_OUT_BUF_LEN)
-            {
-                g_free(ret_buf);
-            }
-            break;
-        }
-
-        GLenum ret = glCheckFramebufferStatus(target);
-        *ret_ptr = ret;
-
-        guest_read(all_para[1].data, ret_buf, 0, out_buf_len);
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            g_free(ret_buf);
-        }
+        target = (GLenum)target_value;
+        result = glCheckFramebufferStatus(target);
+        guest_read(all_para[1].data, &result, 0, output_bytes);
     }
     break;
 
     case FUNID_glQueryMatrixxOES:
-
     {
-
+        GLfixed mantissa[16] = {0};
+        GLint exponent[16] = {0};
+        GLbitfield result_flag = 0;
+        unsigned char output[33 * sizeof(uint32_t)] = {0};
+        size_t output_bytes = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glQueryMatrixxOES)
-        {
+
+        if (para_num < PARA_NUM_MIN_glQueryMatrixxOES ||
+            !express_gpu_gl_query_matrix_output_bytes(sizeof(GLfixed),
+                all_para[0].data_len, &output_bytes) ||
+            !glv3_guest_payload_capacity(&all_para[0], output_bytes)) {
             break;
         }
 
-        int out_buf_len = all_para[0].data_len;
-
-        unsigned char *ret_buf = NULL;
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            ret_buf = g_malloc(out_buf_len);
-        }
-        else
-        {
-            ret_buf = ret_local_buf;
-        }
-        int out_buf_loc = 0;
-
-        GLfixed *mantissa = (GLfixed *)(ret_buf + out_buf_loc);
-        out_buf_loc += sizeof(GLint) * 16;
-
-        GLint *exponent = (GLint *)(ret_buf + out_buf_loc);
-        out_buf_loc += sizeof(GLint) * 16;
-
-        GLbitfield *ret_ptr = (GLbitfield *)(ret_buf + out_buf_loc);
-        out_buf_loc += sizeof(GLbitfield);
-
-        if (out_buf_loc > out_buf_len)
-        {
-            if (out_buf_len > MAX_OUT_BUF_LEN)
-            {
-                g_free(ret_buf);
-            }
-            break;
-        }
-
-        GLbitfield ret = glQueryMatrixxOES(mantissa, exponent);
-        *ret_ptr = ret;
-
-        guest_read(all_para[0].data, ret_buf, 0, out_buf_len);
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            g_free(ret_buf);
-        }
+        result_flag = glQueryMatrixxOES(mantissa, exponent);
+        memcpy(output, mantissa, sizeof(mantissa));
+        memcpy(output + sizeof(mantissa), exponent, sizeof(exponent));
+        memcpy(output + sizeof(mantissa) + sizeof(exponent), &result_flag,
+            sizeof(result_flag));
+        guest_read(all_para[0].data, output, 0, output_bytes);
     }
     break;
 

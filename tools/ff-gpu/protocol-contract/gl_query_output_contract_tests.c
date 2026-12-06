@@ -429,6 +429,32 @@ int main(void) {
               "transform-feedback varying rejects result-size addition overflow");
     }
 
+    {
+        size_t matrix_bytes = 99;
+
+        check(express_gpu_gl_query_matrix_output_bytes(4, 132, &matrix_bytes) &&
+                  matrix_bytes == 132,
+              "glQueryMatrixxOES accepts its exact 132-byte result layout");
+        check(!express_gpu_gl_query_matrix_output_bytes(4, 131, &matrix_bytes) &&
+                  matrix_bytes == 0,
+              "glQueryMatrixxOES rejects a truncated result descriptor");
+        check(express_gpu_gl_query_matrix_output_bytes(4, 140, &matrix_bytes) &&
+                  matrix_bytes == 132,
+              "glQueryMatrixxOES copy-back excludes descriptor tail capacity");
+        check(!express_gpu_gl_query_matrix_output_bytes(8, 264, &matrix_bytes) &&
+                  matrix_bytes == 0,
+              "glQueryMatrixxOES rejects unsupported component widths");
+
+        check(express_gpu_gl_query_output_bytes((int32_t)sizeof(uint32_t),
+                  0, sizeof(uint32_t), &matrix_bytes) &&
+                  matrix_bytes == sizeof(uint32_t),
+              "framebuffer-status scalar result uses exactly one GLenum");
+        check(!express_gpu_gl_query_output_bytes((int32_t)sizeof(uint32_t),
+                  0, sizeof(uint32_t) - 1, &matrix_bytes) &&
+                  matrix_bytes == 0,
+              "framebuffer-status scalar rejects truncated output capacity");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;

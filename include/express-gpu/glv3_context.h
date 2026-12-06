@@ -1,6 +1,8 @@
 #ifndef GLV3_CONTEXT_H
 #define GLV3_CONTEXT_H
 
+#include <stddef.h>
+
 #include "direct-express/express_device_common.h"
 #include "direct-express/express_log.h"
 #include "express-gpu/express_gpu_render.h"
@@ -162,9 +164,9 @@ extern GHashTable *program_is_external_map;
 
 extern GHashTable *program_data_map;
 
-void d_glGetString_special(void *context, GLenum name, GLubyte *buffer);
+void d_glGetString_special(void *context, GLenum name, GLubyte *buffer, size_t buffer_capacity);
 
-void d_glGetStringi_special(void *context, GLenum name, GLuint index, GLubyte *buffer);
+void d_glGetStringi_special(void *context, GLenum name, GLuint index, GLubyte *buffer, size_t buffer_capacity);
 
 void resource_context_init(Resource_Context *resources, Share_Resources *share_resources);
 
