@@ -652,3 +652,21 @@ descriptor tails. Portable C99 tests cover exact and truncated capacities,
 empty names, negative capacities, result-size overflow and excess tails.
 The guest function ID, parameter ordering, transport layout and unverified
 guest producer ABI remain unchanged.
+
+
+## 39. Bounded transform-feedback varying output (Chunk 91)
+
+The `glGetTransformFeedbackVarying` decoder now reads its fixed
+`GLuint program + GLuint index + GLsizei bufSize` request header through
+the checked guest-payload helper and aligned `memcpy`, replacing the direct
+guest-pointer and fallback-buffer path. It validates the requested name
+capacity against the complete guest output descriptor and scatter destination
+before host GL dispatch.
+
+The result extent is exactly the `GLsizei length + GLsizei size + GLenum type`
+metadata prefix plus the requested varying-name bytes. Zero-initialized host
+result allocation and guest copy-back are limited to this extent, excluding
+unused descriptor tails. Portable C99 tests cover exact and truncated
+capacities, empty names, negative capacities, result-size overflow and
+excess tails. The guest function ID, parameter ordering, transport layout
+and unverified guest producer ABI remain unchanged.
