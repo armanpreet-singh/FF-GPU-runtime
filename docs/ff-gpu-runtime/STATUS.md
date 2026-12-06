@@ -465,12 +465,38 @@ The paired `glGetFramebufferParameteriv` and
 through direct guest-pointer casts, size outputs locally or copy back the
 full output descriptor. Chunk 75 reuses the bounded
 `GLenum + GLenum` and `GLuint + GLenum` header decoders and the shared
-pname-derived `GLint` output sizing helper. Both validate complete guest
-scatter capacity before host GL dispatch, allocate zero-initialized result
-buffers and copy back only the exact required bytes.
+pname-derived output-size helper with the exact `GLint` element width.
+Both validate complete output scatter capacity before host GL dispatch,
+allocate zero-initialized result buffers and copy back only the exact
+required bytes.
 
-Six portable C99 checks cover exact scalar capacity, truncation and excess
-descriptor tail capacity for both getters. No guest command IDs, argument
-ordering or transport layout changed. PR/CI validation is pending.
-Guest producer descriptor ABI, Android runtime and physical GPU/game
-validation remain outstanding.
+Six portable C99 checks cover exact scalar capacity, truncated descriptors
+and excess descriptor tail capacity for both getters. Final PR-head
+host-contract [47627241108](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47627241108)
+and full Windows Trinity/QEMU PR build
+[47627241103](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47627241103)
+passed, including binary smoke tests and runtime preflight. Merged through
+[PR #28](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/28) at
+`f976a6a32dd93a033ba4be990a3774c26ffd362f`. Merge-push host-contract
+[47628630155](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47628630155)
+and Windows build
+[47628630008](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47628630008)
+were still running at the last check. Matching guest descriptor ABI,
+Android runtime and physical GPU/game validation remain outstanding.
+
+
+## Chunk 76 — bounded program-interface query output
+
+The `glGetProgramInterfaceiv` handler now decodes its fixed
+`GLuint program + GLenum programInterface + GLenum pname` header through
+a typed bounded guest-payload helper and aligned `memcpy`, instead of
+direct guest-pointer casts. It uses the shared pname-derived output sizing
+helper with the exact `GLint` width, verifies complete guest scatter
+capacity before host GL dispatch, allocates zero-initialized output
+storage and copies back only the exact scalar result.
+
+Three portable C99 contract checks cover exact scalar capacity, truncated
+output and exclusion of excess descriptor tail capacity. No guest command
+IDs, argument ordering or transport layout changed. PR/CI validation is
+pending. Guest producer descriptor ABI, Android runtime and physical
+GPU/game validation remain outstanding.

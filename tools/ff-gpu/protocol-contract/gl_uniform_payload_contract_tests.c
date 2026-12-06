@@ -443,6 +443,19 @@ int main(void) {
           required == sizeof(int32_t),
           "glGetProgramPipelineiv copy-back excludes descriptor tail capacity");
 
+    const int32_t program_interface_scalar_count = 1;
+    check(express_gpu_gl_counted_array_bytes(program_interface_scalar_count,
+          sizeof(int32_t), sizeof(int32_t), &required) &&
+          required == sizeof(int32_t),
+          "glGetProgramInterfaceiv scalar GLint output has exact byte capacity");
+    check(!express_gpu_gl_counted_array_bytes(program_interface_scalar_count,
+          sizeof(int32_t), sizeof(int32_t) - 1, &required) && required == 0,
+          "glGetProgramInterfaceiv rejects a truncated scalar descriptor");
+    check(express_gpu_gl_counted_array_bytes(program_interface_scalar_count,
+          sizeof(int32_t), 2 * sizeof(int32_t), &required) &&
+          required == sizeof(int32_t),
+          "glGetProgramInterfaceiv copy-back excludes descriptor tail capacity");
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;
