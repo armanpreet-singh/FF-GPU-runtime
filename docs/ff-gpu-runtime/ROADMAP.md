@@ -999,3 +999,14 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [ ] Verify program/index handles and transform-feedback varying output descriptor conventions against the matching versioned guest producer ABI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+## Bounded glMapBufferRange_read payload (Chunk 98)
+
+- [x] Replace the legacy direct-pointer/fallback header read with bounded guest-payload extraction and aligned `memcpy` field decoding.
+- [x] Preserve the existing target, offset, length and access argument order, function ID, guest mapping helper and Direct Express transport layout.
+- [x] Reject negative offsets and non-positive lengths before host mapping dispatch.
+- [x] When `GL_MAP_READ_BIT` is present, validate requested copy length against the destination descriptor length and complete scatter/gather capacity before dispatch.
+- [x] Add portable C99 exact/truncated/oversized fixed-header and exact/short/zero/negative destination-length checks.
+- [x] Record that this validates host-side contracts only, not proprietary guest ABI compatibility or physical GPU rendering.
+- [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
+- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.

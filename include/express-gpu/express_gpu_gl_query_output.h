@@ -8,6 +8,10 @@
  */
 int express_gpu_gl_query_output_bytes(int32_t variable_bytes, size_t fixed_bytes,
     size_t available_bytes, size_t *required_bytes);
+/* Validate a positive signed GL byte length against a guest destination. */
+int express_gpu_gl_signed_output_bytes(int64_t requested_bytes,
+    size_t available_bytes, size_t *required_bytes);
+
 /* Exact glQueryMatrixxOES output: 16 GLfixed mantissas, 16 GLint exponents,
  * followed by one GLbitfield result. These are 33 32-bit values.
  */

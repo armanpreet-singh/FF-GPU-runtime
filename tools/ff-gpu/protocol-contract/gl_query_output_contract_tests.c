@@ -571,6 +571,48 @@ int main(void) {
               "glEndQuery header extent excludes unused descriptor tail");
     }
 
+
+    {
+        size_t map_header_bytes = 99;
+        const size_t map_header_size = sizeof(uint32_t) +
+            2 * sizeof(int64_t) + sizeof(uint32_t);
+
+        check(express_gpu_gl_counted_array_bytes(1, map_header_size,
+                  map_header_size, &map_header_bytes) &&
+                  map_header_bytes == map_header_size,
+              "glMapBufferRange_read accepts its exact target/offset/length/access header");
+        check(!express_gpu_gl_counted_array_bytes(1, map_header_size,
+                  map_header_size - 1, &map_header_bytes) &&
+                  map_header_bytes == 0,
+              "glMapBufferRange_read rejects a truncated fixed header");
+        check(express_gpu_gl_counted_array_bytes(1, map_header_size,
+                  map_header_size + 16, &map_header_bytes) &&
+                  map_header_bytes == map_header_size,
+              "glMapBufferRange_read header extent excludes unused descriptor tail");
+    }
+
+    {
+        size_t map_copy_bytes = 99;
+
+        check(express_gpu_gl_signed_output_bytes(64, 64, &map_copy_bytes) &&
+                  map_copy_bytes == 64,
+              "glMapBufferRange_read accepts an exact read destination capacity");
+        check(!express_gpu_gl_signed_output_bytes(64, 63, &map_copy_bytes) &&
+                  map_copy_bytes == 0,
+              "glMapBufferRange_read rejects a short read destination");
+        check(!express_gpu_gl_signed_output_bytes(0, 64, &map_copy_bytes) &&
+                  map_copy_bytes == 0,
+              "glMapBufferRange_read rejects a zero-byte mapping");
+        check(!express_gpu_gl_signed_output_bytes(-1, 64, &map_copy_bytes) &&
+                  map_copy_bytes == 0,
+              "glMapBufferRange_read rejects a negative mapping length");
+        check(!express_gpu_gl_signed_output_bytes(64, 0, &map_copy_bytes) &&
+                  map_copy_bytes == 0,
+              "glMapBufferRange_read rejects a missing read destination capacity");
+        check(!express_gpu_gl_signed_output_bytes(64, 64, NULL),
+              "glMapBufferRange_read rejects a missing required-size output");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;

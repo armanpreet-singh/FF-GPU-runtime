@@ -4174,62 +4174,52 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glMapBufferRange_read:
-
     {
-
         GLenum target;
         GLintptr offset;
         GLsizeiptr length;
         GLbitfield access;
-
+        size_t header_bytes = sizeof(target) + sizeof(offset) +
+            sizeof(length) + sizeof(access);
+        size_t output_bytes = 0;
+        unsigned char *payload;
+        int payload_allocated = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glMapBufferRange_read)
-        {
+
+        if (para_num < PARA_NUM_MIN_glMapBufferRange_read ||
+            all_para[0].data_len < header_bytes) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 24 * 1)
-        {
+        payload = glv3_get_guest_payload(&all_para[0], header_bytes,
+            &payload_allocated);
+        if (payload == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
+        memcpy(&target, payload, sizeof(target));
+        memcpy(&offset, payload + sizeof(target), sizeof(offset));
+        memcpy(&length, payload + sizeof(target) + sizeof(offset),
+            sizeof(length));
+        memcpy(&access, payload + sizeof(target) + sizeof(offset) +
+            sizeof(length), sizeof(access));
+        if (payload_allocated) {
+            g_free(payload);
         }
 
-        unsigned int temp_loc = 0;
+        if (offset < 0 || length <= 0) {
+            break;
+        }
 
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
+        if ((access & GL_MAP_READ_BIT) != 0 &&
+            (!express_gpu_gl_signed_output_bytes((int64_t)length,
+                all_para[1].data_len, &output_bytes) ||
+             !glv3_guest_payload_capacity(&all_para[1], output_bytes))) {
+            break;
+        }
 
-        offset = *(GLintptr *)(temp + temp_loc);
-        temp_loc += 8;
-
-        length = *(GLsizeiptr *)(temp + temp_loc);
-        temp_loc += 8;
-
-        access = *(GLbitfield *)(temp + temp_loc);
-        temp_loc += 4;
-
-        void *mem_buf = all_para[1].data;
-
-        d_glMapBufferRange_read(opengl_context, target, offset, length, access, mem_buf);
+        d_glMapBufferRange_read(opengl_context, target, offset, length,
+            access, all_para[1].data);
     }
     break;
 
