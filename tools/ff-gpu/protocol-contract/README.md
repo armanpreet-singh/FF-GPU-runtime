@@ -41,7 +41,7 @@ It contains twelve test executables:
 - **GL uniform-payload contract (C99):** validates overflow-safe count-to-byte
   calculations, optional fixed metadata prefixes, negative counts, short buffers,
   multiplication/addition overflow and invalid sizes.
-- **GL query-output contract (C99):** validates fixed metadata plus variable string/log/program-binary output sizing, including distinct length-only and length-plus-format prefixes, negative capacities, short descriptors and overflow, plus the exact 132-byte `glQueryMatrixxOES` result.
+- **GL query-output contract (C99):** validates fixed metadata plus variable string/log/program-binary output sizing, including distinct length-only and length-plus-format prefixes, negative capacities, short descriptors and overflow, plus the exact 132-byte `glQueryMatrixxOES`, 12-byte `glGetShaderPrecisionFormat` and scalar `glClientWaitSync` results.
   string/log/program-binary output sizing, including the distinct length-only and
   length-plus-format prefixes, negative capacities, short descriptors and overflow.
 

@@ -475,6 +475,40 @@ int main(void) {
               "glGetShaderPrecisionFormat rejects a missing size output");
     }
 
+
+    {
+        size_t sync_header_bytes = 99;
+        size_t sync_result_bytes = 99;
+        const size_t sync_header_size =
+            sizeof(uint64_t) + sizeof(uint32_t) + sizeof(uint64_t);
+
+        check(express_gpu_gl_query_output_bytes(0, sync_header_size,
+                  sync_header_size, &sync_header_bytes) &&
+                  sync_header_bytes == sync_header_size,
+              "glClientWaitSync accepts its exact 20-byte input header");
+        check(!express_gpu_gl_query_output_bytes(0, sync_header_size,
+                  sync_header_size - 1, &sync_header_bytes) &&
+                  sync_header_bytes == 0,
+              "glClientWaitSync rejects a truncated input header");
+        check(express_gpu_gl_query_output_bytes(0, sync_header_size,
+                  sync_header_size + 16, &sync_header_bytes) &&
+                  sync_header_bytes == sync_header_size,
+              "glClientWaitSync header decoder ignores descriptor tail bytes");
+
+        check(express_gpu_gl_query_output_bytes((int32_t)sizeof(uint32_t),
+                  0, sizeof(uint32_t), &sync_result_bytes) &&
+                  sync_result_bytes == sizeof(uint32_t),
+              "glClientWaitSync accepts its exact GLenum result capacity");
+        check(!express_gpu_gl_query_output_bytes((int32_t)sizeof(uint32_t),
+                  0, sizeof(uint32_t) - 1, &sync_result_bytes) &&
+                  sync_result_bytes == 0,
+              "glClientWaitSync rejects a truncated GLenum result descriptor");
+        check(express_gpu_gl_query_output_bytes((int32_t)sizeof(uint32_t),
+                  0, sizeof(uint32_t) + 16, &sync_result_bytes) &&
+                  sync_result_bytes == sizeof(uint32_t),
+              "glClientWaitSync copy extent excludes unused result descriptor tail");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;

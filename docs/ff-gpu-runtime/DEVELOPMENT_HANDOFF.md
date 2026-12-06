@@ -1,11 +1,20 @@
-## 0. Current checkpoint — Chunk 94 in progress (2026-12-06)
+## 0. Current checkpoint — Chunk 95 in progress (2026-12-06)
 
-- Main baseline: `83df517fe566e4e3953274fd75a9a377f586e97c` (Chunk 93 merged through PR #47).
-- Chunk 93 PR #47 merged at `83df517`. PR-head Express host contracts passed all 12 CTest targets [47676958725], MergeGuard passed [47676958743], and the full Windows Trinity/QEMU build, binary smoke tests and runtime preflight passed [47676958819].
-- Merge-push Express host-contract run [47677855748] passed. Merge-push Windows Trinity/QEMU run [47677855837] was in progress at the last recorded check; PR-head Windows validation was green.
-- Chunk 94 branch: `chunk-94-bounded-shader-precision-query`.
-- Scope: replace the legacy `glGetShaderPrecisionFormat` direct guest-pointer header read with bounded two-`GLenum` decoding, reserve exactly three `GLint` output values (12 bytes), and copy back only those bytes. Add portable C99 sizing tests for exact, truncated, oversized and invalid-width descriptors.
-- No guest function IDs, parameter ordering, transport layout or asserted guest ABI is changed. Android runtime, physical GPU rendering and game compatibility remain unverified.
+- Main baseline: `1064f6b323466fffee168c81f6e34e5146854d4b` (Chunk 94 merged through PR #48).
+- Chunk 94 PR #48 merged at `1064f6b`. PR-head Express host contracts [47678299087], MergeGuard [47678299085] and full Windows Trinity/QEMU build [47678299084] all passed. The host-contract workflow ran the complete 12-target CTest suite; Windows validation completed dependency/toolchain checks, configure, full build, binary smoke tests, runtime preflight and diagnostic artifact upload.
+- Merge-push Express host-contract run [47679131569] passed; merge-push Windows Trinity/QEMU run [47679131558] was in progress at the last recorded check.
+- Chunk 95 branch: `chunk-95-bounded-client-sync-wait`.
+- Scope: replace the legacy `glClientWaitSync` direct-pointer read with bounded decoding of its existing 20-byte sync-handle/flags/timeout header. Validate the scalar result descriptor before GL dispatch, use a stack `GLenum` and copy back exactly one enum. Preserve the current guest sync-ID mapping and argument order. Extend the existing portable C99 contract with exact/truncated/oversized header and result cases.
+- No guest function IDs, parameter ordering, input layout or Direct Express transport layout is changed. The matching guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
+
+---
+
+## Historical checkpoint — Chunk 94 (2026-12-06)
+
+- PR [#48](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/48) merged at `1064f6b323466fffee168c81f6e34e5146854d4b`.
+- It replaced direct guest-pointer decoding in `glGetShaderPrecisionFormat` with bounded two-enum decoding, fixed the output to exactly three `GLint` values (12 bytes), and copied back only that extent.
+- PR-head host contracts [47678299087], MergeGuard [47678299085] and Windows Trinity/QEMU [47678299084] passed. The merge-push host-contract run [47679131569] passed; the merge-push Windows run [47679131558] was still running at the last recorded check.
+- Matching guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
 
 ---
 
