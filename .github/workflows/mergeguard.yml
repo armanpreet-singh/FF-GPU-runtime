@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Wait for all PR checks and merge with the dedicated bot
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           MERGEGUARD_BOT_TOKEN: ${{ secrets.MERGEGUARD_BOT_TOKEN }}
         with:
@@ -36,7 +36,7 @@ jobs:
               return;
             }
 
-            const bot = github.getOctokit(botToken);
+            const bot = getOctokit(botToken);
             const { data: repository } = await github.rest.repos.get({ owner, repo });
             const defaultBranch = repository.default_branch;
 
