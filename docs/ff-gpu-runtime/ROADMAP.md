@@ -933,7 +933,23 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Allocate zero-initialized host result buffers only for the exact `sizeof(GLsizei) + bufSize` extent.
 - [x] Copy back only the length prefix and requested log-byte capacity, excluding unused descriptor tails.
 - [x] Add portable C99 exact, truncated, zero-capacity, negative-capacity, overflow and excess-tail cases for both program and shader logs.
-- [ ] Pass branch-push and PR host-contract CI and full Windows Trinity/QEMU CI, including binary smoke tests and runtime preflight.
+- [x] Pass PR-head host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
+- [x] Pass merge-push host-contract CI and full Windows Trinity/QEMU CI.
 - [ ] Verify program/shader handle and info-log descriptor conventions against the matching versioned guest producer ABI.
+
+Merged through [PR #41](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/41) at `df543a1ac2af845bc4ebe58f12d9e75e1b91816f`. PR-head host contracts [47665220204](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47665220204), MergeGuard [47665220155](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47665220155) and Windows Trinity/QEMU [47665220116](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47665220116) passed. Merge-push host contracts [47666368701](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47666368701) and merge-push Windows Trinity/QEMU [47666368747](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47666368747) passed.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded program-binary query output (Chunk 88)
+
+- [x] Preserve bounded decoding of the fixed `GLuint program + GLsizei bufSize` request header.
+- [x] Preserve validation of the complete output descriptor/scatter capacity against the fixed `GLsizei length + GLenum binary format` metadata and requested binary payload.
+- [x] Allocate zero-initialized result storage only for the exact metadata-plus-`bufSize` binary extent.
+- [x] Copy back only the fixed metadata and requested binary bytes, excluding unused descriptor tail capacity.
+- [x] Add portable C99 checks for exact and truncated binary capacity, excess descriptor tail, zero-byte binaries and negative capacities.
+- [ ] Pass branch-push and PR host-contract CI and full Windows Trinity/QEMU CI, including binary smoke tests and runtime preflight.
+- [ ] Verify program-binary request/output descriptor conventions against the matching versioned guest producer ABI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.

@@ -36,6 +36,17 @@ int main(void) {
     check(!express_gpu_gl_query_output_bytes(256, binary_prefix,
           binary_prefix + 255, &required),
           "truncated program-binary output is rejected");
+    check(express_gpu_gl_query_output_bytes(256, binary_prefix,
+          binary_prefix + 272, &required) &&
+          required == binary_prefix + 256,
+          "program-binary copy extent excludes unused descriptor tail");
+    check(express_gpu_gl_query_output_bytes(0, binary_prefix,
+          binary_prefix, &required) && required == binary_prefix,
+          "zero-byte program binary still reserves length and format metadata");
+    check(!express_gpu_gl_query_output_bytes(-1, binary_prefix,
+          binary_prefix, &required) && required == 0,
+          "program-binary output rejects negative bufSize");
+
     check(express_gpu_gl_query_output_bytes(64, length_prefix,
           length_prefix + 64, &required),
           "shader-source capacity includes length metadata");
