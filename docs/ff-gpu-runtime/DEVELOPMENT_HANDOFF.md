@@ -1,16 +1,24 @@
-## 0. Current checkpoint — Chunk 89 (2026-12-06)
+## 0. Current checkpoint — Chunk 90 (2026-12-06)
 
-- Main is at Chunk 88, merged through [PR #42](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/42) at `8ee5c00e72b0be34eb1ac7fce6db62ce8c28a894`.
-- Chunk 88 PR-head host-contract [47667864640](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47667864640), MergeGuard [47667864667](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47667864667) and Windows Trinity/QEMU [47667864636](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47667864636) all passed. Merge-push host-contract [47668878800](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47668878800) passed; merge-push Windows Trinity/QEMU [47668878823](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47668878823) was in progress at the last check.
-- Chunk 89 continues on `chunk-89-bounded-shader-source-output`.
-- `glGetShaderSource` already decodes its fixed `GLuint shader + GLsizei bufSize` request header through the checked guest-payload helper and validates the full output descriptor/scatter capacity against the fixed length prefix and requested source capacity.
-- Chunk 89 retains those validations but limits zero-initialized host result allocation and guest copy-back to the exact `sizeof(GLsizei) + bufSize` extent, excluding unused output descriptor tails.
-- Portable C99 regression cases cover exact and truncated capacities, empty source, negative capacities, size overflow and excess descriptor tails.
+- Main is at Chunk 89, merged through [PR #43](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/43) at `a57b454e5bef37b8bf85c6ec46e93528f6e99d38`.
+- Chunk 89 PR-head Express host-contract [47669199650](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47669199650), MergeGuard [47669199542](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47669199542) and Windows Trinity/QEMU [47669199538](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47669199538) all passed. Merge-push host-contract [47670088337](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47670088337) passed; merge-push Windows Trinity/QEMU [47670088372](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47670088372) was in progress at the last check.
+- Chunk 90 continues on `chunk-90-bounded-uniform-block-name-output`.
+- `glGetActiveUniformBlockName` previously decoded its fixed request header through a direct guest pointer/fallback allocation and copied the full output descriptor.
+- Chunk 90 switches the fixed header to bounded guest-payload extraction with aligned `memcpy`, retains validation of the full output descriptor/scatter destination, and limits zero-initialized result allocation and guest copy-back to the exact `sizeof(GLsizei) + bufSize` extent.
+- Portable C99 regression cases cover exact and truncated capacities, empty names, negative capacities, result-size overflow and excess descriptor tails.
 - No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 - Matching versioned guest producer ABI, Android boot/ADB, physical Intel/AMD/NVIDIA rendering, display-route validation and Free Fire MAX behavior remain unverified.
 
 
 ---
+
+---
+
+## Historical checkpoint — Chunk 89 (2026-12-06)
+
+- PR [#43](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/43) merged at `a57b454e5bef37b8bf85c6ec46e93528f6e99d38`.
+- It bounded `glGetShaderSource` result allocation and guest copy-back to the fixed length prefix plus requested source capacity.
+- PR-head Express host-contract [47669199650], MergeGuard [47669199542] and Windows Trinity/QEMU [47669199538] all passed. Merge-push host-contract [47670088337] passed; merge-push Windows Trinity/QEMU [47670088372] was still running at the last check.
 
 ## Historical checkpoint — Chunk 88 (2026-12-06)
 
