@@ -178,6 +178,51 @@ int main(void) {
               "program resource value count rejects zero element width");
     }
 
+
+    {
+        size_t attached_shader_bytes = 99;
+        const size_t count_prefix = sizeof(int32_t);
+        const size_t shader_id_size = sizeof(uint32_t);
+
+        check(express_gpu_gl_counted_array_bytes_with_prefix(5,
+                  shader_id_size, count_prefix,
+                  count_prefix + 5 * shader_id_size,
+                  &attached_shader_bytes) &&
+                  attached_shader_bytes == count_prefix + 5 * shader_id_size,
+              "attached shader result accepts exact count-prefix and GLuint capacity");
+        check(!express_gpu_gl_counted_array_bytes_with_prefix(5,
+                  shader_id_size, count_prefix,
+                  count_prefix + 5 * shader_id_size - 1,
+                  &attached_shader_bytes) &&
+                  attached_shader_bytes == 0,
+              "attached shader result rejects a truncated output descriptor");
+        check(express_gpu_gl_counted_array_bytes_with_prefix(5,
+                  shader_id_size, count_prefix,
+                  count_prefix + 5 * shader_id_size + 32,
+                  &attached_shader_bytes) &&
+                  attached_shader_bytes == count_prefix + 5 * shader_id_size,
+              "attached shader copy extent excludes unused descriptor tail");
+        check(express_gpu_gl_counted_array_bytes_with_prefix(0,
+                  shader_id_size, count_prefix, count_prefix,
+                  &attached_shader_bytes) &&
+                  attached_shader_bytes == count_prefix,
+              "zero-capacity attached shader result still reserves count metadata");
+        check(!express_gpu_gl_counted_array_bytes_with_prefix(-1,
+                  shader_id_size, count_prefix, count_prefix,
+                  &attached_shader_bytes) &&
+                  attached_shader_bytes == 0,
+              "attached shader result rejects negative maxCount");
+        check(!express_gpu_gl_counted_array_bytes_with_prefix(INT32_MAX,
+                  SIZE_MAX, count_prefix, SIZE_MAX,
+                  &attached_shader_bytes) &&
+                  attached_shader_bytes == 0,
+              "attached shader result rejects count multiplication overflow");
+        check(!express_gpu_gl_counted_array_bytes_with_prefix(1, 0,
+                  count_prefix, count_prefix, &attached_shader_bytes) &&
+                  attached_shader_bytes == 0,
+              "attached shader result rejects zero element width");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;
