@@ -368,6 +368,36 @@ int main(void) {
               "shader source rejects result-size addition overflow");
     }
 
+
+    {
+        size_t block_name_bytes = 99;
+        const size_t name_prefix = sizeof(int32_t);
+        const int32_t name_capacity = 56;
+
+        check(express_gpu_gl_query_output_bytes(name_capacity, name_prefix,
+                  name_prefix + (size_t)name_capacity, &block_name_bytes) &&
+                  block_name_bytes == name_prefix + (size_t)name_capacity,
+              "active uniform block name accepts exact length-prefix and name capacity");
+        check(!express_gpu_gl_query_output_bytes(name_capacity, name_prefix,
+                  name_prefix + (size_t)name_capacity - 1, &block_name_bytes) &&
+                  block_name_bytes == 0,
+              "active uniform block name rejects a one-byte-short descriptor");
+        check(express_gpu_gl_query_output_bytes(name_capacity, name_prefix,
+                  name_prefix + (size_t)name_capacity + 20, &block_name_bytes) &&
+                  block_name_bytes == name_prefix + (size_t)name_capacity,
+              "active uniform block name copy extent excludes unused descriptor tail");
+        check(express_gpu_gl_query_output_bytes(0, name_prefix,
+                  name_prefix, &block_name_bytes) &&
+                  block_name_bytes == name_prefix,
+              "empty active uniform block name still reserves length metadata");
+        check(!express_gpu_gl_query_output_bytes(-1, name_prefix,
+                  name_prefix, &block_name_bytes) && block_name_bytes == 0,
+              "active uniform block name rejects negative bufSize");
+        check(!express_gpu_gl_query_output_bytes(1, SIZE_MAX,
+                  SIZE_MAX, &block_name_bytes) && block_name_bytes == 0,
+              "active uniform block name rejects result-size addition overflow");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;
