@@ -51,3 +51,4 @@ common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_gl_string_payload.o
 common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_gl_uniform_payload.o
 
 common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_gl_query_output.o
+common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_gl_fixed_query.o
