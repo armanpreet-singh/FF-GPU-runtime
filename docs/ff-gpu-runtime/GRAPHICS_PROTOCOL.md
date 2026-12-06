@@ -445,3 +445,20 @@ storage and exact-length copy-back.
 DSA named-buffer and target-bound dispatch are preserved. Guest command
 IDs, parameter ordering and transport layout are unchanged; guest producer
 descriptor conventions remain unverified.
+
+
+## 27. Bounded vertex attribute value query results (Chunk 79)
+
+The `glGetVertexAttribfv`, `glGetVertexAttribiv`,
+`glGetVertexAttribIiv` and `glGetVertexAttribIuiv` decoders now read
+the fixed `GLuint index + GLenum pname` header through the bounded
+typed payload helper. They use an explicit pname-to-component-count
+contract instead of the generic `gl_pname_size()` fallback. Supported
+array-state pnames produce one value; `GL_CURRENT_VERTEX_ATTRIB`
+produces four values. The pointer pname and unknown values are rejected.
+
+Each handler validates its `GLfloat`, `GLint` or `GLuint` output
+capacity and complete guest scatter destination before dispatch, then
+uses zero-initialized output storage and exact-length copy-back. Guest
+command IDs, argument ordering and transport layout are unchanged; the
+guest producer descriptor convention remains unverified.

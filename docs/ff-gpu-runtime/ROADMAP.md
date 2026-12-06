@@ -767,7 +767,11 @@ Merged through [PR #31](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/
 - [x] Enforce exact `GLint` or `GLint64` output width and the 64-bit getter's supported pname subset.
 - [x] Validate full guest scatter capacity, use checked zero-initialized storage and copy back only the exact scalar result.
 - [x] Add C99 contract checks for 32-bit/64-bit exact capacity, truncated and oversized descriptors, invalid pnames and width mismatches.
-- [ ] Pass push and PR host-contract CI and full Windows Trinity/QEMU PR CI, including binary smoke tests and runtime preflight.
+- [x] Pass branch-push and PR host-contract CI and full Windows Trinity/QEMU PR CI, including binary smoke tests and runtime preflight.
+- [x] Pass merge-push host-contract CI.
+- [ ] Pass merge-push full Windows Trinity/QEMU CI, including binary smoke tests and runtime preflight.
 - [ ] Verify input/output descriptor conventions against matching versioned guest producer ABI.
+
+Merged through [PR #32](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/32) at `1f9def54ece57dfe2309a1b67943f4f0a1e749cc`. PR host contracts [47635999883](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47635999883), PR Windows Trinity/QEMU [47635999884](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47635999884), branch-push host contracts [47635995853](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47635995853) and merge-push host contracts [47637139401](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47637139401) passed. Merge-push Windows Trinity/QEMU [47637139422](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47637139422) is still building.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.

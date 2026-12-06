@@ -530,6 +530,84 @@ int main(void) {
           buffer_i64_size, buffer_i64_size, NULL),
           "buffer query rejects missing output-size pointer");
 
+    const uint32_t vertex_attrib_scalar_pnames[] = {
+        GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING,
+        GL_VERTEX_ATTRIB_ARRAY_ENABLED,
+        GL_VERTEX_ATTRIB_ARRAY_SIZE,
+        GL_VERTEX_ATTRIB_ARRAY_STRIDE,
+        GL_VERTEX_ATTRIB_ARRAY_TYPE,
+        GL_VERTEX_ATTRIB_ARRAY_NORMALIZED,
+        GL_VERTEX_ATTRIB_ARRAY_INTEGER,
+        GL_VERTEX_ATTRIB_ARRAY_LONG,
+        GL_VERTEX_ATTRIB_ARRAY_DIVISOR,
+        GL_VERTEX_ATTRIB_BINDING,
+        GL_VERTEX_ATTRIB_RELATIVE_OFFSET
+    };
+    size_t vertex_attrib_pname_index;
+    size_t vertex_attrib_bytes = 99;
+    const size_t vertex_attrib_vec4_bytes = 4 * sizeof(GLfloat);
+
+    for (vertex_attrib_pname_index = 0;
+         vertex_attrib_pname_index <
+             sizeof(vertex_attrib_scalar_pnames) /
+                 sizeof(vertex_attrib_scalar_pnames[0]);
+         ++vertex_attrib_pname_index) {
+        check(express_gpu_gl_vertex_attrib_output_bytes(
+              vertex_attrib_scalar_pnames[vertex_attrib_pname_index],
+              sizeof(GLint), sizeof(GLint), &vertex_attrib_bytes) &&
+              vertex_attrib_bytes == sizeof(GLint),
+              "supported vertex-attrib array-state pname has one GLint");
+    }
+
+    check(express_gpu_gl_vertex_attrib_output_bytes(
+          GL_VERTEX_ATTRIB_ARRAY_ENABLED, sizeof(GLfloat),
+          sizeof(GLfloat), &vertex_attrib_bytes) &&
+          vertex_attrib_bytes == sizeof(GLfloat),
+          "glGetVertexAttribfv scalar array-state pname has one GLfloat");
+    check(express_gpu_gl_vertex_attrib_output_bytes(
+          GL_CURRENT_VERTEX_ATTRIB, sizeof(GLfloat),
+          vertex_attrib_vec4_bytes, &vertex_attrib_bytes) &&
+          vertex_attrib_bytes == 4 * sizeof(GLfloat),
+          "glGetVertexAttribfv current value requires four GLfloat components");
+    check(express_gpu_gl_vertex_attrib_output_bytes(
+          GL_CURRENT_VERTEX_ATTRIB, sizeof(GLint),
+          5 * sizeof(GLint), &vertex_attrib_bytes) &&
+          vertex_attrib_bytes == 4 * sizeof(GLint),
+          "glGetVertexAttribIiv current value returns exactly four GLint components");
+    check(express_gpu_gl_vertex_attrib_output_bytes(
+          GL_CURRENT_VERTEX_ATTRIB, sizeof(GLuint),
+          4 * sizeof(GLuint), &vertex_attrib_bytes) &&
+          vertex_attrib_bytes == 4 * sizeof(GLuint),
+          "glGetVertexAttribIuiv current value returns four GLuint components");
+    check(!express_gpu_gl_vertex_attrib_output_bytes(
+          GL_CURRENT_VERTEX_ATTRIB, sizeof(GLfloat),
+          4 * sizeof(GLfloat) - 1, &vertex_attrib_bytes) &&
+          vertex_attrib_bytes == 0,
+          "current vertex-attrib descriptor rejects truncated vec4 capacity");
+    check(express_gpu_gl_vertex_attrib_output_bytes(
+          GL_CURRENT_VERTEX_ATTRIB, sizeof(GLfloat),
+          5 * sizeof(GLfloat), &vertex_attrib_bytes) &&
+          vertex_attrib_bytes == 4 * sizeof(GLfloat),
+          "current vertex-attrib copy-back excludes excess descriptor tail");
+    check(!express_gpu_gl_vertex_attrib_output_bytes(
+          GL_VERTEX_ATTRIB_ARRAY_POINTER, sizeof(GLuint),
+          sizeof(GLuint), &vertex_attrib_bytes) &&
+          vertex_attrib_bytes == 0,
+          "vertex-attrib pointer pname is rejected by value getters");
+    check(!express_gpu_gl_vertex_attrib_output_bytes(0xffffffffu,
+          sizeof(GLuint), sizeof(GLuint), &vertex_attrib_bytes) &&
+          vertex_attrib_bytes == 0,
+          "unknown vertex-attrib pname is rejected");
+    check(!express_gpu_gl_vertex_attrib_output_bytes(
+          GL_CURRENT_VERTEX_ATTRIB, sizeof(uint64_t),
+          4 * sizeof(uint64_t), &vertex_attrib_bytes) &&
+          vertex_attrib_bytes == 0,
+          "vertex-attrib value query rejects unsupported element widths");
+    check(!express_gpu_gl_vertex_attrib_output_bytes(
+          GL_CURRENT_VERTEX_ATTRIB, sizeof(GLfloat),
+          vertex_attrib_vec4_bytes, NULL),
+          "vertex-attrib value query rejects missing output-size pointer");
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;
