@@ -9,6 +9,15 @@
 
 ---
 
+## Historical checkpoint — Chunk 98 (2026-12-07)
+
+- PR [#52](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/52) merged at `fc1ce082c6a6a603c665104a85984d53bfd11974`.
+- It bounded `glMapBufferRange_read` fixed-header decoding, used aligned `memcpy` and ownership-aware temporary cleanup, rejected negative offsets and non-positive lengths, and validated read output capacity before host mapping dispatch.
+- PR-head Express host-contract [47691589188], MergeGuard [47691589325] and full Windows Trinity/QEMU [47691589268] all passed. Merge-push Express host-contract [47692961173] passed; merge-push Windows Trinity/QEMU [47692961076] was compiling at the last check.
+- Guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
+
+---
+
 ## Historical checkpoint — Chunk 97 (2026-12-07)
 
 - PR [#51](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/51) merged at `3c06ede9f7fef713a0cea6bd4b669c613059b952`.
@@ -1587,13 +1596,3 @@ Portable C99 tests cover exact, truncated and oversized 32-bit scalar
 outputs. No guest IDs, argument order or transport layout changed. The
 versioned producer ABI, Android runtime and physical GPU/game validation
 remain outstanding.
-## Historical checkpoint — Chunk 98 (2026-12-07)
-
-- PR [#52](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/52) merged at `fc1ce082c6a6a603c665104a85984d53bfd11974`.
-- It bounded `glMapBufferRange_read` fixed-header decoding, used aligned `memcpy` and ownership-aware temporary cleanup, rejected negative offsets and non-positive lengths, and validated read output capacity before host mapping dispatch.
-- PR-head Express host-contract [47691589188], MergeGuard [47691589325] and full Windows Trinity/QEMU [47691589268] all passed. Merge-push Express host-contract [47692961173] passed; merge-push Windows Trinity/QEMU [47692961076] was compiling at the last check.
-- Guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
-
----
-
-## Historical checkpoint — Chunk 97
