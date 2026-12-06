@@ -223,6 +223,41 @@ int main(void) {
               "attached shader result rejects zero element width");
     }
 
+
+    {
+        size_t pipeline_log_bytes = 99;
+        const size_t length_prefix = sizeof(int32_t);
+        const int32_t log_capacity = 96;
+
+        check(express_gpu_gl_query_output_bytes(log_capacity, length_prefix,
+                  length_prefix + (size_t)log_capacity,
+                  &pipeline_log_bytes) &&
+                  pipeline_log_bytes == length_prefix + (size_t)log_capacity,
+              "program pipeline info log accepts exact length-prefix and string capacity");
+        check(!express_gpu_gl_query_output_bytes(log_capacity, length_prefix,
+                  length_prefix + (size_t)log_capacity - 1,
+                  &pipeline_log_bytes) &&
+                  pipeline_log_bytes == 0,
+              "program pipeline info log rejects a one-byte-short output descriptor");
+        check(express_gpu_gl_query_output_bytes(log_capacity, length_prefix,
+                  length_prefix + (size_t)log_capacity + 32,
+                  &pipeline_log_bytes) &&
+                  pipeline_log_bytes == length_prefix + (size_t)log_capacity,
+              "program pipeline info log extent excludes unused descriptor tail");
+        check(express_gpu_gl_query_output_bytes(0, length_prefix,
+                  length_prefix, &pipeline_log_bytes) &&
+                  pipeline_log_bytes == length_prefix,
+              "empty program pipeline info log still reserves length metadata");
+        check(!express_gpu_gl_query_output_bytes(-1, length_prefix,
+                  length_prefix, &pipeline_log_bytes) &&
+                  pipeline_log_bytes == 0,
+              "program pipeline info log rejects negative bufSize");
+        check(!express_gpu_gl_query_output_bytes(1, SIZE_MAX,
+                  SIZE_MAX, &pipeline_log_bytes) &&
+                  pipeline_log_bytes == 0,
+              "program pipeline info log rejects result-size addition overflow");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;
