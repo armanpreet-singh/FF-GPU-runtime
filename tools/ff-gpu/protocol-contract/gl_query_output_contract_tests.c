@@ -572,9 +572,9 @@ int main(void) {
     }
 
     if (failures != 0) {
-        fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
+        fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
     }
-    printf("bounded GL query-output contract: %d checks passed\n", checks);
+    printf("bounded GL query-payload contract: %d checks passed\n", checks);
     return 0;
 }
