@@ -1362,6 +1362,46 @@ target-bound dispatch branches are preserved.
 
 Portable C99 checks cover both element widths, exact and truncated
 capacities, excess descriptor tails, invalid pnames and width mismatch.
-No guest IDs, parameter order or transport layout changed. Matching guest
-producer descriptor convention, Android runtime and physical GPU/game
-validation remain outstanding.
+PR-head host contracts [47635999883](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47635999883),
+PR-head Windows Trinity/QEMU
+[47635999884](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47635999884),
+branch-push host contracts
+[47635995853](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47635995853)
+and merge-push host contracts
+[47637139401](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47637139401)
+passed. PR #32 merged at `1f9def54ece57dfe2309a1b67943f4f0a1e749cc`.
+The merge-push Windows build
+[47637139422](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47637139422)
+was still compiling at the latest check. No guest IDs, parameter order
+or transport layout changed. Matching guest producer descriptor
+convention, Android runtime and physical GPU/game validation remain
+outstanding.
+
+
+## Bounded vertex attribute value getters (Chunk 79)
+
+The four legacy `glGetVertexAttribfv`, `glGetVertexAttribiv`,
+`glGetVertexAttribIiv` and `glGetVertexAttribIuiv` handlers decoded
+their fixed index/pname header using direct guest-pointer casts and sized
+their output with the generic `gl_pname_size()` fallback. Chunk 79
+replaces the header access with the bounded `GLuint + GLenum` decoder
+and uses a dedicated fail-closed pname/element-count contract.
+
+The supported value-query pnames are the vertex-attrib array buffer
+binding, enabled, size, stride, type, normalized, integer, long, divisor,
+binding and relative-offset state values, plus `GL_CURRENT_VERTEX_ATTRIB`.
+The current attribute value is a four-component vector for all four
+getter types; the remaining accepted pnames are scalar. The pointer pname
+is excluded because that belongs to the separate pointer getter. The
+helper checks supported `GLfloat`, `GLint` or `GLuint` widths and
+overflow-safe component sizing before dispatch. Each handler also
+validates complete guest scatter capacity, uses checked zero-initialized
+storage and copies back only exact result bytes.
+
+Portable C99 tests cover the full scalar pname allowlist and scalar/vec4
+outputs for float, signed and unsigned element widths. Truncation, excess
+capacity, unsupported width, unknown pname, pointer pname and missing
+size-output pointer are rejected or handled explicitly. No guest IDs,
+argument order or transport layout changed. Matching guest producer
+descriptor ABI, Android runtime and physical GPU/game validation remain
+outstanding.

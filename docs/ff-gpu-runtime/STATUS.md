@@ -546,5 +546,39 @@ dispatch are preserved.
 
 Portable C99 tests cover exact 32-bit and 64-bit capacities, truncation,
 excess descriptor capacity, unsupported pnames and width mismatch.
-PR/CI validation is pending. Guest producer descriptor ABI, Android
-runtime and physical GPU/game validation remain outstanding.
+PR-head host contracts [47635999883](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47635999883),
+PR-head Windows Trinity/QEMU
+[47635999884](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47635999884),
+branch-push host contracts
+[47635995853](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47635995853)
+and merge-push host contracts
+[47637139401](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47637139401)
+passed. PR #32 merged at
+`1f9def54ece57dfe2309a1b67943f4f0a1e749cc`. Merge-push Windows
+Trinity/QEMU [47637139422](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47637139422)
+was still compiling at the latest check. Guest producer descriptor ABI,
+Android runtime and physical GPU/game validation remain outstanding.
+
+
+## Chunk 79 — bounded vertex attribute value getters
+
+The `glGetVertexAttribfv`, `glGetVertexAttribiv`,
+`glGetVertexAttribIiv` and `glGetVertexAttribIuiv` handlers now decode
+the fixed `GLuint index + GLenum pname` header with the bounded typed
+decoder and aligned `memcpy`. A fail-closed pname mapper recognizes the
+OpenGL vertex-attrib array state pnames; `GL_CURRENT_VERTEX_ATTRIB`
+requires four result components while the other supported pnames require
+one. The pointer pname is intentionally excluded because it belongs to
+`glGetVertexAttribPointerv`, not these value getters.
+
+Each getter validates its exact `GLfloat`, `GLint` or `GLuint` byte
+capacity and the complete guest scatter payload before host GL dispatch.
+It allocates checked zero-initialized storage and copies back only the
+required scalar or vec4 result bytes. The C99 contract checks cover all
+scalar pnames, all three value widths, scalar and vec4 sizing, truncation,
+excess descriptor capacity, pointer-pname rejection, unknown pnames and
+invalid widths.
+
+No guest command IDs, argument ordering or transport layout changed.
+Matching guest producer descriptor conventions, Android runtime and
+physical GPU/game validation remain outstanding.

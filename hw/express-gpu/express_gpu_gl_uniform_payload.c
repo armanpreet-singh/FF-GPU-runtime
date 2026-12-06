@@ -1,6 +1,44 @@
 #include "express-gpu/express_gpu_gl_uniform_payload.h"
 #include "glad/glad.h"
 
+int express_gpu_gl_vertex_attrib_output_bytes(uint32_t pname,
+    size_t element_size, size_t available_bytes, size_t *required_bytes)
+{
+    int32_t component_count = 1;
+
+    if (required_bytes == NULL) return 0;
+    *required_bytes = 0;
+
+    switch (pname) {
+    case GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING:
+    case GL_VERTEX_ATTRIB_ARRAY_ENABLED:
+    case GL_VERTEX_ATTRIB_ARRAY_SIZE:
+    case GL_VERTEX_ATTRIB_ARRAY_STRIDE:
+    case GL_VERTEX_ATTRIB_ARRAY_TYPE:
+    case GL_VERTEX_ATTRIB_ARRAY_NORMALIZED:
+    case GL_VERTEX_ATTRIB_ARRAY_INTEGER:
+    case GL_VERTEX_ATTRIB_ARRAY_LONG:
+    case GL_VERTEX_ATTRIB_ARRAY_DIVISOR:
+    case GL_VERTEX_ATTRIB_BINDING:
+    case GL_VERTEX_ATTRIB_RELATIVE_OFFSET:
+        break;
+    case GL_CURRENT_VERTEX_ATTRIB:
+        component_count = 4;
+        break;
+    default:
+        return 0;
+    }
+
+    if (element_size != sizeof(GLfloat) &&
+        element_size != sizeof(GLint) &&
+        element_size != sizeof(GLuint)) {
+        return 0;
+    }
+
+    return express_gpu_gl_counted_array_bytes(component_count, element_size,
+        available_bytes, required_bytes);
+}
+
 int express_gpu_gl_buffer_parameter_output_bytes(uint32_t pname,
     size_t element_size, size_t available_bytes, size_t *required_bytes)
 {
