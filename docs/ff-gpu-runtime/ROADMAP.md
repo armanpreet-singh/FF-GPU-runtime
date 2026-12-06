@@ -1010,3 +1010,12 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Record that this validates host-side contracts only, not proprietary guest ABI compatibility or physical GPU rendering.
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+
+## Bounded glValidateProgramPipeline payload (Chunk 99)
+
+- [x] Replace the legacy direct guest-pointer/fallback read with the existing bounded single-`GLuint` payload decoder.
+- [x] Preserve the existing pipeline guest-to-host handle translation, GL dispatch, function ID, parameter order and Direct Express transport layout.
+- [x] Add portable C99 exact, truncated and oversized four-byte header capacity checks.
+- [x] Record that the tests validate host-side payload boundaries only, not proprietary guest ABI compatibility or physical GPU rendering.
+- [ ] Pass branch-push and PR Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
+- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.

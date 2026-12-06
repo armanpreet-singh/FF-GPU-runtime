@@ -1,10 +1,11 @@
-## 0. Current checkpoint — Chunk 98 in progress (2026-12-07)
+## 0. Current checkpoint — Chunk 99 in progress (2026-12-07)
 
-- Main baseline: `3c06ede9f7fef713a0cea6bd4b669c613059b952` (Chunk 97 merged through PR #51).
-- Chunk 97 PR #51 merged at `3c06ede9f7fef713a0cea6bd4b669c613059b952`. PR-head Express host-contract run [47689733591], full Windows Trinity/QEMU run [47689733567] and MergeGuard run [47689733837] all passed. The host-contract workflow completed all 12 CTest targets; Windows CI completed the integrated build, binary smoke tests and runtime preflight.
-- Chunk 98 branch: `chunk-98-bounded-map-buffer-range-read-payload`.
-- Scope: replace the legacy direct guest-pointer read in `glMapBufferRange_read` with bounded decoding of its existing target/offset/length/access header. Extract the fields with aligned `memcpy`, and free temporary payload storage only when owned by the bounded helper. Reject negative offsets and non-positive lengths before host dispatch. When `GL_MAP_READ_BIT` is set, validate that the requested read length fits the second guest descriptor's declared length, `Guest_Mem.all_len` and validated scatter/gather capacity before invoking the existing mapping/copy path.
-- Preserve the function ID, 24-byte x64 host-side header shape, argument order, mapping helper, output descriptor and Direct Express transport layout. The guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified. Extend portable C99 checks for exact/truncated/oversized headers and exact/short/zero/negative destination sizes.
+- Main baseline: `fc1ce082c6a6a603c665104a85984d53bfd11974` (Chunk 98 merged through PR #52).
+- Chunk 98 PR #52 merged at `fc1ce082c6a6a603c665104a85984d53bfd11974`. PR-head Express host-contract run [47691589188], MergeGuard [47691589325] and full Windows Trinity/QEMU run [47691589268] all passed. Merge-push Express host-contract run [47692961173] passed. The merge-push Windows run [47692961076] was still building Trinity/QEMU at the last recorded check.
+- Chunk 99 branch: `chunk-99-bounded-validate-program-pipeline-payload`.
+- Scope: replace the legacy direct-pointer read in `glValidateProgramPipeline` with the existing bounded single-`GLuint` decoder `glv3_get_uint_param`. Preserve the pipeline guest-to-host handle translation, OpenGL dispatch, function ID, parameter ordering and transport layout. Extend the C99 payload contract tests to cover exact, truncated and oversized four-byte pipeline headers.
+- Chunk 98 Windows PR-head CI completed its integrated build, binary smoke tests and runtime preflight successfully. Merge-push Windows validation remains pending from the last recorded check.
+- The proprietary guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
 
 ---
 
@@ -1586,3 +1587,13 @@ Portable C99 tests cover exact, truncated and oversized 32-bit scalar
 outputs. No guest IDs, argument order or transport layout changed. The
 versioned producer ABI, Android runtime and physical GPU/game validation
 remain outstanding.
+## Historical checkpoint — Chunk 98 (2026-12-07)
+
+- PR [#52](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/52) merged at `fc1ce082c6a6a603c665104a85984d53bfd11974`.
+- It bounded `glMapBufferRange_read` fixed-header decoding, used aligned `memcpy` and ownership-aware temporary cleanup, rejected negative offsets and non-positive lengths, and validated read output capacity before host mapping dispatch.
+- PR-head Express host-contract [47691589188], MergeGuard [47691589325] and full Windows Trinity/QEMU [47691589268] all passed. Merge-push Express host-contract [47692961173] passed; merge-push Windows Trinity/QEMU [47692961076] was compiling at the last check.
+- Guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
+
+---
+
+## Historical checkpoint — Chunk 97
