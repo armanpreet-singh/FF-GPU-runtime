@@ -1,13 +1,10 @@
-## 0. Current checkpoint — Chunk 91 (2026-12-06)
+## 0. Current checkpoint — Chunk 92 in progress (2026-12-06)
 
-- Main is at Chunk 90, merged through [PR #44](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/44) at `52f7e81c243057369429e3b2271e636fdba9cdee`.
-- Chunk 90 PR-head Express host-contract [47670508863](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47670508863), MergeGuard [47670508557](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47670508557) and Windows Trinity/QEMU [47670508576](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47670508576) all passed. Merge-push Express host-contract [47671379711](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47671379711) passed; merge-push Windows Trinity/QEMU [47671379668](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47671379668) was in progress at the last check.
-- Chunk 91 continues on `chunk-91-bounded-transform-feedback-varying-output`.
-- `glGetTransformFeedbackVarying` previously decoded its fixed request header using a direct guest pointer/fallback allocation, allocated output using the full descriptor length and copied the full descriptor back.
-- Chunk 91 switches the header to bounded guest-payload extraction with aligned `memcpy`, retains full output descriptor/scatter-capacity validation, and limits allocation/copy-back to `sizeof(GLsizei) * 2 + sizeof(GLenum) + bufSize`.
-- Portable C99 regression cases cover exact and truncated capacities, empty names, negative capacities, result-size overflow and excess descriptor tails.
-- No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
-- Matching versioned guest producer ABI, Android boot/ADB, physical Intel/AMD/NVIDIA rendering, display-route validation and Free Fire MAX behavior remain unverified.
+- Main baseline: `9b3b462916cdc4c89d8ce87fa76d0c6426baed2b` (Chunk 91 merged in PR #45).
+- Chunk 92 branch: `chunk-92-bounded-legacy-gles-query-output`.
+- Scope: replace legacy fixed-function GLES query header pointer casts and full-descriptor copies with bounded payload extraction, fail-closed pname sizing and exact output copy-back. Preserve existing GL calls, parameter ordering, guest function IDs, texture-binding restoration and transport layout.
+- Added a portable C99 fixed-query sizing helper and contract tests, wired eight legacy GLES query handlers, registered the helper in the Express build and added a twelfth standalone host-contract test target. PR CI validation remains pending.
+- No guest ABI or end-to-end Android compatibility claim is made.
 
 ---
 
