@@ -979,8 +979,23 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Allocate zero-initialized result storage only for the exact `sizeof(GLsizei) + bufSize` extent.
 - [x] Copy back only the length prefix and requested uniform-block-name bytes, excluding unused descriptor tails.
 - [x] Add portable C99 tests for exact and truncated capacities, empty names, negative capacities, result-size overflow and excess descriptor tails.
-- [ ] Pass branch-push and PR host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
-- [ ] Pass merge-push host-contract and full Windows Trinity/QEMU CI.
+- [x] Pass PR-head Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
+- [x] Pass merge-push Express host-contract CI.
+- [ ] Pass merge-push full Windows Trinity/QEMU CI; run [47671379668](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47671379668) was in progress at the last check.
 - [ ] Verify program/uniform-block handle and name-output descriptor conventions against the matching versioned guest producer ABI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded transform-feedback varying output (Chunk 91)
+
+- [x] Replace direct guest-pointer/fallback reads of the fixed `GLuint program + GLuint index + GLsizei bufSize` request with bounded guest-payload extraction and aligned `memcpy`.
+- [x] Validate the nonnegative `bufSize`, fixed `GLsizei length + GLsizei size + GLenum type` metadata prefix and complete guest output descriptor/scatter capacity before host GL dispatch.
+- [x] Allocate zero-initialized result storage only for the exact metadata-prefix-plus-requested-name-capacity extent.
+- [x] Copy back only the three metadata fields and requested varying-name bytes, excluding unused descriptor tails.
+- [x] Add portable C99 cases for exact and truncated capacities, empty names, negative capacities, result-size overflow and excess tails.
+- [ ] Pass branch-push and PR Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
+- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+- [ ] Verify program/index handles and transform-feedback varying output descriptor conventions against the matching versioned guest producer ABI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
