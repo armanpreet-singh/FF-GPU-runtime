@@ -1,16 +1,21 @@
-# FF-GPU Runtime — Development Handoff
+## 0. Current checkpoint — Chunk 86 (2026-12-06)
 
-
-## 0. Current checkpoint — Chunk 85 (2026-12-06)
-
-- Main is at Chunk 84, merged through [PR #38](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/38) at `8013683a58c5227011c604c6f4203136d171b2d5`.
-- Chunk 84 PR-head host-contract [47659495825](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47659495825), MergeGuard [47659495788](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47659495788) and Windows Trinity/QEMU [47659495716](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47659495716) all passed. Merge-push host contracts [47660761962](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47660761962) passed; merge-push Windows Trinity/QEMU [47660761794](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47660761794) was still running at last check.
-- Chunk 85 continues on `chunk-85-bounded-attached-shaders-output`.
-- `glGetAttachedShaders` already decoded its fixed `GLuint program + GLsizei maxCount` header through the bounded guest-payload helper and validated the counted output capacity. This chunk retains those checks but changes result storage allocation and copy-back from the complete descriptor length to the exact `GLsizei count + maxCount * sizeof(GLuint)` extent.
-- The complete output descriptor and scatter capacity remain validated before host GL dispatch. Only the exact count prefix and requested shader-ID capacity are allocated and copied back.
-- Portable C99 query-output tests cover exact and short capacities, zero capacity, negative counts, multiplication overflow and unused descriptor tails.
+- Main is at Chunk 85, merged through [PR #39](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/39) at `d4c999894c2428e390bcb59b058c87594ca2eb20`.
+- Chunk 85 PR-head host-contract [47661114109](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47661114109), MergeGuard [47661113817](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47661113817) and Windows Trinity/QEMU [47661113856](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47661113856) all passed. Merge-push host contracts [47662471488](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47662471488) passed; merge-push Windows Trinity/QEMU [47662471542](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47662471542) was still running at last check.
+- Chunk 86 continues on `chunk-86-bounded-pipeline-info-log-output`.
+- `glGetProgramPipelineInfoLog` already decodes its fixed `GLuint pipeline + GLsizei bufSize` header through the checked guest-payload helper and validates the requested log capacity and complete output scatter descriptor. This chunk retains those checks and limits result allocation and guest copy-back to the exact `GLsizei length + bufSize` byte extent rather than the complete output descriptor length.
+- The full output descriptor/scatter capacity remains validated before the host GL call. Only the fixed length prefix and requested log bytes are allocated and copied back.
+- Portable C99 query-output tests cover exact, truncated, empty, negative-capacity, overflow and excess-tail cases.
 - No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 - Matching versioned guest producer ABI, Android boot/ADB, physical Intel/AMD/NVIDIA rendering, display-route validation and Free Fire MAX behavior remain unverified.
+
+---
+
+## Historical checkpoint — Chunk 85 (2026-12-06)
+
+- PR [#39](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/39) merged at `d4c999894c2428e390bcb59b058c87594ca2eb20`.
+- It limited `glGetAttachedShaders` result allocation and copy-back to the count prefix plus requested shader-ID array, while retaining full descriptor validation.
+- PR-head host-contract, MergeGuard and full Windows Trinity/QEMU checks passed. Merge-push host-contract passed; merge-push Windows Trinity/QEMU was still running at the last recorded check.
 
 ---
 
