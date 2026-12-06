@@ -9,7 +9,7 @@
 - Chunk 83 replaces the direct guest-pointer/fallback header read in `glGetProgramResourceName` with the checked guest-payload decoder and aligned `memcpy`.
 - The handler now validates the fixed `GLsizei length` prefix and requested name capacity against the complete output descriptor/scatter destination before host GL dispatch. It allocates zero-initialized storage for the exact required result extent and copies back only those bytes.
 - The portable C99 query-output contract adds exact, truncated, zero-length, negative-capacity and excess-descriptor-tail cases for the program-resource name result.
-- Chunk 83 PR creation and CI results are pending at this checkpoint. No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+- PR [#37](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/37) is open and ready for review; the host-contract and full Windows Trinity/QEMU checks have started on its exact PR head. No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 - Matching versioned guest producer ABI, Android boot/ADB, physical Intel/AMD/NVIDIA rendering, display-route validation and Free Fire MAX behavior remain unverified.
 
 ---
