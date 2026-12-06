@@ -902,10 +902,10 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Add portable C99 tests for exact capacity, truncation, zero capacity, negative counts, multiplication overflow and excess descriptor tails.
 - [x] Pass PR-head host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
 - [x] Pass merge-push host-contract CI.
-- [ ] Pass merge-push full Windows Trinity/QEMU CI, including binary smoke tests and runtime preflight.
+- [x] Pass merge-push full Windows Trinity/QEMU CI, including binary smoke tests and runtime preflight.
 - [ ] Verify attached-shader request/output descriptor conventions against the matching versioned guest producer ABI.
 
-Merged through [PR #39](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/39) at `d4c999894c2428e390bcb59b058c87594ca2eb20`. PR-head host contracts [47661114109](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47661114109), MergeGuard [47661113817](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47661113817) and Windows Trinity/QEMU [47661113856](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47661113856) passed. Merge-push host contracts [47662471488](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47662471488) passed; merge-push Windows Trinity/QEMU [47662471542](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47662471542) was still running at the last check.
+Merged through [PR #39](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/39) at `d4c999894c2428e390bcb59b058c87594ca2eb20`. PR-head host contracts [47661114109](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47661114109), MergeGuard [47661113817](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47661113817) and Windows Trinity/QEMU [47661113856](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47661113856) passed. Merge-push host contracts [47662471488](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47662471488) passed; merge-push Windows Trinity/QEMU [47662471542](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47662471542) passed.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 
@@ -917,7 +917,23 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Allocate only the exact `GLsizei length + bufSize` log result extent.
 - [x] Copy back only the length prefix and requested log-byte capacity, excluding unused descriptor tail bytes.
 - [x] Add portable C99 tests for exact capacity, truncation, empty logs, negative capacities, addition overflow and excess descriptor tails.
-- [ ] Pass branch-push and PR host-contract CI and full Windows Trinity/QEMU CI, including binary smoke tests and runtime preflight.
+- [x] Pass PR-head host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
+- [x] Pass merge-push host-contract CI and full Windows Trinity/QEMU CI.
 - [ ] Verify pipeline-handle and info-log descriptor conventions against the matching versioned guest producer ABI.
+
+Merged through [PR #40](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/40) at `5fd28efdd9e048f278796b02bed9d981d68e32c3`. PR-head host contracts [47662771992](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47662771992), MergeGuard [47662771998](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47662771998) and Windows Trinity/QEMU [47662771988](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47662771988) passed. Merge-push host contracts [47663803461](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47663803461) and merge-push Windows Trinity/QEMU [47663803428](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47663803428) passed.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded program and shader info-log outputs (Chunk 87)
+
+- [x] Replace direct-pointer/fallback reads for the fixed program and shader info-log headers with checked guest-payload decoding and aligned `memcpy`.
+- [x] Validate nonnegative `bufSize`, the fixed `GLsizei length` prefix, requested log capacity and complete guest output descriptor/scatter capacity before host GL dispatch.
+- [x] Allocate zero-initialized host result buffers only for the exact `sizeof(GLsizei) + bufSize` extent.
+- [x] Copy back only the length prefix and requested log-byte capacity, excluding unused descriptor tails.
+- [x] Add portable C99 exact, truncated, zero-capacity, negative-capacity, overflow and excess-tail cases for both program and shader logs.
+- [ ] Pass branch-push and PR host-contract CI and full Windows Trinity/QEMU CI, including binary smoke tests and runtime preflight.
+- [ ] Verify program/shader handle and info-log descriptor conventions against the matching versioned guest producer ABI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.

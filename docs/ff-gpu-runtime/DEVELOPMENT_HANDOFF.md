@@ -1,13 +1,21 @@
-## 0. Current checkpoint — Chunk 86 (2026-12-06)
+## 0. Current checkpoint — Chunk 87 (2026-12-06)
 
-- Main is at Chunk 85, merged through [PR #39](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/39) at `d4c999894c2428e390bcb59b058c87594ca2eb20`.
-- Chunk 85 PR-head host-contract [47661114109](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47661114109), MergeGuard [47661113817](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47661113817) and Windows Trinity/QEMU [47661113856](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47661113856) all passed. Merge-push host contracts [47662471488](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47662471488) passed; merge-push Windows Trinity/QEMU [47662471542](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47662471542) was still running at last check.
-- Chunk 86 continues on `chunk-86-bounded-pipeline-info-log-output`.
-- `glGetProgramPipelineInfoLog` already decodes its fixed `GLuint pipeline + GLsizei bufSize` header through the checked guest-payload helper and validates the requested log capacity and complete output scatter descriptor. This chunk retains those checks and limits result allocation and guest copy-back to the exact `GLsizei length + bufSize` byte extent rather than the complete output descriptor length.
-- The full output descriptor/scatter capacity remains validated before the host GL call. Only the fixed length prefix and requested log bytes are allocated and copied back.
-- Portable C99 query-output tests cover exact, truncated, empty, negative-capacity, overflow and excess-tail cases.
+- Main is at Chunk 86, merged through [PR #40](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/40) at `5fd28efdd9e048f278796b02bed9d981d68e32c3`.
+- Chunk 86 PR-head host-contract [47662771992](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47662771992), MergeGuard [47662771998](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47662771998) and Windows Trinity/QEMU [47662771988](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47662771988) all passed. Merge-push host contracts [47663803461](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47663803461) and merge-push Windows Trinity/QEMU [47663803428](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47663803428) passed.
+- Chunk 87 continues on `chunk-87-bounded-program-shader-info-logs`.
+- The legacy `glGetProgramInfoLog` and `glGetShaderInfoLog` decoders both used direct guest-pointer/fallback reads for fixed headers, allocated result buffers using the complete output descriptor length and copied that full range back.
+- Chunk 87 replaces both header paths with checked bounded guest-payload decoding and aligned `memcpy`, keeps complete output descriptor/scatter validation before GL dispatch, and limits allocation/copy-back to the exact `GLsizei length + bufSize` byte extent.
+- Portable C99 query-output tests cover exact, truncated, empty, negative-capacity, overflow and excess-descriptor-tail cases independently for program and shader info logs.
 - No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 - Matching versioned guest producer ABI, Android boot/ADB, physical Intel/AMD/NVIDIA rendering, display-route validation and Free Fire MAX behavior remain unverified.
+
+---
+
+## Historical checkpoint — Chunk 86 (2026-12-06)
+
+- PR [#40](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/40) merged at `5fd28efdd9e048f278796b02bed9d981d68e32c3`.
+- It bounded `glGetProgramPipelineInfoLog` output allocation and copy-back to the length prefix plus requested log-byte capacity.
+- PR-head host-contract, MergeGuard and full Windows Trinity/QEMU checks passed. Merge-push host-contract and Windows Trinity/QEMU checks passed.
 
 ---
 
@@ -15,7 +23,7 @@
 
 - PR [#39](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/39) merged at `d4c999894c2428e390bcb59b058c87594ca2eb20`.
 - It limited `glGetAttachedShaders` result allocation and copy-back to the count prefix plus requested shader-ID array, while retaining full descriptor validation.
-- PR-head host-contract, MergeGuard and full Windows Trinity/QEMU checks passed. Merge-push host-contract passed; merge-push Windows Trinity/QEMU was still running at the last recorded check.
+- PR-head host-contract, MergeGuard and full Windows Trinity/QEMU checks passed. Merge-push host-contract and full Windows Trinity/QEMU checks passed.
 
 ---
 

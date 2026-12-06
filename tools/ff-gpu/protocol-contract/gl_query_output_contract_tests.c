@@ -258,6 +258,69 @@ int main(void) {
               "program pipeline info log rejects result-size addition overflow");
     }
 
+
+    {
+        size_t program_log_bytes = 99;
+        const size_t length_prefix = sizeof(int32_t);
+        const int32_t log_capacity = 128;
+
+        check(express_gpu_gl_query_output_bytes(log_capacity, length_prefix,
+                  length_prefix + (size_t)log_capacity,
+                  &program_log_bytes) &&
+                  program_log_bytes == length_prefix + (size_t)log_capacity,
+              "program info log accepts exact length-prefix and log capacity");
+        check(!express_gpu_gl_query_output_bytes(log_capacity, length_prefix,
+                  length_prefix + (size_t)log_capacity - 1,
+                  &program_log_bytes) && program_log_bytes == 0,
+              "program info log rejects truncated output descriptor");
+        check(express_gpu_gl_query_output_bytes(log_capacity, length_prefix,
+                  length_prefix + (size_t)log_capacity + 32,
+                  &program_log_bytes) &&
+                  program_log_bytes == length_prefix + (size_t)log_capacity,
+              "program info log copy extent excludes unused descriptor tail");
+        check(express_gpu_gl_query_output_bytes(0, length_prefix,
+                  length_prefix, &program_log_bytes) &&
+                  program_log_bytes == length_prefix,
+              "empty program info log still reserves length metadata");
+        check(!express_gpu_gl_query_output_bytes(-1, length_prefix,
+                  length_prefix, &program_log_bytes) && program_log_bytes == 0,
+              "program info log rejects negative bufSize");
+        check(!express_gpu_gl_query_output_bytes(1, SIZE_MAX,
+                  SIZE_MAX, &program_log_bytes) && program_log_bytes == 0,
+              "program info log rejects output-size addition overflow");
+    }
+
+    {
+        size_t shader_log_bytes = 99;
+        const size_t length_prefix = sizeof(int32_t);
+        const int32_t log_capacity = 64;
+
+        check(express_gpu_gl_query_output_bytes(log_capacity, length_prefix,
+                  length_prefix + (size_t)log_capacity,
+                  &shader_log_bytes) &&
+                  shader_log_bytes == length_prefix + (size_t)log_capacity,
+              "shader info log accepts exact length-prefix and log capacity");
+        check(!express_gpu_gl_query_output_bytes(log_capacity, length_prefix,
+                  length_prefix + (size_t)log_capacity - 1,
+                  &shader_log_bytes) && shader_log_bytes == 0,
+              "shader info log rejects truncated output descriptor");
+        check(express_gpu_gl_query_output_bytes(log_capacity, length_prefix,
+                  length_prefix + (size_t)log_capacity + 16,
+                  &shader_log_bytes) &&
+                  shader_log_bytes == length_prefix + (size_t)log_capacity,
+              "shader info log copy extent excludes unused descriptor tail");
+        check(express_gpu_gl_query_output_bytes(0, length_prefix,
+                  length_prefix, &shader_log_bytes) &&
+                  shader_log_bytes == length_prefix,
+              "empty shader info log still reserves length metadata");
+        check(!express_gpu_gl_query_output_bytes(-1, length_prefix,
+                  length_prefix, &shader_log_bytes) && shader_log_bytes == 0,
+              "shader info log rejects negative bufSize");
+        check(!express_gpu_gl_query_output_bytes(1, SIZE_MAX,
+                  SIZE_MAX, &shader_log_bytes) && shader_log_bytes == 0,
+              "shader info log rejects output-size addition overflow");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;
