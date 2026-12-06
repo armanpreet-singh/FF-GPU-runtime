@@ -435,3 +435,42 @@ host-contract and Windows workflows were still running at the latest check.
 Matching guest output descriptor ABI, Android runtime and physical
 GPU/game validation remain outstanding.
 
+
+
+## Chunk 74 — bounded program and shader query output
+
+The paired `glGetProgramiv` and `glGetShaderiv` handlers now decode
+their fixed object/pname headers through the typed bounded guest-payload
+decoder and aligned `memcpy`. Both use pname-derived `GLint` output
+sizing, validate full scatter capacity before host GL dispatch, allocate
+zero-initialized result buffers and copy back only exact result bytes.
+The program query preserves the three-component
+`GL_COMPUTE_WORK_GROUP_SIZE` result. Nine portable C99 checks cover
+scalar program/shader output and three-component work-group sizing,
+truncation and excess descriptor capacity.
+
+Final PR host-contract and full Windows Trinity/QEMU checks passed,
+including binary smoke tests and runtime preflight. Merged through
+[PR #27](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/27) at
+`2622fa28da591c60beed78680bc1517096317a4c`. Merge-push host-contract
+and Windows build checks also passed. Matching guest handle/output
+descriptor ABI, Android runtime and physical GPU/game validation remain
+outstanding.
+
+
+## Chunk 75 — bounded framebuffer and program-pipeline parameter getters
+
+The paired `glGetFramebufferParameteriv` and
+`glGetProgramPipelineiv` handlers no longer decode their fixed headers
+through direct guest-pointer casts, size outputs locally or copy back the
+full output descriptor. Chunk 75 reuses the bounded
+`GLenum + GLenum` and `GLuint + GLenum` header decoders and the shared
+pname-derived `GLint` output sizing helper. Both validate complete guest
+scatter capacity before host GL dispatch, allocate zero-initialized result
+buffers and copy back only the exact required bytes.
+
+Six portable C99 checks cover exact scalar capacity, truncation and excess
+descriptor tail capacity for both getters. No guest command IDs, argument
+ordering or transport layout changed. PR/CI validation is pending.
+Guest producer descriptor ABI, Android runtime and physical GPU/game
+validation remain outstanding.
