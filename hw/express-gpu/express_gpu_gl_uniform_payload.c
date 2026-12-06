@@ -1,4 +1,192 @@
 #include "express-gpu/express_gpu_gl_uniform_payload.h"
+#include "glad/glad.h"
+
+int express_gpu_gl_uniform_component_count(uint32_t uniform_type,
+    size_t *component_count)
+{
+    if (component_count == NULL) return 0;
+    *component_count = 0;
+
+    switch (uniform_type) {
+    case GL_FLOAT:
+    case GL_INT:
+    case GL_UNSIGNED_INT:
+    case GL_BOOL:
+    case GL_DOUBLE:
+    case GL_FLOAT16_NV:
+    case GL_INT8_NV:
+    case GL_INT16_NV:
+    case GL_INT64_NV:
+    case GL_UNSIGNED_INT8_NV:
+    case GL_UNSIGNED_INT16_NV:
+    case GL_UNSIGNED_INT64_NV:
+    case GL_UNSIGNED_INT_ATOMIC_COUNTER:
+    case GL_SAMPLER_1D:
+    case GL_SAMPLER_2D:
+    case GL_SAMPLER_3D:
+    case GL_SAMPLER_CUBE:
+    case GL_SAMPLER_1D_SHADOW:
+    case GL_SAMPLER_2D_SHADOW:
+    case GL_SAMPLER_2D_RECT:
+    case GL_SAMPLER_2D_RECT_SHADOW:
+    case GL_SAMPLER_1D_ARRAY:
+    case GL_SAMPLER_2D_ARRAY:
+    case GL_SAMPLER_1D_ARRAY_SHADOW:
+    case GL_SAMPLER_2D_ARRAY_SHADOW:
+    case GL_SAMPLER_CUBE_SHADOW:
+    case GL_SAMPLER_BUFFER:
+    case GL_SAMPLER_2D_MULTISAMPLE:
+    case GL_SAMPLER_2D_MULTISAMPLE_ARRAY:
+    case GL_SAMPLER_CUBE_MAP_ARRAY:
+    case GL_SAMPLER_CUBE_MAP_ARRAY_SHADOW:
+    case GL_SAMPLER_EXTERNAL_OES:
+    case GL_SAMPLER_EXTERNAL_2D_Y2Y_EXT:
+    case GL_SAMPLER_RENDERBUFFER_NV:
+    case GL_INT_SAMPLER_1D:
+    case GL_INT_SAMPLER_2D:
+    case GL_INT_SAMPLER_3D:
+    case GL_INT_SAMPLER_CUBE:
+    case GL_INT_SAMPLER_2D_RECT:
+    case GL_INT_SAMPLER_1D_ARRAY:
+    case GL_INT_SAMPLER_2D_ARRAY:
+    case GL_INT_SAMPLER_BUFFER:
+    case GL_INT_SAMPLER_2D_MULTISAMPLE:
+    case GL_INT_SAMPLER_2D_MULTISAMPLE_ARRAY:
+    case GL_INT_SAMPLER_CUBE_MAP_ARRAY:
+    case GL_INT_SAMPLER_RENDERBUFFER_NV:
+    case GL_UNSIGNED_INT_SAMPLER_1D:
+    case GL_UNSIGNED_INT_SAMPLER_2D:
+    case GL_UNSIGNED_INT_SAMPLER_3D:
+    case GL_UNSIGNED_INT_SAMPLER_CUBE:
+    case GL_UNSIGNED_INT_SAMPLER_2D_RECT:
+    case GL_UNSIGNED_INT_SAMPLER_1D_ARRAY:
+    case GL_UNSIGNED_INT_SAMPLER_2D_ARRAY:
+    case GL_UNSIGNED_INT_SAMPLER_BUFFER:
+    case GL_UNSIGNED_INT_SAMPLER_2D_MULTISAMPLE:
+    case GL_UNSIGNED_INT_SAMPLER_2D_MULTISAMPLE_ARRAY:
+    case GL_UNSIGNED_INT_SAMPLER_CUBE_MAP_ARRAY:
+    case GL_UNSIGNED_INT_SAMPLER_RENDERBUFFER_NV:
+    case GL_IMAGE_1D:
+    case GL_IMAGE_2D:
+    case GL_IMAGE_3D:
+    case GL_IMAGE_2D_RECT:
+    case GL_IMAGE_CUBE:
+    case GL_IMAGE_BUFFER:
+    case GL_IMAGE_1D_ARRAY:
+    case GL_IMAGE_2D_ARRAY:
+    case GL_IMAGE_CUBE_MAP_ARRAY:
+    case GL_IMAGE_2D_MULTISAMPLE:
+    case GL_IMAGE_2D_MULTISAMPLE_ARRAY:
+    case GL_INT_IMAGE_1D:
+    case GL_INT_IMAGE_2D:
+    case GL_INT_IMAGE_3D:
+    case GL_INT_IMAGE_2D_RECT:
+    case GL_INT_IMAGE_CUBE:
+    case GL_INT_IMAGE_BUFFER:
+    case GL_INT_IMAGE_1D_ARRAY:
+    case GL_INT_IMAGE_2D_ARRAY:
+    case GL_INT_IMAGE_CUBE_MAP_ARRAY:
+    case GL_INT_IMAGE_2D_MULTISAMPLE:
+    case GL_INT_IMAGE_2D_MULTISAMPLE_ARRAY:
+    case GL_UNSIGNED_INT_IMAGE_1D:
+    case GL_UNSIGNED_INT_IMAGE_2D:
+    case GL_UNSIGNED_INT_IMAGE_3D:
+    case GL_UNSIGNED_INT_IMAGE_2D_RECT:
+    case GL_UNSIGNED_INT_IMAGE_CUBE:
+    case GL_UNSIGNED_INT_IMAGE_BUFFER:
+    case GL_UNSIGNED_INT_IMAGE_1D_ARRAY:
+    case GL_UNSIGNED_INT_IMAGE_2D_ARRAY:
+    case GL_UNSIGNED_INT_IMAGE_CUBE_MAP_ARRAY:
+    case GL_UNSIGNED_INT_IMAGE_2D_MULTISAMPLE:
+    case GL_UNSIGNED_INT_IMAGE_2D_MULTISAMPLE_ARRAY:
+        *component_count = 1;
+        return 1;
+    case GL_FLOAT_VEC2:
+    case GL_INT_VEC2:
+    case GL_UNSIGNED_INT_VEC2:
+    case GL_BOOL_VEC2:
+    case GL_DOUBLE_VEC2:
+    case GL_FLOAT16_VEC2_NV:
+    case GL_INT8_VEC2_NV:
+    case GL_INT16_VEC2_NV:
+    case GL_INT64_VEC2_NV:
+    case GL_UNSIGNED_INT8_VEC2_NV:
+    case GL_UNSIGNED_INT16_VEC2_NV:
+    case GL_UNSIGNED_INT64_VEC2_NV:
+        *component_count = 2;
+        return 1;
+    case GL_FLOAT_VEC3:
+    case GL_INT_VEC3:
+    case GL_UNSIGNED_INT_VEC3:
+    case GL_BOOL_VEC3:
+    case GL_DOUBLE_VEC3:
+    case GL_FLOAT16_VEC3_NV:
+    case GL_INT8_VEC3_NV:
+    case GL_INT16_VEC3_NV:
+    case GL_INT64_VEC3_NV:
+    case GL_UNSIGNED_INT8_VEC3_NV:
+    case GL_UNSIGNED_INT16_VEC3_NV:
+    case GL_UNSIGNED_INT64_VEC3_NV:
+        *component_count = 3;
+        return 1;
+    case GL_FLOAT_VEC4:
+    case GL_INT_VEC4:
+    case GL_UNSIGNED_INT_VEC4:
+    case GL_BOOL_VEC4:
+    case GL_DOUBLE_VEC4:
+    case GL_FLOAT16_VEC4_NV:
+    case GL_INT8_VEC4_NV:
+    case GL_INT16_VEC4_NV:
+    case GL_INT64_VEC4_NV:
+    case GL_UNSIGNED_INT8_VEC4_NV:
+    case GL_UNSIGNED_INT16_VEC4_NV:
+    case GL_UNSIGNED_INT64_VEC4_NV:
+        *component_count = 4;
+        return 1;
+    case GL_FLOAT_MAT2:
+    case GL_DOUBLE_MAT2:
+    case GL_FLOAT16_MAT2_AMD:
+        *component_count = 4;
+        return 1;
+    case GL_FLOAT_MAT3:
+    case GL_DOUBLE_MAT3:
+    case GL_FLOAT16_MAT3_AMD:
+        *component_count = 9;
+        return 1;
+    case GL_FLOAT_MAT4:
+    case GL_DOUBLE_MAT4:
+    case GL_FLOAT16_MAT4_AMD:
+        *component_count = 16;
+        return 1;
+    case GL_FLOAT_MAT2x3:
+    case GL_FLOAT_MAT3x2:
+    case GL_DOUBLE_MAT2x3:
+    case GL_DOUBLE_MAT3x2:
+    case GL_FLOAT16_MAT2x3_AMD:
+    case GL_FLOAT16_MAT3x2_AMD:
+        *component_count = 6;
+        return 1;
+    case GL_FLOAT_MAT2x4:
+    case GL_FLOAT_MAT4x2:
+    case GL_DOUBLE_MAT2x4:
+    case GL_DOUBLE_MAT4x2:
+    case GL_FLOAT16_MAT2x4_AMD:
+    case GL_FLOAT16_MAT4x2_AMD:
+        *component_count = 8;
+        return 1;
+    case GL_FLOAT_MAT3x4:
+    case GL_FLOAT_MAT4x3:
+    case GL_DOUBLE_MAT3x4:
+    case GL_DOUBLE_MAT4x3:
+    case GL_FLOAT16_MAT3x4_AMD:
+    case GL_FLOAT16_MAT4x3_AMD:
+        *component_count = 12;
+        return 1;
+    default:
+        return 0;
+    }
+}
+
 
 int express_gpu_gl_counted_array_bytes_with_prefix(
     int32_t count, size_t element_size, size_t prefix_bytes,
