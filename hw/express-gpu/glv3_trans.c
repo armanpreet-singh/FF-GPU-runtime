@@ -1618,7 +1618,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     }
     break;
 
-        case FUNID_glGetString_special:
+    case FUNID_glGetString_special:
     {
         GLuint name_value;
         GLenum name;
@@ -1637,7 +1637,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     }
     break;
 
-        case FUNID_glGetStringi_special:
+    case FUNID_glGetStringi_special:
     {
         GLenum name;
         GLuint index;
@@ -1656,7 +1656,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     }
     break;
 
-        case FUNID_glCheckFramebufferStatus:
+    case FUNID_glCheckFramebufferStatus:
     {
         GLuint target_value;
         GLenum target;
@@ -1678,7 +1678,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     }
     break;
 
-        case FUNID_glQueryMatrixxOES:
+    case FUNID_glQueryMatrixxOES:
     {
         GLfixed mantissa[16] = {0};
         GLint exponent[16] = {0};

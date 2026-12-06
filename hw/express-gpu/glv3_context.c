@@ -43,9 +43,7 @@ void d_glGetStringi_special(void *context, GLenum name, GLuint index,
     size_t written_bytes = 0;
 
     (void)context;
-    if (static_string != NULL) {
-        express_printf("getStringi index %u:%s\n", index, static_string);
-    }
+
     (void)express_gpu_gl_copy_cstring_result((const char *)static_string,
         (char *)buffer, buffer_capacity, &written_bytes);
 }
