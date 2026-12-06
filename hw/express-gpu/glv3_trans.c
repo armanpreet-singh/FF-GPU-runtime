@@ -64,6 +64,48 @@ static void *glv3_get_guest_payload(const Call_Para *para, size_t required_size,
     return payload;
 }
 
+/* Decode a single GLuint header from bounded guest payload memory. */
+static int glv3_get_uint_param(const Call_Para *input, GLuint *value)
+{
+    unsigned char *temp;
+    int temp_allocated = 0;
+
+    if (input == NULL || value == NULL || input->data_len < sizeof(*value)) {
+        return 0;
+    }
+
+    temp = glv3_get_guest_payload(input, sizeof(*value), &temp_allocated);
+    if (temp == NULL) return 0;
+
+    memcpy(value, temp, sizeof(*value));
+    if (temp_allocated) g_free(temp);
+    return 1;
+}
+
+/* Materialize one validated, NUL-terminated guest string for a GL call. */
+static GLchar *glv3_get_guest_cstring(const Call_Para *input, int *allocated)
+{
+    unsigned char *temp;
+    size_t encoded_size = 0;
+
+    if (input == NULL || allocated == NULL || input->data_len == 0) {
+        return NULL;
+    }
+    *allocated = 0;
+
+    temp = glv3_get_guest_payload(input, input->data_len, allocated);
+    if (temp == NULL) return NULL;
+
+    if (!express_gpu_gl_cstring_array_size(temp, input->data_len, 1,
+            &encoded_size)) {
+        if (*allocated) g_free(temp);
+        *allocated = 0;
+        return NULL;
+    }
+
+    return (GLchar *)temp;
+}
+
 /* Resolve and bound the result array shared by the glGet*v entry points. */
 static int glv3_get_query_output_bytes(GLenum pname, size_t element_size,
                                        const Call_Para *output,
@@ -3923,305 +3965,95 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glGetAttribLocation:
-
     {
-
         GLuint program;
-
+        GLchar *name_string;
+        int name_allocated = 0;
+        GLint result;
+        size_t output_bytes;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glGetAttribLocation)
-        {
+
+        if (para_num < PARA_NUM_MIN_glGetAttribLocation ||
+            !glv3_get_uint_param(&all_para[0], &program) ||
+            !express_gpu_gl_counted_array_bytes(1, sizeof(result),
+                all_para[2].data_len, &output_bytes) ||
+            !glv3_guest_payload_capacity(&all_para[2], output_bytes)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 4 * 1)
-        {
+        name_string = glv3_get_guest_cstring(&all_para[1], &name_allocated);
+        if (name_string == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
+        result = glGetAttribLocation(
+            (GLuint)get_host_program_id(opengl_context, (unsigned int)program),
+            name_string);
+        guest_read(all_para[2].data, &result, 0, output_bytes);
 
-        unsigned int temp_loc = 0;
-
-        program = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        int name_flag = 0;
-        int name_null_flag = 0;
-        GLchar *name = get_direct_ptr(all_para[1].data, &name_null_flag);
-
-        if (name == NULL && name_null_flag == 0)
-        {
-            name = g_malloc(all_para[1].data_len);
-            guest_write(all_para[1].data, name, 0, all_para[1].data_len);
-
-            name_flag = 1;
-        }
-        else
-        {
-            name_flag = 0;
-        }
-        int out_buf_len = all_para[2].data_len;
-
-        unsigned char *ret_buf = NULL;
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            ret_buf = g_malloc(out_buf_len);
-        }
-        else
-        {
-            ret_buf = ret_local_buf;
-        }
-        int out_buf_loc = 0;
-
-        GLint *ret_ptr = (GLint *)(ret_buf + out_buf_loc);
-        out_buf_loc += sizeof(GLint);
-
-        if (out_buf_loc > out_buf_len)
-        {
-            if (out_buf_len > MAX_OUT_BUF_LEN)
-            {
-                g_free(ret_buf);
-            }
-            break;
-        }
-
-        GLint ret = glGetAttribLocation((GLuint)get_host_program_id(opengl_context, (unsigned int)program), name);
-        *ret_ptr = ret;
-
-        guest_read(all_para[2].data, ret_buf, 0, out_buf_len);
-
-        if (name_flag == 1)
-        {
-            g_free(name);
-        }
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            g_free(ret_buf);
-        }
+        if (name_allocated) g_free(name_string);
     }
     break;
-
     case FUNID_glGetUniformLocation:
-
     {
-
         GLuint program;
-
+        GLchar *name_string;
+        int name_allocated = 0;
+        GLint result;
+        size_t output_bytes;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glGetUniformLocation)
-        {
+
+        if (para_num < PARA_NUM_MIN_glGetUniformLocation ||
+            !glv3_get_uint_param(&all_para[0], &program) ||
+            !express_gpu_gl_counted_array_bytes(1, sizeof(result),
+                all_para[2].data_len, &output_bytes) ||
+            !glv3_guest_payload_capacity(&all_para[2], output_bytes)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 4 * 1)
-        {
+        name_string = glv3_get_guest_cstring(&all_para[1], &name_allocated);
+        if (name_string == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
+        result = glGetUniformLocation(
+            (GLuint)get_host_program_id(opengl_context, (unsigned int)program),
+            name_string);
+        guest_read(all_para[2].data, &result, 0, output_bytes);
 
-        unsigned int temp_loc = 0;
-
-        program = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        int name_flag = 0;
-        int name_null_flag = 0;
-        GLchar *name = get_direct_ptr(all_para[1].data, &name_null_flag);
-
-        if (name == NULL && name_null_flag == 0)
-        {
-            name = g_malloc(all_para[1].data_len);
-            guest_write(all_para[1].data, name, 0, all_para[1].data_len);
-
-            name_flag = 1;
-        }
-        else
-        {
-            name_flag = 0;
-        }
-        int out_buf_len = all_para[2].data_len;
-
-        unsigned char *ret_buf = NULL;
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            ret_buf = g_malloc(out_buf_len);
-        }
-        else
-        {
-            ret_buf = ret_local_buf;
-        }
-        int out_buf_loc = 0;
-
-        GLint *ret_ptr = (GLint *)(ret_buf + out_buf_loc);
-        out_buf_loc += sizeof(GLint);
-
-        if (out_buf_loc > out_buf_len)
-        {
-            if (out_buf_len > MAX_OUT_BUF_LEN)
-            {
-                g_free(ret_buf);
-            }
-            break;
-        }
-
-        GLint ret = glGetUniformLocation((GLuint)get_host_program_id(opengl_context, (unsigned int)program), name);
-        *ret_ptr = ret;
-
-        guest_read(all_para[2].data, ret_buf, 0, out_buf_len);
-
-        if (name_flag == 1)
-        {
-            g_free(name);
-        }
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            g_free(ret_buf);
-        }
+        if (name_allocated) g_free(name_string);
     }
     break;
-
     case FUNID_glGetFragDataLocation:
-
     {
-
         GLuint program;
-
+        GLchar *name_string;
+        int name_allocated = 0;
+        GLint result;
+        size_t output_bytes;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glGetFragDataLocation)
-        {
+
+        if (para_num < PARA_NUM_MIN_glGetFragDataLocation ||
+            !glv3_get_uint_param(&all_para[0], &program) ||
+            !express_gpu_gl_counted_array_bytes(1, sizeof(result),
+                all_para[2].data_len, &output_bytes) ||
+            !glv3_guest_payload_capacity(&all_para[2], output_bytes)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 4 * 1)
-        {
+        name_string = glv3_get_guest_cstring(&all_para[1], &name_allocated);
+        if (name_string == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
+        result = glGetFragDataLocation(
+            (GLuint)get_host_program_id(opengl_context, (unsigned int)program),
+            name_string);
+        guest_read(all_para[2].data, &result, 0, output_bytes);
 
-        unsigned int temp_loc = 0;
-
-        program = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        int name_flag = 0;
-        int name_null_flag = 0;
-        GLchar *name = get_direct_ptr(all_para[1].data, &name_null_flag);
-
-        if (name == NULL && name_null_flag == 0)
-        {
-            name = g_malloc(all_para[1].data_len);
-            guest_write(all_para[1].data, name, 0, all_para[1].data_len);
-
-            name_flag = 1;
-        }
-        else
-        {
-            name_flag = 0;
-        }
-        int out_buf_len = all_para[2].data_len;
-
-        unsigned char *ret_buf = NULL;
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            ret_buf = g_malloc(out_buf_len);
-        }
-        else
-        {
-            ret_buf = ret_local_buf;
-        }
-        int out_buf_loc = 0;
-
-        GLint *ret_ptr = (GLint *)(ret_buf + out_buf_loc);
-        out_buf_loc += sizeof(GLint);
-
-        if (out_buf_loc > out_buf_len)
-        {
-            if (out_buf_len > MAX_OUT_BUF_LEN)
-            {
-                g_free(ret_buf);
-            }
-            break;
-        }
-
-        GLint ret = glGetFragDataLocation((GLuint)get_host_program_id(opengl_context, (unsigned int)program), name);
-        *ret_ptr = ret;
-
-        guest_read(all_para[2].data, ret_buf, 0, out_buf_len);
-
-        if (name_flag == 1)
-        {
-            g_free(name);
-        }
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            g_free(ret_buf);
-        }
+        if (name_allocated) g_free(name_string);
     }
     break;
-
     case FUNID_glGetUniformBlockIndex:
 
     {

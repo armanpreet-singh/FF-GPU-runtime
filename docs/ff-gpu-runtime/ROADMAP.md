@@ -775,3 +775,32 @@ Merged through [PR #31](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/
 Merged through [PR #32](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/32) at `1f9def54ece57dfe2309a1b67943f4f0a1e749cc`. PR host contracts [47635999883](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47635999883), PR Windows Trinity/QEMU [47635999884](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47635999884), branch-push host contracts [47635995853](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47635995853) and merge-push host contracts [47637139401](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47637139401) passed. Merge-push Windows Trinity/QEMU [47637139422](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47637139422) is still building.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded vertex attribute value getters (Chunk 79)
+
+- [x] Decode `GLuint index + GLenum pname` through the bounded typed header helper.
+- [x] Explicitly allow supported vertex-attrib array pnames and `GL_CURRENT_VERTEX_ATTRIB`; reject pointer and unknown pnames.
+- [x] Require four output elements for `GL_CURRENT_VERTEX_ATTRIB` and one for each supported array-state pname.
+- [x] Enforce typed `GLfloat`, `GLint` or `GLuint` element widths and full guest scatter capacity before host GL dispatch.
+- [x] Use checked zero-initialized result storage and exact-length copy-back in all four getters.
+- [x] Add C99 checks for the full scalar pname allowlist, vec4 sizes, all result widths, truncation, excess capacity and rejected pnames.
+- [x] Pass branch-push and PR host-contract checks and PR-head full Windows Trinity/QEMU CI.
+- [x] Pass merge-push host-contract CI.
+- [ ] Pass merge-push full Windows Trinity/QEMU CI, including binary smoke tests and runtime preflight.
+- [ ] Verify input/output descriptor conventions against matching versioned guest producer ABI.
+
+Merged through [PR #33](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/33) at `64107ef6dfb9cb19ae8b08ad568c4b42edffcb2e`. Branch-push host contracts [47638233057](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47638233057), PR host contracts [47638259237](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47638259237), PR Windows Trinity/QEMU [47638259184](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47638259184) and merge-push host contracts [47639027549](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47639027549) passed. Merge-push Windows Trinity/QEMU [47639027455](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47639027455) is still running.
+
+## Bounded program-name lookup getters (Chunk 80)
+
+- [x] Decode the single `GLuint program` header from bounded guest payload memory.
+- [x] Validate and materialize one NUL-terminated GL name string from the complete guest descriptor; reject missing terminators.
+- [x] Support direct guest memory and scatter-backed input strings without unbounded copies or invalid frees.
+- [x] Validate exact scalar `GLint` output capacity and full guest scatter destination before host GL dispatch.
+- [x] Copy back only the exact single-result width for `glGetAttribLocation`, `glGetUniformLocation` and `glGetFragDataLocation`.
+- [x] Add portable C99 checks for single valid names, empty names, missing terminators and pointer-array capacity.
+- [ ] Pass branch-push and PR host-contract CI and full Windows Trinity/QEMU PR CI, including binary smoke tests and runtime preflight.
+- [ ] Verify program/name/output descriptor conventions against matching versioned guest producer ABI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.

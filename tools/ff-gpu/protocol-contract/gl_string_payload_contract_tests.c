@@ -107,6 +107,35 @@ int main(void)
               "empty shader string array accepts empty storage");
     }
 
+    {
+        static const unsigned char uniform_name[] = {
+            'u', 'C', 'o', 'l', 'o', 'r', '\0'
+        };
+        static const unsigned char empty_name[] = { '\0' };
+        static const unsigned char unterminated_name[] = {
+            'u', 'C', 'o', 'l', 'o', 'r'
+        };
+        const char *single_name[1] = { NULL };
+
+        check(express_gpu_gl_cstring_array_size(uniform_name,
+                  sizeof(uniform_name), 1, &encoded) &&
+                  encoded == sizeof(uniform_name),
+              "single GL program lookup name accepts its exact NUL-terminated payload");
+        check(express_gpu_gl_parse_cstring_array(uniform_name,
+                  sizeof(uniform_name), 1, single_name, 1, &encoded) &&
+                  strcmp(single_name[0], "uColor") == 0,
+              "single GL program lookup name resolves to the expected string");
+        check(express_gpu_gl_cstring_array_size(empty_name,
+                  sizeof(empty_name), 1, &encoded) && encoded == 1,
+              "empty GL program lookup name remains a valid bounded C string");
+        check(!express_gpu_gl_cstring_array_size(unterminated_name,
+                  sizeof(unterminated_name), 1, &encoded) && encoded == 0,
+              "unterminated GL program lookup name is rejected");
+        check(!express_gpu_gl_parse_cstring_array(uniform_name,
+                  sizeof(uniform_name), 1, single_name, 0, &encoded),
+              "GL program lookup name rejects missing pointer-array capacity");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL string-payload checks failed\n", failures, checks);
         return 1;

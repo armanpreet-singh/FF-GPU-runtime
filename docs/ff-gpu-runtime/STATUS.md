@@ -580,5 +580,35 @@ excess descriptor capacity, pointer-pname rejection, unknown pnames and
 invalid widths.
 
 No guest command IDs, argument ordering or transport layout changed.
-Matching guest producer descriptor conventions, Android runtime and
-physical GPU/game validation remain outstanding.
+PR-head host-contract [47638259237](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47638259237),
+branch-push host-contract
+[47638233057](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47638233057),
+and PR Windows Trinity/QEMU
+[47638259184](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47638259184)
+passed. Merge-push host-contract
+[47639027549](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47639027549)
+passed; merge-push Windows Trinity/QEMU
+[47639027455](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47639027455)
+was still building at the latest check. Merged through
+[PR #33](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/33) at
+`64107ef6dfb9cb19ae8b08ad568c4b42edffcb2e`. Guest producer descriptor
+conventions, Android runtime and physical GPU/game validation remain
+outstanding.
+
+
+## Chunk 80 — bounded program-name lookup getters
+
+The `glGetAttribLocation`, `glGetUniformLocation` and
+`glGetFragDataLocation` host handlers now decode the fixed program
+`GLuint` through a bounded payload helper and materialize the name
+argument only after validating one NUL-terminated C string in the full
+guest payload. The bounded string helper supports both direct guest
+memory and scatter-backed descriptors, rejects missing terminators,
+and releases only host-allocated temporary storage.
+
+All three handlers validate an exact scalar `GLint` output descriptor
+and its complete guest scatter capacity before invoking the host GL
+lookup. They copy back only the single result value, rather than the
+entire output descriptor. No guest command IDs, parameter order or
+transport layout changed. Matching guest name-string descriptor ABI,
+Android runtime and physical GPU/game validation remain outstanding.
