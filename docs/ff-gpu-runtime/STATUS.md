@@ -610,5 +610,40 @@ All three handlers validate an exact scalar `GLint` output descriptor
 and its complete guest scatter capacity before invoking the host GL
 lookup. They copy back only the single result value, rather than the
 entire output descriptor. No guest command IDs, parameter order or
-transport layout changed. Matching guest name-string descriptor ABI,
-Android runtime and physical GPU/game validation remain outstanding.
+transport layout changed. Chunk 80 branch-push host contracts
+[47639701039](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47639701039),
+PR host contracts
+[47639738039](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47639738039),
+PR Windows Trinity/QEMU
+[47639738036](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47639738036),
+merge-push host contracts
+[47640673103](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47640673103)
+and merge-push Windows Trinity/QEMU
+[47640673089](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47640673089)
+all passed. PR #34 merged at
+`8d638694bb7df02f748e814adddca49bf19562a9`. Matching guest
+name-string descriptor ABI, Android runtime and physical GPU/game
+validation remain outstanding.
+
+
+## Chunk 81 — bounded program resource scalar lookups
+
+The `glGetUniformBlockIndex`, `glGetProgramResourceIndex` and
+`glGetProgramResourceLocation` handlers now use the existing bounded
+program-ID decoders (a single `GLuint` or `GLuint + GLenum`) and the
+Chunk 80 single-NUL-terminated name materializer. The resource-interface
+enum is decoded from guest payload with aligned `memcpy` rather than a
+direct pointer cast.
+
+The three output types are validated independently: the uniform-block
+and resource-index handlers return one `GLuint`, while the resource
+location handler returns one `GLint`. Each path validates the exact
+scalar capacity and complete guest scatter destination before host GL
+dispatch, then copies back only the exact result bytes. Temporary name
+storage is freed only when owned by the host translator.
+
+Portable C99 tests exercise exact, truncated and oversized scalar
+`GLuint`/`GLint` result capacities. No guest function IDs, argument
+order or transport layout changed. Matching guest producer program/name/
+output descriptor ABI, Android runtime and physical GPU/game validation
+remain outstanding.

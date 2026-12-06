@@ -800,7 +800,41 @@ Merged through [PR #33](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/
 - [x] Validate exact scalar `GLint` output capacity and full guest scatter destination before host GL dispatch.
 - [x] Copy back only the exact single-result width for `glGetAttribLocation`, `glGetUniformLocation` and `glGetFragDataLocation`.
 - [x] Add portable C99 checks for single valid names, empty names, missing terminators and pointer-array capacity.
-- [ ] Pass branch-push and PR host-contract CI and full Windows Trinity/QEMU PR CI, including binary smoke tests and runtime preflight.
+- [x] Pass branch-push and PR host-contract CI and full Windows Trinity/QEMU PR CI, including binary smoke tests and runtime preflight.
+- [x] Pass merge-push host-contract CI and full Windows Trinity/QEMU CI, including binary smoke tests and runtime preflight.
 - [ ] Verify program/name/output descriptor conventions against matching versioned guest producer ABI.
+
+Merged through [PR #34](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/34) at `8d638694bb7df02f748e814adddca49bf19562a9`. Branch host contracts [47639701039](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47639701039), PR host contracts [47639738039](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47639738039), PR Windows [47639738036](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47639738036), merge-push host contracts [47640673103](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47640673103) and merge-push Windows [47640673089](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47640673089) passed.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+
+## Bounded vertex attribute value getters (Chunk 79)
+
+- [x] Decode `GLuint index + GLenum pname` through the bounded typed header helper.
+- [x] Explicitly allow supported vertex-attrib array pnames and `GL_CURRENT_VERTEX_ATTRIB`; reject pointer and unknown pnames.
+- [x] Require four output elements for `GL_CURRENT_VERTEX_ATTRIB` and one for each supported array-state pname.
+- [x] Enforce typed `GLfloat`, `GLint` or `GLuint` element widths and full guest scatter capacity before host GL dispatch.
+- [x] Use checked zero-initialized result storage and exact-length copy-back in all four getters.
+- [x] Add C99 checks for the full scalar pname allowlist, vec4 sizes, all result widths, truncation, excess capacity and rejected pnames.
+- [x] Pass branch-push and PR host-contract checks and PR-head full Windows Trinity/QEMU CI.
+- [x] Pass merge-push host-contract CI and full Windows Trinity/QEMU CI, including binary smoke tests and runtime preflight.
+- [ ] Verify input/output descriptor conventions against matching versioned guest producer ABI.
+
+Merged through [PR #33](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/33) at `64107ef6dfb9cb19ae8b08ad568c4b42edffcb2e`. Branch-push host contracts [47638233057](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47638233057), PR host contracts [47638259237](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47638259237), PR Windows Trinity/QEMU [47638259184](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47638259184), merge-push host contracts [47639027549](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47639027549) and merge-push Windows Trinity/QEMU [47639027455](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47639027455) passed.
+
+
+
+## Bounded program resource scalar lookups (Chunk 81)
+
+- [x] Decode `glGetUniformBlockIndex`'s `GLuint program` through the bounded guest payload helper.
+- [x] Decode program-resource getters' `GLuint program + GLenum programInterface` header with the bounded typed decoder.
+- [x] Reuse the validated single-name C-string materializer for all three getters.
+- [x] Require exact scalar `GLuint` capacity for uniform-block/resource indexes and `GLint` capacity for resource locations.
+- [x] Validate complete guest output scatter capacity before GL dispatch and copy back only the exact scalar result.
+- [x] Add C99 tests for exact, truncated and oversized 32-bit scalar outputs.
+- [ ] Pass branch-push and PR host-contract CI and full Windows Trinity/QEMU PR CI, including binary smoke tests and runtime preflight.
+- [ ] Verify program/interface/name/output descriptor conventions against matching versioned guest producer ABI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.

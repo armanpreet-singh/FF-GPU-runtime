@@ -478,3 +478,20 @@ The three host calls validate complete guest scatter capacity for exactly
 one `GLint` result before dispatch and copy back only that scalar result.
 Guest command IDs, argument ordering and transport layout are unchanged;
 guest producer descriptor conventions remain unverified.
+
+
+## 29. Bounded program resource scalar query results (Chunk 81)
+
+The `glGetUniformBlockIndex`,
+`glGetProgramResourceIndex` and `glGetProgramResourceLocation`
+decoders now read their program and optional program-interface headers
+from bounded guest payload memory. They share the validated single
+NUL-terminated name materializer and reject malformed strings before
+host GL dispatch.
+
+Uniform-block and program-resource indexes validate one `GLuint`
+result; program-resource locations validate one `GLint` result. Each
+path checks the full guest scatter destination and copies back only the
+exact scalar width. Guest command IDs, argument ordering and transport
+layout remain unchanged; guest producer descriptor conventions remain
+unverified.
