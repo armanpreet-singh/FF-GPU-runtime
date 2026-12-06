@@ -463,92 +463,52 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     {
 
     case FUNID_glClientWaitSync:
-
     {
-
-        GLsync sync;
+        uint64_t sync_handle;
         GLbitfield flags;
         GLuint64 timeout;
-
+        GLenum result = 0;
+        size_t header_bytes = sizeof(sync_handle) + sizeof(flags) +
+            sizeof(timeout);
+        size_t output_bytes = 0;
+        unsigned char *payload;
+        int payload_allocated = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glClientWaitSync)
-        {
+
+        if (para_num < PARA_NUM_MIN_glClientWaitSync ||
+            all_para[0].data_len < header_bytes) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 20 * 1)
-        {
+        payload = glv3_get_guest_payload(&all_para[0], header_bytes,
+            &payload_allocated);
+        if (payload == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
+        memcpy(&sync_handle, payload, sizeof(sync_handle));
+        memcpy(&flags, payload + sizeof(sync_handle), sizeof(flags));
+        memcpy(&timeout, payload + sizeof(sync_handle) + sizeof(flags),
+            sizeof(timeout));
+        if (payload_allocated) {
+            g_free(payload);
         }
 
-        unsigned int temp_loc = 0;
-
-        sync = *(GLsync *)(temp + temp_loc);
-        temp_loc += 8;
-
-        flags = *(GLbitfield *)(temp + temp_loc);
-        temp_loc += 4;
-
-        timeout = *(GLuint64 *)(temp + temp_loc);
-        temp_loc += 8;
-        int out_buf_len = all_para[1].data_len;
-
-        unsigned char *ret_buf = NULL;
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            ret_buf = g_malloc(out_buf_len);
-        }
-        else
-        {
-            ret_buf = ret_local_buf;
-        }
-        int out_buf_loc = 0;
-
-        GLenum *ret_ptr = (GLenum *)(ret_buf + out_buf_loc);
-        out_buf_loc += sizeof(GLenum);
-
-        if (out_buf_loc > out_buf_len)
-        {
-            if (out_buf_len > MAX_OUT_BUF_LEN)
-            {
-                g_free(ret_buf);
-            }
+        if (!express_gpu_gl_query_output_bytes((int32_t)sizeof(result), 0,
+                all_para[1].data_len, &output_bytes) ||
+            !glv3_guest_payload_capacity(&all_para[1], output_bytes)) {
             break;
         }
 
-        GLenum ret = glClientWaitSync((GLsync)get_host_sync_id(opengl_context, (unsigned int)sync), flags, timeout);
-        *ret_ptr = ret;
+        result = glClientWaitSync((GLsync)get_host_sync_id(opengl_context,
+            (unsigned int)sync_handle), flags, timeout);
 
-        express_printf("glClientWaitSync context %llx guest %u host %llu ret %x\n", opengl_context, (unsigned int)sync,
-                       (GLsync)get_host_sync_id(opengl_context, (unsigned int)sync), ret);
+        express_printf("glClientWaitSync context %llx guest %u host %llu ret %x\n",
+            opengl_context, (unsigned int)sync_handle,
+            (GLsync)get_host_sync_id(opengl_context, (unsigned int)sync_handle),
+            result);
 
-        guest_read(all_para[1].data, ret_buf, 0, out_buf_len);
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            g_free(ret_buf);
-        }
+        guest_read(all_para[1].data, &result, 0, output_bytes);
     }
     break;
 
