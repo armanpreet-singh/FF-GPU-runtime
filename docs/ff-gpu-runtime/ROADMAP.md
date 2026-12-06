@@ -964,8 +964,23 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Allocate zero-initialized host result storage only for the exact `sizeof(GLsizei) + bufSize` extent.
 - [x] Copy back only the length prefix and requested source-byte capacity, excluding unused descriptor tail bytes.
 - [x] Add portable C99 regression cases for exact capacity, truncation, empty source, negative capacity, size overflow and excess descriptor tails.
+- [x] Pass PR-head host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
+- [x] Pass merge-push host-contract CI.
+- [ ] Pass merge-push full Windows Trinity/QEMU CI; run [47670088372](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47670088372) was in progress at the last check.
+- [ ] Verify shader-handle and source-output descriptor conventions against the matching versioned guest producer ABI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded active-uniform-block name output (Chunk 90)
+
+- [x] Replace direct guest-pointer/fallback reads of the fixed `GLuint program + GLuint uniformBlockIndex + GLsizei bufSize` request with bounded guest-payload extraction and aligned `memcpy`.
+- [x] Validate the nonnegative `bufSize`, fixed `GLsizei length` metadata prefix and complete guest output descriptor/scatter capacity before host GL dispatch.
+- [x] Allocate zero-initialized result storage only for the exact `sizeof(GLsizei) + bufSize` extent.
+- [x] Copy back only the length prefix and requested uniform-block-name bytes, excluding unused descriptor tails.
+- [x] Add portable C99 tests for exact and truncated capacities, empty names, negative capacities, result-size overflow and excess descriptor tails.
 - [ ] Pass branch-push and PR host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
 - [ ] Pass merge-push host-contract and full Windows Trinity/QEMU CI.
-- [ ] Verify shader-handle and source-output descriptor conventions against the matching versioned guest producer ABI.
+- [ ] Verify program/uniform-block handle and name-output descriptor conventions against the matching versioned guest producer ABI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
