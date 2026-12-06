@@ -1694,6 +1694,7 @@ Merged through [PR #33](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 
+Merged through [PR #35](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/35) at `90f05522be6b34771945386e84999e3130c0ffe2`. Branch-push host contracts [47642451299](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47642451299), PR host contracts [47642477090](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47642477090), PR Windows Trinity/QEMU [47642477281](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47642477281), merge-push Windows [47643691489](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47643691489) and merge-push host contracts [47643691584](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47643691584) all passed.
 
 
 ## Bounded active attribute and uniform name getters (Chunk 82)
@@ -1706,7 +1707,3 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [ ] Pass branch-push and PR host-contract CI and full Windows Trinity/QEMU PR CI, including binary smoke tests and runtime preflight.
 - [ ] Verify input/output descriptor conventions against the matching versioned guest producer ABI.
 
-
-
-Merged through [PR #35](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/35) at `90f05522be6b34771945386e84999e3130c0ffe2`. Branch-push host contracts [47642451299](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47642451299), PR host contracts [47642477090](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47642477090), PR Windows Trinity/QEMU [47642477281](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47642477281), merge-push Windows [47643691489](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47643691489) and merge-push host contracts [47643691584](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47643691584) all passed.
-No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
