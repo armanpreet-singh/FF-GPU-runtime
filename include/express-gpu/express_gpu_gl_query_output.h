@@ -8,4 +8,9 @@
  */
 int express_gpu_gl_query_output_bytes(int32_t variable_bytes, size_t fixed_bytes,
     size_t available_bytes, size_t *required_bytes);
+/* Exact glQueryMatrixxOES output: 16 GLfixed mantissas, 16 GLint exponents,
+ * followed by one GLbitfield result. These are 33 32-bit values.
+ */
+int express_gpu_gl_query_matrix_output_bytes(size_t element_size,
+    size_t available_bytes, size_t *required_bytes);
 #endif /* EXPRESS_GPU_GL_QUERY_OUTPUT_H */

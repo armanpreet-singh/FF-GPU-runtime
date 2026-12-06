@@ -48,4 +48,10 @@ int express_gpu_gl_copy_length_prefixed_string_array(
     size_t storage_capacity,
     size_t *encoded_size);
 
+/* Copy a host GL string into a fixed result area and always terminate it.
+ * A NULL source is treated as an empty string. Reads stop at NUL or at
+ * destination_capacity - 1, whichever comes first.
+ */
+int express_gpu_gl_copy_cstring_result(const char *source,
+    char *destination, size_t destination_capacity, size_t *written_bytes);
 #endif

@@ -11,6 +11,7 @@
 #include "express-gpu/glv3_context.h"
 #include "express-gpu/express_gpu_backend.h"
 #include "express-gpu/glv3_resource.h"
+#include "express-gpu/express_gpu_gl_string_payload.h"
 
 #include "glad/glad.h"
 #include "express-gpu/egl_window.h"
@@ -24,29 +25,29 @@ static volatile GList *native_context_pool = NULL;
 static int native_context_pool_size = 0;
 static int native_context_pool_locker = 0;
 
-void d_glGetString_special(void *context, GLenum name, GLubyte *buffer)
+void d_glGetString_special(void *context, GLenum name, GLubyte *buffer,
+                            size_t buffer_capacity)
 {
     const GLubyte *static_string = glGetString(name);
-    int len = strlen((const char *)static_string);
-    if (len >= 1024)
-    {
-        len = 1023;
-        printf("error, glGetString string too long %x %s", name, static_string);
-    }
-    memcpy(buffer, static_string, len);
+    size_t written_bytes = 0;
+
+    (void)context;
+    (void)express_gpu_gl_copy_cstring_result((const char *)static_string,
+        (char *)buffer, buffer_capacity, &written_bytes);
 }
 
-void d_glGetStringi_special(void *context, GLenum name, GLuint index, GLubyte *buffer)
+void d_glGetStringi_special(void *context, GLenum name, GLuint index,
+                            GLubyte *buffer, size_t buffer_capacity)
 {
     const GLubyte *static_string = glGetStringi(name, index);
-    express_printf("getStringi index %u:%s\n", index, static_string);
-    int len = strlen((const char *)static_string);
-    if (len >= 1024)
-    {
-        len = 1023;
-        printf("error, glGetStringi string too long %x %u %s", name, index, static_string);
+    size_t written_bytes = 0;
+
+    (void)context;
+    if (static_string != NULL) {
+        express_printf("getStringi index %u:%s\n", index, static_string);
     }
-    memcpy(buffer, static_string, len);
+    (void)express_gpu_gl_copy_cstring_result((const char *)static_string,
+        (char *)buffer, buffer_capacity, &written_bytes);
 }
 
 void resource_context_init(Resource_Context *resources, Share_Resources *share_resources)

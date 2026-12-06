@@ -209,3 +209,27 @@ int express_gpu_gl_copy_length_prefixed_string_array(
     *encoded_size = required_encoded;
     return 1;
 }
+
+int express_gpu_gl_copy_cstring_result(const char *source,
+    char *destination, size_t destination_capacity, size_t *written_bytes)
+{
+    size_t copied = 0;
+
+    if (written_bytes == NULL) return 0;
+    *written_bytes = 0;
+    if (destination == NULL || destination_capacity == 0) return 0;
+
+    destination[0] = '\0';
+    if (source == NULL) {
+        *written_bytes = 1;
+        return 1;
+    }
+
+    while (copied < destination_capacity - 1 && source[copied] != '\0') {
+        destination[copied] = source[copied];
+        ++copied;
+    }
+    destination[copied] = '\0';
+    *written_bytes = copied + 1;
+    return 1;
+}

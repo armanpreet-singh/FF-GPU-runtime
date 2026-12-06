@@ -136,6 +136,33 @@ int main(void)
               "GL program lookup name rejects missing pointer-array capacity");
     }
 
+    {
+        char output[16];
+        size_t written = 0;
+
+        check(express_gpu_gl_copy_cstring_result("OpenGL 4.6", output,
+                  sizeof(output), &written),
+              "host GL string is copied into a bounded result area");
+        check(strcmp(output, "OpenGL 4.6") == 0 && written == 11,
+              "bounded host GL string includes its terminating NUL");
+
+        check(express_gpu_gl_copy_cstring_result("abcdef", output, 5, &written),
+              "long host GL string is safely truncated to output capacity");
+        check(strcmp(output, "abcd") == 0 && written == 5,
+              "truncated host GL string remains NUL terminated");
+
+        check(express_gpu_gl_copy_cstring_result(NULL, output, sizeof(output), &written) &&
+                  output[0] == '\0' && written == 1,
+              "NULL host GL string becomes an empty terminated result");
+
+        check(!express_gpu_gl_copy_cstring_result("x", NULL, sizeof(output), &written),
+              "missing destination buffer is rejected");
+        check(!express_gpu_gl_copy_cstring_result("x", output, 0, &written),
+              "zero destination capacity is rejected");
+        check(!express_gpu_gl_copy_cstring_result("x", output, sizeof(output), NULL),
+              "missing written-byte output is rejected");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL string-payload checks failed\n", failures, checks);
         return 1;

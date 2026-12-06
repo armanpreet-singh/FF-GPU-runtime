@@ -1,10 +1,20 @@
-## 0. Current checkpoint — Chunk 92 in progress (2026-12-06)
+## 0. Current checkpoint — Chunk 93 in progress (2026-12-06)
 
-- Main baseline: `9b3b462916cdc4c89d8ce87fa76d0c6426baed2b` (Chunk 91 merged in PR #45).
-- Chunk 92 branch: `chunk-92-bounded-legacy-gles-query-output`.
-- Scope: replace legacy fixed-function GLES query header pointer casts and full-descriptor copies with bounded payload extraction, fail-closed pname sizing and exact output copy-back. Preserve existing GL calls, parameter ordering, guest function IDs, texture-binding restoration and transport layout.
-- Added a portable C99 fixed-query sizing helper and contract tests, wired eight legacy GLES query handlers, registered the helper in the Express build and added a twelfth standalone host-contract test target. PR CI validation remains pending.
-- No guest ABI or end-to-end Android compatibility claim is made.
+- Main baseline: `9894cedc7bf8c95317431c6502f1748f0f47a606` (Chunk 92 merged through PR #46).
+- Chunk 92 PR #46 merged at `9894ced`; PR-head Express host contracts (12/12 CTest targets) and Windows Trinity/QEMU build plus binary smoke tests all passed.
+- Chunk 93 branch: `chunk-93-bounded-string-matrix-status-queries`.
+- Scope: bound legacy `glGetString_special` and `glGetStringi_special` headers and their fixed 1,024-byte result area; make host strings safely NUL-terminated; bound `glQueryMatrixxOES` to its exact 132-byte result layout; and harden `glCheckFramebufferStatus` to bounded enum input and exact scalar copy-back.
+- Added portable bounded host-string copying and exact matrix output sizing contracts. Preserve guest function IDs, argument order, the 1,024-byte string result area and existing Direct Express transport layout.
+- PR CI validation for Chunk 93 is pending. No guest ABI, Android runtime, physical GPU rendering or game compatibility claim is made.
+
+---
+
+## Historical checkpoint — Chunk 92 (2026-12-06)
+
+- PR [#46](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/46) merged at `9894cedc7bf8c95317431c6502f1748f0f47a606`.
+- It bounded eight legacy fixed-function GLES query handlers plus `glGetError`, introduced fail-closed pname sizing for fixed queries, and added the twelfth host-contract target.
+- PR-head Express host-contract [47675142544] passed all 12 CTest targets. Windows Trinity/QEMU [47675142537] passed dependency setup, configuration, full build, binary smoke tests and runtime preflight. MergeGuard [47675142621] completed successfully.
+- No guest function IDs, parameter ordering, transport layout or asserted guest ABI were changed.
 
 ---
 
