@@ -8,7 +8,7 @@
 - Chunk 82 replaces the direct guest-pointer/fallback input reads in `glGetActiveAttrib` and `glGetActiveUniform` with bounded guest-payload extraction and aligned `memcpy`.
 - Both handlers validate the complete fixed metadata plus guest-requested name capacity before host GL dispatch, allocate zero-initialized result storage for the exact required byte extent, and copy back only that extent rather than the entire output descriptor.
 - The existing portable C99 query-output contract adds exact, truncated, zero-length, negative-capacity and excess-descriptor-tail cases for active attribute/uniform result layouts.
-- PR creation and CI results are pending at this checkpoint. No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+- PR [#36](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/36) is open and ready for review; host-contract and full Windows Trinity/QEMU pull-request checks are running at this checkpoint. No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 - The versioned guest producer ABI, Android boot/ADB, physical Intel/AMD/NVIDIA rendering, display-route validation and Free Fire MAX behavior remain unverified.
 
 ---
