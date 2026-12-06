@@ -553,3 +553,18 @@ Portable C99 tests cover property-array sizing, negative counts, exact and
 short result capacities, zero result values, excess descriptor capacity and
 multiplication overflow. The guest function ID, parameter ordering,
 transport layout and unverified guest producer ABI are unchanged.
+
+
+## 33. Bounded attached-shader query output (Chunk 85)
+
+The `glGetAttachedShaders` decoder retains bounded extraction of its
+`GLuint program + GLsizei maxCount` request header and checked counted
+output sizing. Its result extent is exactly the `GLsizei count` prefix
+plus `maxCount` `GLuint` shader IDs. The complete guest output descriptor
+and scatter capacity are validated before host dispatch, while host result
+storage allocation and guest copy-back are limited to that exact extent.
+
+Portable C99 tests cover exact and truncated output capacities, zero
+capacity, negative counts, multiplication overflow and excess descriptor
+tail capacity. The guest function ID, parameter ordering, transport layout
+and unverified guest producer ABI remain unchanged.
