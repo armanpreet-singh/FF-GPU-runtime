@@ -602,3 +602,19 @@ truncated, empty, negative-capacity, overflow and excess-tail cases for
 both log types. Guest function IDs, parameter ordering and transport
 layout remain unchanged; the matching guest producer ABI remains
 unverified.
+
+
+## 36. Bounded program-binary query output (Chunk 88)
+
+The `glGetProgramBinary` decoder retains bounded extraction of its fixed
+`GLuint program + GLsizei bufSize` request header and validates the
+complete guest output descriptor and scatter capacity against the
+`GLsizei length + GLenum binary format + bufSize` result layout before
+host dispatch. Host result storage allocation and guest copy-back are
+limited to that exact metadata-plus-binary extent, excluding unused
+descriptor tail capacity.
+
+Portable C99 tests cover exact and truncated binary capacities, excess
+descriptor tails, zero-byte binary payloads and negative capacities.
+The guest function ID, parameter ordering, transport layout and
+unverified guest producer ABI remain unchanged.
