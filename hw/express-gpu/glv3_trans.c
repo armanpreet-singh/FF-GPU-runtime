@@ -5282,185 +5282,65 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glGetBufferParameteriv:
-
     {
-
         GLenum target;
         GLenum pname;
-
+        size_t output_bytes;
+        GLint *params;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glGetBufferParameteriv)
-        {
+
+        if (para_num < PARA_NUM_MIN_glGetBufferParameteriv ||
+            !glv3_get_enum_enum_params(&all_para[0], &target, &pname) ||
+            !express_gpu_gl_buffer_parameter_output_bytes(pname, sizeof(GLint),
+                all_para[1].data_len, &output_bytes) ||
+            !glv3_guest_payload_capacity(&all_para[1], output_bytes)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
+        params = g_try_malloc0(output_bytes);
+        if (params == NULL) break;
 
-        temp_len = all_para[0].data_len;
-        if (temp_len < 8 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        pname = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-        int out_buf_len = all_para[1].data_len;
-
-        unsigned char *ret_buf = NULL;
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            ret_buf = g_malloc(out_buf_len);
-        }
-        else
-        {
-            ret_buf = ret_local_buf;
-        }
-        int out_buf_loc = 0;
-
-        GLint *params = (GLint *)(ret_buf + out_buf_loc);
-        out_buf_loc += sizeof(GLint);
-
-        if (out_buf_loc > out_buf_len)
-        {
-            if (out_buf_len > MAX_OUT_BUF_LEN)
-            {
-                g_free(ret_buf);
-            }
-            break;
-        }
-
-        if (DSA_enable == 0)
-        {
+        if (DSA_enable == 0) {
             glGetBufferParameteriv(target, pname, params);
-        }
-        else
-        {
+        } else {
             GLuint bind_buffer = get_guest_binding_buffer(opengl_context, target);
             glGetNamedBufferParameteriv(bind_buffer, pname, params);
         }
 
-        guest_read(all_para[1].data, ret_buf, 0, out_buf_len);
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            g_free(ret_buf);
-        }
+        guest_read(all_para[1].data, params, 0, output_bytes);
+        g_free(params);
     }
     break;
-
     case FUNID_glGetBufferParameteri64v:
-
     {
-
         GLenum target;
         GLenum pname;
-
+        size_t output_bytes;
+        GLint64 *params;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glGetBufferParameteri64v)
-        {
+
+        if (para_num < PARA_NUM_MIN_glGetBufferParameteri64v ||
+            !glv3_get_enum_enum_params(&all_para[0], &target, &pname) ||
+            !express_gpu_gl_buffer_parameter_output_bytes(pname, sizeof(GLint64),
+                all_para[1].data_len, &output_bytes) ||
+            !glv3_guest_payload_capacity(&all_para[1], output_bytes)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
+        params = g_try_malloc0(output_bytes);
+        if (params == NULL) break;
 
-        temp_len = all_para[0].data_len;
-        if (temp_len < 8 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        pname = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-        int out_buf_len = all_para[1].data_len;
-
-        unsigned char *ret_buf = NULL;
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            ret_buf = g_malloc(out_buf_len);
-        }
-        else
-        {
-            ret_buf = ret_local_buf;
-        }
-        int out_buf_loc = 0;
-
-        GLint64 *params = (GLint64 *)(ret_buf + out_buf_loc);
-        out_buf_loc += gl_pname_size(pname) * sizeof(GLint64);
-
-        if (out_buf_loc > out_buf_len)
-        {
-            if (out_buf_len > MAX_OUT_BUF_LEN)
-            {
-                g_free(ret_buf);
-            }
-            break;
-        }
-
-        if (DSA_enable == 0)
-        {
+        if (DSA_enable == 0) {
             glGetBufferParameteri64v(target, pname, params);
-        }
-        else
-        {
+        } else {
             GLuint bind_buffer = get_guest_binding_buffer(opengl_context, target);
             glGetNamedBufferParameteri64v(bind_buffer, pname, params);
         }
 
-        guest_read(all_para[1].data, ret_buf, 0, out_buf_len);
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            g_free(ret_buf);
-        }
+        guest_read(all_para[1].data, params, 0, output_bytes);
+        g_free(params);
     }
     break;
-
     case FUNID_glGetBooleanv:
     {
         GLenum pname;

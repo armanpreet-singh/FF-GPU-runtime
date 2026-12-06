@@ -1,6 +1,48 @@
 #include "express-gpu/express_gpu_gl_uniform_payload.h"
 #include "glad/glad.h"
 
+int express_gpu_gl_buffer_parameter_output_bytes(uint32_t pname,
+    size_t element_size, size_t available_bytes, size_t *required_bytes)
+{
+    int supported = 0;
+    int supports_64bit = 0;
+
+    if (required_bytes == NULL) return 0;
+    *required_bytes = 0;
+
+    switch (pname) {
+    case GL_BUFFER_SIZE:
+        supported = 1;
+        supports_64bit = 1;
+        break;
+    case GL_BUFFER_USAGE:
+    case GL_BUFFER_ACCESS:
+    case GL_BUFFER_MAPPED:
+    case GL_BUFFER_ACCESS_FLAGS:
+    case GL_BUFFER_IMMUTABLE_STORAGE:
+    case GL_BUFFER_STORAGE_FLAGS:
+        supported = 1;
+        break;
+    case GL_BUFFER_MAP_LENGTH:
+    case GL_BUFFER_MAP_OFFSET:
+        supported = 1;
+        supports_64bit = 1;
+        break;
+    default:
+        return 0;
+    }
+
+    if (!supported ||
+        (element_size != sizeof(int32_t) &&
+         element_size != sizeof(int64_t)) ||
+        (element_size == sizeof(int64_t) && !supports_64bit)) {
+        return 0;
+    }
+
+    return express_gpu_gl_counted_array_bytes(1, element_size,
+        available_bytes, required_bytes);
+}
+
 int express_gpu_gl_uniform_component_count(uint32_t uniform_type,
     size_t *component_count)
 {

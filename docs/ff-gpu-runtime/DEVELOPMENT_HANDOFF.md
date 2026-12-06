@@ -1341,3 +1341,27 @@ the type/component mapping, including unknown-type rejection.
 No guest IDs, argument ordering or transport layout changed. The matching
 guest producer descriptor convention, Android runtime and physical GPU/game
 validation remain outstanding.
+
+
+## Bounded buffer parameter query outputs (Chunk 78)
+
+The legacy `glGetBufferParameteriv` and
+`glGetBufferParameteri64v` handlers decoded the fixed target/pname header
+through direct guest-pointer casts and copied the complete output
+descriptor. The 32-bit handler allocated a fixed `GLint` result, while
+the 64-bit handler sized output using the general pname table without a
+strict buffer-query allowlist. Chunk 78 replaces these paths with the
+bounded two-`GLenum` decoder and a shared scalar-output contract.
+
+The contract accepts supported buffer parameter pnames and requires an
+exact `GLint` or `GLint64` width. The 64-bit getter is limited to buffer
+size, map offset and map length. Both handlers validate full guest scatter
+capacity before host GL dispatch, allocate zero-initialized result storage
+and copy back only exact scalar bytes. Existing DSA named-buffer and
+target-bound dispatch branches are preserved.
+
+Portable C99 checks cover both element widths, exact and truncated
+capacities, excess descriptor tails, invalid pnames and width mismatch.
+No guest IDs, parameter order or transport layout changed. Matching guest
+producer descriptor convention, Android runtime and physical GPU/game
+validation remain outstanding.

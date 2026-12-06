@@ -487,6 +487,49 @@ int main(void) {
     check(!express_gpu_gl_uniform_component_count(GL_FLOAT, NULL),
           "missing uniform component-count output is rejected");
 
+    const size_t buffer_i32_size = sizeof(int32_t);
+    const size_t buffer_i64_size = sizeof(int64_t);
+    size_t buffer_bytes = 99;
+    check(express_gpu_gl_buffer_parameter_output_bytes(GL_BUFFER_USAGE,
+          buffer_i32_size, buffer_i32_size, &buffer_bytes) &&
+          buffer_bytes == buffer_i32_size,
+          "buffer usage GLint query accepts its exact scalar capacity");
+    check(express_gpu_gl_buffer_parameter_output_bytes(GL_BUFFER_MAPPED,
+          buffer_i32_size, 2 * buffer_i32_size, &buffer_bytes) &&
+          buffer_bytes == buffer_i32_size,
+          "buffer mapped query excludes excess descriptor tail capacity");
+    check(!express_gpu_gl_buffer_parameter_output_bytes(GL_BUFFER_SIZE,
+          buffer_i32_size, buffer_i32_size - 1, &buffer_bytes) &&
+          buffer_bytes == 0,
+          "buffer size GLint query rejects a truncated scalar descriptor");
+    check(express_gpu_gl_buffer_parameter_output_bytes(GL_BUFFER_SIZE,
+          buffer_i64_size, buffer_i64_size, &buffer_bytes) &&
+          buffer_bytes == buffer_i64_size,
+          "buffer size GLint64 query accepts its exact 64-bit capacity");
+    check(express_gpu_gl_buffer_parameter_output_bytes(GL_BUFFER_MAP_OFFSET,
+          buffer_i64_size, 2 * buffer_i64_size, &buffer_bytes) &&
+          buffer_bytes == buffer_i64_size,
+          "buffer map-offset GLint64 query excludes descriptor tail capacity");
+    check(express_gpu_gl_buffer_parameter_output_bytes(GL_BUFFER_MAP_LENGTH,
+          buffer_i64_size, buffer_i64_size, &buffer_bytes) &&
+          buffer_bytes == buffer_i64_size,
+          "buffer map-length GLint64 query accepts exact capacity");
+    check(!express_gpu_gl_buffer_parameter_output_bytes(GL_BUFFER_USAGE,
+          buffer_i64_size, buffer_i64_size, &buffer_bytes) && buffer_bytes == 0,
+          "buffer usage query rejects an unsupported 64-bit result width");
+    check(!express_gpu_gl_buffer_parameter_output_bytes(GL_BUFFER_MAP_POINTER,
+          buffer_i32_size, buffer_i32_size, &buffer_bytes) && buffer_bytes == 0,
+          "buffer map-pointer pname is rejected by the scalar getter contract");
+    check(!express_gpu_gl_buffer_parameter_output_bytes(0xffffffffu,
+          buffer_i32_size, buffer_i32_size, &buffer_bytes) && buffer_bytes == 0,
+          "unknown buffer pname is rejected");
+    check(!express_gpu_gl_buffer_parameter_output_bytes(GL_BUFFER_SIZE,
+          sizeof(uint16_t), buffer_i32_size, &buffer_bytes) && buffer_bytes == 0,
+          "buffer query rejects unsupported element widths");
+    check(!express_gpu_gl_buffer_parameter_output_bytes(GL_BUFFER_SIZE,
+          buffer_i64_size, buffer_i64_size, NULL),
+          "buffer query rejects missing output-size pointer");
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;

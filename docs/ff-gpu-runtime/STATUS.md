@@ -505,20 +505,46 @@ GPU/game validation remain outstanding.
 ## Chunk 77 — bounded uniform value getters
 
 The `glGetUniformfv`, `glGetUniformiv` and `glGetUniformuiv`
-handlers now decode the fixed program/location header through validated
-guest payload memory and aligned `memcpy`. They resolve the guest program
-to its host object and match each nonnegative location against live active
-uniform metadata. Array elements are checked by their generated uniform
-names, including arrays of structures.
+handlers decode the fixed program/location header through validated guest
+payload memory and aligned `memcpy`. They resolve the guest program to its
+host object and match locations against live active-uniform metadata,
+including array elements identified by their generated names.
 
-The fail-closed type table maps supported scalar, vector, matrix, sampler,
+A fail-closed type table maps supported scalar, vector, matrix, sampler,
 image and atomic-counter types to exact component counts. Unknown types,
 unmatched locations and incomplete output scatter capacity are rejected
 before the host getter call. Each typed output uses checked zero-initialized
 storage and copies back only the exact number of `GLfloat`, `GLint` or
 `GLuint` elements.
 
-The portable C99 contract covers scalar, vector, matrix, double and
-extension types, opaque types and unknown-type rejection. PR/CI validation
-is pending. Guest producer descriptor ABI, Android runtime and physical
-GPU/game validation remain outstanding.
+Branch-push and PR host-contract checks and the full Windows Trinity/QEMU
+PR workflow passed. Merged through
+[PR #31](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/31) at
+`cc77a023ab230220965e8da3fdacd91ed90a6789`. PR-head host contracts
+[47633863970](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47633863970),
+PR-head Windows build
+[47633864057](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47633864057)
+and merge-push host contracts
+[47635045217](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47635045217)
+passed. Merge-push Windows build
+[47635045212](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47635045212)
+was still running at the latest check. Guest producer descriptor ABI,
+Android runtime and physical GPU/game validation remain outstanding.
+
+
+## Chunk 78 — bounded buffer parameter query outputs
+
+The paired `glGetBufferParameteriv` and `glGetBufferParameteri64v`
+handlers decode their fixed target/pname header through the bounded
+`GLenum + GLenum` decoder. A shared fail-closed contract accepts only
+supported scalar buffer pnames; the 64-bit path further restricts the
+allowed pnames to buffer size, map offset and map length. Each handler
+checks the exact `GLint` or `GLint64` byte width and complete guest
+scatter capacity before dispatch, uses checked zero-initialized storage
+and copies back only the exact scalar result. DSA and target-bound
+dispatch are preserved.
+
+Portable C99 tests cover exact 32-bit and 64-bit capacities, truncation,
+excess descriptor capacity, unsupported pnames and width mismatch.
+PR/CI validation is pending. Guest producer descriptor ABI, Android
+runtime and physical GPU/game validation remain outstanding.
