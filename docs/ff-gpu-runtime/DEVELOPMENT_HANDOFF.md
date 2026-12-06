@@ -1,6 +1,20 @@
 # FF-GPU Runtime — Development Handoff
 
-## 0. Current checkpoint — Chunk 70 (PR pending, 2026-12-05)
+
+## 0. Current checkpoint — Chunk 82 (PR preparation, 2026-12-06)
+
+- Main is at Chunk 81, merged through [PR #35](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/35) at `90f05522be6b34771945386e84999e3130c0ffe2`. PR #35 and preceding PRs #29-#34 are merged; no open PR existed when work resumed.
+- The continuation branch is `chunk-82-bounded-active-name-getters`.
+- Chunk 82 replaces the direct guest-pointer/fallback input reads in `glGetActiveAttrib` and `glGetActiveUniform` with bounded guest-payload extraction and aligned `memcpy`.
+- Both handlers validate the complete fixed metadata plus guest-requested name capacity before host GL dispatch, allocate zero-initialized result storage for the exact required byte extent, and copy back only that extent rather than the entire output descriptor.
+- The existing portable C99 query-output contract adds exact, truncated, zero-length, negative-capacity and excess-descriptor-tail cases for active attribute/uniform result layouts.
+- PR creation and CI results are pending at this checkpoint. No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+- The versioned guest producer ABI, Android boot/ADB, physical Intel/AMD/NVIDIA rendering, display-route validation and Free Fire MAX behavior remain unverified.
+
+---
+
+
+## Historical checkpoint — Chunk 70 (2026-12-05)
 
 - Chunk 69 is merged through [PR #22](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/22) at main commit `3f17f819c86a4ed5debba0161b602d39b0a663c3`. The push host-contract run [47502283358](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47502283358) and PR host-contract run [47502341003](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47502341003) passed all 11 CTest targets. The full Windows Trinity/QEMU PR run [47502340995](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47502340995) passed pinned submodule/toolchain checks, configure, full build, binary smoke tests, runtime preflight and artifact upload.
 - Chunk 69's merge-triggered host-contract workflow [47503571971](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47503571971) passed. Its merge-triggered full Windows workflow [47503571984](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47503571984) was still installing UCRT64 dependencies at the last check.
