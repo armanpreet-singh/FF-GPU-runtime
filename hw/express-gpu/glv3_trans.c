@@ -2790,7 +2790,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        ret_buf = g_try_malloc0(out_buf_len);
+        ret_buf = g_try_malloc0(required_out_bytes);
         if (ret_buf == NULL) {
             break;
         }
@@ -2804,7 +2804,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
 
         express_printf("glGetProgramBinary len %d format %u\n",
             *length, *binary_format);
-        guest_read(all_para[1].data, ret_buf, 0, out_buf_len);
+        guest_read(all_para[1].data, ret_buf, 0, required_out_bytes);
         g_free(ret_buf);
     }
     break;
