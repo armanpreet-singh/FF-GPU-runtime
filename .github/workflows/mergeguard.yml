@@ -151,7 +151,7 @@ jobs:
                 const failedChecks = checkRuns.filter(
                   (check) =>
                     check.status === 'completed' &&
-                    check.conclusion !== 'success'
+                    !['success', 'neutral', 'skipped'].includes(check.conclusion)
                 );
 
                 const failedStatuses = commitStatuses.filter(
