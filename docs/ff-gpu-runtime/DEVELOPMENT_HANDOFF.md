@@ -1289,8 +1289,31 @@ pname-derived byte-sizing helper with `sizeof(GLint)`. Both handlers
 validate complete output scatter capacity before host GL dispatch, allocate
 zero-initialized result buffers and copy back only the exact required bytes.
 
-Six portable C99 checks cover exact scalar capacity, truncated output and
-excess descriptor tail capacity for both getters. No guest function IDs,
-parameter order, transport layout or asserted ABI changed. Matching guest
+Six portable C99 checks cover exact scalar capacity, truncated descriptors
+and excess descriptor tail capacity for both getters. Final PR-head
+host-contract and full Windows Trinity/QEMU PR checks passed, including
+binary smoke tests and runtime preflight. Merged through
+[PR #28](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/28) at
+`f976a6a32dd93a033ba4be990a3774c26ffd362f`. The merge-push host-contract
+and Windows workflows were still running at the last check. Matching guest
 output descriptor compatibility, Android runtime and physical GPU/game
-validation remain outstanding pending PR and hardware validation.
+validation remain outstanding.
+
+
+## Bounded program-interface query output (Chunk 76)
+
+The legacy `glGetProgramInterfaceiv` handler used direct casts to read its
+fixed `GLuint program + GLenum programInterface + GLenum pname` header,
+calculated output length locally and copied back the complete output
+descriptor. Chunk 76 introduces a typed bounded three-field decoder using
+the checked guest-payload helper and aligned `memcpy`. The handler now uses
+the shared pname-derived output-size helper with the exact `GLint` width,
+checks complete guest scatter capacity before host dispatch, allocates
+zero-initialized result storage and copies back only the required scalar
+bytes.
+
+The C99 counted-array contract adds exact scalar capacity, truncated
+descriptor rejection and excess-descriptor-capacity cases. No command IDs,
+argument ordering, transport layout or asserted guest ABI changed.
+PR/CI validation is pending. Matching guest producer descriptor convention,
+Android runtime and physical GPU/game validation remain outstanding.

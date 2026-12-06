@@ -414,3 +414,18 @@ bytes.
 This is host-side marshalling only. Guest command IDs, parameter ordering
 and transport layout are unchanged; guest producer input/output descriptor
 conventions remain unverified.
+
+
+## 25. Bounded program-interface query result (Chunk 76)
+
+The `glGetProgramInterfaceiv` host decoder now extracts its fixed
+`GLuint program + GLenum programInterface + GLenum pname` input header
+from validated guest payload memory through a typed bounded decoder and
+aligned `memcpy`. It uses the shared pname-derived output-size helper with
+the exact `GLint` element width, verifies complete output scatter capacity
+before host dispatch, allocates zero-initialized result storage and copies
+back only the exact scalar result.
+
+This is host-side marshalling only. Guest command IDs, parameter ordering
+and transport layout are unchanged; the guest producer input/output
+descriptor conventions remain unverified.

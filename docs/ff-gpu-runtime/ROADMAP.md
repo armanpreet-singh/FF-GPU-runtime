@@ -725,6 +725,21 @@ Merged through [PR #27](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/
 - [x] Reuse pname-derived output sizing with the exact `GLint` element width and verify complete guest output scatter capacity before host GL dispatch.
 - [x] Use checked zero-initialized result buffers and copy back only the exact required bytes.
 - [x] Add portable C99 checks for exact scalar capacity, truncated descriptors and excess descriptor tail capacity for both getters.
+- [x] Pass final PR-head host-contract CI and full Windows Trinity/QEMU PR CI, including binary smoke tests and runtime preflight.
+- [ ] Pass merge-push host-contract and full Windows Trinity/QEMU workflows.
+- [ ] Verify input/output descriptor conventions against matching versioned guest producer ABI.
+
+Merged through [PR #28](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/28) at `f976a6a32dd93a033ba4be990a3774c26ffd362f`. Final PR-head host-contract [47627241108](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47627241108) and full Windows Trinity/QEMU PR build [47627241103](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47627241103) passed. Merge-push host-contract [47628630155](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47628630155) and Windows build [47628630008](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47628630008) were still running when Chunk 76 was prepared.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded program-interface query output (Chunk 76)
+
+- [x] Decode the fixed `GLuint program + GLenum programInterface + GLenum pname` header with a typed bounded guest-payload helper and aligned `memcpy`.
+- [x] Validate the scalar `GLint` output descriptor and complete guest scatter capacity before host GL dispatch.
+- [x] Use checked zero-initialized result storage and copy back only the exact one-element result.
+- [x] Add portable C99 checks for exact scalar capacity, truncated descriptors and excess descriptor tail capacity.
 - [ ] Pass push and PR host-contract CI and full Windows Trinity/QEMU PR CI, including binary smoke tests and runtime preflight.
 - [ ] Verify input/output descriptor conventions against matching versioned guest producer ABI.
 
