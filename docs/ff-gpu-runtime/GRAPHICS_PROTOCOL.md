@@ -429,3 +429,19 @@ back only the exact scalar result.
 This is host-side marshalling only. Guest command IDs, parameter ordering
 and transport layout are unchanged; the guest producer input/output
 descriptor conventions remain unverified.
+
+
+## 26. Bounded buffer parameter query results (Chunk 78)
+
+The `glGetBufferParameteriv` and `glGetBufferParameteri64v` host
+decoders now extract their fixed target/pname header from validated guest
+payload memory through the bounded two-`GLenum` decoder. A shared
+fail-closed pname contract accepts only supported scalar buffer parameters,
+with the 64-bit path restricted to buffer size, map offset and map length.
+The decoders validate exact `GLint`/`GLint64` output width and complete
+guest scatter capacity before host dispatch, then use zero-initialized
+storage and exact-length copy-back.
+
+DSA named-buffer and target-bound dispatch are preserved. Guest command
+IDs, parameter ordering and transport layout are unchanged; guest producer
+descriptor conventions remain unverified.

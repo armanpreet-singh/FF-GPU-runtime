@@ -749,10 +749,24 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 ## Bounded uniform value getters (Chunk 77)
 
 - [x] Decode the fixed `GLuint program + GLint location` header through validated guest payload memory and aligned `memcpy`.
-- [x] Resolve each nonnegative location against live active-uniform metadata from the mapped host program; identify array elements by exact names, including arrays of structures.
-- [x] Map supported scalar, vector, matrix, sampler, image and atomic-counter GLSL types to exact component counts; reject unknown types and unmatched locations.
-- [x] Validate exact typed output capacity before GL dispatch and use checked zero-initialized buffers with exact copy-back for `glGetUniformfv`, `glGetUniformiv` and `glGetUniformuiv`.
-- [x] Add portable C99 component-count contract cases, including unknown-type rejection.
+- [x] Resolve locations against live active-uniform metadata, including array elements identified by generated names.
+- [x] Map supported scalar, vector, matrix, sampler, image and atomic-counter types to exact component counts; reject unknown types and unmatched locations.
+- [x] Validate exact typed output capacity and copy back only the required bytes for `glGetUniformfv`, `glGetUniformiv` and `glGetUniformuiv`.
+- [x] Add C99 component-count contract tests, including unknown-type rejection.
+- [x] Pass branch-push and PR host-contract checks and full Windows Trinity/QEMU PR CI.
+- [x] Pass merge-push host-contract CI.
+- [ ] Pass merge-push full Windows Trinity/QEMU workflow.
+- [ ] Verify input/output descriptor conventions against matching versioned guest producer ABI.
+
+Merged through [PR #31](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/31) at `cc77a023ab230220965e8da3fdacd91ed90a6789`. PR-head host contracts [47633863970](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47633863970), PR-head full Windows Trinity/QEMU [47633864057](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47633864057), and merge-push host contracts [47635045217](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47635045217) passed. Merge-push Windows build [47635045212](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47635045212) was still building at the last check.
+
+## Bounded buffer parameter query outputs (Chunk 78)
+
+- [x] Decode `GLenum target + GLenum pname` through the existing bounded payload decoder.
+- [x] Allow only the supported scalar buffer parameter pnames; reject pointer and unknown pnames before GL dispatch.
+- [x] Enforce exact `GLint` or `GLint64` output width and the 64-bit getter's supported pname subset.
+- [x] Validate full guest scatter capacity, use checked zero-initialized storage and copy back only the exact scalar result.
+- [x] Add C99 contract checks for 32-bit/64-bit exact capacity, truncated and oversized descriptors, invalid pnames and width mismatches.
 - [ ] Pass push and PR host-contract CI and full Windows Trinity/QEMU PR CI, including binary smoke tests and runtime preflight.
 - [ ] Verify input/output descriptor conventions against matching versioned guest producer ABI.
 
