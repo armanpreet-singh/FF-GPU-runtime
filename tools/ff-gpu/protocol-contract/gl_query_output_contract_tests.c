@@ -64,6 +64,47 @@ int main(void) {
     }
 
     {
+        uint8_t payload[12] = {0};
+        uint8_t unaligned_payload[13] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        const uint32_t expected_target = UINT32_C(0x8892);
+        const uint32_t expected_buffer = UINT32_C(0xA1B2C3D4);
+        uint32_t decoded_target = 99;
+        uint32_t decoded_buffer = 99;
+
+        memcpy(payload, &expected_target, sizeof(expected_target));
+        memcpy(payload + sizeof(expected_target), &expected_buffer,
+               sizeof(expected_buffer));
+        payload[8] = 0x11;
+        payload[9] = 0x22;
+        payload[10] = 0x33;
+        payload[11] = 0x44;
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_two_uint_header_decode(
+                  unaligned, 2 * sizeof(uint32_t),
+                  &decoded_target, &decoded_buffer),
+              "glBindBuffer accepts its exact unaligned 8-byte header");
+        check(decoded_target == expected_target &&
+                  decoded_buffer == expected_buffer,
+              "glBindBuffer preserves GLenum target and GLuint buffer order");
+
+        check(express_gpu_gl_two_uint_header_decode(
+                  unaligned, sizeof(payload),
+                  &decoded_target, &decoded_buffer),
+              "glBindBuffer ignores unused descriptor tail capacity");
+
+        decoded_target = 99;
+        decoded_buffer = 99;
+        check(!express_gpu_gl_two_uint_header_decode(
+                  unaligned, 2 * sizeof(uint32_t) - 1,
+                  &decoded_target, &decoded_buffer),
+              "glBindBuffer rejects a truncated fixed header");
+        check(decoded_target == 0 && decoded_buffer == 0,
+              "glBindBuffer clears decoded values after truncation");
+    }
+
+    {
         uint8_t payload[24] = {0};
         uint8_t unaligned_payload[25] = {0};
         uint8_t *unaligned = unaligned_payload + 1;
