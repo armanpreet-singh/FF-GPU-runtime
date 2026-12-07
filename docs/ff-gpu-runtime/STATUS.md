@@ -648,3 +648,10 @@ Portable C99 tests exercise exact, truncated and oversized scalar
 order or transport layout changed. Matching guest producer program/name/
 output descriptor ABI, Android runtime and physical GPU/game validation
 remain outstanding.
+
+
+## Latest development checkpoint — 7 December 2026
+
+Chunk 104 (bounded `glDrawElementsIndirect_without_bound`) is merged in PR #58 at main commit `891deccba86a507b23fbf692cfacabdc81e78a85`. PR-head host-contract, MergeGuard and full Windows Trinity/QEMU runs passed; merge-push host-contract CI passed. Merge-push full Windows Trinity/QEMU validation must still be confirmed from the final result of run [47775884415](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47775884415).
+
+Chunk 105 factors the fixed `glClientWaitSync`/`glWaitSync` input decoding into a shared, QEMU-independent C99 helper. Its fixed host-side prefix is 20 bytes: a 64-bit sync handle, 32-bit flags and 64-bit timeout. Both GL handlers use the common checked decoder; the portable contract covers exact, short and extended descriptors, field preservation, null payloads and invalid output pointers. This does not prove compatibility with the unpublished guest producer ABI. Branch/PR/merge CI evidence is pending.
