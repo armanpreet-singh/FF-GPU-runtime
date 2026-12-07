@@ -521,7 +521,7 @@ int main(void) {
         uint32_t decoded_flags = 0;
         uint64_t decoded_timeout = 0;
         const size_t wait_sync_header_size =
-            sizeof(sync_handle) + sizeof(flags) + sizeof(timeout);
+            2 * sizeof(uint64_t) + sizeof(uint32_t);
 
         memcpy(wait_sync_header, &sync_handle, sizeof(sync_handle));
         memcpy(wait_sync_header + sizeof(sync_handle), &flags, sizeof(flags));
@@ -542,21 +542,44 @@ int main(void) {
                   wait_sync_header_bytes == wait_sync_header_size,
               "glWaitSync bounded header extent excludes unused descriptor tail");
 
-        memcpy(&decoded_handle, wait_sync_header, sizeof(decoded_handle));
-        memcpy(&decoded_flags, wait_sync_header + sizeof(decoded_handle),
-            sizeof(decoded_flags));
-        memcpy(&decoded_timeout,
-            wait_sync_header + sizeof(decoded_handle) + sizeof(decoded_flags),
-            sizeof(decoded_timeout));
+        check(express_gpu_gl_sync_wait_header_decode(wait_sync_header,
+                  sizeof(wait_sync_header), &decoded_handle, &decoded_flags,
+                  &decoded_timeout),
+              "glWaitSync shared decoder accepts the complete header");
         check(decoded_handle == sync_handle,
-              "glWaitSync decodes the 64-bit sync handle at offset 0");
+              "glWaitSync decoder preserves the 64-bit sync handle");
         check(decoded_flags == flags,
-              "glWaitSync decodes the 32-bit flags at offset 8");
+              "glWaitSync decoder preserves the 32-bit flags field");
         check(decoded_timeout == timeout,
-              "glWaitSync decodes the 64-bit timeout at offset 12");
+              "glWaitSync decoder preserves the 64-bit timeout field");
+
+        decoded_handle = 1;
+        decoded_flags = 1;
+        decoded_timeout = 1;
+        check(!express_gpu_gl_sync_wait_header_decode(wait_sync_header,
+                  sizeof(wait_sync_header) - 1, &decoded_handle, &decoded_flags,
+                  &decoded_timeout),
+              "glWaitSync shared decoder rejects a truncated header");
+        check(decoded_handle == 0 && decoded_flags == 0 && decoded_timeout == 0,
+              "glWaitSync decoder clears outputs after a truncated header");
+        check(express_gpu_gl_sync_wait_header_decode(wait_sync_header,
+                  sizeof(wait_sync_header) + 16, &decoded_handle, &decoded_flags,
+                  &decoded_timeout),
+              "glWaitSync decoder accepts a descriptor with unused tail bytes");
+        check(decoded_handle == sync_handle && decoded_flags == flags &&
+                  decoded_timeout == timeout,
+              "glWaitSync decoder reads only its fixed 20-byte prefix");
+        check(!express_gpu_gl_sync_wait_header_decode(NULL,
+                  sizeof(wait_sync_header), &decoded_handle, &decoded_flags,
+                  &decoded_timeout),
+              "glWaitSync decoder rejects a null payload");
+        check(!express_gpu_gl_sync_wait_header_decode(wait_sync_header,
+                  sizeof(wait_sync_header), NULL, &decoded_flags,
+                  &decoded_timeout),
+              "glWaitSync decoder rejects a missing output field");
         check(!express_gpu_gl_query_output_bytes(0, wait_sync_header_size,
                   wait_sync_header_size, NULL),
-              "glWaitSync rejects a missing required-size output pointer");
+              "glWaitSync contract rejects a missing required-size output pointer");
     }
 
     {
