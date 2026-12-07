@@ -6113,9 +6113,11 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         size_t header_bytes = 3 * sizeof(uint32_t);
         size_t shader_ids_offset = 0;
         size_t binary_offset = 0;
+        size_t shader_ids_bytes = 0;
         size_t required_bytes = 0;
         unsigned char *header_payload = NULL;
         unsigned char *payload = NULL;
+        GLuint *aligned_shaders = NULL;
         int header_allocated = 0;
         int payload_allocated = 0;
         int32_t shader_count = 0;
@@ -6156,9 +6158,25 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         count = (GLsizei)shader_count;
         binaryFormat = (GLenum)binary_format;
         length = (GLsizei)binary_length;
-        glShaderBinary(count, (const GLuint *)(payload + shader_ids_offset),
-            binaryFormat, payload + binary_offset, length);
+        shader_ids_bytes = binary_offset - shader_ids_offset;
+        if (count > 0) {
+            aligned_shaders = g_try_malloc(shader_ids_bytes);
+            if (aligned_shaders == NULL) {
+                if (payload_allocated) {
+                    g_free(payload);
+                }
+                break;
+            }
+            memcpy(aligned_shaders, payload + shader_ids_offset,
+                shader_ids_bytes);
+        }
 
+        glShaderBinary(count, aligned_shaders, binaryFormat,
+            payload + binary_offset, length);
+
+        if (aligned_shaders != NULL) {
+            g_free(aligned_shaders);
+        }
         if (payload_allocated) {
             g_free(payload);
         }
