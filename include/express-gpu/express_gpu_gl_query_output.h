@@ -138,4 +138,16 @@ int express_gpu_gl_vertex_attrib_pointer_bound_header_decode(
     int32_t *size, uint32_t *type, uint8_t *normalized, int32_t *stride,
     int64_t *pointer);
 
+
+/* Decode the 32-byte glVertexAttribPointer offset header:
+ * GLuint index, GLuint size, GLenum type, GLboolean normalized in a four-byte
+ * slot, GLsizei stride, parent-buffer index and 64-bit GLintptr offset.
+ * The three padding bytes after normalized are ignored.
+ */
+int express_gpu_gl_vertex_attrib_pointer_offset_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *index,
+    uint32_t *size, uint32_t *type, uint8_t *normalized, int32_t *stride,
+    uint32_t *index_father, int64_t *offset);
+
+
 #endif /* EXPRESS_GPU_GL_QUERY_OUTPUT_H */
