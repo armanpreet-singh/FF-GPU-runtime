@@ -1316,6 +1316,27 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Add portable C99 checks for unaligned input, exact/truncated headers,
   descriptor tail capacity, field preservation, normalized padding, null
   payload and every missing output pointer.
+- [ ] Pass branch-push Express host-contract CI (no push run was returned for the exact head).
+- [x] Pass PR-head Express host-contract [47816612436], MergeGuard [47816612453] and full Windows Trinity/QEMU [47816612394].
+- [x] Pass merge-push Express host-contract [47818884957].
+- [ ] Pass merge-push full Windows Trinity/QEMU [47818884899] (running at the Chunk 118 checkpoint).
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded bound glVertexAttribIPointer fixed header (Chunk 118)
+
+- [x] Replace raw guest-pointer casts and fallback allocation in
+  `FUNID_glVertexAttribIPointer_with_bound` with bounded guest-payload
+  materialization.
+- [x] Decode the existing 24-byte record as `GLuint index`, signed
+  `GLint size`, `GLenum type`, signed `GLsizei stride` and the full
+  64-bit `GLintptr pointer` offset using alignment-safe C99 `memcpy`.
+- [x] Preserve field order, signed size and stride, complete pointer offset,
+  function ID, bound-buffer dispatch and Direct Express transport layout.
+- [x] Add portable C99 checks for unaligned input, exact/truncated headers,
+  unused descriptor tail, signed fields, full 64-bit offset, null payload
+  and every missing output pointer.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
   Trinity/QEMU CI.
