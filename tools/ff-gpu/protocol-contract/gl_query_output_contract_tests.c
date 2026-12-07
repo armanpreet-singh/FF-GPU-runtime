@@ -654,6 +654,29 @@ int main(void) {
               "glVertexBindingDivisor header extent excludes descriptor tail");
     }
 
+
+    {
+        size_t draw_indirect_header_bytes = 99;
+        const size_t draw_indirect_header_size =
+            sizeof(uint32_t) + sizeof(int64_t);
+
+        check(express_gpu_gl_counted_array_bytes(1,
+                  draw_indirect_header_size, draw_indirect_header_size,
+                  &draw_indirect_header_bytes) &&
+                  draw_indirect_header_bytes == draw_indirect_header_size,
+              "glDrawArraysIndirect_with_bound accepts its exact mode/offset header");
+        check(!express_gpu_gl_counted_array_bytes(1,
+                  draw_indirect_header_size, draw_indirect_header_size - 1,
+                  &draw_indirect_header_bytes) &&
+                  draw_indirect_header_bytes == 0,
+              "glDrawArraysIndirect_with_bound rejects a truncated mode/offset header");
+        check(express_gpu_gl_counted_array_bytes(1,
+                  draw_indirect_header_size, draw_indirect_header_size + 16,
+                  &draw_indirect_header_bytes) &&
+                  draw_indirect_header_bytes == draw_indirect_header_size,
+              "glDrawArraysIndirect_with_bound header extent excludes descriptor tail");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;

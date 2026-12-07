@@ -1027,5 +1027,17 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Preserve the function ID, parameter order, existing special dispatch and Direct Express transport layout.
 - [x] Add portable C99 exact, truncated and oversized eight-byte input-header checks.
 - [x] Record that the checks validate host-side payload bounds only, not proprietary guest ABI compatibility or physical GPU rendering.
+- [x] Pass PR-head Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
+- [x] Pass merge-push Express host-contract CI.
+- [ ] Pass merge-push full Windows Trinity/QEMU CI.
+
+
+## Bounded glDrawArraysIndirect_with_bound payload (Chunk 101)
+
+- [x] Replace direct guest-pointer/fallback decoding with a bounded fixed-header decoder.
+- [x] Decode the existing `GLenum mode + GLintptr indirect` fields with aligned `memcpy`.
+- [x] Preserve the function ID, mode/offset order, bound-buffer helper, OpenGL dispatch and Direct Express transport layout.
+- [x] Add portable C99 exact, truncated and oversized 12-byte x64 header checks.
+- [x] Record that the checks validate host-side payload boundaries only, not proprietary guest ABI compatibility or physical GPU rendering.
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
