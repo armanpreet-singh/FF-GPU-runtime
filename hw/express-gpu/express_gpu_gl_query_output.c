@@ -438,3 +438,49 @@ int express_gpu_gl_draw_elements_without_bound_header_decode(
     *type = type_value;
     return 1;
 }
+
+/* Decode the fixed glDrawRangeElements header without a bound element buffer.
+ * The separate index payload remains in its original second parameter.
+ */
+int express_gpu_gl_draw_range_elements_without_bound_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *mode,
+    uint32_t *start, uint32_t *end, int32_t *count, uint32_t *type)
+{
+    const size_t required_bytes = 4 * sizeof(uint32_t) + sizeof(int32_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    uint32_t mode_value;
+    uint32_t start_value;
+    uint32_t end_value;
+    int32_t count_value;
+    uint32_t type_value;
+    size_t offset = 0;
+
+    if (mode == NULL || start == NULL || end == NULL || count == NULL ||
+        type == NULL) {
+        return 0;
+    }
+    *mode = 0;
+    *start = 0;
+    *end = 0;
+    *count = 0;
+    *type = 0;
+
+    if (bytes == NULL || payload_bytes < required_bytes) return 0;
+
+    memcpy(&mode_value, bytes + offset, sizeof(mode_value));
+    offset += sizeof(mode_value);
+    memcpy(&start_value, bytes + offset, sizeof(start_value));
+    offset += sizeof(start_value);
+    memcpy(&end_value, bytes + offset, sizeof(end_value));
+    offset += sizeof(end_value);
+    memcpy(&count_value, bytes + offset, sizeof(count_value));
+    offset += sizeof(count_value);
+    memcpy(&type_value, bytes + offset, sizeof(type_value));
+
+    *mode = mode_value;
+    *start = start_value;
+    *end = end_value;
+    *count = count_value;
+    *type = type_value;
+    return 1;
+}
