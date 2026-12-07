@@ -12,6 +12,14 @@ int express_gpu_gl_query_output_bytes(int32_t variable_bytes, size_t fixed_bytes
 int express_gpu_gl_signed_output_bytes(int64_t requested_bytes,
     size_t available_bytes, size_t *required_bytes);
 
+/* Validate glDrawBuffers' counted input layout: signed GLsizei count
+ * followed by exactly count 32-bit GLenum values. Trailing descriptor bytes
+ * are ignored; offsets are relative to payload.
+ */
+int express_gpu_gl_draw_buffers_payload_layout(const void *payload,
+    size_t payload_bytes, int32_t *buffer_count, size_t *buffers_offset,
+    size_t *required_bytes);
+
 /* Validate the glProgramBinary_special input layout:
  * GLuint program, GLenum binaryFormat, GLsizei length, then exactly length
  * binary bytes. Output offsets are relative to payload; descriptor tail bytes
