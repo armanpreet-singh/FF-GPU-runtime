@@ -1,12 +1,12 @@
-## 0. Current checkpoint — Chunk 111 in progress (2026-12-07)
+## 0. Current checkpoint — Chunk 112 in progress (2026-12-07)
 
-- Main baseline: `1af67be6ff489fce19c23d488752104873b1d096` (Chunk 110 merged through PR #64).
-- PR [#64](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/64) merged at `1af67be6ff489fce19c23d488752104873b1d096`. Exact-head Express host-contract [47797594915], MergeGuard [47797594916] and full Windows Trinity/QEMU [47797594861] passed, including the complete build, binary smoke tests, runtime preflight and diagnostic artifact upload.
-- Chunk 110 bounds the 24-byte `FUNID_glDrawElementsInstanced_with_bound` header with alignment-safe `memcpy`, preserving mode, signed count, type, the complete 64-bit index offset, instance count, dispatch and Direct Express transport layout.
-- Chunk 111 branch: `chunk-111-bounded-draw-elements-bound-header`.
-- Scope: replace raw guest-pointer/fallback decoding in `FUNID_glDrawElements_with_bound` with bounded materialization of its existing 20-byte mode/count/type/64-bit index-offset header and a portable C99 decoder. Preserve signed values, argument order, function ID, transport and GL dispatch; add unaligned, exact/truncated, tail, null and output-pointer contract tests.
-- Chunk 110 merge-push CI and Chunk 111 branch/PR CI are being tracked in the roadmap. Do not mark validation complete until exact-head and post-merge runs pass.
-- The proprietary guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified. Host-contract tests and CI do not establish those runtime claims.
+- Main baseline: `e3403172f6ad70d326e85d0b71a39b3a51de5915` (Chunk 111 merged through PR #65).
+- PR [#65](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/65) merged at `e3403172f6ad70d326e85d0b71a39b3a51de5915`. Exact-head Express host-contract [47800472578], MergeGuard [47800472738] and full Windows Trinity/QEMU [47800472591] passed. Post-merge Express host-contract [47802213648] passed; post-merge Windows Trinity/QEMU [47802213500] was still running at the last checkpoint.
+- Chunk 111 hardens the 20-byte `FUNID_glDrawElements_with_bound` header with bounded materialization and alignment-safe `memcpy`, preserving signed count, 64-bit index offset, function ID, argument order and dispatch.
+- Chunk 112 branch: `chunk-112-bounded-draw-elements-instanced-without-bound`.
+- Scope: harden the 16-byte fixed header in `FUNID_glDrawElementsInstanced_without_bound`, preserving `mode + count + type + instancecount`, the separate index payload in parameter 2, its function ID, dispatch and Direct Express layout. Add portable C99 contract tests.
+- The authoritative implementation roadmap is [ROADMAP.md](ROADMAP.md). Update all CI checkboxes only after exact-head and post-merge runs have actually completed.
+- The proprietary guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified. Host-only tests and Windows QEMU CI do not establish those runtime claims.
 ---
 
 ## Historical checkpoint — Chunk 103 (2026-12-07)
