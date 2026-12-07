@@ -1641,3 +1641,15 @@ Portable C99 tests cover exact, truncated and oversized 32-bit scalar
 outputs. No guest IDs, argument order or transport layout changed. The
 versioned producer ABI, Android runtime and physical GPU/game validation
 remain outstanding.
+
+## Development continuation checkpoint — 7 December 2026
+
+The authoritative implementation roadmap is [ROADMAP.md](ROADMAP.md). It records completed work through Chunk 104 and the current Chunk 105 work. The current `main` baseline before Chunk 105 is `891deccba86a507b23fbf692cfacabdc81e78a85`, which contains merged PR #58 (Chunk 104). The Chunk 104 branch-head checks passed: Express host contracts run [47774488536](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47774488536), MergeGuard [47774488718](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47774488718), and Windows Trinity/QEMU [47774488599](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47774488599). The merge-push Express host-contract run [47775884488](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47775884488) passed. The merge-push full Windows workflow [47775884415](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47775884415) passed.
+
+## Bounded sync wait header decoding (Chunk 105)
+
+The `glClientWaitSync` and `glWaitSync` host handlers contained duplicated field-by-field `memcpy` decoding of the fixed sync wait payload. The implementation now shares the QEMU-independent `express_gpu_gl_sync_wait_header_decode()` helper. It validates a minimum 20-byte payload and decodes the existing host-side layout as a 64-bit sync handle, 32-bit flags field and 64-bit timeout. It rejects null input and missing output fields, clears decoded outputs before rejecting a short payload, and reads only the fixed prefix when descriptor capacity includes unused tail bytes.
+
+The portable C99 query/output contract test exercises exact and truncated capacities, a real extended descriptor buffer, preservation of distinct field values, null payload rejection, missing output pointer rejection and output clearing after truncation. This is a host-side extraction of the existing handler behaviour. It does not establish the proprietary guest producer ABI, end-to-end Android compatibility, physical GPU rendering or game compatibility.
+
+The current Chunk 105 branch is `chunk-105-bounded-wait-sync-header`. Before continuing, inspect its PR and CI evidence, then select the next host-side Express handler only after checking the roadmap and actual handler source. Do not restart completed payload-hardening work or claim guest ABI compatibility from host-only tests.

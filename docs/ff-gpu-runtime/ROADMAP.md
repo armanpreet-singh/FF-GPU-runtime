@@ -1077,5 +1077,20 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Materialize only the exact minimum command extent and release temporary storage when allocated.
 - [x] Add portable C99 exact, truncated and oversized 28-byte payload-capacity checks.
 - [x] Record that the checks validate host-side payload bounds only, not proprietary guest ABI compatibility or physical GPU rendering.
+- [x] Pass PR-head Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI (runs 47774488536, 47774488718 and 47774488599 passed).
+- [x] Pass merge-push Express host-contract CI (run 47775884488 passed).
+- [x] Pass merge-push full Windows Trinity/QEMU CI (run 47775884415 passed).
+
+## Bounded sync wait header decoding (Chunk 105)
+
+- [x] Extract the host-side fixed sync-wait header decoder into a QEMU-independent C99 helper shared by `glClientWaitSync` and `glWaitSync`.
+- [x] Define and enforce the existing 20-byte host layout as `uint64_t sync handle`, `uint32_t flags`, then `uint64_t timeout`.
+- [x] Reject null payloads, truncated input and missing output pointers; clear decoded outputs on a short header.
+- [x] Preserve existing operation IDs, function parameter ordering, guest handle translation, GL dispatch and Direct Express transport layout.
+- [x] Ignore unused descriptor tail bytes while reading only the exact 20-byte prefix.
+- [x] Add portable C99 tests for exact and truncated capacities, oversized descriptors, field-value preservation, null payloads and invalid output pointers.
+- [x] Pass branch-push Express host-contract CI (run 47777327411 passed).
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.

@@ -584,11 +584,12 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     case FUNID_glClientWaitSync:
     {
         uint64_t sync_handle;
+        uint32_t flags_value;
+        uint64_t timeout_value;
         GLbitfield flags;
         GLuint64 timeout;
         GLenum result = 0;
-        size_t header_bytes = sizeof(sync_handle) + sizeof(flags) +
-            sizeof(timeout);
+        size_t header_bytes = 2 * sizeof(uint64_t) + sizeof(uint32_t);
         size_t output_bytes = 0;
         unsigned char *payload;
         int payload_allocated = 0;
@@ -605,13 +606,18 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        memcpy(&sync_handle, payload, sizeof(sync_handle));
-        memcpy(&flags, payload + sizeof(sync_handle), sizeof(flags));
-        memcpy(&timeout, payload + sizeof(sync_handle) + sizeof(flags),
-            sizeof(timeout));
+        if (!express_gpu_gl_sync_wait_header_decode(payload, header_bytes,
+                &sync_handle, &flags_value, &timeout_value)) {
+            if (payload_allocated) {
+                g_free(payload);
+            }
+            break;
+        }
         if (payload_allocated) {
             g_free(payload);
         }
+        flags = (GLbitfield)flags_value;
+        timeout = (GLuint64)timeout_value;
 
         if (!express_gpu_gl_query_output_bytes((int32_t)sizeof(result), 0,
                 all_para[1].data_len, &output_bytes) ||
@@ -6057,10 +6063,11 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     case FUNID_glWaitSync:
     {
         uint64_t sync_handle;
+        uint32_t flags_value;
+        uint64_t timeout_value;
         GLbitfield flags;
         GLuint64 timeout;
-        size_t header_bytes = sizeof(sync_handle) + sizeof(flags) +
-            sizeof(timeout);
+        size_t header_bytes = 2 * sizeof(uint64_t) + sizeof(uint32_t);
         unsigned char *payload;
         int payload_allocated = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
@@ -6076,13 +6083,18 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        memcpy(&sync_handle, payload, sizeof(sync_handle));
-        memcpy(&flags, payload + sizeof(sync_handle), sizeof(flags));
-        memcpy(&timeout, payload + sizeof(sync_handle) + sizeof(flags),
-            sizeof(timeout));
+        if (!express_gpu_gl_sync_wait_header_decode(payload, header_bytes,
+                &sync_handle, &flags_value, &timeout_value)) {
+            if (payload_allocated) {
+                g_free(payload);
+            }
+            break;
+        }
         if (payload_allocated) {
             g_free(payload);
         }
+        flags = (GLbitfield)flags_value;
+        timeout = (GLuint64)timeout_value;
 
         express_printf("glWaitSync context %llx guest %u host %llu timeout %llu\n",
             opengl_context, (unsigned int)sync_handle,

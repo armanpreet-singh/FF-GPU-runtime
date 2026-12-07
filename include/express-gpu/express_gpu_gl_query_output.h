@@ -12,6 +12,13 @@ int express_gpu_gl_query_output_bytes(int32_t variable_bytes, size_t fixed_bytes
 int express_gpu_gl_signed_output_bytes(int64_t requested_bytes,
     size_t available_bytes, size_t *required_bytes);
 
+/* Decode the fixed host-side Express sync wait header: uint64 handle,
+ * uint32 flags, uint64 timeout. Extra descriptor tail bytes are ignored.
+ */
+int express_gpu_gl_sync_wait_header_decode(const void *payload,
+    size_t payload_bytes, uint64_t *sync_handle, uint32_t *flags,
+    uint64_t *timeout);
+
 /* Exact glQueryMatrixxOES output: 16 GLfixed mantissas, 16 GLint exponents,
  * followed by one GLbitfield result. These are 33 32-bit values.
  */
