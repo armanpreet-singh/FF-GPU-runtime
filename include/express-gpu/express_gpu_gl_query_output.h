@@ -81,7 +81,7 @@ int express_gpu_gl_query_matrix_output_bytes(size_t element_size,
 int express_gpu_gl_shader_precision_output_bytes(size_t element_size,
     size_t available_bytes, size_t *required_bytes);
 
-#endif /* EXPRESS_GPU_GL_QUERY_OUTPUT_H */
+
 
 
 /* Decode the existing bound glDrawElements header:
@@ -100,3 +100,13 @@ int express_gpu_gl_draw_elements_bound_header_decode(
 int express_gpu_gl_draw_elements_instanced_without_bound_header_decode(
     const void *payload, size_t payload_bytes, uint32_t *mode,
     int32_t *count, uint32_t *type, int32_t *instance_count);
+
+/* Decode the fixed glDrawElements header without a bound element buffer:
+ * GLenum mode, GLsizei count, GLenum type. The separate index payload remains
+ * in its original second parameter; signed count is preserved.
+ */
+int express_gpu_gl_draw_elements_without_bound_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *mode,
+    int32_t *count, uint32_t *type);
+
+#endif /* EXPRESS_GPU_GL_QUERY_OUTPUT_H */
