@@ -3,7 +3,7 @@
 - Main baseline: `2d48226b16215698d5e141430060f1624594b416` (Chunk 105 merged through PR #59).
 - PR [#59](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/59) merged at `2d48226b16215698d5e141430060f1624594b416`. PR-head Express host-contract [47777685341], MergeGuard [47777685339] and full Windows Trinity/QEMU [47777685369] passed. Merge-push Express host-contract [47779329828] and Windows Trinity/QEMU [47779329137] passed.
 - Chunk 106 branch: `chunk-106-bounded-shader-binary-payload`.
-- Scope: replace the legacy `glShaderBinary` direct guest-pointer/fallback read with a bounded 12-byte fixed-header decoder, checked signed count/length and exact payload-size calculation. Validate count shader IDs and binary bytes before host GL dispatch. Materialize only the required payload, preserve shader ID order and bytes, and free only owned temporary storage. Add C99 tests for exact/truncated/unaligned/negative/zero/tail cases.
+- Scope: replace the legacy `glShaderBinary` direct guest-pointer/fallback read with a bounded 12-byte fixed-header decoder, checked signed count/length and exact payload-size calculation. Validate count shader IDs and binary bytes before host GL dispatch. Materialize only the required payload, copy shader IDs into aligned host storage before dispatch, preserve shader ID order and bytes, and free all owned temporary storage. Add C99 tests for exact/truncated/unaligned/negative/zero/tail cases.
 - The proprietary guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
 
 ---
