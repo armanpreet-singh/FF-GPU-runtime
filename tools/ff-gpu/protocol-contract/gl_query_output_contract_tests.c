@@ -1181,6 +1181,117 @@ int main(void) {
 #endif
     }
 
+    {
+        uint8_t payload[24] = {0};
+        uint8_t unaligned_payload[25] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        uint32_t mode = UINT32_C(0x00000004);
+        int32_t first = -17;
+        int32_t count = 23;
+        uint32_t decoded_mode = 99;
+        int32_t decoded_first = 99;
+        int32_t decoded_count = 99;
+        const size_t header_bytes =
+            sizeof(mode) + sizeof(first) + sizeof(count);
+
+        memcpy(payload, &mode, sizeof(mode));
+        memcpy(payload + sizeof(mode), &first, sizeof(first));
+        memcpy(payload + sizeof(mode) + sizeof(first), &count, sizeof(count));
+        memcpy(unaligned, payload, header_bytes);
+
+        check(express_gpu_gl_draw_arrays_header_decode(unaligned,
+                  header_bytes, &decoded_mode, &decoded_first, &decoded_count),
+              "glDrawArrays accepts an exact unaligned fixed header");
+        check(decoded_mode == mode && decoded_first == first &&
+                  decoded_count == count,
+              "glDrawArrays preserves mode, signed first and signed count values");
+
+        check(express_gpu_gl_draw_arrays_header_decode(unaligned,
+                  header_bytes + 4, &decoded_mode, &decoded_first,
+                  &decoded_count),
+              "glDrawArrays ignores unused descriptor tail capacity");
+
+        decoded_mode = 9;
+        decoded_first = 9;
+        decoded_count = 9;
+        check(!express_gpu_gl_draw_arrays_header_decode(unaligned,
+                  header_bytes - 1, &decoded_mode, &decoded_first,
+                  &decoded_count),
+              "glDrawArrays rejects a truncated fixed header");
+        check(decoded_mode == 0 && decoded_first == 0 && decoded_count == 0,
+              "glDrawArrays clears decoded fields after truncation");
+
+        check(!express_gpu_gl_draw_arrays_header_decode(NULL, header_bytes,
+                  &decoded_mode, &decoded_first, &decoded_count),
+              "glDrawArrays rejects a null payload");
+        check(!express_gpu_gl_draw_arrays_header_decode(unaligned,
+                  header_bytes, NULL, &decoded_first, &decoded_count),
+              "glDrawArrays rejects a missing mode output");
+        check(!express_gpu_gl_draw_arrays_header_decode(unaligned,
+                  header_bytes, &decoded_mode, NULL, &decoded_count),
+              "glDrawArrays rejects a missing first output");
+        check(!express_gpu_gl_draw_arrays_header_decode(unaligned,
+                  header_bytes, &decoded_mode, &decoded_first, NULL),
+              "glDrawArrays rejects a missing count output");
+    }
+
+    {
+        uint8_t payload[24] = {0};
+        uint8_t unaligned_payload[25] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        uint32_t mode = UINT32_C(0x00000004);
+        int32_t first = -5;
+        int32_t count = 31;
+        int32_t instance_count = -2;
+        uint32_t decoded_mode = 99;
+        int32_t decoded_first = 99;
+        int32_t decoded_count = 99;
+        int32_t decoded_instances = 99;
+        const size_t header_bytes = sizeof(mode) + sizeof(first) +
+            sizeof(count) + sizeof(instance_count);
+
+        memcpy(payload, &mode, sizeof(mode));
+        memcpy(payload + sizeof(mode), &first, sizeof(first));
+        memcpy(payload + sizeof(mode) + sizeof(first), &count, sizeof(count));
+        memcpy(payload + sizeof(mode) + sizeof(first) + sizeof(count),
+            &instance_count, sizeof(instance_count));
+        memcpy(unaligned, payload, header_bytes);
+
+        check(express_gpu_gl_draw_arrays_instanced_header_decode(unaligned,
+                  header_bytes, &decoded_mode, &decoded_first,
+                  &decoded_count, &decoded_instances),
+              "glDrawArraysInstanced accepts an exact unaligned fixed header");
+        check(decoded_mode == mode && decoded_first == first &&
+                  decoded_count == count && decoded_instances == instance_count,
+              "glDrawArraysInstanced preserves every field including signed values");
+
+        check(express_gpu_gl_draw_arrays_instanced_header_decode(unaligned,
+                  header_bytes + 4, &decoded_mode, &decoded_first,
+                  &decoded_count, &decoded_instances),
+              "glDrawArraysInstanced ignores unused descriptor tail capacity");
+
+        decoded_mode = 9;
+        decoded_first = 9;
+        decoded_count = 9;
+        decoded_instances = 9;
+        check(!express_gpu_gl_draw_arrays_instanced_header_decode(unaligned,
+                  header_bytes - 1, &decoded_mode, &decoded_first,
+                  &decoded_count, &decoded_instances),
+              "glDrawArraysInstanced rejects a truncated fixed header");
+        check(decoded_mode == 0 && decoded_first == 0 &&
+                  decoded_count == 0 && decoded_instances == 0,
+              "glDrawArraysInstanced clears decoded fields after truncation");
+
+        check(!express_gpu_gl_draw_arrays_instanced_header_decode(NULL,
+                  header_bytes, &decoded_mode, &decoded_first,
+                  &decoded_count, &decoded_instances),
+              "glDrawArraysInstanced rejects a null payload");
+        check(!express_gpu_gl_draw_arrays_instanced_header_decode(unaligned,
+                  header_bytes, &decoded_mode, &decoded_first,
+                  &decoded_count, NULL),
+              "glDrawArraysInstanced rejects a missing instance-count output");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;

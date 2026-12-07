@@ -1135,6 +1135,21 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Copy the GLenum array into aligned host storage before calling `glDrawBuffers`.
 - [x] Preserve the function ID, count field, GLenum order, GL dispatch and Direct Express transport layout.
 - [x] Add portable C99 coverage for unaligned headers, ordered values, exact/truncated payloads, negative and zero counts, descriptor tails, null input and invalid output arguments.
+- [x] Pass branch-push Express host-contract CI [47791879411].
+- [x] Pass PR-head Express host-contract CI [47791905552], MergeGuard [47791905585] and full Windows Trinity/QEMU CI [47791905424].
+- [x] Pass merge-push Express host-contract CI [47794164860].
+- [ ] Pass merge-push full Windows Trinity/QEMU CI [47794164839] (still running at the latest check).
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+## Bounded glDrawArrays fixed headers (Chunk 109)
+
+- [x] Replace legacy raw guest-pointer reads in `glDrawArrays_origin` and `glDrawArraysInstanced_origin` with bounded fixed-size payload materialization.
+- [x] Decode the 12-byte mode/first/count and 16-byte mode/first/count/instance-count headers using alignment-safe `memcpy`.
+- [x] Preserve signed `GLint first`, `GLsizei count` and `GLsizei instancecount` values without adding host-side GL parameter policy.
+- [x] Read only the required header prefix and ignore unused descriptor tail capacity.
+- [x] Preserve function IDs, field order, GL dispatch helpers and Direct Express transport layout.
+- [x] Add portable C99 tests for unaligned payloads, exact/truncated headers, descriptor tails, null inputs, missing outputs and signed-field preservation.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.

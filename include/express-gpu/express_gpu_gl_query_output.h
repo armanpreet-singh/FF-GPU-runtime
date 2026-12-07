@@ -12,6 +12,19 @@ int express_gpu_gl_query_output_bytes(int32_t variable_bytes, size_t fixed_bytes
 int express_gpu_gl_signed_output_bytes(int64_t requested_bytes,
     size_t available_bytes, size_t *required_bytes);
 
+/* Decode the fixed glDrawArrays input header: GLenum mode, GLint first,
+ * and GLsizei count. Signed first/count values are preserved for GL validation.
+ */
+int express_gpu_gl_draw_arrays_header_decode(const void *payload,
+    size_t payload_bytes, uint32_t *mode, int32_t *first, int32_t *count);
+
+/* Decode the fixed glDrawArraysInstanced header with an additional GLsizei
+ * instance count. Signed values are preserved without host-side policy changes.
+ */
+int express_gpu_gl_draw_arrays_instanced_header_decode(const void *payload,
+    size_t payload_bytes, uint32_t *mode, int32_t *first, int32_t *count,
+    int32_t *instance_count);
+
 /* Validate glDrawBuffers' counted input layout: signed GLsizei count
  * followed by exactly count 32-bit GLenum values. Trailing descriptor bytes
  * are ignored; offsets are relative to payload.

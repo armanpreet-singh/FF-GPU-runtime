@@ -6320,124 +6320,92 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glDrawArrays_origin:
-
     {
-
         GLenum mode;
         GLint first;
         GLsizei count;
-
+        const size_t header_bytes = sizeof(uint32_t) + 2 * sizeof(int32_t);
+        unsigned char *payload = NULL;
+        int payload_allocated = 0;
+        uint32_t mode_value = 0;
+        int32_t first_value = 0;
+        int32_t count_value = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glDrawArrays_origin)
-        {
+
+        if (para_num < PARA_NUM_MIN_glDrawArrays_origin) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 12 * 1)
-        {
+        payload = glv3_get_guest_payload(&all_para[0], header_bytes,
+            &payload_allocated);
+        if (payload == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+        if (!express_gpu_gl_draw_arrays_header_decode(payload,
+                all_para[0].data_len, &mode_value, &first_value,
+                &count_value)) {
+            if (payload_allocated) {
+                g_free(payload);
             }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        mode = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        first = *(GLint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        count = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
             break;
         }
 
+        if (payload_allocated) {
+            g_free(payload);
+        }
+
+        mode = (GLenum)mode_value;
+        first = (GLint)first_value;
+        count = (GLsizei)count_value;
         d_glDrawArrays_origin(opengl_context, mode, first, count);
     }
     break;
 
     case FUNID_glDrawArraysInstanced_origin:
-
     {
-
         GLenum mode;
         GLint first;
         GLsizei count;
         GLsizei instancecount;
-
+        const size_t header_bytes = sizeof(uint32_t) + 3 * sizeof(int32_t);
+        unsigned char *payload = NULL;
+        int payload_allocated = 0;
+        uint32_t mode_value = 0;
+        int32_t first_value = 0;
+        int32_t count_value = 0;
+        int32_t instance_count_value = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glDrawArraysInstanced_origin)
-        {
+
+        if (para_num < PARA_NUM_MIN_glDrawArraysInstanced_origin) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 16 * 1)
-        {
+        payload = glv3_get_guest_payload(&all_para[0], header_bytes,
+            &payload_allocated);
+        if (payload == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+        if (!express_gpu_gl_draw_arrays_instanced_header_decode(payload,
+                all_para[0].data_len, &mode_value, &first_value,
+                &count_value, &instance_count_value)) {
+            if (payload_allocated) {
+                g_free(payload);
             }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        mode = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        first = *(GLint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        count = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-
-        instancecount = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
             break;
         }
 
-        d_glDrawArraysInstanced_origin(opengl_context, mode, first, count, instancecount);
+        if (payload_allocated) {
+            g_free(payload);
+        }
+
+        mode = (GLenum)mode_value;
+        first = (GLint)first_value;
+        count = (GLsizei)count_value;
+        instancecount = (GLsizei)instance_count_value;
+        d_glDrawArraysInstanced_origin(opengl_context, mode, first, count,
+            instancecount);
     }
     break;
 
