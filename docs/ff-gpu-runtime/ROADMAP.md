@@ -1079,7 +1079,7 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Record that the checks validate host-side payload bounds only, not proprietary guest ABI compatibility or physical GPU rendering.
 - [x] Pass PR-head Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI (runs 47774488536, 47774488718 and 47774488599 passed).
 - [x] Pass merge-push Express host-contract CI (run 47775884488 passed).
-- [ ] Pass merge-push full Windows Trinity/QEMU CI (latest run 47775884415 was still running at the last verified check).
+- [x] Pass merge-push full Windows Trinity/QEMU CI (run 47775884415 passed).
 
 ## Bounded sync wait header decoding (Chunk 105)
 
@@ -1089,7 +1089,7 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Preserve existing operation IDs, function parameter ordering, guest handle translation, GL dispatch and Direct Express transport layout.
 - [x] Ignore unused descriptor tail bytes while reading only the exact 20-byte prefix.
 - [x] Add portable C99 tests for exact and truncated capacities, oversized descriptors, field-value preservation, null payloads and invalid output pointers.
-- [ ] Pass branch-push Express host-contract CI.
+- [x] Pass branch-push Express host-contract CI (run 47777327411 passed).
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
 
