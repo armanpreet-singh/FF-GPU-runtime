@@ -25,6 +25,16 @@ int express_gpu_gl_draw_arrays_instanced_header_decode(const void *payload,
     size_t payload_bytes, uint32_t *mode, int32_t *first, int32_t *count,
     int32_t *instance_count);
 
+/* Decode the existing bound glDrawElementsInstanced header:
+ * GLenum mode, GLsizei count, GLenum type, 64-bit GLsizeiptr indices,
+ * then GLsizei instance count. Signed values and the 64-bit index offset are
+ * preserved; descriptor tail bytes are ignored.
+ */
+int express_gpu_gl_draw_elements_instanced_bound_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *mode,
+    int32_t *count, uint32_t *type, int64_t *indices,
+    int32_t *instance_count);
+
 /* Validate glDrawBuffers' counted input layout: signed GLsizei count
  * followed by exactly count 32-bit GLenum values. Trailing descriptor bytes
  * are ignored; offsets are relative to payload.
