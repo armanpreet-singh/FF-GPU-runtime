@@ -1,14 +1,30 @@
-## 0. Current checkpoint — Chunk 122 in progress (2026-12-07)
+## 0. Current checkpoint — Chunk 123 in progress (2026-12-07)
 
-- Main baseline: `f68f4a2afc8356f27f9d74fdd07c1385920b6b12` (Chunk 121 merged through PR #75).
-- PR [#75](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/75) completed bounded decoding of the 24-byte `glVertexAttribIPointer_without_bound` header. PR-head host-contract [47831294213], MergeGuard [47831294270], full Windows Trinity/QEMU [47831294257] and merge-push host-contract [47833279786] plus full Windows Trinity/QEMU [47833279712] passed.
-- Chunk 122 branch: `chunk-122-bounded-vertex-attrib-format-headers`, based on current `main`.
-- Scope: remove raw guest-pointer casts and fallback allocation from `FUNID_glVertexAttribFormat` and `FUNID_glVertexAttribIFormat`, preserving their packed 17-byte and 16-byte input layouts, field types, function IDs and GL dispatch.
-- The floating-point format header packs one `GLboolean` byte immediately before the four-byte relative offset. Decoder and tests must preserve this 17-byte packed order without introducing padding.
-- Add C99 coverage for unaligned input, truncation, descriptor-tail capacity, signed size, exact normalized byte, null input and missing outputs.
+- Main baseline: `aecc6f8f735576f13ae4ecd626081622f7656fc4` (Chunk 122 merged through PR #76).
+- PR [#76](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/76) hardened the packed 17-byte `glVertexAttribFormat` and 16-byte `glVertexAttribIFormat` headers with bounded guest-payload materialization and alignment-safe C99 decoders.
+- Chunk 122 PR-head Express host-contract [47840207414], MergeGuard [47840207538] and full Windows Trinity/QEMU [47840207423] all passed. Merge-push Express host-contract [47842744067] passed; merge-push Windows Trinity/QEMU [47842743806] is still running at this checkpoint.
+- Chunk 123 branch: `chunk-123-bounded-vertex-attrib-binding`, based on current `main`.
+- Scope: replace raw guest-pointer casts, unaligned `GLuint` dereferences and legacy fallback guest reads in `FUNID_glVertexAttribBinding` with bounded two-`GLuint` decoding. Preserve its 8-byte field order, function ID 392 and original GL dispatch.
+- A reusable C99 two-`uint32_t` decoder backs the existing bounded two-`GLuint` helper; portable tests cover unaligned input, exact/truncated sizes, descriptor tail capacity, value preservation, null payload and missing outputs.
+- The adjacent `FUNID_glBindVertexBuffer` handler remains a separate candidate: its packed 20-byte header includes a 64-bit `GLintptr` offset and host buffer-handle translation.
 - The authoritative implementation roadmap is [ROADMAP.md](ROADMAP.md).
 - The proprietary guest producer ABI, Android runtime, physical GPU rendering and application compatibility remain unverified.
 
+
+## Historical checkpoint — Chunk 122 (2026-12-07)
+
+- PR [#76](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/76) merged at `aecc6f8f735576f13ae4ecd626081622f7656fc4`.
+- It replaced raw guest-pointer casts and fallback allocation in `FUNID_glVertexAttribFormat` and `FUNID_glVertexAttribIFormat` with bounded guest-payload materialization, preserving the packed 17-byte and 16-byte headers, field types, function IDs 390/391 and GL dispatch.
+- PR-head Express host-contract [47840207414], MergeGuard [47840207538] and full Windows Trinity/QEMU [47840207423] passed. Merge-push Express host-contract [47842744067] passed; merge-push Windows Trinity/QEMU [47842743806] remained in progress at this checkpoint.
+- Guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
+
+
+## Historical checkpoint — Chunk 121 (2026-12-07)
+
+- PR [#75](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/75) merged at `f68f4a2afc8356f27f9d74fdd07c1385920b6b12`.
+- It hardened the 24-byte `glVertexAttribIPointer_without_bound` header using bounded guest-payload materialization and an alignment-safe C99 decoder, preserving the independent second-parameter vertex-data payload.
+- PR-head Express host-contract [47831294213], MergeGuard [47831294270], full Windows Trinity/QEMU [47831294257], merge-push Express host-contract [47833279786] and merge-push Windows Trinity/QEMU [47833279712] passed.
+- Guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
 
 ## Historical checkpoint — Chunk 119 (2026-12-07)
 
