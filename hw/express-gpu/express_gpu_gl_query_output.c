@@ -841,6 +841,7 @@ int express_gpu_gl_vertex_attrib_ipointer_without_bound_header_decode(
     *data_offset = 0;
     *data_length = 0;
 
+    /* Any bytes after this fixed header belong to descriptor capacity only. */
     if (bytes == NULL || payload_bytes < required_bytes) return 0;
 
     memcpy(&index_value, bytes + cursor, sizeof(index_value));
