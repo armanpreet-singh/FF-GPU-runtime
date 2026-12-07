@@ -652,8 +652,8 @@ remain outstanding.
 
 ## Latest development checkpoint — 7 December 2026
 
-Chunk 104 (bounded `glDrawElementsIndirect_without_bound`) is merged in PR #58 at main commit `891deccba86a507b23fbf692cfacabdc81e78a85`. PR-head host-contract, MergeGuard and full Windows Trinity/QEMU runs passed; merge-push host-contract CI passed. Merge-push full Windows Trinity/QEMU run [47775884415](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47775884415) passed.
+Chunk 105 (bounded sync wait header decoding for `glClientWaitSync` and `glWaitSync`) merged through PR #59 at main commit `2d48226b16215698d5e141430060f1624594b416`. PR-head Express host-contract [47777685341], MergeGuard [47777685339] and full Windows Trinity/QEMU [47777685369] passed. Merge-push Express host-contract [47779329828] and Windows Trinity/QEMU [47779329137] passed.
 
-Chunk 105 factors the fixed `glClientWaitSync`/`glWaitSync` input decoding into a shared, QEMU-independent C99 helper. Its fixed host-side prefix is 20 bytes: a 64-bit sync handle, 32-bit flags and 64-bit timeout. Both GL handlers use the common checked decoder; the portable contract covers exact, short and extended descriptors, field preservation, null payloads and invalid output pointers. This does not prove compatibility with the unpublished guest producer ABI. Branch-push Express host-contract run
-[47777327411](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47777327411)
-passed. PR-head, merge-guard and merge-push validation are pending.
+Chunk 106 currently hardens `glShaderBinary`. The legacy handler reads a 12-byte count/format/length header using raw pointer casts and performs signed count/length arithmetic before verifying that the shader-ID array and binary bytes fit. The new QEMU-independent layout validator decodes the fixed header with `memcpy`, rejects negative counts/lengths, computes the ID-array and binary extents with overflow-safe `size_t` checks, and ignores unused descriptor tails. The host handler materializes the exact validated payload before calling `glShaderBinary`. Portable C99 tests cover unaligned input, exact and truncated capacities, negative values, empty payloads, descriptor tails and invalid inputs.
+
+Chunk 106 implementation is on branch `chunk-106-bounded-shader-binary-payload`; branch/PR CI evidence is pending. This is host-side bounds validation only. The proprietary guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
