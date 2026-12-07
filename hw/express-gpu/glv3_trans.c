@@ -8659,6 +8659,11994 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     }
     break;
 
+    case FUNID_glBindVertexArray_special:
+
+    {
+
+        GLuint array;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glBindVertexArray_special)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        array = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+        express_printf("context %llx bind vertexArray guest %u host %u\n", opengl_context, array, (GLuint)get_host_array_id(opengl_context, (unsigned int)array));
+        d_glBindVertexArray_special(opengl_context, array);
+    }
+    break;
+
+    case FUNID_glBindBuffer_origin:
+
+    {
+
+        GLenum target;
+        GLuint buffer;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glBindBuffer_origin)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        buffer = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+        express_printf("glbindbuffer target %x %d\n", target, buffer);
+        d_glBindBuffer_special(opengl_context, target, buffer);
+    }
+    break;
+
+    case FUNID_glBeginTransformFeedback:
+
+    {
+
+        GLenum primitiveMode;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glBeginTransformFeedback)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        primitiveMode = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glBeginTransformFeedback(primitiveMode);
+    }
+    break;
+
+    case FUNID_glEndTransformFeedback:
+
+    {
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glEndTransformFeedback)
+        {
+            break;
+        }
+
+        glEndTransformFeedback();
+    }
+    break;
+
+    case FUNID_glPauseTransformFeedback:
+
+    {
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glPauseTransformFeedback)
+        {
+            break;
+        }
+
+        glPauseTransformFeedback();
+    }
+    break;
+
+    case FUNID_glResumeTransformFeedback:
+
+    {
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glResumeTransformFeedback)
+        {
+            break;
+        }
+
+        glResumeTransformFeedback();
+    }
+    break;
+
+    case FUNID_glBindBufferRange:
+
+    {
+
+        GLenum target;
+        GLuint index;
+        GLuint buffer;
+        GLintptr offset;
+        GLsizeiptr size;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glBindBufferRange)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 28 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        index = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        buffer = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        offset = *(GLintptr *)(temp + temp_loc);
+        temp_loc += 8;
+
+        size = *(GLsizeiptr *)(temp + temp_loc);
+        temp_loc += 8;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+        express_printf("mapbufferrange glbindbufferRange target %x index %d buffer %d offset %lld size %lld end %lld\n", target, index, (GLuint)get_host_buffer_id(opengl_context, (unsigned int)buffer), offset, size, offset + size);
+
+        d_glBindBufferRange_special(opengl_context, target, index, buffer, offset, size);
+    }
+    break;
+
+    case FUNID_glBindBufferBase:
+
+    {
+
+        GLenum target;
+        GLuint index;
+        GLuint buffer;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glBindBufferBase)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        index = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        buffer = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        d_glBindBufferBase_special(opengl_context, target, index, buffer);
+    }
+    break;
+
+    case FUNID_glBindTexture:
+
+    {
+
+        GLenum target;
+        GLuint texture;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glBindTexture)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        texture = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        d_glBindTexture_special(opengl_context, target, texture);
+    }
+    break;
+
+    case FUNID_glBindRenderbuffer:
+
+    {
+
+        GLenum target;
+        GLuint renderbuffer;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glBindRenderbuffer)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        renderbuffer = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glBindRenderbuffer(target, (GLuint)get_host_renderbuffer_id(opengl_context, (unsigned int)renderbuffer));
+    }
+    break;
+
+    case FUNID_glBindSampler:
+
+    {
+
+        GLuint unit;
+        GLuint sampler;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glBindSampler)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        unit = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        sampler = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glBindSampler(unit, (GLuint)get_host_sampler_id(opengl_context, (unsigned int)sampler));
+    }
+    break;
+
+    case FUNID_glBindFramebuffer:
+
+    {
+
+        GLenum target;
+        GLuint framebuffer;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glBindFramebuffer)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        framebuffer = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        d_glBindFramebuffer_special(opengl_context, target, (GLuint)get_host_framebuffer_id(opengl_context, (unsigned int)framebuffer));
+    }
+    break;
+
+    case FUNID_glBindProgramPipeline:
+
+    {
+
+        GLuint pipeline;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glBindProgramPipeline)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        pipeline = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glBindProgramPipeline((GLuint)get_host_pipeline_id(opengl_context, (unsigned int)pipeline));
+    }
+    break;
+
+    case FUNID_glBindTransformFeedback:
+
+    {
+
+        GLenum target;
+        GLuint feedback_id;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glBindTransformFeedback)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        feedback_id = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glBindTransformFeedback(target, (GLuint)get_host_feedback_id(opengl_context, (unsigned int)feedback_id));
+    }
+    break;
+
+    case FUNID_glBindEGLImage:
+
+    {
+
+        GLenum target;
+        uint64_t image;
+        GLuint texture;
+        GLuint share_texture;
+        EGLContext share_ctx;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glBindEGLImage)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < (28) * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        image = *(uint64_t *)(temp + temp_loc);
+        temp_loc += 8;
+
+        texture = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        share_texture = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        share_ctx = *(EGLContext *)(temp + temp_loc);
+        temp_loc += 8;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        d_glBindEGLImage(r_context, target, image, texture, share_texture, share_ctx);
+    }
+    break;
+
+    case FUNID_glActiveTexture:
+
+    {
+
+        GLenum texture;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glActiveTexture)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        texture = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        d_glActiveTexture_special(opengl_context, texture);
+    }
+    break;
+
+    case FUNID_glAttachShader:
+
+    {
+
+        GLuint program;
+        GLuint shader;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glAttachShader)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        shader = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glAttachShader((GLuint)get_host_program_id(opengl_context, (unsigned int)program), (GLuint)get_host_shader_id(opengl_context, (unsigned int)shader));
+    }
+    break;
+
+    case FUNID_glBlendColor:
+
+    {
+
+        GLfloat red;
+        GLfloat green;
+        GLfloat blue;
+        GLfloat alpha;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glBlendColor)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        red = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        green = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        blue = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        alpha = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glBlendColor(red, green, blue, alpha);
+    }
+    break;
+
+    case FUNID_glBlendEquation:
+
+    {
+
+        GLenum mode;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glBlendEquation)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        mode = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glBlendEquation(mode);
+    }
+    break;
+
+    case FUNID_glBlendEquationSeparate:
+
+    {
+
+        GLenum modeRGB;
+        GLenum modeAlpha;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glBlendEquationSeparate)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        modeRGB = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        modeAlpha = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glBlendEquationSeparate(modeRGB, modeAlpha);
+    }
+    break;
+
+    case FUNID_glBlendFunc:
+
+    {
+
+        GLenum sfactor;
+        GLenum dfactor;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glBlendFunc)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        sfactor = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        dfactor = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glBlendFunc(sfactor, dfactor);
+    }
+    break;
+
+    case FUNID_glBlendFuncSeparate:
+
+    {
+
+        GLenum sfactorRGB;
+        GLenum dfactorRGB;
+        GLenum sfactorAlpha;
+        GLenum dfactorAlpha;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glBlendFuncSeparate)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        sfactorRGB = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        dfactorRGB = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        sfactorAlpha = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        dfactorAlpha = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glBlendFuncSeparate(sfactorRGB, dfactorRGB, sfactorAlpha, dfactorAlpha);
+    }
+    break;
+
+    case FUNID_glClear:
+
+    {
+
+        GLbitfield mask;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glClear)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        mask = *(GLbitfield *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glClear(mask);
+    }
+    break;
+
+    case FUNID_glClearColor:
+
+    {
+
+        GLfloat red;
+        GLfloat green;
+        GLfloat blue;
+        GLfloat alpha;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glClearColor)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        red = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        green = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        blue = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        alpha = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glClearColor(red, green, blue, alpha);
+    }
+    break;
+
+    case FUNID_glClearDepthf:
+
+    {
+
+        GLfloat d;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glClearDepthf)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        d = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glClearDepthf(d);
+    }
+    break;
+
+    case FUNID_glClearStencil:
+
+    {
+
+        GLint s;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glClearStencil)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        s = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glClearStencil(s);
+    }
+    break;
+
+    case FUNID_glColorMask:
+
+    {
+
+        GLboolean red;
+        GLboolean green;
+        GLboolean blue;
+        GLboolean alpha;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glColorMask)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        red = *(GLboolean *)(temp + temp_loc);
+        temp_loc += 4;
+
+        green = *(GLboolean *)(temp + temp_loc);
+        temp_loc += 4;
+
+        blue = *(GLboolean *)(temp + temp_loc);
+        temp_loc += 4;
+
+        alpha = *(GLboolean *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glColorMask(red, green, blue, alpha);
+    }
+    break;
+
+    case FUNID_glCompileShader:
+
+    {
+
+        GLuint shader;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glCompileShader)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        shader = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        d_glCompileShader_special(opengl_context, shader);
+    }
+    break;
+
+    case FUNID_glCullFace:
+
+    {
+
+        GLenum mode;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glCullFace)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        mode = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glCullFace(mode);
+    }
+    break;
+
+    case FUNID_glDepthFunc:
+
+    {
+
+        GLenum func;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glDepthFunc)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        func = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glDepthFunc(func);
+    }
+    break;
+
+    case FUNID_glDepthMask:
+
+    {
+
+        GLboolean flag;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glDepthMask)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        flag = *(GLboolean *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glDepthMask(flag);
+    }
+    break;
+
+    case FUNID_glDepthRangef:
+
+    {
+
+        GLfloat n;
+        GLfloat f;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glDepthRangef)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        n = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        f = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glDepthRangef(n, f);
+    }
+    break;
+
+    case FUNID_glDetachShader:
+
+    {
+
+        GLuint program;
+        GLuint shader;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glDetachShader)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        shader = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glDetachShader((GLuint)get_host_program_id(opengl_context, (unsigned int)program), (GLuint)get_host_shader_id(opengl_context, (unsigned int)shader));
+    }
+    break;
+
+    case FUNID_glDisable:
+
+    {
+
+        GLenum cap;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glDisable)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        cap = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+        if (cap == GL_SCISSOR_TEST && opengl_context != NULL)
+        {
+            opengl_context->enable_scissor = 0;
+        }
+        glDisable(cap);
+    }
+    break;
+
+    case FUNID_glEnable:
+
+    {
+
+        GLenum cap;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glEnable)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        cap = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        if (cap == GL_SCISSOR_TEST && opengl_context != NULL)
+        {
+            opengl_context->enable_scissor = 1;
+        }
+
+        glEnable(cap);
+    }
+    break;
+
+    case FUNID_glFramebufferRenderbuffer:
+
+    {
+
+        GLenum target;
+        GLenum attachment;
+        GLenum renderbuffertarget;
+        GLuint renderbuffer;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glFramebufferRenderbuffer)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        attachment = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        renderbuffertarget = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        renderbuffer = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glFramebufferRenderbuffer(target, attachment, renderbuffertarget, (GLuint)get_host_renderbuffer_id(opengl_context, (unsigned int)renderbuffer));
+    }
+    break;
+
+    case FUNID_glFramebufferTexture2D:
+
+    {
+
+        GLenum target;
+        GLenum attachment;
+        GLenum textarget;
+        GLuint texture;
+        GLint level;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glFramebufferTexture2D)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 20 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        attachment = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        textarget = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        texture = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        level = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        d_glFramebufferTexture2D_special(opengl_context, target, attachment, textarget, texture, level);
+    }
+    break;
+
+    case FUNID_glFrontFace:
+
+    {
+
+        GLenum mode;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glFrontFace)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        mode = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glFrontFace(mode);
+    }
+    break;
+
+    case FUNID_glGenerateMipmap:
+
+    {
+
+        GLenum target;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glGenerateMipmap)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        if (DSA_enable == 1)
+        {
+            GLuint bind_texture = get_guest_binding_texture(opengl_context, target);
+            glGenerateTextureMipmap(bind_texture);
+        }
+        else
+        {
+            glGenerateMipmap(target);
+        }
+    }
+    break;
+
+    case FUNID_glHint:
+
+    {
+
+        GLenum target;
+        GLenum mode;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glHint)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        mode = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glHint(target, mode);
+    }
+    break;
+
+    case FUNID_glLineWidth:
+
+    {
+
+        GLfloat width;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glLineWidth)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        width = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glLineWidth(width);
+    }
+    break;
+
+    case FUNID_glPolygonOffset:
+
+    {
+
+        GLfloat factor;
+        GLfloat units;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glPolygonOffset)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        factor = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        units = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glPolygonOffset(factor, units);
+    }
+    break;
+
+    case FUNID_glReleaseShaderCompiler:
+
+    {
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glReleaseShaderCompiler)
+        {
+            break;
+        }
+
+        glReleaseShaderCompiler();
+    }
+    break;
+
+    case FUNID_glRenderbufferStorage:
+
+    {
+
+        GLenum target;
+        GLenum internalformat;
+        GLsizei width;
+        GLsizei height;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glRenderbufferStorage)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        internalformat = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        width = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        height = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glRenderbufferStorage(target, internalformat, width, height);
+    }
+    break;
+
+    case FUNID_glSampleCoverage:
+
+    {
+
+        GLfloat value;
+        GLboolean invert;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glSampleCoverage)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        value = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        invert = *(GLboolean *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glSampleCoverage(value, invert);
+    }
+    break;
+
+    case FUNID_glScissor:
+
+    {
+
+        GLint x;
+        GLint y;
+        GLsizei width;
+        GLsizei height;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glScissor)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        x = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        y = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        width = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        height = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glScissor(x, y, width, height);
+    }
+    break;
+
+    case FUNID_glStencilFunc:
+
+    {
+
+        GLenum func;
+        GLint ref;
+        GLuint mask;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glStencilFunc)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        func = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        ref = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        mask = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glStencilFunc(func, ref, mask);
+    }
+    break;
+
+    case FUNID_glStencilFuncSeparate:
+
+    {
+
+        GLenum face;
+        GLenum func;
+        GLint ref;
+        GLuint mask;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glStencilFuncSeparate)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        face = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        func = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        ref = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        mask = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glStencilFuncSeparate(face, func, ref, mask);
+    }
+    break;
+
+    case FUNID_glStencilMask:
+
+    {
+
+        GLuint mask;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glStencilMask)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        mask = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glStencilMask(mask);
+    }
+    break;
+
+    case FUNID_glStencilMaskSeparate:
+
+    {
+
+        GLenum face;
+        GLuint mask;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glStencilMaskSeparate)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        face = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        mask = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glStencilMaskSeparate(face, mask);
+    }
+    break;
+
+    case FUNID_glStencilOp:
+
+    {
+
+        GLenum fail;
+        GLenum zfail;
+        GLenum zpass;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glStencilOp)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        fail = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        zfail = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        zpass = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glStencilOp(fail, zfail, zpass);
+    }
+    break;
+
+    case FUNID_glStencilOpSeparate:
+
+    {
+
+        GLenum face;
+        GLenum sfail;
+        GLenum dpfail;
+        GLenum dppass;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glStencilOpSeparate)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        face = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        sfail = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        dpfail = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        dppass = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glStencilOpSeparate(face, sfail, dpfail, dppass);
+    }
+    break;
+
+    case FUNID_glTexParameterf:
+
+    {
+
+        GLenum target;
+        GLenum pname;
+        GLfloat param;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glTexParameterf)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        param = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        if (DSA_enable != 0)
+        {
+            GLuint bind_texture = get_guest_binding_texture(opengl_context, target);
+            glTextureParameterf(bind_texture, pname, param);
+        }
+        else
+        {
+            if (target == GL_TEXTURE_EXTERNAL_OES)
+            {
+                Texture_Binding_Status *texture_status = &(opengl_context->texture_binding_status);
+                if (texture_status->host_current_active_texture != 0)
+                {
+                    glActiveTexture(GL_TEXTURE0);
+                }
+                glBindTexture(GL_TEXTURE_2D, texture_status->current_texture_external);
+                glTexParameterf(GL_TEXTURE_2D, pname, param);
+                glBindTexture(GL_TEXTURE_2D, texture_status->host_current_texture_2D[0]);
+                if (texture_status->host_current_active_texture != 0)
+                {
+                    glActiveTexture(texture_status->host_current_active_texture + GL_TEXTURE0);
+                }
+            }
+            else
+            {
+                glTexParameterf(target, pname, param);
+            }
+        }
+    }
+    break;
+
+    case FUNID_glTexParameteri:
+
+    {
+
+        GLenum target;
+        GLenum pname;
+        GLint param;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glTexParameteri)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        param = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        if (DSA_enable != 0)
+        {
+            GLuint bind_texture = get_guest_binding_texture(opengl_context, target);
+            glTextureParameteri(bind_texture, pname, param);
+        }
+        else
+        {
+            if (target == GL_TEXTURE_EXTERNAL_OES)
+            {
+                Texture_Binding_Status *texture_status = &(opengl_context->texture_binding_status);
+                if (texture_status->host_current_active_texture != 0)
+                {
+                    glActiveTexture(GL_TEXTURE0);
+                }
+                glBindTexture(GL_TEXTURE_2D, texture_status->current_texture_external);
+                glTexParameteri(GL_TEXTURE_2D, pname, param);
+                glBindTexture(GL_TEXTURE_2D, texture_status->host_current_texture_2D[0]);
+                if (texture_status->host_current_active_texture != 0)
+                {
+                    glActiveTexture(texture_status->host_current_active_texture + GL_TEXTURE0);
+                }
+            }
+            else
+            {
+                glTexParameteri(target, pname, param);
+            }
+        }
+    }
+    break;
+
+    case FUNID_glUniform1f:
+
+    {
+
+        GLint location;
+        GLfloat v0;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniform1f)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v0 = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniform1f(location, v0);
+    }
+    break;
+
+    case FUNID_glUniform1i:
+
+    {
+
+        GLint location;
+        GLint v0;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniform1i)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v0 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniform1i(location, v0);
+    }
+    break;
+
+    case FUNID_glUniform2f:
+
+    {
+
+        GLint location;
+        GLfloat v0;
+        GLfloat v1;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniform2f)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v0 = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v1 = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniform2f(location, v0, v1);
+    }
+    break;
+
+    case FUNID_glUniform2i:
+
+    {
+
+        GLint location;
+        GLint v0;
+        GLint v1;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniform2i)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v0 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v1 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniform2i(location, v0, v1);
+    }
+    break;
+
+    case FUNID_glUniform3f:
+
+    {
+
+        GLint location;
+        GLfloat v0;
+        GLfloat v1;
+        GLfloat v2;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniform3f)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v0 = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v1 = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v2 = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniform3f(location, v0, v1, v2);
+    }
+    break;
+
+    case FUNID_glUniform3i:
+
+    {
+
+        GLint location;
+        GLint v0;
+        GLint v1;
+        GLint v2;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniform3i)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v0 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v1 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v2 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniform3i(location, v0, v1, v2);
+    }
+    break;
+
+    case FUNID_glUniform4f:
+
+    {
+
+        GLint location;
+        GLfloat v0;
+        GLfloat v1;
+        GLfloat v2;
+        GLfloat v3;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniform4f)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 20 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v0 = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v1 = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v2 = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v3 = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniform4f(location, v0, v1, v2, v3);
+    }
+    break;
+
+    case FUNID_glUniform4i:
+
+    {
+
+        GLint location;
+        GLint v0;
+        GLint v1;
+        GLint v2;
+        GLint v3;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniform4i)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 20 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v0 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v1 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v2 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v3 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniform4i(location, v0, v1, v2, v3);
+    }
+    break;
+
+    case FUNID_glUseProgram:
+
+    {
+
+        GLuint program;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUseProgram)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        express_printf("context %llx use program guest %u host %u\n", opengl_context, program,
+                       (GLuint)get_host_program_id(opengl_context, (unsigned int)program));
+        d_glUseProgram_special(opengl_context, (GLuint)get_host_program_id(opengl_context, (unsigned int)program));
+    }
+    break;
+
+    case FUNID_glValidateProgram:
+
+    {
+
+        GLuint program;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glValidateProgram)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glValidateProgram((GLuint)get_host_program_id(opengl_context, (unsigned int)program));
+    }
+    break;
+
+    case FUNID_glVertexAttrib1f:
+
+    {
+
+        GLuint index;
+        GLfloat x;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glVertexAttrib1f)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        index = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        x = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glVertexAttrib1f(index, x);
+    }
+    break;
+
+    case FUNID_glVertexAttrib2f:
+
+    {
+
+        GLuint index;
+        GLfloat x;
+        GLfloat y;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glVertexAttrib2f)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        index = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        x = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        y = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glVertexAttrib2f(index, x, y);
+    }
+    break;
+
+    case FUNID_glVertexAttrib3f:
+
+    {
+
+        GLuint index;
+        GLfloat x;
+        GLfloat y;
+        GLfloat z;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glVertexAttrib3f)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        index = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        x = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        y = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        z = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glVertexAttrib3f(index, x, y, z);
+    }
+    break;
+
+    case FUNID_glVertexAttrib4f:
+
+    {
+
+        GLuint index;
+        GLfloat x;
+        GLfloat y;
+        GLfloat z;
+        GLfloat w;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glVertexAttrib4f)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 20 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        index = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        x = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        y = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        z = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        w = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glVertexAttrib4f(index, x, y, z, w);
+    }
+    break;
+
+    case FUNID_glBlitFramebuffer:
+
+    {
+
+        GLint srcX0;
+        GLint srcY0;
+        GLint srcX1;
+        GLint srcY1;
+        GLint dstX0;
+        GLint dstY0;
+        GLint dstX1;
+        GLint dstY1;
+        GLbitfield mask;
+        GLenum filter;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glBlitFramebuffer)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 40 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        srcX0 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        srcY0 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        srcX1 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        srcY1 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        dstX0 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        dstY0 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        dstX1 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        dstY1 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        mask = *(GLbitfield *)(temp + temp_loc);
+        temp_loc += 4;
+
+        filter = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glBlitFramebuffer(srcX0, srcY0, srcX1, srcY1, dstX0, dstY0, dstX1, dstY1, mask, filter);
+    }
+    break;
+
+    case FUNID_glRenderbufferStorageMultisample:
+
+    {
+
+        GLenum target;
+        GLsizei samples;
+        GLenum internalformat;
+        GLsizei width;
+        GLsizei height;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glRenderbufferStorageMultisample)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 20 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        samples = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        internalformat = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        width = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        height = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glRenderbufferStorageMultisample(target, samples, internalformat, width, height);
+    }
+    break;
+
+    case FUNID_glFramebufferTextureLayer:
+
+    {
+
+        GLenum target;
+        GLenum attachment;
+        GLuint texture;
+        GLint level;
+        GLint layer;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glFramebufferTextureLayer)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 20 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        attachment = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        texture = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        level = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        layer = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glFramebufferTextureLayer(target, attachment, (GLuint)get_host_texture_id(opengl_context, (unsigned int)texture), level, layer);
+    }
+    break;
+
+    case FUNID_glVertexAttribI4i:
+
+    {
+
+        GLuint index;
+        GLint x;
+        GLint y;
+        GLint z;
+        GLint w;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glVertexAttribI4i)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 20 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        index = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        x = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        y = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        z = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        w = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glVertexAttribI4i(index, x, y, z, w);
+    }
+    break;
+
+    case FUNID_glVertexAttribI4ui:
+
+    {
+
+        GLuint index;
+        GLuint x;
+        GLuint y;
+        GLuint z;
+        GLuint w;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glVertexAttribI4ui)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 20 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        index = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        x = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        y = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        z = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        w = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glVertexAttribI4ui(index, x, y, z, w);
+    }
+    break;
+
+    case FUNID_glUniform1ui:
+
+    {
+
+        GLint location;
+        GLuint v0;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniform1ui)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v0 = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniform1ui(location, v0);
+    }
+    break;
+
+    case FUNID_glUniform2ui:
+
+    {
+
+        GLint location;
+        GLuint v0;
+        GLuint v1;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniform2ui)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v0 = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v1 = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniform2ui(location, v0, v1);
+    }
+    break;
+
+    case FUNID_glUniform3ui:
+
+    {
+
+        GLint location;
+        GLuint v0;
+        GLuint v1;
+        GLuint v2;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniform3ui)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v0 = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v1 = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v2 = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniform3ui(location, v0, v1, v2);
+    }
+    break;
+
+    case FUNID_glUniform4ui:
+
+    {
+
+        GLint location;
+        GLuint v0;
+        GLuint v1;
+        GLuint v2;
+        GLuint v3;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniform4ui)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 20 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v0 = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v1 = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v2 = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v3 = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniform4ui(location, v0, v1, v2, v3);
+    }
+    break;
+
+    case FUNID_glClearBufferfi:
+
+    {
+
+        GLenum buffer;
+        GLint drawbuffer;
+        GLfloat depth;
+        GLint stencil;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glClearBufferfi)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        buffer = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        drawbuffer = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        depth = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        stencil = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glClearBufferfi(buffer, drawbuffer, depth, stencil);
+    }
+    break;
+
+    case FUNID_glCopyBufferSubData:
+
+    {
+
+        GLenum readTarget;
+        GLenum writeTarget;
+        GLintptr readOffset;
+        GLintptr writeOffset;
+        GLsizeiptr size;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glCopyBufferSubData)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 32 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        readTarget = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        writeTarget = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        readOffset = *(GLintptr *)(temp + temp_loc);
+        temp_loc += 8;
+
+        writeOffset = *(GLintptr *)(temp + temp_loc);
+        temp_loc += 8;
+
+        size = *(GLsizeiptr *)(temp + temp_loc);
+        temp_loc += 8;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+        if (DSA_enable != 0)
+        {
+            GLuint bind_buffer1 = get_guest_binding_texture(opengl_context, readTarget);
+            GLuint bind_buffer2 = get_guest_binding_texture(opengl_context, writeTarget);
+            glCopyNamedBufferSubData(bind_buffer1, bind_buffer2, readOffset, writeOffset, size);
+        }
+        else
+        {
+            glCopyBufferSubData(readTarget, writeTarget, readOffset, writeOffset, size);
+        }
+    }
+    break;
+
+    case FUNID_glUniformBlockBinding:
+
+    {
+
+        GLuint program;
+        GLuint uniformBlockIndex;
+        GLuint uniformBlockBinding;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniformBlockBinding)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        uniformBlockIndex = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        uniformBlockBinding = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniformBlockBinding((GLuint)get_host_program_id(opengl_context, (unsigned int)program), uniformBlockIndex, uniformBlockBinding);
+    }
+    break;
+
+    case FUNID_glSamplerParameteri:
+
+    {
+
+        GLuint sampler;
+        GLenum pname;
+        GLint param;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glSamplerParameteri)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        sampler = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        param = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glSamplerParameteri((GLuint)get_host_sampler_id(opengl_context, (unsigned int)sampler), pname, param);
+    }
+    break;
+
+    case FUNID_glSamplerParameterf:
+
+    {
+
+        GLuint sampler;
+        GLenum pname;
+        GLfloat param;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glSamplerParameterf)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        sampler = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        param = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glSamplerParameterf((GLuint)get_host_sampler_id(opengl_context, (unsigned int)sampler), pname, param);
+    }
+    break;
+
+    case FUNID_glProgramParameteri:
+
+    {
+
+        GLuint program;
+        GLenum pname;
+        GLint value;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramParameteri)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        value = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramParameteri((GLuint)get_host_program_id(opengl_context, (unsigned int)program), pname, value);
+    }
+    break;
+
+    case FUNID_glAlphaFuncxOES:
+
+    {
+
+        GLenum func;
+        GLfixed ref;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glAlphaFuncxOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        func = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        ref = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glAlphaFuncxOES(func, ref);
+    }
+    break;
+
+    case FUNID_glClearColorxOES:
+
+    {
+
+        GLfixed red;
+        GLfixed green;
+        GLfixed blue;
+        GLfixed alpha;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glClearColorxOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        red = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        green = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        blue = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        alpha = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glClearColorxOES(red, green, blue, alpha);
+    }
+    break;
+
+    case FUNID_glClearDepthxOES:
+
+    {
+
+        GLfixed depth;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glClearDepthxOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        depth = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glClearDepthxOES(depth);
+    }
+    break;
+
+    case FUNID_glColor4xOES:
+
+    {
+
+        GLfixed red;
+        GLfixed green;
+        GLfixed blue;
+        GLfixed alpha;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glColor4xOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        red = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        green = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        blue = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        alpha = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glColor4xOES(red, green, blue, alpha);
+    }
+    break;
+
+    case FUNID_glDepthRangexOES:
+
+    {
+
+        GLfixed n;
+        GLfixed f;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glDepthRangexOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        n = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        f = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glDepthRangexOES(n, f);
+    }
+    break;
+
+    case FUNID_glFogxOES:
+
+    {
+
+        GLenum pname;
+        GLfixed param;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glFogxOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        param = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glFogxOES(pname, param);
+    }
+    break;
+
+    case FUNID_glFrustumxOES:
+
+    {
+
+        GLfixed l;
+        GLfixed r;
+        GLfixed b;
+        GLfixed t;
+        GLfixed n;
+        GLfixed f;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glFrustumxOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 24 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        l = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        r = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        b = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        t = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        n = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        f = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glFrustumxOES(l, r, b, t, n, f);
+    }
+    break;
+
+    case FUNID_glLightModelxOES:
+
+    {
+
+        GLenum pname;
+        GLfixed param;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glLightModelxOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        param = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glLightModelxOES(pname, param);
+    }
+    break;
+
+    case FUNID_glLightxOES:
+
+    {
+
+        GLenum light;
+        GLenum pname;
+        GLfixed param;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glLightxOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        light = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        param = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glLightxOES(light, pname, param);
+    }
+    break;
+
+    case FUNID_glLineWidthxOES:
+
+    {
+
+        GLfixed width;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glLineWidthxOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        width = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glLineWidthxOES(width);
+    }
+    break;
+
+    case FUNID_glMaterialxOES:
+
+    {
+
+        GLenum face;
+        GLenum pname;
+        GLfixed param;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glMaterialxOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        face = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        param = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glMaterialxOES(face, pname, param);
+    }
+    break;
+
+    case FUNID_glMultiTexCoord4xOES:
+
+    {
+
+        GLenum texture;
+        GLfixed s;
+        GLfixed t;
+        GLfixed r;
+        GLfixed q;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glMultiTexCoord4xOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 20 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        texture = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        s = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        t = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        r = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        q = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glMultiTexCoord4xOES(texture, s, t, r, q);
+    }
+    break;
+
+    case FUNID_glNormal3xOES:
+
+    {
+
+        GLfixed nx;
+        GLfixed ny;
+        GLfixed nz;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glNormal3xOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        nx = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        ny = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        nz = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glNormal3xOES(nx, ny, nz);
+    }
+    break;
+
+    case FUNID_glOrthoxOES:
+
+    {
+
+        GLfixed l;
+        GLfixed r;
+        GLfixed b;
+        GLfixed t;
+        GLfixed n;
+        GLfixed f;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glOrthoxOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 24 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        l = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        r = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        b = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        t = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        n = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        f = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glOrthoxOES(l, r, b, t, n, f);
+    }
+    break;
+
+    case FUNID_glPointSizexOES:
+
+    {
+
+        GLfixed size;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glPointSizexOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        size = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glPointSizexOES(size);
+    }
+    break;
+
+    case FUNID_glPolygonOffsetxOES:
+
+    {
+
+        GLfixed factor;
+        GLfixed units;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glPolygonOffsetxOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        factor = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        units = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glPolygonOffsetxOES(factor, units);
+    }
+    break;
+
+    case FUNID_glRotatexOES:
+
+    {
+
+        GLfixed angle;
+        GLfixed x;
+        GLfixed y;
+        GLfixed z;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glRotatexOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        angle = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        x = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        y = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        z = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glRotatexOES(angle, x, y, z);
+    }
+    break;
+
+    case FUNID_glScalexOES:
+
+    {
+
+        GLfixed x;
+        GLfixed y;
+        GLfixed z;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glScalexOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        x = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        y = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        z = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glScalexOES(x, y, z);
+    }
+    break;
+
+    case FUNID_glTexEnvxOES:
+
+    {
+
+        GLenum target;
+        GLenum pname;
+        GLfixed param;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glTexEnvxOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        param = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glTexEnvxOES(target, pname, param);
+    }
+    break;
+
+    case FUNID_glTranslatexOES:
+
+    {
+
+        GLfixed x;
+        GLfixed y;
+        GLfixed z;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glTranslatexOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        x = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        y = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        z = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glTranslatexOES(x, y, z);
+    }
+    break;
+
+    case FUNID_glPointParameterxOES:
+
+    {
+
+        GLenum pname;
+        GLfixed param;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glPointParameterxOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        param = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glPointParameterxOES(pname, param);
+    }
+    break;
+
+    case FUNID_glSampleCoveragexOES:
+
+    {
+
+        GLclampx value;
+        GLboolean invert;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glSampleCoveragexOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        value = *(GLclampx *)(temp + temp_loc);
+        temp_loc += 4;
+
+        invert = *(GLboolean *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glSampleCoveragexOES(value, invert);
+    }
+    break;
+
+    case FUNID_glTexGenxOES:
+
+    {
+
+        GLenum coord;
+        GLenum pname;
+        GLfixed param;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glTexGenxOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        coord = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        param = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glTexGenxOES(coord, pname, param);
+    }
+    break;
+
+    case FUNID_glClearDepthfOES:
+
+    {
+
+        GLclampf depth;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glClearDepthfOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        depth = *(GLclampf *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glClearDepthfOES(depth);
+    }
+    break;
+
+    case FUNID_glDepthRangefOES:
+
+    {
+
+        GLclampf n;
+        GLclampf f;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glDepthRangefOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        n = *(GLclampf *)(temp + temp_loc);
+        temp_loc += 4;
+
+        f = *(GLclampf *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glDepthRangefOES(n, f);
+    }
+    break;
+
+    case FUNID_glFrustumfOES:
+
+    {
+
+        GLfloat l;
+        GLfloat r;
+        GLfloat b;
+        GLfloat t;
+        GLfloat n;
+        GLfloat f;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glFrustumfOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 24 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        l = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        r = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        b = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        t = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        n = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        f = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glFrustumfOES(l, r, b, t, n, f);
+    }
+    break;
+
+    case FUNID_glOrthofOES:
+
+    {
+
+        GLfloat l;
+        GLfloat r;
+        GLfloat b;
+        GLfloat t;
+        GLfloat n;
+        GLfloat f;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glOrthofOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 24 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        l = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        r = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        b = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        t = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        n = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        f = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glOrthofOES(l, r, b, t, n, f);
+    }
+    break;
+
+    case FUNID_glRenderbufferStorageMultisampleEXT:
+
+    {
+
+        GLenum target;
+        GLsizei samples;
+        GLenum internalformat;
+        GLsizei width;
+        GLsizei height;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glRenderbufferStorageMultisampleEXT)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 20 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        samples = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        internalformat = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        width = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        height = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glRenderbufferStorageMultisampleEXT(target, samples, internalformat, width, height);
+    }
+    break;
+
+    case FUNID_glUseProgramStages:
+
+    {
+
+        GLuint pipeline;
+        GLbitfield stages;
+        GLuint program;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUseProgramStages)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        pipeline = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        stages = *(GLbitfield *)(temp + temp_loc);
+        temp_loc += 4;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUseProgramStages((GLuint)get_host_pipeline_id(opengl_context, (unsigned int)pipeline), stages, (GLuint)get_host_program_id(opengl_context, (unsigned int)program));
+    }
+    break;
+
+    case FUNID_glActiveShaderProgram:
+
+    {
+
+        GLuint pipeline;
+        GLuint program;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glActiveShaderProgram)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        pipeline = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glActiveShaderProgram((GLuint)get_host_pipeline_id(opengl_context, (unsigned int)pipeline), (GLuint)get_host_program_id(opengl_context, (unsigned int)program));
+    }
+    break;
+
+    case FUNID_glProgramUniform1i:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLint v0;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniform1i)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v0 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniform1i((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, v0);
+    }
+    break;
+
+    case FUNID_glProgramUniform2i:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLint v0;
+        GLint v1;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniform2i)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v0 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v1 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniform2i((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, v0, v1);
+    }
+    break;
+
+    case FUNID_glProgramUniform3i:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLint v0;
+        GLint v1;
+        GLint v2;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniform3i)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 20 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v0 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v1 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v2 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniform3i((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, v0, v1, v2);
+    }
+    break;
+
+    case FUNID_glProgramUniform4i:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLint v0;
+        GLint v1;
+        GLint v2;
+        GLint v3;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniform4i)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 24 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v0 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v1 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v2 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v3 = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniform4i((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, v0, v1, v2, v3);
+    }
+    break;
+
+    case FUNID_glProgramUniform1ui:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLuint v0;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniform1ui)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v0 = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniform1ui((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, v0);
+    }
+    break;
+
+    case FUNID_glProgramUniform2ui:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLuint v0;
+        GLuint v1;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniform2ui)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v0 = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v1 = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniform2ui((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, v0, v1);
+    }
+    break;
+
+    case FUNID_glProgramUniform3ui:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLuint v0;
+        GLuint v1;
+        GLuint v2;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniform3ui)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 20 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v0 = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v1 = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v2 = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniform3ui((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, v0, v1, v2);
+    }
+    break;
+
+    case FUNID_glProgramUniform4ui:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLuint v0;
+        GLuint v1;
+        GLuint v2;
+        GLuint v3;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniform4ui)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 24 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v0 = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v1 = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v2 = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v3 = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniform4ui((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, v0, v1, v2, v3);
+    }
+    break;
+
+    case FUNID_glProgramUniform1f:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLfloat v0;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniform1f)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v0 = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniform1f((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, v0);
+    }
+    break;
+
+    case FUNID_glProgramUniform2f:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLfloat v0;
+        GLfloat v1;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniform2f)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v0 = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v1 = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniform2f((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, v0, v1);
+    }
+    break;
+
+    case FUNID_glProgramUniform3f:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLfloat v0;
+        GLfloat v1;
+        GLfloat v2;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniform3f)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 20 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v0 = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v1 = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v2 = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniform3f((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, v0, v1, v2);
+    }
+    break;
+
+    case FUNID_glProgramUniform4f:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLfloat v0;
+        GLfloat v1;
+        GLfloat v2;
+        GLfloat v3;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniform4f)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 24 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v0 = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v1 = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v2 = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        v3 = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniform4f((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, v0, v1, v2, v3);
+    }
+    break;
+
+    case FUNID_glTransformFeedbackVaryings:
+
+    {
+
+        GLuint program;
+        GLsizei count;
+        GLenum bufferMode;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glTransformFeedbackVaryings)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        size_t temp_loc = 0;
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += sizeof(program);
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += sizeof(count);
+        bufferMode = *(GLenum *)(temp + temp_loc);
+        temp_loc += sizeof(bufferMode);
+
+        size_t string_bytes = 0;
+        const GLchar **varyings = NULL;
+        if (!express_gpu_gl_cstring_array_size(
+                temp + temp_loc, temp_len - temp_loc, (int32_t)count,
+                &string_bytes)) {
+            break;
+        }
+        if (count > 0) {
+            varyings = g_try_malloc_n((gsize)count, sizeof(*varyings));
+            if (varyings == NULL ||
+                !express_gpu_gl_parse_cstring_array(
+                    temp + temp_loc, temp_len - temp_loc, (int32_t)count,
+                    (const char **)varyings, (size_t)count, &string_bytes)) {
+                g_free(varyings);
+                break;
+            }
+        }
+        glTransformFeedbackVaryings(
+            (GLuint)get_host_program_id(opengl_context, (unsigned int)program),
+            count, varyings, bufferMode);
+        g_free(varyings);
+    }
+    break;
+
+    case FUNID_glTexParameterfv:
+
+    {
+
+        GLenum target;
+        GLenum pname;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glTexParameterfv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *params = (const GLfloat *)(temp + temp_loc);
+        temp_loc += gl_pname_size(pname) * sizeof(GLfloat);
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        if (DSA_enable != 0)
+        {
+            GLuint bind_texture = get_guest_binding_texture(opengl_context, target);
+            glTextureParameterfv(bind_texture, pname, params);
+        }
+        else
+        {
+            if (target == GL_TEXTURE_EXTERNAL_OES)
+            {
+                Texture_Binding_Status *texture_status = &(opengl_context->texture_binding_status);
+                if (texture_status->host_current_active_texture != 0)
+                {
+                    glActiveTexture(GL_TEXTURE0);
+                }
+                glBindTexture(GL_TEXTURE_2D, texture_status->current_texture_external);
+                glTexParameterfv(GL_TEXTURE_2D, pname, params);
+                glBindTexture(GL_TEXTURE_2D, texture_status->host_current_texture_2D[0]);
+                if (texture_status->host_current_active_texture != 0)
+                {
+                    glActiveTexture(texture_status->host_current_active_texture + GL_TEXTURE0);
+                }
+            }
+            else
+            {
+                glTexParameterfv(target, pname, params);
+            }
+        }
+    }
+    break;
+
+    case FUNID_glTexParameteriv:
+
+    {
+
+        GLenum target;
+        GLenum pname;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glTexParameteriv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLint *params = (const GLint *)(temp + temp_loc);
+        temp_loc += gl_pname_size(pname) * sizeof(GLint);
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        if (DSA_enable != 0)
+        {
+            GLuint bind_texture = get_guest_binding_texture(opengl_context, target);
+            glTextureParameteriv(bind_texture, pname, params);
+        }
+        else
+        {
+            if (target == GL_TEXTURE_EXTERNAL_OES)
+            {
+
+                Texture_Binding_Status *texture_status = &(opengl_context->texture_binding_status);
+                if (texture_status->host_current_active_texture != 0)
+                {
+                    glActiveTexture(GL_TEXTURE0);
+                }
+                glBindTexture(GL_TEXTURE_2D, texture_status->current_texture_external);
+                glTexParameteriv(GL_TEXTURE_2D, pname, params);
+                glBindTexture(GL_TEXTURE_2D, texture_status->host_current_texture_2D[0]);
+                if (texture_status->host_current_active_texture != 0)
+                {
+                    glActiveTexture(texture_status->host_current_active_texture + GL_TEXTURE0);
+                }
+            }
+            else
+            {
+                glTexParameteriv(target, pname, params);
+            }
+        }
+    }
+    break;
+
+    case FUNID_glUniform1fv:
+
+    {
+
+        GLint location;
+        GLsizei count;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniform1fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLfloat) * 1;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniform1fv(location, count, value);
+    }
+    break;
+
+    case FUNID_glUniform1iv:
+
+    {
+
+        GLint location;
+        GLsizei count;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniform1iv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLint *value = (const GLint *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLint) * 1;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniform1iv(location, count, value);
+    }
+    break;
+
+    case FUNID_glUniform2fv:
+
+    {
+
+        GLint location;
+        GLsizei count;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniform2fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLfloat) * 2;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniform2fv(location, count, value);
+    }
+    break;
+
+    case FUNID_glUniform2iv:
+
+    {
+
+        GLint location;
+        GLsizei count;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniform2iv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLint *value = (const GLint *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLint) * 2;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniform2iv(location, count, value);
+    }
+    break;
+
+    case FUNID_glUniform3fv:
+
+    {
+
+        GLint location;
+        GLsizei count;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniform3fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLfloat) * 3;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniform3fv(location, count, value);
+    }
+    break;
+
+    case FUNID_glUniform3iv:
+
+    {
+
+        GLint location;
+        GLsizei count;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniform3iv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLint *value = (const GLint *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLint) * 3;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniform3iv(location, count, value);
+    }
+    break;
+
+    case FUNID_glUniform4fv:
+
+    {
+
+        GLint location;
+        GLsizei count;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniform4fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLfloat) * 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniform4fv(location, count, value);
+    }
+    break;
+
+    case FUNID_glUniform4iv:
+
+    {
+
+        GLint location;
+        GLsizei count;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniform4iv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLint *value = (const GLint *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLint) * 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniform4iv(location, count, value);
+    }
+    break;
+
+    case FUNID_glVertexAttrib1fv:
+
+    {
+
+        GLuint index;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glVertexAttrib1fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        index = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *v = (const GLfloat *)(temp + temp_loc);
+        temp_loc += sizeof(GLfloat) * 1;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glVertexAttrib1fv(index, v);
+    }
+    break;
+
+    case FUNID_glVertexAttrib2fv:
+
+    {
+
+        GLuint index;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glVertexAttrib2fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        index = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *v = (const GLfloat *)(temp + temp_loc);
+        temp_loc += sizeof(GLfloat) * 2;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glVertexAttrib2fv(index, v);
+    }
+    break;
+
+    case FUNID_glVertexAttrib3fv:
+
+    {
+
+        GLuint index;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glVertexAttrib3fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        index = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *v = (const GLfloat *)(temp + temp_loc);
+        temp_loc += sizeof(GLfloat) * 3;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glVertexAttrib3fv(index, v);
+    }
+    break;
+
+    case FUNID_glVertexAttrib4fv:
+
+    {
+
+        GLuint index;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glVertexAttrib4fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        index = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *v = (const GLfloat *)(temp + temp_loc);
+        temp_loc += sizeof(GLfloat) * 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glVertexAttrib4fv(index, v);
+    }
+    break;
+
+    case FUNID_glUniformMatrix2fv:
+
+    {
+
+        GLint location;
+        GLsizei count;
+        GLboolean transpose;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniformMatrix2fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        transpose = *(GLboolean *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLfloat) * 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniformMatrix2fv(location, count, transpose, value);
+    }
+    break;
+
+    case FUNID_glUniformMatrix3fv:
+
+    {
+
+        GLint location;
+        GLsizei count;
+        GLboolean transpose;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniformMatrix3fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        transpose = *(GLboolean *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLfloat) * 9;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniformMatrix3fv(location, count, transpose, value);
+    }
+    break;
+
+    case FUNID_glUniformMatrix4fv:
+
+    {
+
+        GLint location;
+        GLsizei count;
+        GLboolean transpose;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniformMatrix4fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        transpose = *(GLboolean *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLfloat) * 16;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniformMatrix4fv(location, count, transpose, value);
+    }
+    break;
+
+    case FUNID_glUniformMatrix2x3fv:
+
+    {
+
+        GLint location;
+        GLsizei count;
+        GLboolean transpose;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniformMatrix2x3fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        transpose = *(GLboolean *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLfloat) * 6;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniformMatrix2x3fv(location, count, transpose, value);
+    }
+    break;
+
+    case FUNID_glUniformMatrix3x2fv:
+
+    {
+
+        GLint location;
+        GLsizei count;
+        GLboolean transpose;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniformMatrix3x2fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        transpose = *(GLboolean *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLfloat) * 6;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniformMatrix3x2fv(location, count, transpose, value);
+    }
+    break;
+
+    case FUNID_glUniformMatrix2x4fv:
+
+    {
+
+        GLint location;
+        GLsizei count;
+        GLboolean transpose;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniformMatrix2x4fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        transpose = *(GLboolean *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLfloat) * 8;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniformMatrix2x4fv(location, count, transpose, value);
+    }
+    break;
+
+    case FUNID_glUniformMatrix4x2fv:
+
+    {
+
+        GLint location;
+        GLsizei count;
+        GLboolean transpose;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniformMatrix4x2fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        transpose = *(GLboolean *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLfloat) * 8;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniformMatrix4x2fv(location, count, transpose, value);
+    }
+    break;
+
+    case FUNID_glUniformMatrix3x4fv:
+
+    {
+
+        GLint location;
+        GLsizei count;
+        GLboolean transpose;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniformMatrix3x4fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        transpose = *(GLboolean *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLfloat) * 12;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniformMatrix3x4fv(location, count, transpose, value);
+    }
+    break;
+
+    case FUNID_glUniformMatrix4x3fv:
+
+    {
+
+        GLint location;
+        GLsizei count;
+        GLboolean transpose;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniformMatrix4x3fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        transpose = *(GLboolean *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLfloat) * 12;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniformMatrix4x3fv(location, count, transpose, value);
+    }
+    break;
+
+    case FUNID_glVertexAttribI4iv:
+
+    {
+
+        GLuint index;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glVertexAttribI4iv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        index = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLint *v = (const GLint *)(temp + temp_loc);
+        temp_loc += sizeof(GLint) * 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glVertexAttribI4iv(index, v);
+    }
+    break;
+
+    case FUNID_glVertexAttribI4uiv:
+
+    {
+
+        GLuint index;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glVertexAttribI4uiv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        index = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLuint *v = (const GLuint *)(temp + temp_loc);
+        temp_loc += sizeof(GLuint) * 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glVertexAttribI4uiv(index, v);
+    }
+    break;
+
+    case FUNID_glUniform1uiv:
+
+    {
+
+        GLint location;
+        GLsizei count;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniform1uiv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLuint *value = (const GLuint *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLuint) * 1;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniform1uiv(location, count, value);
+    }
+    break;
+
+    case FUNID_glUniform2uiv:
+
+    {
+
+        GLint location;
+        GLsizei count;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniform2uiv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLuint *value = (const GLuint *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLuint) * 2;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniform2uiv(location, count, value);
+    }
+    break;
+
+    case FUNID_glUniform3uiv:
+
+    {
+
+        GLint location;
+        GLsizei count;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniform3uiv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLuint *value = (const GLuint *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLuint) * 3;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniform3uiv(location, count, value);
+    }
+    break;
+
+    case FUNID_glUniform4uiv:
+
+    {
+
+        GLint location;
+        GLsizei count;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glUniform4uiv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLuint *value = (const GLuint *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLuint) * 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glUniform4uiv(location, count, value);
+    }
+    break;
+
+    case FUNID_glClearBufferiv:
+
+    {
+
+        GLenum buffer;
+        GLint drawbuffer;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glClearBufferiv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        buffer = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        drawbuffer = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLint *value = (const GLint *)(temp + temp_loc);
+        temp_loc += (buffer == GL_COLOR ? 4 * sizeof(GLint) : 1 * sizeof(GLint));
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glClearBufferiv(buffer, drawbuffer, value);
+    }
+    break;
+
+    case FUNID_glClearBufferuiv:
+
+    {
+
+        GLenum buffer;
+        GLint drawbuffer;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glClearBufferuiv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        buffer = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        drawbuffer = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLuint *value = (const GLuint *)(temp + temp_loc);
+        temp_loc += (buffer == GL_COLOR ? 4 * sizeof(GLuint) : 1 * sizeof(GLuint));
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glClearBufferuiv(buffer, drawbuffer, value);
+    }
+    break;
+
+    case FUNID_glClearBufferfv:
+
+    {
+
+        GLenum buffer;
+        GLint drawbuffer;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glClearBufferfv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        buffer = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        drawbuffer = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += (buffer == GL_COLOR ? 4 * sizeof(GLfloat) : 1 * sizeof(GLfloat));
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glClearBufferfv(buffer, drawbuffer, value);
+    }
+    break;
+
+    case FUNID_glSamplerParameteriv:
+
+    {
+
+        GLuint sampler;
+        GLenum pname;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glSamplerParameteriv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        sampler = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLint *param = (const GLint *)(temp + temp_loc);
+        temp_loc += gl_pname_size(pname) * sizeof(GLint);
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glSamplerParameteriv((GLuint)get_host_sampler_id(opengl_context, (unsigned int)sampler), pname, param);
+    }
+    break;
+
+    case FUNID_glSamplerParameterfv:
+
+    {
+
+        GLuint sampler;
+        GLenum pname;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glSamplerParameterfv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        sampler = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *param = (const GLfloat *)(temp + temp_loc);
+        temp_loc += gl_pname_size(pname) * sizeof(GLfloat);
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glSamplerParameterfv((GLuint)get_host_sampler_id(opengl_context, (unsigned int)sampler), pname, param);
+    }
+    break;
+
+    case FUNID_glInvalidateFramebuffer:
+
+    {
+
+        GLenum target;
+        GLsizei numAttachments;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glInvalidateFramebuffer)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        numAttachments = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        GLenum *attachments = (const GLenum *)(temp + temp_loc);
+        temp_loc += numAttachments * sizeof(GLenum);
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        for (int i = 0; i < numAttachments; i++)
+        {
+            if (attachments[i] == GL_COLOR)
+            {
+                attachments[i] = GL_COLOR_ATTACHMENT0;
+            }
+            if (attachments[i] == GL_DEPTH)
+            {
+                attachments[i] = GL_DEPTH_ATTACHMENT;
+            }
+            if (attachments[i] == GL_STENCIL)
+            {
+                attachments[i] = GL_DEPTH_STENCIL_ATTACHMENT;
+            }
+        }
+
+        glInvalidateFramebuffer(target, numAttachments, attachments);
+    }
+    break;
+
+    case FUNID_glInvalidateSubFramebuffer:
+
+    {
+
+        GLenum target;
+        GLsizei numAttachments;
+        GLint x;
+        GLint y;
+        GLsizei width;
+        GLsizei height;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glInvalidateSubFramebuffer)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 24 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        numAttachments = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        x = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        y = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        width = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        height = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLenum *attachments = (const GLenum *)(temp + temp_loc);
+        temp_loc += numAttachments * sizeof(GLenum);
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glInvalidateSubFramebuffer(target, numAttachments, attachments, x, y, width, height);
+    }
+    break;
+
+    case FUNID_glClipPlanexOES:
+
+    {
+
+        GLenum plane;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glClipPlanexOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        plane = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfixed *equation = (const GLfixed *)(temp + temp_loc);
+        temp_loc += sizeof(GLfixed) * 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glClipPlanexOES(plane, equation);
+    }
+    break;
+
+    case FUNID_glFogxvOES:
+
+    {
+
+        GLenum pname;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glFogxvOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfixed *param = (const GLfixed *)(temp + temp_loc);
+        temp_loc += gl_pname_size(pname) * sizeof(GLfixed);
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glFogxvOES(pname, param);
+    }
+    break;
+
+    case FUNID_glLightModelxvOES:
+
+    {
+
+        GLenum pname;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glLightModelxvOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfixed *param = (const GLfixed *)(temp + temp_loc);
+        temp_loc += gl_pname_size(pname) * sizeof(GLfixed);
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glLightModelxvOES(pname, param);
+    }
+    break;
+
+    case FUNID_glLightxvOES:
+
+    {
+
+        GLenum light;
+        GLenum pname;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glLightxvOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        light = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfixed *params = (const GLfixed *)(temp + temp_loc);
+        temp_loc += gl_pname_size(pname) * sizeof(GLfixed);
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glLightxvOES(light, pname, params);
+    }
+    break;
+
+    case FUNID_glLoadMatrixxOES:
+
+    {
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glLoadMatrixxOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 0 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        const GLfixed *m = (const GLfixed *)(temp + temp_loc);
+        temp_loc += 16 * sizeof(GLfixed);
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glLoadMatrixxOES(m);
+    }
+    break;
+
+    case FUNID_glMaterialxvOES:
+
+    {
+
+        GLenum face;
+        GLenum pname;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glMaterialxvOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        face = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfixed *param = (const GLfixed *)(temp + temp_loc);
+        temp_loc += gl_pname_size(pname) * sizeof(GLfixed);
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glMaterialxvOES(face, pname, param);
+    }
+    break;
+
+    case FUNID_glMultMatrixxOES:
+
+    {
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glMultMatrixxOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 0 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        const GLfixed *m = (const GLfixed *)(temp + temp_loc);
+        temp_loc += 16 * sizeof(GLfixed);
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glMultMatrixxOES(m);
+    }
+    break;
+
+    case FUNID_glPointParameterxvOES:
+
+    {
+
+        GLenum pname;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glPointParameterxvOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfixed *params = (const GLfixed *)(temp + temp_loc);
+        temp_loc += gl_pname_size(pname) * sizeof(GLfixed);
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glPointParameterxvOES(pname, params);
+    }
+    break;
+
+    case FUNID_glTexEnvxvOES:
+
+    {
+
+        GLenum target;
+        GLenum pname;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glTexEnvxvOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfixed *params = (const GLfixed *)(temp + temp_loc);
+        temp_loc += gl_pname_size(pname) * sizeof(GLfixed);
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glTexEnvxvOES(target, pname, params);
+    }
+    break;
+
+    case FUNID_glClipPlanefOES:
+
+    {
+
+        GLenum plane;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glClipPlanefOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        plane = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *equation = (const GLfloat *)(temp + temp_loc);
+        temp_loc += sizeof(GLfloat) * 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glClipPlanefOES(plane, equation);
+    }
+    break;
+
+    case FUNID_glTexGenxvOES:
+
+    {
+
+        GLenum coord;
+        GLenum pname;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glTexGenxvOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        coord = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfixed *params = (const GLfixed *)(temp + temp_loc);
+        temp_loc += gl_pname_size(pname) * sizeof(GLfixed);
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glTexGenxvOES(coord, pname, params);
+    }
+    break;
+
+    case FUNID_glProgramUniform1iv:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLsizei count;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniform1iv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLint *value = (const GLint *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLint);
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniform1iv((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, count, value);
+    }
+    break;
+
+    case FUNID_glProgramUniform2iv:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLsizei count;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniform2iv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLint *value = (const GLint *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLint) * 2;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniform2iv((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, count, value);
+    }
+    break;
+
+    case FUNID_glProgramUniform3iv:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLsizei count;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniform3iv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLint *value = (const GLint *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLint) * 3;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniform3iv((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, count, value);
+    }
+    break;
+
+    case FUNID_glProgramUniform4iv:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLsizei count;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniform4iv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLint *value = (const GLint *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLint) * 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniform4iv((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, count, value);
+    }
+    break;
+
+    case FUNID_glProgramUniform1uiv:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLsizei count;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniform1uiv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLuint *value = (const GLuint *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLuint);
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniform1uiv((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, count, value);
+    }
+    break;
+
+    case FUNID_glProgramUniform2uiv:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLsizei count;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniform2uiv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLuint *value = (const GLuint *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLuint) * 2;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniform2uiv((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, count, value);
+    }
+    break;
+
+    case FUNID_glProgramUniform3uiv:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLsizei count;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniform3uiv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLuint *value = (const GLuint *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLuint) * 3;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniform3uiv((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, count, value);
+    }
+    break;
+
+    case FUNID_glProgramUniform4uiv:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLsizei count;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniform4uiv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLuint *value = (const GLuint *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLuint) * 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniform4uiv((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, count, value);
+    }
+    break;
+
+    case FUNID_glProgramUniform1fv:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLsizei count;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniform1fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLfloat);
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniform1fv((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, count, value);
+    }
+    break;
+
+    case FUNID_glProgramUniform2fv:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLsizei count;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniform2fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLfloat) * 2;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniform2fv((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, count, value);
+    }
+    break;
+
+    case FUNID_glProgramUniform3fv:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLsizei count;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniform3fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLfloat) * 3;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniform3fv((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, count, value);
+    }
+    break;
+
+    case FUNID_glProgramUniform4fv:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLsizei count;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniform4fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLfloat) * 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniform4fv((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, count, value);
+    }
+    break;
+
+    case FUNID_glProgramUniformMatrix2fv:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLsizei count;
+        GLboolean transpose;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniformMatrix2fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        transpose = *(GLboolean *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLfloat) * 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniformMatrix2fv((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, count, transpose, value);
+    }
+    break;
+
+    case FUNID_glProgramUniformMatrix3fv:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLsizei count;
+        GLboolean transpose;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniformMatrix3fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        transpose = *(GLboolean *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLfloat) * 9;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniformMatrix3fv((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, count, transpose, value);
+    }
+    break;
+
+    case FUNID_glProgramUniformMatrix4fv:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLsizei count;
+        GLboolean transpose;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniformMatrix4fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        transpose = *(GLboolean *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLfloat) * 16;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniformMatrix4fv((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, count, transpose, value);
+    }
+    break;
+
+    case FUNID_glProgramUniformMatrix2x3fv:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLsizei count;
+        GLboolean transpose;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniformMatrix2x3fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        transpose = *(GLboolean *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLfloat) * 6;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniformMatrix2x3fv((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, count, transpose, value);
+    }
+    break;
+
+    case FUNID_glProgramUniformMatrix3x2fv:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLsizei count;
+        GLboolean transpose;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniformMatrix3x2fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        transpose = *(GLboolean *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLfloat) * 6;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniformMatrix3x2fv((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, count, transpose, value);
+    }
+    break;
+
+    case FUNID_glProgramUniformMatrix2x4fv:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLsizei count;
+        GLboolean transpose;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniformMatrix2x4fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        transpose = *(GLboolean *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLfloat) * 8;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniformMatrix2x4fv((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, count, transpose, value);
+    }
+    break;
+
+    case FUNID_glProgramUniformMatrix4x2fv:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLsizei count;
+        GLboolean transpose;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniformMatrix4x2fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        transpose = *(GLboolean *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLfloat) * 8;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniformMatrix4x2fv((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, count, transpose, value);
+    }
+    break;
+
+    case FUNID_glProgramUniformMatrix3x4fv:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLsizei count;
+        GLboolean transpose;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniformMatrix3x4fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        transpose = *(GLboolean *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLfloat) * 12;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniformMatrix3x4fv((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, count, transpose, value);
+    }
+    break;
+
+    case FUNID_glProgramUniformMatrix4x3fv:
+
+    {
+
+        GLuint program;
+        GLint location;
+        GLsizei count;
+        GLboolean transpose;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glProgramUniformMatrix4x3fv)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 16 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        location = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        count = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        transpose = *(GLboolean *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
+        temp_loc += count * sizeof(GLfloat) * 12;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glProgramUniformMatrix4x3fv((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, count, transpose, value);
+    }
+    break;
+
+    case FUNID_glBindAttribLocation:
+
+    {
+
+        GLuint program;
+        GLuint index;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glBindAttribLocation)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 8 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        program = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        index = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        const GLchar *name = (const GLchar *)(temp + temp_loc);
+        temp_loc += strlen(name) + 1;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        glBindAttribLocation((GLuint)get_host_program_id(opengl_context, (unsigned int)program), index, name);
+    }
+    break;
+
+    case FUNID_glTexEnvf:
+
+    {
+
+        GLenum target;
+        GLenum pname;
+        GLfloat param;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glTexEnvf)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        param = *(GLfloat *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        d_glTexEnvf_special(opengl_context, target, pname, param);
+    }
+    break;
+
+    case FUNID_glTexEnvi:
+
+    {
+
+        GLenum target;
+        GLenum pname;
+        GLint param;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glTexEnvi)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        param = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        d_glTexEnvi_special(opengl_context, target, pname, param);
+    }
+    break;
+
+    case FUNID_glTexEnvx:
+
+    {
+
+        GLenum target;
+        GLenum pname;
+        GLfixed param;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glTexEnvx)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        param = *(GLfixed *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        d_glTexEnvx_special(opengl_context, target, pname, param);
+    }
+    break;
+
+    case FUNID_glTexParameterx:
+
+    {
+
+        GLenum target;
+        GLenum pname;
+        GLint param;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glTexParameterx)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 12 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        target = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        pname = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        param = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        d_glTexParameterx_special(opengl_context, target, pname, param);
+    }
+    break;
+
+    case FUNID_glShadeModel:
+
+    {
+
+        GLenum mode;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glShadeModel)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 4 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        mode = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        d_glShadeModel_special(opengl_context, mode);
+    }
+    break;
+
+    case FUNID_glDrawTexiOES:
+
+    {
+
+        GLint x;
+        GLint y;
+        GLint z;
+        GLint width;
+        GLint height;
+        GLfloat left_x;
+        GLfloat right_x;
+        GLfloat bottom_y;
+        GLfloat top_y;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glDrawTexiOES)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 20 * 1 + 4 * sizeof(GLfloat))
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        x = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        y = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        z = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        width = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        height = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        left_x = *(GLfloat *)(temp + temp_loc);
+        temp_loc += sizeof(GLfloat);
+
+        right_x = *(GLfloat *)(temp + temp_loc);
+        temp_loc += sizeof(GLfloat);
+
+        bottom_y = *(GLfloat *)(temp + temp_loc);
+        temp_loc += sizeof(GLfloat);
+
+        top_y = *(GLfloat *)(temp + temp_loc);
+        temp_loc += sizeof(GLfloat);
+
+        if (temp_len < temp_loc)
+        {
+            break;
+        }
+
+        d_glDrawTexiOES_special(opengl_context, x, y, z, width, height, left_x, right_x, bottom_y, top_y);
+    }
+    break;
+
+    case FUNID_glVertexAttribIPointer_without_bound:
+
+    {
+
+        GLuint index;
+        GLint size;
+        GLenum type;
+        GLsizei stride;
+        GLuint offset;
+        GLsizei length;
+
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        if (para_num < PARA_NUM_MIN_glVertexAttribIPointer_without_bound)
+        {
+            break;
+        }
+
+        size_t temp_len = 0;
+        unsigned char *temp = NULL;
+
+        temp_len = all_para[0].data_len;
+        if (temp_len < 24 * 1)
+        {
+            break;
+        }
+
+        int null_flag = 0;
+        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        if (temp == NULL)
+        {
+            if (temp_len != 0 && null_flag == 0)
+            {
+                temp = g_malloc(temp_len);
+                no_ptr_buf = temp;
+                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        unsigned int temp_loc = 0;
+
+        index = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        size = *(GLint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        type = *(GLenum *)(temp + temp_loc);
+        temp_loc += 4;
+
+        stride = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        offset = *(GLuint *)(temp + temp_loc);
+        temp_loc += 4;
+
+        length = *(GLsizei *)(temp + temp_loc);
+        temp_loc += 4;
+
+        void *pointer = all_para[1].data;
+
+        d_glVertexAttribIPointer_without_bound(opengl_context, index, size, type, stride, offset, length, pointer);
+    }
+    break;
+
     case FUNID_glVertexAttribPointer_without_bound:
 
     {
