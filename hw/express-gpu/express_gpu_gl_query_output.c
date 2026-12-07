@@ -403,3 +403,38 @@ int express_gpu_gl_draw_elements_instanced_without_bound_header_decode(
     *instance_count = instance_count_value;
     return 1;
 }
+
+/* Decode the fixed glDrawElements header without a bound element buffer.
+ * The separate index payload remains in its original second parameter.
+ */
+int express_gpu_gl_draw_elements_without_bound_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *mode,
+    int32_t *count, uint32_t *type)
+{
+    const size_t required_bytes = 3 * sizeof(uint32_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    uint32_t mode_value;
+    int32_t count_value;
+    uint32_t type_value;
+    size_t offset = 0;
+
+    if (mode == NULL || count == NULL || type == NULL) {
+        return 0;
+    }
+    *mode = 0;
+    *count = 0;
+    *type = 0;
+
+    if (bytes == NULL || payload_bytes < required_bytes) return 0;
+
+    memcpy(&mode_value, bytes + offset, sizeof(mode_value));
+    offset += sizeof(mode_value);
+    memcpy(&count_value, bytes + offset, sizeof(count_value));
+    offset += sizeof(count_value);
+    memcpy(&type_value, bytes + offset, sizeof(type_value));
+
+    *mode = mode_value;
+    *count = count_value;
+    *type = type_value;
+    return 1;
+}

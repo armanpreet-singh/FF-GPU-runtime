@@ -1516,6 +1516,62 @@ int main(void) {
               "unbound glDrawElementsInstanced rejects missing instance output");
     }
 
+
+    {
+        uint8_t payload[16] = {0};
+        uint8_t unaligned_payload[17] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        uint32_t mode = UINT32_C(0x00000004);
+        int32_t count = -29;
+        uint32_t type = UINT32_C(0x00001405);
+        uint32_t decoded_mode = 99;
+        int32_t decoded_count = 99;
+        uint32_t decoded_type = 99;
+        const size_t header_bytes = 3 * sizeof(uint32_t);
+
+        memcpy(payload, &mode, sizeof(mode));
+        memcpy(payload + sizeof(mode), &count, sizeof(count));
+        memcpy(payload + sizeof(mode) + sizeof(count), &type, sizeof(type));
+        memcpy(unaligned, payload, header_bytes + 4);
+
+        check(express_gpu_gl_draw_elements_without_bound_header_decode(
+                  unaligned, header_bytes, &decoded_mode, &decoded_count,
+                  &decoded_type),
+              "unbound glDrawElements accepts an exact unaligned fixed header");
+        check(decoded_mode == mode && decoded_count == count &&
+                  decoded_type == type,
+              "unbound glDrawElements preserves mode, signed count and type");
+
+        check(express_gpu_gl_draw_elements_without_bound_header_decode(
+                  unaligned, header_bytes + 4, &decoded_mode, &decoded_count,
+                  &decoded_type),
+              "unbound glDrawElements ignores unused descriptor tail capacity");
+
+        decoded_mode = 9;
+        decoded_count = 9;
+        decoded_type = 9;
+        check(!express_gpu_gl_draw_elements_without_bound_header_decode(
+                  unaligned, header_bytes - 1, &decoded_mode, &decoded_count,
+                  &decoded_type),
+              "unbound glDrawElements rejects a truncated fixed header");
+        check(decoded_mode == 0 && decoded_count == 0 && decoded_type == 0,
+              "unbound glDrawElements clears decoded outputs after truncation");
+
+        check(!express_gpu_gl_draw_elements_without_bound_header_decode(
+                  NULL, header_bytes, &decoded_mode, &decoded_count,
+                  &decoded_type),
+              "unbound glDrawElements rejects a null payload");
+        check(!express_gpu_gl_draw_elements_without_bound_header_decode(
+                  unaligned, header_bytes, NULL, &decoded_count, &decoded_type),
+              "unbound glDrawElements rejects a missing mode output");
+        check(!express_gpu_gl_draw_elements_without_bound_header_decode(
+                  unaligned, header_bytes, &decoded_mode, NULL, &decoded_type),
+              "unbound glDrawElements rejects a missing count output");
+        check(!express_gpu_gl_draw_elements_without_bound_header_decode(
+                  unaligned, header_bytes, &decoded_mode, &decoded_count, NULL),
+              "unbound glDrawElements rejects a missing type output");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
