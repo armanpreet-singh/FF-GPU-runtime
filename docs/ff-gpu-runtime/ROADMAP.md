@@ -1228,7 +1228,8 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   descriptor tails, signed values, null input and missing output pointers.
 - [ ] Pass branch-push Express host-contract CI (no final branch-push run was returned).
 - [x] Pass PR-head Express host-contract [47805667615], MergeGuard [47805667409] and full Windows Trinity/QEMU CI [47805667428].
-- [ ] Pass merge-push Express host-contract [47807965003] and full Windows Trinity/QEMU CI [47807964802] (both running at this checkpoint).
+- [x] Pass merge-push Express host-contract CI [47807965003].
+- [ ] Pass merge-push full Windows Trinity/QEMU CI [47807964802] (running at this checkpoint).
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 
