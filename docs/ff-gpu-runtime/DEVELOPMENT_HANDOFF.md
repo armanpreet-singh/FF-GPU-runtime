@@ -1,14 +1,3 @@
-## 0. Current checkpoint — Chunk 99 in progress (2026-12-07)
-
-- Main baseline: `fc1ce082c6a6a603c665104a85984d53bfd11974` (Chunk 98 merged through PR #52).
-- Chunk 98 PR #52 merged at `fc1ce082c6a6a603c665104a85984d53bfd11974`. PR-head Express host-contract run [47691589188], MergeGuard [47691589325] and full Windows Trinity/QEMU run [47691589268] all passed. Merge-push Express host-contract run [47692961173] passed. The merge-push Windows run [47692961076] was still building Trinity/QEMU at the last recorded check.
-- Chunk 99 branch: `chunk-99-bounded-validate-program-pipeline-payload`.
-- Scope: replace the legacy direct-pointer read in `glValidateProgramPipeline` with the existing bounded single-`GLuint` decoder `glv3_get_uint_param`. Preserve the pipeline guest-to-host handle translation, OpenGL dispatch, function ID, parameter ordering and transport layout. Extend the C99 payload contract tests to cover exact, truncated and oversized four-byte pipeline headers.
-- Chunk 98 Windows PR-head CI completed its integrated build, binary smoke tests and runtime preflight successfully. Merge-push Windows validation remains pending from the last recorded check.
-- The proprietary guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
-
----
-
 ## 0. Current checkpoint — Chunk 100 in progress (2026-12-07)
 
 - Main baseline: `6e3ef6dc8453b2b15f34e10cc69099641244f83a` (Chunk 99 merged through PR #53).
@@ -32,7 +21,7 @@
 
 - PR [#52](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/52) merged at `fc1ce082c6a6a603c665104a85984d53bfd11974`.
 - It bounded `glMapBufferRange_read` fixed-header decoding, used aligned `memcpy` and ownership-aware temporary cleanup, rejected negative offsets and non-positive lengths, and validated read output capacity before host mapping dispatch.
-- PR-head Express host-contract [47691589188], MergeGuard [47691589325] and full Windows Trinity/QEMU [47691589268] all passed. Merge-push Express host-contract [47692961173] passed; merge-push Windows Trinity/QEMU [47692961076] was compiling at the last check.
+- PR-head Express host-contract [47691589188], MergeGuard [47691589325] and full Windows Trinity/QEMU [47691589268] all passed. Merge-push Express host-contract [47692961173] and Windows Trinity/QEMU [47692961076] also passed.
 - Guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
 
 ---
