@@ -2359,6 +2359,172 @@ int main(void) {
     }
 
 
+
+    {
+        uint8_t payload[21] = {0};
+        uint8_t unaligned_payload[22] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        uint32_t attribindex = UINT32_C(0xA1B2C3D4);
+        int32_t size = -5;
+        uint32_t type = UINT32_C(0x1406);
+        uint8_t normalized = UINT8_C(1);
+        uint32_t relativeoffset = UINT32_C(0x89ABCDEF);
+        uint32_t decoded_attribindex = 99;
+        int32_t decoded_size = 99;
+        uint32_t decoded_type = 99;
+        uint8_t decoded_normalized = 99;
+        uint32_t decoded_relativeoffset = 99;
+        const size_t header_bytes = 3 * sizeof(uint32_t) +
+            sizeof(uint8_t) + sizeof(uint32_t);
+        size_t cursor = 0;
+
+        memcpy(payload + cursor, &attribindex, sizeof(attribindex));
+        cursor += sizeof(attribindex);
+        memcpy(payload + cursor, &size, sizeof(size));
+        cursor += sizeof(size);
+        memcpy(payload + cursor, &type, sizeof(type));
+        cursor += sizeof(type);
+        memcpy(payload + cursor, &normalized, sizeof(normalized));
+        cursor += sizeof(normalized);
+        memcpy(payload + cursor, &relativeoffset, sizeof(relativeoffset));
+        payload[17] = UINT8_C(0xD1);
+        payload[18] = UINT8_C(0xD2);
+        payload[19] = UINT8_C(0xD3);
+        payload[20] = UINT8_C(0xD4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_vertex_attrib_format_header_decode(
+                  unaligned, header_bytes, &decoded_attribindex, &decoded_size,
+                  &decoded_type, &decoded_normalized, &decoded_relativeoffset),
+              "glVertexAttribFormat accepts its exact unaligned packed header");
+        check(decoded_attribindex == attribindex && decoded_size == size &&
+                  decoded_type == type && decoded_normalized == normalized &&
+                  decoded_relativeoffset == relativeoffset,
+              "glVertexAttribFormat preserves signed size, normalized byte and unaligned relative offset");
+
+        check(express_gpu_gl_vertex_attrib_format_header_decode(
+                  unaligned, header_bytes + 4, &decoded_attribindex,
+                  &decoded_size, &decoded_type, &decoded_normalized,
+                  &decoded_relativeoffset),
+              "glVertexAttribFormat ignores unused descriptor tail capacity");
+
+        decoded_attribindex = 9;
+        decoded_size = 9;
+        decoded_type = 9;
+        decoded_normalized = 9;
+        decoded_relativeoffset = 9;
+        check(!express_gpu_gl_vertex_attrib_format_header_decode(
+                  unaligned, header_bytes - 1, &decoded_attribindex,
+                  &decoded_size, &decoded_type, &decoded_normalized,
+                  &decoded_relativeoffset),
+              "glVertexAttribFormat rejects a truncated packed header");
+        check(decoded_attribindex == 0 && decoded_size == 0 &&
+                  decoded_type == 0 && decoded_normalized == 0 &&
+                  decoded_relativeoffset == 0,
+              "glVertexAttribFormat clears all outputs after truncation");
+
+        check(!express_gpu_gl_vertex_attrib_format_header_decode(
+                  NULL, header_bytes, &decoded_attribindex, &decoded_size,
+                  &decoded_type, &decoded_normalized, &decoded_relativeoffset),
+              "glVertexAttribFormat rejects a null payload");
+        check(!express_gpu_gl_vertex_attrib_format_header_decode(
+                  unaligned, header_bytes, NULL, &decoded_size, &decoded_type,
+                  &decoded_normalized, &decoded_relativeoffset),
+              "glVertexAttribFormat rejects a missing attribute-index output");
+        check(!express_gpu_gl_vertex_attrib_format_header_decode(
+                  unaligned, header_bytes, &decoded_attribindex, NULL,
+                  &decoded_type, &decoded_normalized, &decoded_relativeoffset),
+              "glVertexAttribFormat rejects a missing size output");
+        check(!express_gpu_gl_vertex_attrib_format_header_decode(
+                  unaligned, header_bytes, &decoded_attribindex, &decoded_size,
+                  NULL, &decoded_normalized, &decoded_relativeoffset),
+              "glVertexAttribFormat rejects a missing type output");
+        check(!express_gpu_gl_vertex_attrib_format_header_decode(
+                  unaligned, header_bytes, &decoded_attribindex, &decoded_size,
+                  &decoded_type, NULL, &decoded_relativeoffset),
+              "glVertexAttribFormat rejects a missing normalized output");
+        check(!express_gpu_gl_vertex_attrib_format_header_decode(
+                  unaligned, header_bytes, &decoded_attribindex, &decoded_size,
+                  &decoded_type, &decoded_normalized, NULL),
+              "glVertexAttribFormat rejects a missing relative-offset output");
+    }
+
+    {
+        uint8_t payload[20] = {0};
+        uint8_t unaligned_payload[21] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        uint32_t attribindex = UINT32_C(0x10293847);
+        int32_t size = -3;
+        uint32_t type = UINT32_C(0x1404);
+        uint32_t relativeoffset = UINT32_C(0xF1E2D3C4);
+        uint32_t decoded_attribindex = 99;
+        int32_t decoded_size = 99;
+        uint32_t decoded_type = 99;
+        uint32_t decoded_relativeoffset = 99;
+        const size_t header_bytes = 4 * sizeof(uint32_t);
+        size_t cursor = 0;
+
+        memcpy(payload + cursor, &attribindex, sizeof(attribindex));
+        cursor += sizeof(attribindex);
+        memcpy(payload + cursor, &size, sizeof(size));
+        cursor += sizeof(size);
+        memcpy(payload + cursor, &type, sizeof(type));
+        cursor += sizeof(type);
+        memcpy(payload + cursor, &relativeoffset, sizeof(relativeoffset));
+        payload[16] = UINT8_C(0xE1);
+        payload[17] = UINT8_C(0xE2);
+        payload[18] = UINT8_C(0xE3);
+        payload[19] = UINT8_C(0xE4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_vertex_attrib_iformat_header_decode(
+                  unaligned, header_bytes, &decoded_attribindex, &decoded_size,
+                  &decoded_type, &decoded_relativeoffset),
+              "glVertexAttribIFormat accepts an exact unaligned header");
+        check(decoded_attribindex == attribindex && decoded_size == size &&
+                  decoded_type == type && decoded_relativeoffset == relativeoffset,
+              "glVertexAttribIFormat preserves field order, signed size and relative offset");
+
+        check(express_gpu_gl_vertex_attrib_iformat_header_decode(
+                  unaligned, header_bytes + 4, &decoded_attribindex,
+                  &decoded_size, &decoded_type, &decoded_relativeoffset),
+              "glVertexAttribIFormat ignores unused descriptor tail capacity");
+
+        decoded_attribindex = 9;
+        decoded_size = 9;
+        decoded_type = 9;
+        decoded_relativeoffset = 9;
+        check(!express_gpu_gl_vertex_attrib_iformat_header_decode(
+                  unaligned, header_bytes - 1, &decoded_attribindex,
+                  &decoded_size, &decoded_type, &decoded_relativeoffset),
+              "glVertexAttribIFormat rejects a truncated fixed header");
+        check(decoded_attribindex == 0 && decoded_size == 0 &&
+                  decoded_type == 0 && decoded_relativeoffset == 0,
+              "glVertexAttribIFormat clears all outputs after truncation");
+
+        check(!express_gpu_gl_vertex_attrib_iformat_header_decode(
+                  NULL, header_bytes, &decoded_attribindex, &decoded_size,
+                  &decoded_type, &decoded_relativeoffset),
+              "glVertexAttribIFormat rejects a null payload");
+        check(!express_gpu_gl_vertex_attrib_iformat_header_decode(
+                  unaligned, header_bytes, NULL, &decoded_size, &decoded_type,
+                  &decoded_relativeoffset),
+              "glVertexAttribIFormat rejects a missing attribute-index output");
+        check(!express_gpu_gl_vertex_attrib_iformat_header_decode(
+                  unaligned, header_bytes, &decoded_attribindex, NULL,
+                  &decoded_type, &decoded_relativeoffset),
+              "glVertexAttribIFormat rejects a missing size output");
+        check(!express_gpu_gl_vertex_attrib_iformat_header_decode(
+                  unaligned, header_bytes, &decoded_attribindex, &decoded_size,
+                  NULL, &decoded_relativeoffset),
+              "glVertexAttribIFormat rejects a missing type output");
+        check(!express_gpu_gl_vertex_attrib_iformat_header_decode(
+                  unaligned, header_bytes, &decoded_attribindex, &decoded_size,
+                  &decoded_type, NULL),
+              "glVertexAttribIFormat rejects a missing relative-offset output");
+    }
+
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
