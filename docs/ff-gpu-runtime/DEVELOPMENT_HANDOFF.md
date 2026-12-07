@@ -1,11 +1,11 @@
-## 0. Current checkpoint — Chunk 106 in progress (2026-12-07)
+## 0. Current checkpoint — Chunk 107 in progress (2026-12-07)
 
-- Main baseline: `2d48226b16215698d5e141430060f1624594b416` (Chunk 105 merged through PR #59).
-- PR [#59](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/59) merged at `2d48226b16215698d5e141430060f1624594b416`. PR-head Express host-contract [47777685341], MergeGuard [47777685339] and full Windows Trinity/QEMU [47777685369] passed. Merge-push Express host-contract [47779329828] and Windows Trinity/QEMU [47779329137] passed.
-- Chunk 106 branch: `chunk-106-bounded-shader-binary-payload`.
-- Scope: replace the legacy `glShaderBinary` direct guest-pointer/fallback read with a bounded 12-byte fixed-header decoder, checked signed count/length and exact payload-size calculation. Validate count shader IDs and binary bytes before host GL dispatch. Materialize only the required payload, copy shader IDs into aligned host storage before dispatch, preserve shader ID order and bytes, and free all owned temporary storage. Add C99 tests for exact/truncated/unaligned/negative/zero/tail cases.
+- Main baseline: `427629fe3cdc5c172cec2079d05243545fb9a008` (Chunk 106 merged through PR #60).
+- PR [#60](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/60) merged at `427629fe3cdc5c172cec2079d05243545fb9a008`. PR-head Express host-contract [47785820941], MergeGuard [47785821432] and full Windows Trinity/QEMU [47785820922] passed. Merge-push Express host-contract [47787516980] passed; merge-push full Windows Trinity/QEMU [47787517449] was still running at the latest checkpoint.
+- Chunk 106 replaced the legacy `glShaderBinary` input path with bounded 12-byte header decoding, signed count/length validation, overflow-safe shader-ID and binary extent calculation, exact payload materialization, and an aligned shader-ID copy before GL dispatch.
+- Chunk 107 branch: `chunk-107-bounded-program-binary-payload`.
+- Scope: harden `FUNID_glProgramBinary_special` using a bounded 12-byte program/format/length header decoder, reject negative lengths, materialize only the validated binary payload, and validate the exact four-byte result descriptor's scatter capacity before host dispatch. Preserve the existing host-program lookup and special program-binary call.
 - The proprietary guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
-
 ---
 
 ## Historical checkpoint — Chunk 103 (2026-12-07)
@@ -1644,12 +1644,10 @@ remain outstanding.
 
 ## Development continuation checkpoint — 7 December 2026
 
-The authoritative implementation roadmap is [ROADMAP.md](ROADMAP.md). It records completed work through Chunk 104 and the current Chunk 105 work. The current `main` baseline before Chunk 105 is `891deccba86a507b23fbf692cfacabdc81e78a85`, which contains merged PR #58 (Chunk 104). The Chunk 104 branch-head checks passed: Express host contracts run [47774488536](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47774488536), MergeGuard [47774488718](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47774488718), and Windows Trinity/QEMU [47774488599](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47774488599). The merge-push Express host-contract run [47775884488](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47775884488) passed. The merge-push full Windows workflow [47775884415](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/47775884415) passed.
+The authoritative implementation roadmap is [ROADMAP.md](ROADMAP.md). Chunk 106 is merged through [PR #60](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/60) at `427629fe3cdc5c172cec2079d05243545fb9a008`. Its PR-head Express host-contract [47785820941], MergeGuard [47785821432] and full Windows Trinity/QEMU [47785820922] passed. Merge-push Express host-contract [47787516980] passed; merge-push Windows Trinity/QEMU [47787517449] was compiling at the latest checkpoint.
 
-## Bounded sync wait header decoding (Chunk 105)
+Chunk 106 bounds the `glShaderBinary` variable input: the fixed count/format/length header is decoded with aligned-safe `memcpy`, signed values and size calculations are checked, exact payload extents are materialized, and shader IDs are copied to aligned host storage before dispatch.
 
-The `glClientWaitSync` and `glWaitSync` host handlers contained duplicated field-by-field `memcpy` decoding of the fixed sync wait payload. The implementation now shares the QEMU-independent `express_gpu_gl_sync_wait_header_decode()` helper. It validates a minimum 20-byte payload and decodes the existing host-side layout as a 64-bit sync handle, 32-bit flags field and 64-bit timeout. It rejects null input and missing output fields, clears decoded outputs before rejecting a short payload, and reads only the fixed prefix when descriptor capacity includes unused tail bytes.
+Chunk 107 is the active branch, `chunk-107-bounded-program-binary-payload`. It hardens `glProgramBinary_special` by validating the fixed program/format/length header and binary extent, rejecting negative lengths, checking the separate four-byte guest result descriptor and its scatter capacity before dispatch, and preserving the existing special host call.
 
-The portable C99 query/output contract test exercises exact and truncated capacities, a real extended descriptor buffer, preservation of distinct field values, null payload rejection, missing output pointer rejection and output clearing after truncation. This is a host-side extraction of the existing handler behaviour. It does not establish the proprietary guest producer ABI, end-to-end Android compatibility, physical GPU rendering or game compatibility.
-
-Chunk 105 was merged through PR #59 at `2d48226b16215698d5e141430060f1624594b416`; its PR-head Express host-contract run [47777685341], MergeGuard [47777685339], Windows Trinity/QEMU run [47777685369], merge-push Express host-contract run [47779329828] and merge-push Windows Trinity/QEMU run [47779329137] all passed. Chunk 106 is now the active branch. Continue from the current roadmap and source state; do not restart completed payload-hardening work or claim guest ABI compatibility from host-only tests.
+Continue from the current roadmap and source state. Do not restart completed payload-hardening work or claim guest ABI compatibility from host-only tests.
