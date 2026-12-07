@@ -91,3 +91,12 @@ int express_gpu_gl_shader_precision_output_bytes(size_t element_size,
 int express_gpu_gl_draw_elements_bound_header_decode(
     const void *payload, size_t payload_bytes, uint32_t *mode,
     int32_t *count, uint32_t *type, int64_t *indices);
+
+
+/* Decode the fixed header for glDrawElementsInstanced without a bound element
+ * buffer: GLenum mode, GLsizei count, GLenum type, GLsizei instance count.
+ * The separate index payload remains in its original second parameter.
+ */
+int express_gpu_gl_draw_elements_instanced_without_bound_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *mode,
+    int32_t *count, uint32_t *type, int32_t *instance_count);
