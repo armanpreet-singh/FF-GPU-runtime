@@ -127,6 +127,30 @@ static int glv3_get_enum_intptr_params(const Call_Para *input,
     return 1;
 }
 
+/* Materialize a GLenum mode and its complete four-GLuint indirect command. */
+static int glv3_get_draw_arrays_indirect_payload(const Call_Para *input,
+                                                 GLenum *mode,
+                                                 unsigned char **payload,
+                                                 int *allocated)
+{
+    unsigned char *temp;
+    size_t required_bytes = sizeof(*mode) + 4 * sizeof(GLuint);
+
+    if (payload == NULL || allocated == NULL) return 0;
+    *payload = NULL;
+    *allocated = 0;
+    if (input == NULL || mode == NULL || input->data_len < required_bytes) {
+        return 0;
+    }
+
+    temp = glv3_get_guest_payload(input, required_bytes, allocated);
+    if (temp == NULL) return 0;
+
+    memcpy(mode, temp, sizeof(*mode));
+    *payload = temp;
+    return 1;
+}
+
 /* Materialize one validated, NUL-terminated guest string for a GL call. */
 static GLchar *glv3_get_guest_cstring(const Call_Para *input, int *allocated)
 {
@@ -22793,55 +22817,22 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glDrawArraysIndirect_without_bound:
-
     {
-
         GLenum mode;
-        void *indirect;
-
+        const void *indirect;
+        unsigned char *payload = NULL;
+        int payload_allocated = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glDrawArraysIndirect_without_bound)
-        {
+
+        if (para_num < PARA_NUM_MIN_glDrawArraysIndirect_without_bound ||
+            !glv3_get_draw_arrays_indirect_payload(&all_para[0], &mode,
+                &payload, &payload_allocated)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 4 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        mode = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        indirect = (void *)(temp + temp_loc);
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
+        indirect = payload + sizeof(mode);
         d_glDrawArraysIndirect_without_bound(opengl_context, mode, indirect);
+        if (payload_allocated) g_free(payload);
     }
     break;
 
