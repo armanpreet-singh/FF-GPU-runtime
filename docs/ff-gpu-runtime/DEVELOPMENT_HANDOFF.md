@@ -1,10 +1,11 @@
-## 0. Current checkpoint — Chunk 107 in progress (2026-12-07)
+## 0. Current checkpoint — Chunk 108 in progress (2026-12-07)
 
-- Main baseline: `427629fe3cdc5c172cec2079d05243545fb9a008` (Chunk 106 merged through PR #60).
-- PR [#60](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/60) merged at `427629fe3cdc5c172cec2079d05243545fb9a008`. PR-head Express host-contract [47785820941], MergeGuard [47785821432] and full Windows Trinity/QEMU [47785820922] passed. Merge-push Express host-contract [47787516980] passed; merge-push full Windows Trinity/QEMU [47787517449] was still running at the latest checkpoint.
-- Chunk 106 replaced the legacy `glShaderBinary` input path with bounded 12-byte header decoding, signed count/length validation, overflow-safe shader-ID and binary extent calculation, exact payload materialization, and an aligned shader-ID copy before GL dispatch.
-- Chunk 107 branch: `chunk-107-bounded-program-binary-payload`.
-- Scope: harden `FUNID_glProgramBinary_special` using a bounded 12-byte program/format/length header decoder, reject negative lengths, materialize only the validated binary payload, and validate the exact four-byte result descriptor's scatter capacity before host dispatch. Preserve the existing host-program lookup and special program-binary call.
+- Main baseline: `d587a25ed0e27452d74666415da39beba40738db` (Chunk 107 merged through PR #61).
+- PR [#61](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/61) merged at `d587a25ed0e27452d74666415da39beba40738db`. Branch-push Express host-contract [47788921798], PR-head Express host-contract [47788948372], MergeGuard [47788948333] and full Windows Trinity/QEMU [47788948327] passed. Merge-push Express host-contract [47791208152] passed; merge-push Windows Trinity/QEMU [47791208169] was still running at the latest checkpoint.
+- Chunk 107 replaced the raw guest-pointer/fallback read in `glProgramBinary_special` with bounded header decoding, nonnegative length validation, exact binary materialization, and pre-dispatch validation of the separate four-byte result descriptor.
+- Chunk 108 branch: `chunk-108-bounded-draw-buffers-payload`.
+- Scope: harden `FUNID_glDrawBuffers` by decoding the signed count with `memcpy`, checking the count-derived GLenum array extent, materializing only the validated prefix, copying the array into aligned host storage, and preserving the existing call.
+- Chunk 106 merge-push host-contract [47787516980] and Windows Trinity/QEMU [47787517449] both passed.
 - The proprietary guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
 ---
 
@@ -1644,10 +1645,12 @@ remain outstanding.
 
 ## Development continuation checkpoint — 7 December 2026
 
-The authoritative implementation roadmap is [ROADMAP.md](ROADMAP.md). Chunk 106 is merged through [PR #60](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/60) at `427629fe3cdc5c172cec2079d05243545fb9a008`. Its PR-head Express host-contract [47785820941], MergeGuard [47785821432] and full Windows Trinity/QEMU [47785820922] passed. Merge-push Express host-contract [47787516980] passed; merge-push Windows Trinity/QEMU [47787517449] was compiling at the latest checkpoint.
+The authoritative implementation roadmap is [ROADMAP.md](ROADMAP.md). Chunk 106 (`glShaderBinary`) merged through [PR #60](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/60) at `427629fe3cdc5c172cec2079d05243545fb9a008`; its PR-head host-contract, MergeGuard, full Windows Trinity/QEMU, merge-push host-contract and merge-push Windows Trinity/QEMU checks passed.
 
-Chunk 106 bounds the `glShaderBinary` variable input: the fixed count/format/length header is decoded with aligned-safe `memcpy`, signed values and size calculations are checked, exact payload extents are materialized, and shader IDs are copied to aligned host storage before dispatch.
+Chunk 107 (`glProgramBinary_special`) merged through [PR #61](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/61) at `d587a25ed0e27452d74666415da39beba40738db`. Branch-push Express host-contract [47788921798], PR-head Express host-contract [47788948372], MergeGuard [47788948333], full Windows Trinity/QEMU [47788948327] and merge-push Express host-contract [47791208152] passed. Merge-push Windows Trinity/QEMU [47791208169] was still running at the latest check.
 
-Chunk 107 is the active branch, `chunk-107-bounded-program-binary-payload`. It hardens `glProgramBinary_special` by validating the fixed program/format/length header and binary extent, rejecting negative lengths, checking the separate four-byte guest result descriptor and its scatter capacity before dispatch, and preserving the existing special host call.
+Chunk 107 bounds the `glProgramBinary_special` 12-byte `program + format + length` input header, rejects negative binary lengths, validates the exact binary extent and the separate four-byte result descriptor/scatter capacity, and preserves host program lookup and dispatch.
+
+Chunk 108 is the active branch, `chunk-108-bounded-draw-buffers-payload`. It hardens the counted `glDrawBuffers` input array using alignment-safe count decoding, checked count-to-byte sizing, exact payload materialization and an aligned host-side GLenum copy.
 
 Continue from the current roadmap and source state. Do not restart completed payload-hardening work or claim guest ABI compatibility from host-only tests.
