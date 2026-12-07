@@ -1,6 +1,70 @@
 #include "express-gpu/express_gpu_gl_query_output.h"
 #include <stdint.h>
 #include <string.h>
+int express_gpu_gl_draw_arrays_header_decode(const void *payload,
+    size_t payload_bytes, uint32_t *mode, int32_t *first, int32_t *count)
+{
+    const size_t required_bytes = sizeof(uint32_t) + 2 * sizeof(int32_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    uint32_t mode_value;
+    int32_t first_value;
+    int32_t count_value;
+
+    if (mode == NULL || first == NULL || count == NULL) return 0;
+    *mode = 0;
+    *first = 0;
+    *count = 0;
+
+    if (bytes == NULL || payload_bytes < required_bytes) return 0;
+
+    memcpy(&mode_value, bytes, sizeof(mode_value));
+    memcpy(&first_value, bytes + sizeof(mode_value), sizeof(first_value));
+    memcpy(&count_value, bytes + sizeof(mode_value) + sizeof(first_value),
+        sizeof(count_value));
+
+    *mode = mode_value;
+    *first = first_value;
+    *count = count_value;
+    return 1;
+}
+
+int express_gpu_gl_draw_arrays_instanced_header_decode(const void *payload,
+    size_t payload_bytes, uint32_t *mode, int32_t *first, int32_t *count,
+    int32_t *instance_count)
+{
+    const size_t required_bytes = sizeof(uint32_t) + 3 * sizeof(int32_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    uint32_t mode_value;
+    int32_t first_value;
+    int32_t count_value;
+    int32_t instance_count_value;
+
+    if (mode == NULL || first == NULL || count == NULL ||
+        instance_count == NULL) {
+        return 0;
+    }
+    *mode = 0;
+    *first = 0;
+    *count = 0;
+    *instance_count = 0;
+
+    if (bytes == NULL || payload_bytes < required_bytes) return 0;
+
+    memcpy(&mode_value, bytes, sizeof(mode_value));
+    memcpy(&first_value, bytes + sizeof(mode_value), sizeof(first_value));
+    memcpy(&count_value, bytes + sizeof(mode_value) + sizeof(first_value),
+        sizeof(count_value));
+    memcpy(&instance_count_value,
+        bytes + sizeof(mode_value) + sizeof(first_value) + sizeof(count_value),
+        sizeof(instance_count_value));
+
+    *mode = mode_value;
+    *first = first_value;
+    *count = count_value;
+    *instance_count = instance_count_value;
+    return 1;
+}
+
 int express_gpu_gl_draw_buffers_payload_layout(const void *payload,
     size_t payload_bytes, int32_t *buffer_count, size_t *buffers_offset,
     size_t *required_bytes)
