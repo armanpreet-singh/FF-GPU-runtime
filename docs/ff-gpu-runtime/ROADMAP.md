@@ -1250,7 +1250,7 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Pass branch-push Express host-contract CI [47808190893], [47808198614], [47808216624] and [47808223497].
 - [x] Pass PR-head Express host-contract [47808406697], MergeGuard [47808406722] and full Windows Trinity/QEMU CI [47808406782].
 - [x] Pass merge-push Express host-contract CI [47810154164].
-- [ ] Pass merge-push full Windows Trinity/QEMU CI [47810154370] (running at this checkpoint).
+- [x] Pass merge-push full Windows Trinity/QEMU CI [47810154370].
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 
@@ -1270,6 +1270,29 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Add portable C99 tests for unaligned input, exact/truncated headers,
   tail capacity, signed count, full 64-bit offset, null payload and all
   missing output pointers.
+- [x] Pass branch-push Express host-contract CI [47810516698], [47810524171], [47810539521] and [47810547407].
+- [x] Pass PR-head Express host-contract [47810700976], MergeGuard [47810701433] and full Windows Trinity/QEMU CI [47810700921].
+- [x] Pass merge-push Express host-contract [47812091239] and full Windows Trinity/QEMU CI [47812091067].
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded bound glVertexAttribPointer fixed header (Chunk 116)
+
+- [x] Replace the raw guest-pointer casts and fallback allocation in
+  `FUNID_glVertexAttribPointer_with_bound` with bounded guest-payload
+  materialization.
+- [x] Decode the existing 28-byte header as `index + size + type +
+  normalized-slot + stride + 64-bit pointer offset` using a portable C99
+  decoder and alignment-safe `memcpy`.
+- [x] Preserve the signed `GLint size` and `GLsizei stride`, complete
+  64-bit `GLintptr` pointer offset, normalized byte, field order, function
+  ID, bound-buffer semantics and existing dispatch.
+- [x] Treat the normalized value as the first byte of its existing four-byte
+  transport slot and ignore the three padding bytes.
+- [x] Add C99 tests for unaligned input, exact/truncated headers, descriptor
+  tails, signed values, padding preservation, full 64-bit offset, null payload
+  and every missing output pointer.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
   Trinity/QEMU CI.
