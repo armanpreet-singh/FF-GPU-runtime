@@ -18,7 +18,6 @@
 - Guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
 
 ---
----
 
 ## Historical checkpoint — Chunk 116 (2026-12-07)
 
