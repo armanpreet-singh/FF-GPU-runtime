@@ -980,6 +980,107 @@ int main(void) {
               "glDrawElementsIndirect_without_bound extent excludes unused descriptor tail");
     }
 
+    {
+        const size_t program_binary_header_bytes = 3 * sizeof(uint32_t);
+        uint8_t payload[32] = {0};
+        uint8_t unaligned_payload[33] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        uint32_t program = UINT32_C(0x11223344);
+        uint32_t binary_format = UINT32_C(0x8e21);
+        int32_t binary_length = 8;
+        const uint8_t binary_bytes[8] =
+            { 0x10, 0x21, 0x32, 0x43, 0x54, 0x65, 0x76, 0x87 };
+        uint32_t decoded_program = 99;
+        uint32_t decoded_format = 99;
+        int32_t decoded_length = 99;
+        size_t binary_offset = 99;
+        size_t required_bytes = 99;
+        size_t exact_bytes = program_binary_header_bytes + sizeof(binary_bytes);
+
+        memcpy(payload, &program, sizeof(program));
+        memcpy(payload + sizeof(program), &binary_format, sizeof(binary_format));
+        memcpy(payload + sizeof(program) + sizeof(binary_format),
+            &binary_length, sizeof(binary_length));
+        memcpy(payload + program_binary_header_bytes, binary_bytes,
+            sizeof(binary_bytes));
+        memcpy(unaligned, payload, exact_bytes);
+
+        check(express_gpu_gl_program_binary_payload_layout(unaligned,
+                  exact_bytes, &decoded_program, &decoded_format,
+                  &decoded_length, &binary_offset, &required_bytes),
+              "glProgramBinary_special accepts an exact unaligned payload");
+        check(decoded_program == program && decoded_format == binary_format &&
+                  decoded_length == binary_length,
+              "glProgramBinary_special decodes program, format and length");
+        check(binary_offset == program_binary_header_bytes &&
+                  required_bytes == exact_bytes,
+              "glProgramBinary_special computes exact binary offset and payload size");
+        check(memcmp(unaligned + binary_offset, binary_bytes,
+                  sizeof(binary_bytes)) == 0,
+              "glProgramBinary_special preserves the binary byte sequence");
+
+        decoded_program = 9;
+        decoded_format = 9;
+        decoded_length = 9;
+        binary_offset = 9;
+        required_bytes = 9;
+        check(!express_gpu_gl_program_binary_payload_layout(unaligned,
+                  program_binary_header_bytes - 1, &decoded_program,
+                  &decoded_format, &decoded_length, &binary_offset,
+                  &required_bytes),
+              "glProgramBinary_special rejects a truncated fixed header");
+        check(decoded_program == 0 && decoded_format == 0 &&
+                  decoded_length == 0 && binary_offset == 0 &&
+                  required_bytes == 0,
+              "glProgramBinary_special clears decoded outputs on failure");
+
+        check(!express_gpu_gl_program_binary_payload_layout(unaligned,
+                  exact_bytes - 1, &decoded_program, &decoded_format,
+                  &decoded_length, &binary_offset, &required_bytes),
+              "glProgramBinary_special rejects truncated binary bytes");
+
+        check(express_gpu_gl_program_binary_payload_layout(unaligned,
+                  exact_bytes + 4, &decoded_program, &decoded_format,
+                  &decoded_length, &binary_offset, &required_bytes) &&
+                  required_bytes == exact_bytes,
+              "glProgramBinary_special ignores unused descriptor tail capacity");
+
+        {
+            int32_t negative_length = -1;
+            memcpy(unaligned + sizeof(program) + sizeof(binary_format),
+                &negative_length, sizeof(negative_length));
+            check(!express_gpu_gl_program_binary_payload_layout(unaligned,
+                      sizeof(unaligned_payload) - 1, &decoded_program,
+                      &decoded_format, &decoded_length, &binary_offset,
+                      &required_bytes),
+                  "glProgramBinary_special rejects a negative binary length");
+            memcpy(unaligned + sizeof(program) + sizeof(binary_format),
+                &binary_length, sizeof(binary_length));
+        }
+
+        {
+            int32_t zero = 0;
+            memcpy(unaligned + sizeof(program) + sizeof(binary_format),
+                &zero, sizeof(zero));
+            check(express_gpu_gl_program_binary_payload_layout(unaligned,
+                      program_binary_header_bytes, &decoded_program,
+                      &decoded_format, &decoded_length, &binary_offset,
+                      &required_bytes) && decoded_length == 0 &&
+                      binary_offset == program_binary_header_bytes &&
+                      required_bytes == program_binary_header_bytes,
+                  "glProgramBinary_special accepts a zero-length binary");
+        }
+
+        check(!express_gpu_gl_program_binary_payload_layout(NULL,
+                  exact_bytes, &decoded_program, &decoded_format,
+                  &decoded_length, &binary_offset, &required_bytes),
+              "glProgramBinary_special rejects a null payload");
+        check(!express_gpu_gl_program_binary_payload_layout(unaligned,
+                  exact_bytes, NULL, &decoded_format, &decoded_length,
+                  &binary_offset, &required_bytes),
+              "glProgramBinary_special rejects a missing output pointer");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
