@@ -1,10 +1,19 @@
-## 0. Current checkpoint — Chunk 102 in progress (2026-12-07)
+## 0. Current checkpoint — Chunk 103 in progress (2026-12-07)
 
-- Main baseline: `4d8b62639811b7808ca251348650e66068640ba5` (Chunk 101 merged through PR #55).
-- Chunk 101 PR #55 merged at `4d8b62639811b7808ca251348650e66068640ba5`. PR-head Express host-contract [47759563784], MergeGuard [47759563681] and full Windows Trinity/QEMU [47759563691] passed. Merge-push Express host-contract [47760827370] passed; merge-push Windows Trinity/QEMU [47760827303] was still running at the last check.
-- Chunk 102 branch: `chunk-102-bounded-draw-arrays-indirect-inline-payload`.
-- Scope: replace the raw guest-pointer/fallback read in `glDrawArraysIndirect_without_bound` with bounded materialization of the existing inline payload. Require the `GLenum mode` prefix plus the full four-`GLuint` DrawArraysIndirect command record; materialize only that exact minimum extent, preserve the existing dispatch and transport layout, and release owned temporary storage. Add C99 exact, truncated and oversized 20-byte payload-capacity checks.
+- Main baseline: `239d64147ceca091aa793e191f9e9f97e41c19d9` (Chunk 102 merged through PR #56).
+- Chunk 102 PR #56 merged at `239d64147ceca091aa793e191f9e9f97e41c19d9`. PR-head Express host-contract [47761725071], MergeGuard [47761724997] and full Windows Trinity/QEMU [47761725054] passed. Branch-push Express host-contract [47761717323], merge-push Express host-contract [47763097131] and merge-push Windows Trinity/QEMU [47763097206] passed.
+- Chunk 103 branch: `chunk-103-bounded-draw-elements-indirect-offset`.
+- Scope: replace the legacy direct guest-pointer/fallback read in `glDrawElementsIndirect_with_bound` with bounded typed decoding of the fixed `GLenum mode + GLenum type + GLintptr indirect` header. Correct the parameter-count guard to use the function's own minimum-parameter macro. Preserve mode/type/offset order, bound-buffer offset semantics, dispatch and Direct Express transport layout; add C99 exact, truncated and oversized 16-byte x64 header checks.
 - The proprietary guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
+
+---
+
+## Historical checkpoint — Chunk 102 (2026-12-07)
+
+- PR [#56](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/56) merged at `239d64147ceca091aa793e191f9e9f97e41c19d9`.
+- It replaced the raw guest-pointer/fallback decode in `glDrawArraysIndirect_without_bound` with bounded materialization of its inline `GLenum mode` plus four-`GLuint` command payload (20 bytes), preserving command contents and dispatch semantics.
+- PR-head Express host-contract [47761725071], MergeGuard [47761724997] and full Windows Trinity/QEMU [47761725054] passed. Branch-push Express host-contract [47761717323], merge-push Express host-contract [47763097131] and merge-push Windows Trinity/QEMU [47763097206] passed.
+- Guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
 
 ---
 
@@ -12,7 +21,7 @@
 
 - PR [#55](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/55) merged at `4d8b62639811b7808ca251348650e66068640ba5`.
 - It replaced the raw guest-pointer/fallback decode in `glDrawArraysIndirect_with_bound` with bounded `GLenum mode + GLintptr indirect` header decoding, preserving the bound-buffer helper and offset semantics.
-- PR-head Express host-contract [47759563784], MergeGuard [47759563681] and full Windows Trinity/QEMU [47759563691] passed. Merge-push Express host-contract [47760827370] passed; merge-push full Windows Trinity/QEMU [47760827303] was still running at the last check.
+- PR-head Express host-contract [47759563784], MergeGuard [47759563681] and full Windows Trinity/QEMU [47759563691] passed. Merge-push Express host-contract [47760827370] passed; merge-push full Windows Trinity/QEMU [47760827303] passed.
 - Guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
 
 ---
@@ -21,7 +30,7 @@
 
 - PR [#54](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/54) merged at `7d8c9ff3597c704e3719d44faf276f8d87c91faf`.
 - It replaced the direct guest-pointer/fallback read in `glVertexBindingDivisor` with a bounded two-`GLuint` decoder, preserving the existing special dispatch and field order.
-- PR-head Express host-contract [47757664119], MergeGuard [47757664057] and full Windows Trinity/QEMU [47757664099] passed. Merge-push Express host-contract [47758943446] passed; merge-push Windows Trinity/QEMU [47758943432] passed in merge-push Windows Trinity/QEMU [47758943432].
+- PR-head Express host-contract [47757664119], MergeGuard [47757664057] and full Windows Trinity/QEMU [47757664099] passed. Merge-push Express host-contract [47758943446] passed; merge-push Windows Trinity/QEMU [47758943432] passed.
 - The matching guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
 
 ---
