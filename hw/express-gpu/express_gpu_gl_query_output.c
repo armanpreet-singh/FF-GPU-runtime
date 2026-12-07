@@ -2,6 +2,23 @@
 #include <stdint.h>
 #include <string.h>
 
+int express_gpu_gl_uint_header_decode(const void *payload,
+    size_t payload_bytes, uint32_t *value)
+{
+    const size_t required_bytes = sizeof(uint32_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    uint32_t value_copy;
+
+    if (value == NULL) return 0;
+    *value = 0;
+
+    if (bytes == NULL || payload_bytes < required_bytes) return 0;
+
+    memcpy(&value_copy, bytes, sizeof(value_copy));
+    *value = value_copy;
+    return 1;
+}
+
 int express_gpu_gl_two_uint_header_decode(const void *payload,
     size_t payload_bytes, uint32_t *first, uint32_t *second)
 {

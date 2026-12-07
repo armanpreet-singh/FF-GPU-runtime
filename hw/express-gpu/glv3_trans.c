@@ -78,9 +78,15 @@ static int glv3_get_uint_param(const Call_Para *input, GLuint *value)
     temp = glv3_get_guest_payload(input, sizeof(*value), &temp_allocated);
     if (temp == NULL) return 0;
 
-    memcpy(value, temp, sizeof(*value));
-    if (temp_allocated) g_free(temp);
-    return 1;
+    {
+        uint32_t decoded_value;
+        int decoded = express_gpu_gl_uint_header_decode(
+            temp, sizeof(decoded_value), &decoded_value);
+        if (temp_allocated) g_free(temp);
+        if (!decoded) return 0;
+        *value = (GLuint)decoded_value;
+        return 1;
+    }
 }
 
 /* Decode two GLuint values from a bounded guest payload header. */
@@ -8627,51 +8633,15 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glBindVertexArray_special:
-
     {
-
         GLuint array;
-
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glBindVertexArray_special)
-        {
+
+        if (para_num < PARA_NUM_MIN_glBindVertexArray_special ||
+            !glv3_get_uint_param(&all_para[0], &array)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 4 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        array = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
         express_printf("context %llx bind vertexArray guest %u host %u\n", opengl_context, array, (GLuint)get_host_array_id(opengl_context, (unsigned int)array));
         d_glBindVertexArray_special(opengl_context, array);
     }
