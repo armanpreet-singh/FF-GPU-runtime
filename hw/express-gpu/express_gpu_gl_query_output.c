@@ -1,6 +1,44 @@
 #include "express-gpu/express_gpu_gl_query_output.h"
 #include <stdint.h>
 #include <string.h>
+int express_gpu_gl_draw_buffers_payload_layout(const void *payload,
+    size_t payload_bytes, int32_t *buffer_count, size_t *buffers_offset,
+    size_t *required_bytes)
+{
+    const size_t header_bytes = sizeof(int32_t);
+    const size_t element_bytes = sizeof(uint32_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    int32_t count_value;
+    size_t count_size;
+    size_t total_bytes;
+
+    if (buffer_count == NULL || buffers_offset == NULL ||
+        required_bytes == NULL) {
+        return 0;
+    }
+
+    *buffer_count = 0;
+    *buffers_offset = 0;
+    *required_bytes = 0;
+
+    if (bytes == NULL || payload_bytes < header_bytes) return 0;
+
+    memcpy(&count_value, bytes, sizeof(count_value));
+    if (count_value < 0) return 0;
+    if ((size_t)count_value > (SIZE_MAX - header_bytes) / element_bytes) {
+        return 0;
+    }
+
+    count_size = (size_t)count_value;
+    total_bytes = header_bytes + count_size * element_bytes;
+    if (total_bytes > payload_bytes) return 0;
+
+    *buffer_count = count_value;
+    *buffers_offset = header_bytes;
+    *required_bytes = total_bytes;
+    return 1;
+}
+
 int express_gpu_gl_program_binary_payload_layout(const void *payload,
     size_t payload_bytes, uint32_t *program, uint32_t *binary_format,
     int32_t *binary_length, size_t *binary_offset, size_t *required_bytes)
