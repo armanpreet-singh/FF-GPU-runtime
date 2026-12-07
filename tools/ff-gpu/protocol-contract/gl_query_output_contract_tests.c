@@ -140,6 +140,43 @@ int main(void) {
               "glBindVertexBuffer rejects a missing stride output");
     }
 
+    {
+        uint8_t payload[8] = {0};
+        uint8_t unaligned_payload[9] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        const uint32_t expected = UINT32_C(0xF1E2D3C4);
+        uint32_t decoded = UINT32_C(0xFFFFFFFF);
+
+        memcpy(payload, &expected, sizeof(expected));
+        payload[4] = 0xA1;
+        payload[5] = 0xB2;
+        payload[6] = 0xC3;
+        payload[7] = 0xD4;
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_uint_header_decode(
+                  unaligned, sizeof(uint32_t), &decoded),
+              "single-GLuint header accepts an exact unaligned input");
+        check(decoded == expected,
+              "single-GLuint header preserves the complete value");
+        check(express_gpu_gl_uint_header_decode(
+                  unaligned, sizeof(payload), &decoded),
+              "single-GLuint header ignores unused descriptor tail capacity");
+
+        decoded = UINT32_C(0xFFFFFFFF);
+        check(!express_gpu_gl_uint_header_decode(
+                  unaligned, sizeof(uint32_t) - 1, &decoded),
+              "single-GLuint header rejects truncated input");
+        check(decoded == 0,
+              "single-GLuint header clears output on truncation");
+        check(!express_gpu_gl_uint_header_decode(
+                  NULL, sizeof(uint32_t), &decoded),
+              "single-GLuint header rejects null payload");
+        check(!express_gpu_gl_uint_header_decode(
+                  unaligned, sizeof(uint32_t), NULL),
+              "single-GLuint header rejects a missing output pointer");
+    }
+
     check(express_gpu_gl_query_output_bytes(8, 12, 20, &required),
           "metadata plus requested string capacity is accepted");
     check(required == 20, "required size includes fixed header");
