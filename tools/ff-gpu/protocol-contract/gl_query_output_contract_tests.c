@@ -1654,6 +1654,102 @@ int main(void) {
               "unbound glDrawRangeElements rejects a missing type output");
     }
 
+
+    {
+        uint8_t payload[32] = {0};
+        uint8_t unaligned_payload[33] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        uint32_t mode = UINT32_C(0x00000004);
+        uint32_t start = UINT32_C(0x01020304);
+        uint32_t end = UINT32_C(0xA0B0C0D0);
+        int32_t count = -41;
+        uint32_t type = UINT32_C(0x00001405);
+        int64_t indices = INT64_C(0x0102030405060708);
+        uint32_t decoded_mode = 99;
+        uint32_t decoded_start = 99;
+        uint32_t decoded_end = 99;
+        int32_t decoded_count = 99;
+        uint32_t decoded_type = 99;
+        int64_t decoded_indices = 99;
+        const size_t header_bytes = 5 * sizeof(uint32_t) + sizeof(int64_t);
+        size_t offset = 0;
+
+        memcpy(payload + offset, &mode, sizeof(mode));
+        offset += sizeof(mode);
+        memcpy(payload + offset, &start, sizeof(start));
+        offset += sizeof(start);
+        memcpy(payload + offset, &end, sizeof(end));
+        offset += sizeof(end);
+        memcpy(payload + offset, &count, sizeof(count));
+        offset += sizeof(count);
+        memcpy(payload + offset, &type, sizeof(type));
+        offset += sizeof(type);
+        memcpy(payload + offset, &indices, sizeof(indices));
+        memcpy(unaligned, payload, header_bytes + 4);
+
+        check(express_gpu_gl_draw_range_elements_bound_header_decode(
+                  unaligned, header_bytes, &decoded_mode, &decoded_start,
+                  &decoded_end, &decoded_count, &decoded_type,
+                  &decoded_indices),
+              "bound glDrawRangeElements accepts an exact unaligned 28-byte header");
+        check(decoded_mode == mode && decoded_start == start &&
+                  decoded_end == end && decoded_count == count &&
+                  decoded_type == type && decoded_indices == indices,
+              "bound glDrawRangeElements preserves ordered fields, signed count and full 64-bit offset");
+
+        check(express_gpu_gl_draw_range_elements_bound_header_decode(
+                  unaligned, header_bytes + 4, &decoded_mode, &decoded_start,
+                  &decoded_end, &decoded_count, &decoded_type,
+                  &decoded_indices),
+              "bound glDrawRangeElements ignores unused descriptor tail capacity");
+
+        decoded_mode = 9;
+        decoded_start = 9;
+        decoded_end = 9;
+        decoded_count = 9;
+        decoded_type = 9;
+        decoded_indices = 9;
+        check(!express_gpu_gl_draw_range_elements_bound_header_decode(
+                  unaligned, header_bytes - 1, &decoded_mode, &decoded_start,
+                  &decoded_end, &decoded_count, &decoded_type,
+                  &decoded_indices),
+              "bound glDrawRangeElements rejects a truncated fixed header");
+        check(decoded_mode == 0 && decoded_start == 0 && decoded_end == 0 &&
+                  decoded_count == 0 && decoded_type == 0 &&
+                  decoded_indices == 0,
+              "bound glDrawRangeElements clears all outputs after truncation");
+
+        check(!express_gpu_gl_draw_range_elements_bound_header_decode(
+                  NULL, header_bytes, &decoded_mode, &decoded_start,
+                  &decoded_end, &decoded_count, &decoded_type,
+                  &decoded_indices),
+              "bound glDrawRangeElements rejects a null payload");
+        check(!express_gpu_gl_draw_range_elements_bound_header_decode(
+                  unaligned, header_bytes, NULL, &decoded_start, &decoded_end,
+                  &decoded_count, &decoded_type, &decoded_indices),
+              "bound glDrawRangeElements rejects a missing mode output");
+        check(!express_gpu_gl_draw_range_elements_bound_header_decode(
+                  unaligned, header_bytes, &decoded_mode, NULL, &decoded_end,
+                  &decoded_count, &decoded_type, &decoded_indices),
+              "bound glDrawRangeElements rejects a missing start output");
+        check(!express_gpu_gl_draw_range_elements_bound_header_decode(
+                  unaligned, header_bytes, &decoded_mode, &decoded_start, NULL,
+                  &decoded_count, &decoded_type, &decoded_indices),
+              "bound glDrawRangeElements rejects a missing end output");
+        check(!express_gpu_gl_draw_range_elements_bound_header_decode(
+                  unaligned, header_bytes, &decoded_mode, &decoded_start,
+                  &decoded_end, NULL, &decoded_type, &decoded_indices),
+              "bound glDrawRangeElements rejects a missing count output");
+        check(!express_gpu_gl_draw_range_elements_bound_header_decode(
+                  unaligned, header_bytes, &decoded_mode, &decoded_start,
+                  &decoded_end, &decoded_count, NULL, &decoded_indices),
+              "bound glDrawRangeElements rejects a missing type output");
+        check(!express_gpu_gl_draw_range_elements_bound_header_decode(
+                  unaligned, header_bytes, &decoded_mode, &decoded_start,
+                  &decoded_end, &decoded_count, &decoded_type, NULL),
+              "bound glDrawRangeElements rejects a missing indices output");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
