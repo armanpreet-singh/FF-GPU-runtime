@@ -1502,6 +1502,26 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   function ID and `d_glBindVertexArray_special` dispatch.
 - [x] Add C99 checks for unaligned input, exact/truncated length, descriptor
   tail capacity, complete value preservation, null payload and missing output.
+- [x] Pass PR-head Express host-contract CI [47857758021], MergeGuard
+  [47857757923] and full Windows Trinity/QEMU CI [47857758310].
+- [x] Pass merge-push Express host-contract [47860544643] and full Windows
+  Trinity/QEMU CI [47860544460].
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+## Bounded glBindBuffer origin fixed header (Chunk 127)
+
+- [x] Replace raw guest-pointer casts, unaligned reads and fallback allocation
+  in `FUNID_glBindBuffer_origin` with bounded
+  `glv3_get_uint_uint_params` decoding.
+- [x] Reuse the existing alignment-safe C99 two-`uint32_t` decoder. Preserve
+  the 8-byte order: `GLenum target` followed by `GLuint buffer`.
+- [x] Preserve the existing parameter-count guard, log values, function ID
+  and `d_glBindBuffer_special` dispatch.
+- [x] Add operation-specific C99 checks for unaligned input, exact 8-byte
+  extent, descriptor tail capacity, field order/value preservation and
+  truncated input.
+- [x] Add `glBindBuffer_origin` to the protocol-contract coverage inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
   Trinity/QEMU CI.
