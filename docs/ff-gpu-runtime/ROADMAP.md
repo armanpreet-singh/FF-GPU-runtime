@@ -1296,7 +1296,7 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [ ] Pass branch-push Express host-contract CI (no push run was returned for the exact head).
 - [x] Pass PR-head Express host-contract [47814136847], MergeGuard [47814136776] and full Windows Trinity/QEMU [47814136909].
 - [x] Pass merge-push Express host-contract [47815561237].
-- [ ] Pass merge-push full Windows Trinity/QEMU [47815561192] (running at the Chunk 117 checkpoint).
+- [x] Pass merge-push full Windows Trinity/QEMU [47815561192].
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 
@@ -1319,7 +1319,7 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [ ] Pass branch-push Express host-contract CI (no push run was returned for the exact head).
 - [x] Pass PR-head Express host-contract [47816612436], MergeGuard [47816612453] and full Windows Trinity/QEMU [47816612394].
 - [x] Pass merge-push Express host-contract [47818884957].
-- [ ] Pass merge-push full Windows Trinity/QEMU [47818884899] (running at the Chunk 118 checkpoint).
+- [x] Pass merge-push full Windows Trinity/QEMU [47818884899].
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 
@@ -1340,7 +1340,7 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [ ] Pass branch-push Express host-contract CI (no push run was returned for the exact head).
 - [x] Pass PR-head Express host-contract [47819956418], MergeGuard [47819956493] and full Windows Trinity/QEMU [47819956451].
 - [x] Pass merge-push Express host-contract [47822234454].
-- [ ] Pass merge-push full Windows Trinity/QEMU [47822234502] (running at the Chunk 119 checkpoint).
+- [x] Pass merge-push full Windows Trinity/QEMU [47822234502].
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 
@@ -1359,6 +1359,29 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Add portable C99 coverage for unaligned input, exact/truncated headers,
   descriptor tail capacity, signed fields, parent index, full 64-bit offset,
   null payload and every missing output pointer.
+- [x] Pass branch-push Express host-contract CI [47823013673].
+- [x] Pass PR-head Express host-contract [47823061348], MergeGuard [47823061543] and full Windows Trinity/QEMU [47823061413].
+- [x] Pass merge-push Express host-contract CI [47824986528].
+- [ ] Pass merge-push full Windows Trinity/QEMU [47824986933] (running at the Chunk 120 checkpoint).
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded unbound glVertexAttribPointer fixed header (Chunk 120)
+
+- [x] Replace raw guest-pointer casts and fallback allocation in
+  `FUNID_glVertexAttribPointer_without_bound` with bounded guest-payload
+  materialization of the fixed first-parameter header.
+- [x] Decode the existing 28-byte record: index, signed size, type,
+  normalized byte in the existing four-byte slot, signed stride, unsigned
+  data offset and unsigned data length using alignment-safe C99 `memcpy`.
+- [x] Preserve the separate vertex-data payload in parameter 2 and pass
+  `all_para[1].data` unchanged to the existing dispatch.
+- [x] Preserve function ID, parameter ordering, signed fields, offset/length
+  values and existing dispatch semantics.
+- [x] Add C99 coverage for unaligned input, exact/truncated headers,
+  descriptor tail capacity, normalized-slot padding, signed and unsigned
+  field preservation, null payload and every missing output pointer.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
   Trinity/QEMU CI.

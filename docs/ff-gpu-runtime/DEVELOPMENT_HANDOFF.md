@@ -1,12 +1,20 @@
-## 0. Current checkpoint — Chunk 119 in progress (2026-12-07)
+## 0. Current checkpoint — Chunk 120 in progress (2026-12-07)
 
-- Main baseline: `af1ffbfd7f9292d6a6747e011b130839cd2dcc17` (Chunk 118 merged through PR #72).
-- PR [#72](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/72) merged at `af1ffbfd7f9292d6a6747e011b130839cd2dcc17`. Exact-head Express host-contract [47819956418], MergeGuard [47819956493] and full Windows Trinity/QEMU [47819956451] all passed. Merge-push Express host-contract [47822234454] passed; merge-push Windows Trinity/QEMU [47822234502] was running at this checkpoint.
-- Chunk 118 hardened the 24-byte `FUNID_glVertexAttribIPointer_with_bound` record, preserving signed size and stride plus the complete 64-bit pointer offset. Chunk 117 merge-push Windows Trinity/QEMU [47818884899] passed.
-- Chunk 119 branch: `chunk-119-bounded-vertex-attrib-ipointer-offset`, based on the Chunk 118 merge commit.
-- Scope: replace raw guest-pointer casts and fallback allocation in `FUNID_glVertexAttribIPointer_offset` with bounded materialization and an alignment-safe C99 decoder for its existing 28-byte record: unsigned index, signed size, type, signed stride, parent-buffer index and full 64-bit offset. Preserve function ID, field order and existing parent-buffer dispatch. Add unaligned, exact/truncated, descriptor-tail, signed-field, parent-index, 64-bit-offset, null and missing-output tests.
+- Main baseline: `944489c431f52607b3c0678f913b1d2c60f7ac06` (Chunk 119 merged through PR #73).
+- PR [#73](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/73) merged at `944489c431f52607b3c0678f913b1d2c60f7ac06`. Branch-push Express host-contract [47823013673], exact-head Express host-contract [47823061348], MergeGuard [47823061543], full Windows Trinity/QEMU [47823061413] and merge-push Express host-contract [47824986528] all passed. Merge-push Windows Trinity/QEMU [47824986933] is running at this checkpoint.
+- Chunks 117 and 118 post-merge Windows Trinity/QEMU runs [47818884899] and [47822234502] both passed.
+- Chunk 120 branch: `chunk-120-bounded-vertex-attrib-pointer-without-bound`, based on the Chunk 119 merge commit.
+- Scope: replace raw guest-pointer casts and fallback allocation in `FUNID_glVertexAttribPointer_without_bound` with bounded materialization and a portable C99 decoder for the existing 28-byte first-parameter header: unsigned index, signed size, type, normalized byte in a four-byte slot, signed stride, unsigned data offset and data length. Preserve field order and pass the separate second-parameter vertex-data pointer through unchanged. Add unaligned, exact/truncated, descriptor-tail, padding, signed/unsigned field, null and missing-output tests.
 - The authoritative implementation roadmap is [ROADMAP.md](ROADMAP.md). Update CI checkboxes only after the corresponding branch, PR-head and post-merge runs have actually completed.
 - The proprietary guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified. Host-only tests and Windows QEMU CI do not establish those runtime claims.
+
+## Historical checkpoint — Chunk 119 (2026-12-07)
+
+- PR [#73](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/73) merged at `944489c431f52607b3c0678f913b1d2c60f7ac06`.
+- It hardened the 28-byte `glVertexAttribIPointer_offset` header using bounded guest-payload materialization and an alignment-safe C99 decoder, preserving signed size/stride, parent-buffer index and the full 64-bit offset.
+- Branch-push Express host-contract [47823013673], PR-head Express host-contract [47823061348], MergeGuard [47823061543], full Windows Trinity/QEMU [47823061413] and merge-push Express host-contract [47824986528] passed. Merge-push Windows Trinity/QEMU [47824986933] was still running at the latest checkpoint.
+- Guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
+
 
 ---
 

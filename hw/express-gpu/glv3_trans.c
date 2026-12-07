@@ -20648,9 +20648,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glVertexAttribPointer_without_bound:
-
     {
-
         GLuint index;
         GLint size;
         GLenum type;
@@ -20658,66 +20656,56 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         GLsizei stride;
         GLuint offset;
         GLuint length;
-
+        const size_t header_bytes = 7 * sizeof(uint32_t);
+        unsigned char *payload = NULL;
+        int payload_allocated = 0;
+        uint32_t index_value = 0;
+        int32_t size_value = 0;
+        uint32_t type_value = 0;
+        uint8_t normalized_value = 0;
+        int32_t stride_value = 0;
+        uint32_t offset_value = 0;
+        uint32_t length_value = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glVertexAttribPointer_without_bound)
-        {
+
+        if (para_num < PARA_NUM_MIN_glVertexAttribPointer_without_bound) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 28 * 1)
-        {
+        payload = glv3_get_guest_payload(&all_para[0], header_bytes,
+            &payload_allocated);
+        if (payload == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+        if (!express_gpu_gl_vertex_attrib_pointer_without_bound_header_decode(
+                payload, all_para[0].data_len, &index_value, &size_value,
+                &type_value, &normalized_value, &stride_value, &offset_value,
+                &length_value)) {
+            if (payload_allocated) {
+                g_free(payload);
             }
-            else
-            {
-                break;
-            }
+            break;
         }
 
-        unsigned int temp_loc = 0;
+        if (payload_allocated) {
+            g_free(payload);
+        }
 
-        index = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
+        index = (GLuint)index_value;
+        size = (GLint)size_value;
+        type = (GLenum)type_value;
+        normalized = (GLboolean)normalized_value;
+        stride = (GLsizei)stride_value;
+        offset = (GLuint)offset_value;
+        length = (GLuint)length_value;
 
-        size = *(GLint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        type = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        normalized = *(GLboolean *)(temp + temp_loc);
-        temp_loc += 4;
-
-        stride = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-
-        offset = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        length = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        void *pointer = all_para[1].data;
-
-        d_glVertexAttribPointer_without_bound(opengl_context, index, size, type, normalized, stride, offset, length, pointer);
+        /* Keep the independent vertex-data payload in its original parameter. */
+        d_glVertexAttribPointer_without_bound(opengl_context, index, size,
+            type, normalized, stride, offset, length, all_para[1].data);
     }
     break;
+
 
     case FUNID_glDrawElements_without_bound:
     {
