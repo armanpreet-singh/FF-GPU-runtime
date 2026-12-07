@@ -1107,7 +1107,7 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Add portable C99 coverage for unaligned input, exact payloads, truncated header/array/binary data, negative fields, zero-count/zero-length payload, excess descriptor tails and invalid inputs.
 - [x] Pass PR-head Express host-contract CI [47785820941], MergeGuard [47785821432] and full Windows Trinity/QEMU CI [47785820922].
 - [x] Pass merge-push Express host-contract CI [47787516980].
-- [ ] Pass merge-push full Windows Trinity/QEMU CI [47787517449] (still running at the latest check).
+- [x] Pass merge-push full Windows Trinity/QEMU CI [47787517449].
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 
@@ -1120,6 +1120,21 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Validate the separate four-byte result descriptor and its complete scatter capacity before invoking the host program-binary handler.
 - [x] Preserve program-handle translation, binary format, binary bytes, custom dispatch and the four-byte guest result.
 - [x] Add portable C99 coverage for unaligned input, exact/truncated headers and binaries, negative and zero lengths, descriptor tails, null payloads and invalid outputs.
+- [x] Pass branch-push Express host-contract CI [47788921798].
+- [x] Pass PR-head Express host-contract CI [47788948372], MergeGuard [47788948333] and full Windows Trinity/QEMU CI [47788948327].
+- [x] Pass merge-push Express host-contract CI [47791208152].
+- [ ] Pass merge-push full Windows Trinity/QEMU CI [47791208169] (still running at the latest check).
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+## Bounded glDrawBuffers counted payload (Chunk 108)
+
+- [x] Replace the raw guest-pointer/fallback payload read with bounded fixed-header decoding and exact counted-array materialization.
+- [x] Decode the signed `GLsizei n` count using alignment-safe `memcpy` and reject negative values before size arithmetic.
+- [x] Compute the count-derived 32-bit GLenum array extent with overflow-safe `size_t` arithmetic and validate it against descriptor capacity.
+- [x] Copy the GLenum array into aligned host storage before calling `glDrawBuffers`.
+- [x] Preserve the function ID, count field, GLenum order, GL dispatch and Direct Express transport layout.
+- [x] Add portable C99 coverage for unaligned headers, ordered values, exact/truncated payloads, negative and zero counts, descriptor tails, null input and invalid output arguments.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
