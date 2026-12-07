@@ -20857,62 +20857,51 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glDrawElementsInstanced_without_bound:
-
     {
-
         GLenum mode;
         GLsizei count;
         GLenum type;
         GLsizei instancecount;
-
+        const size_t header_bytes = 3 * sizeof(uint32_t) + sizeof(int32_t);
+        unsigned char *payload = NULL;
+        int payload_allocated = 0;
+        uint32_t mode_value = 0;
+        int32_t count_value = 0;
+        uint32_t type_value = 0;
+        int32_t instance_count_value = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glDrawElementsInstanced_without_bound)
-        {
+
+        if (para_num < PARA_NUM_MIN_glDrawElementsInstanced_without_bound) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 16 * 1)
-        {
+        payload = glv3_get_guest_payload(&all_para[0], header_bytes,
+            &payload_allocated);
+        if (payload == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+        if (!express_gpu_gl_draw_elements_instanced_without_bound_header_decode(
+                payload, all_para[0].data_len, &mode_value, &count_value,
+                &type_value, &instance_count_value)) {
+            if (payload_allocated) {
+                g_free(payload);
             }
-            else
-            {
-                break;
-            }
+            break;
         }
 
-        unsigned int temp_loc = 0;
+        if (payload_allocated) {
+            g_free(payload);
+        }
 
-        mode = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        count = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-
-        type = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        instancecount = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-
+        mode = (GLenum)mode_value;
+        count = (GLsizei)count_value;
+        type = (GLenum)type_value;
+        instancecount = (GLsizei)instance_count_value;
         void *indices = all_para[1].data;
 
-        d_glDrawElementsInstanced_without_bound(opengl_context, mode, count, type, indices, instancecount);
+        d_glDrawElementsInstanced_without_bound(opengl_context, mode, count,
+            type, indices, instancecount);
     }
     break;
 
