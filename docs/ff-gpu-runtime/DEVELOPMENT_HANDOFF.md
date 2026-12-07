@@ -1,12 +1,22 @@
-## 0. Current checkpoint — Chunk 100 in progress (2026-12-07)
+## 0. Current checkpoint — Chunk 101 in progress (2026-12-07)
 
-- Main baseline: `6e3ef6dc8453b2b15f34e10cc69099641244f83a` (Chunk 99 merged through PR #53).
-- Chunk 99 PR #53 merged at `6e3ef6dc8453b2b15f34e10cc69099641244f83a`. PR-head Express host-contract [47693438527], MergeGuard [47693438413] and full Windows Trinity/QEMU [47693438467] all passed. Merge-push Express host-contract [47694723133] and full Windows Trinity/QEMU [47694723218] also passed.
-- Chunk 100 branch: `chunk-100-bounded-vertex-binding-divisor-payload`.
-- Scope: replace the direct guest-pointer/fallback read in `glVertexBindingDivisor` with a dedicated bounded two-`GLuint` decoder. Use the shared bounded guest-payload materializer, aligned `memcpy` extraction and ownership-aware temporary cleanup. Preserve the function ID, parameter order, existing `d_glVertexBindingDivisor_special` dispatch and Direct Express transport layout. Add C99 exact, truncated and oversized eight-byte header checks.
-- The matching proprietary guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
+- Main baseline: `7d8c9ff3597c704e3719d44faf276f8d87c91faf` (Chunk 100 merged through PR #54).
+- Chunk 100 PR #54 merged at `7d8c9ff3597c704e3719d44faf276f8d87c91faf`. PR-head Express host-contract [47757664119], MergeGuard [47757664057] and full Windows Trinity/QEMU [47757664099] passed. Merge-push Express host-contract [47758943446] passed. Merge-push Windows Trinity/QEMU [47758943432] was still building at the last recorded check.
+- Chunk 101 branch: `chunk-101-bounded-draw-arrays-indirect-header`.
+- Scope: replace the legacy direct guest-pointer/fallback read in `glDrawArraysIndirect_with_bound` with bounded decoding of its fixed `GLenum mode + GLintptr indirect` request header. Use a dedicated typed decoder with aligned `memcpy` extraction and ownership-aware temporary cleanup. Preserve the function ID, mode/offset order, existing bound-buffer helper and OpenGL dispatch, and Direct Express transport layout. Add C99 exact, truncated and oversized 12-byte x64 header checks.
+- The guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
 
 ---
+
+## Historical checkpoint — Chunk 100 (2026-12-07)
+
+- PR [#54](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/54) merged at `7d8c9ff3597c704e3719d44faf276f8d87c91faf`.
+- It replaced the direct guest-pointer/fallback read in `glVertexBindingDivisor` with a bounded two-`GLuint` decoder, preserving the existing special dispatch and field order.
+- PR-head Express host-contract [47757664119], MergeGuard [47757664057] and full Windows Trinity/QEMU [47757664099] passed. Merge-push Express host-contract [47758943446] passed; merge-push Windows Trinity/QEMU [47758943432] was compiling at the last check.
+- The matching guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
+
+---
+
 
 ## Historical checkpoint — Chunk 99 (2026-12-07)
 
