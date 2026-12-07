@@ -128,4 +128,14 @@ int express_gpu_gl_draw_range_elements_bound_header_decode(
     uint32_t *start, uint32_t *end, int32_t *count, uint32_t *type,
     int64_t *indices);
 
+/* Decode the 28-byte glVertexAttribPointer-with-bound header:
+ * GLuint index, GLint size, GLenum type, GLboolean normalized in a four-byte
+ * slot, GLsizei stride and 64-bit GLintptr pointer offset. The three padding
+ * bytes after normalized are ignored; signed fields and offset are preserved.
+ */
+int express_gpu_gl_vertex_attrib_pointer_bound_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *index,
+    int32_t *size, uint32_t *type, uint8_t *normalized, int32_t *stride,
+    int64_t *pointer);
+
 #endif /* EXPRESS_GPU_GL_QUERY_OUTPUT_H */
