@@ -1,6 +1,28 @@
 #include "express-gpu/express_gpu_gl_query_output.h"
 #include <stdint.h>
 #include <string.h>
+
+int express_gpu_gl_two_uint_header_decode(const void *payload,
+    size_t payload_bytes, uint32_t *first, uint32_t *second)
+{
+    const size_t required_bytes = 2 * sizeof(uint32_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    uint32_t first_value;
+    uint32_t second_value;
+
+    if (first == NULL || second == NULL) return 0;
+    *first = 0;
+    *second = 0;
+
+    if (bytes == NULL || payload_bytes < required_bytes) return 0;
+
+    memcpy(&first_value, bytes, sizeof(first_value));
+    memcpy(&second_value, bytes + sizeof(first_value), sizeof(second_value));
+
+    *first = first_value;
+    *second = second_value;
+    return 1;
+}
 int express_gpu_gl_draw_arrays_header_decode(const void *payload,
     size_t payload_bytes, uint32_t *mode, int32_t *first, int32_t *count)
 {

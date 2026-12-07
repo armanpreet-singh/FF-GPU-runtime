@@ -1432,3 +1432,23 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded glVertexAttribBinding two-GLuint header (Chunk 123)
+
+- [x] Replace raw guest-pointer casts, unaligned `GLuint` dereferences and
+  fallback guest reads in `FUNID_glVertexAttribBinding` with the shared
+  bounded guest-payload helper.
+- [x] Add a reusable C99 two-`uint32_t` header decoder and route the existing
+  bounded two-`GLuint` host helper through it.
+- [x] Preserve the exact 8-byte field order, attribute/binding values,
+  function ID 392 and the original `glVertexAttribBinding` dispatch.
+- [x] Add portable contract coverage for unaligned input, exact/truncated
+  headers, descriptor tail capacity, full value preservation, null payload,
+  and missing output pointers.
+- [ ] Pass branch-push Express host-contract CI.
+- [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
+  Trinity/QEMU CI.
+- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
