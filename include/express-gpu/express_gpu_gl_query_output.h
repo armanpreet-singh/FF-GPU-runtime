@@ -82,3 +82,12 @@ int express_gpu_gl_shader_precision_output_bytes(size_t element_size,
     size_t available_bytes, size_t *required_bytes);
 
 #endif /* EXPRESS_GPU_GL_QUERY_OUTPUT_H */
+
+
+/* Decode the existing bound glDrawElements header:
+ * GLenum mode, GLsizei count, GLenum type, then 64-bit GLsizeiptr indices.
+ * The signed count and complete index offset are preserved.
+ */
+int express_gpu_gl_draw_elements_bound_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *mode,
+    int32_t *count, uint32_t *type, int64_t *indices);
