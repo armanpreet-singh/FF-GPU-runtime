@@ -2047,6 +2047,102 @@ int main(void) {
               "bound glVertexAttribIPointer rejects a missing pointer output");
     }
 
+    {
+        uint8_t payload[32] = {0};
+        uint8_t unaligned_payload[33] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        uint32_t index = UINT32_C(0xA1B2C3D4);
+        int32_t size = -5;
+        uint32_t type = UINT32_C(0x1404);
+        int32_t stride = -41;
+        uint32_t index_father = UINT32_C(0x10293847);
+        int64_t offset_value = INT64_C(0x12345678ABCDEF01);
+        uint32_t decoded_index = 99;
+        int32_t decoded_size = 99;
+        uint32_t decoded_type = 99;
+        int32_t decoded_stride = 99;
+        uint32_t decoded_index_father = 99;
+        int64_t decoded_offset = 99;
+        const size_t header_bytes = 5 * sizeof(uint32_t) + sizeof(int64_t);
+        size_t cursor = 0;
+
+        memcpy(payload + cursor, &index, sizeof(index));
+        cursor += sizeof(index);
+        memcpy(payload + cursor, &size, sizeof(size));
+        cursor += sizeof(size);
+        memcpy(payload + cursor, &type, sizeof(type));
+        cursor += sizeof(type);
+        memcpy(payload + cursor, &stride, sizeof(stride));
+        cursor += sizeof(stride);
+        memcpy(payload + cursor, &index_father, sizeof(index_father));
+        cursor += sizeof(index_father);
+        memcpy(payload + cursor, &offset_value, sizeof(offset_value));
+        memcpy(unaligned, payload, header_bytes + 4);
+
+        check(express_gpu_gl_vertex_attrib_ipointer_offset_header_decode(
+                  unaligned, header_bytes, &decoded_index, &decoded_size,
+                  &decoded_type, &decoded_stride, &decoded_index_father,
+                  &decoded_offset),
+              "glVertexAttribIPointer offset accepts an exact unaligned header");
+        check(decoded_index == index && decoded_size == size &&
+                  decoded_type == type && decoded_stride == stride &&
+                  decoded_index_father == index_father &&
+                  decoded_offset == offset_value,
+              "glVertexAttribIPointer offset preserves ordered fields, signed values, parent index and full 64-bit offset");
+
+        check(express_gpu_gl_vertex_attrib_ipointer_offset_header_decode(
+                  unaligned, header_bytes + 4, &decoded_index, &decoded_size,
+                  &decoded_type, &decoded_stride, &decoded_index_father,
+                  &decoded_offset),
+              "glVertexAttribIPointer offset ignores unused descriptor tail capacity");
+
+        decoded_index = 9;
+        decoded_size = 9;
+        decoded_type = 9;
+        decoded_stride = 9;
+        decoded_index_father = 9;
+        decoded_offset = 9;
+        check(!express_gpu_gl_vertex_attrib_ipointer_offset_header_decode(
+                  unaligned, header_bytes - 1, &decoded_index, &decoded_size,
+                  &decoded_type, &decoded_stride, &decoded_index_father,
+                  &decoded_offset),
+              "glVertexAttribIPointer offset rejects a truncated fixed header");
+        check(decoded_index == 0 && decoded_size == 0 && decoded_type == 0 &&
+                  decoded_stride == 0 && decoded_index_father == 0 &&
+                  decoded_offset == 0,
+              "glVertexAttribIPointer offset clears all outputs after truncation");
+
+        check(!express_gpu_gl_vertex_attrib_ipointer_offset_header_decode(
+                  NULL, header_bytes, &decoded_index, &decoded_size,
+                  &decoded_type, &decoded_stride, &decoded_index_father,
+                  &decoded_offset),
+              "glVertexAttribIPointer offset rejects a null payload");
+        check(!express_gpu_gl_vertex_attrib_ipointer_offset_header_decode(
+                  unaligned, header_bytes, NULL, &decoded_size, &decoded_type,
+                  &decoded_stride, &decoded_index_father, &decoded_offset),
+              "glVertexAttribIPointer offset rejects a missing index output");
+        check(!express_gpu_gl_vertex_attrib_ipointer_offset_header_decode(
+                  unaligned, header_bytes, &decoded_index, NULL, &decoded_type,
+                  &decoded_stride, &decoded_index_father, &decoded_offset),
+              "glVertexAttribIPointer offset rejects a missing size output");
+        check(!express_gpu_gl_vertex_attrib_ipointer_offset_header_decode(
+                  unaligned, header_bytes, &decoded_index, &decoded_size, NULL,
+                  &decoded_stride, &decoded_index_father, &decoded_offset),
+              "glVertexAttribIPointer offset rejects a missing type output");
+        check(!express_gpu_gl_vertex_attrib_ipointer_offset_header_decode(
+                  unaligned, header_bytes, &decoded_index, &decoded_size,
+                  &decoded_type, NULL, &decoded_index_father, &decoded_offset),
+              "glVertexAttribIPointer offset rejects a missing stride output");
+        check(!express_gpu_gl_vertex_attrib_ipointer_offset_header_decode(
+                  unaligned, header_bytes, &decoded_index, &decoded_size,
+                  &decoded_type, &decoded_stride, NULL, &decoded_offset),
+              "glVertexAttribIPointer offset rejects a missing parent-buffer output");
+        check(!express_gpu_gl_vertex_attrib_ipointer_offset_header_decode(
+                  unaligned, header_bytes, &decoded_index, &decoded_size,
+                  &decoded_type, &decoded_stride, &decoded_index_father, NULL),
+              "glVertexAttribIPointer offset rejects a missing offset output");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
