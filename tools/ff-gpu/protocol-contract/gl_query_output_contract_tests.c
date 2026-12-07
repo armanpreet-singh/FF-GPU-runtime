@@ -1081,6 +1081,100 @@ int main(void) {
               "glProgramBinary_special rejects a missing output pointer");
     }
 
+    {
+        const size_t draw_buffers_header_bytes = sizeof(int32_t);
+        uint8_t payload[20] = {0};
+        uint8_t unaligned_payload[21] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        int32_t count = 3;
+        const uint32_t buffer_values[3] = {
+            UINT32_C(0x00000405), UINT32_C(0x00000406),
+            UINT32_C(0x00000407)
+        };
+        int32_t decoded_count = -1;
+        size_t buffers_offset = 99;
+        size_t required_bytes = 99;
+        size_t exact_bytes = draw_buffers_header_bytes + sizeof(buffer_values);
+
+        memcpy(payload, &count, sizeof(count));
+        memcpy(payload + draw_buffers_header_bytes, buffer_values,
+            sizeof(buffer_values));
+        memcpy(unaligned, payload, exact_bytes);
+
+        check(express_gpu_gl_draw_buffers_payload_layout(unaligned,
+                  exact_bytes, &decoded_count, &buffers_offset,
+                  &required_bytes),
+              "glDrawBuffers accepts an exact unaligned counted payload");
+        check(decoded_count == count,
+              "glDrawBuffers decodes the signed buffer count");
+        check(buffers_offset == draw_buffers_header_bytes &&
+                  required_bytes == exact_bytes,
+              "glDrawBuffers computes the array offset and exact payload extent");
+        check(memcmp(unaligned + buffers_offset, buffer_values,
+                  sizeof(buffer_values)) == 0,
+              "glDrawBuffers preserves the ordered GLenum array bytes");
+
+        decoded_count = 9;
+        buffers_offset = 9;
+        required_bytes = 9;
+        check(!express_gpu_gl_draw_buffers_payload_layout(unaligned,
+                  draw_buffers_header_bytes - 1, &decoded_count,
+                  &buffers_offset, &required_bytes),
+              "glDrawBuffers rejects a truncated count header");
+        check(decoded_count == 0 && buffers_offset == 0 && required_bytes == 0,
+              "glDrawBuffers clears outputs after a truncated header");
+
+        check(!express_gpu_gl_draw_buffers_payload_layout(unaligned,
+                  exact_bytes - 1, &decoded_count, &buffers_offset,
+                  &required_bytes),
+              "glDrawBuffers rejects a truncated GLenum array");
+
+        {
+            int32_t negative_count = -1;
+            memcpy(unaligned, &negative_count, sizeof(negative_count));
+            check(!express_gpu_gl_draw_buffers_payload_layout(unaligned,
+                      sizeof(unaligned_payload) - 1, &decoded_count,
+                      &buffers_offset, &required_bytes),
+                  "glDrawBuffers rejects a negative buffer count");
+            memcpy(unaligned, &count, sizeof(count));
+        }
+
+        check(express_gpu_gl_draw_buffers_payload_layout(unaligned,
+                  exact_bytes + 4, &decoded_count, &buffers_offset,
+                  &required_bytes) && required_bytes == exact_bytes,
+              "glDrawBuffers ignores unused descriptor tail capacity");
+
+        {
+            int32_t zero = 0;
+            memcpy(unaligned, &zero, sizeof(zero));
+            check(express_gpu_gl_draw_buffers_payload_layout(unaligned,
+                      draw_buffers_header_bytes, &decoded_count,
+                      &buffers_offset, &required_bytes) &&
+                      decoded_count == 0 &&
+                      buffers_offset == draw_buffers_header_bytes &&
+                      required_bytes == draw_buffers_header_bytes,
+                  "glDrawBuffers accepts an empty zero-count payload");
+        }
+
+        check(!express_gpu_gl_draw_buffers_payload_layout(NULL,
+                  exact_bytes, &decoded_count, &buffers_offset,
+                  &required_bytes),
+              "glDrawBuffers rejects a null payload");
+        check(!express_gpu_gl_draw_buffers_payload_layout(unaligned,
+                  exact_bytes, NULL, &buffers_offset, &required_bytes),
+              "glDrawBuffers rejects a missing decoded-count output");
+#if SIZE_MAX == UINT32_MAX
+        {
+            int32_t maximum_count = INT32_MAX;
+            memcpy(unaligned, &maximum_count, sizeof(maximum_count));
+            check(!express_gpu_gl_draw_buffers_payload_layout(unaligned,
+                      SIZE_MAX, &decoded_count, &buffers_offset,
+                      &required_bytes),
+                  "glDrawBuffers rejects count-to-byte overflow on 32-bit size_t");
+        }
+#endif
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
