@@ -1090,6 +1090,22 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Ignore unused descriptor tail bytes while reading only the exact 20-byte prefix.
 - [x] Add portable C99 tests for exact and truncated capacities, oversized descriptors, field-value preservation, null payloads and invalid output pointers.
 - [x] Pass branch-push Express host-contract CI (run 47777327411 passed).
+- [x] Pass PR-head Express host-contract CI (run 47777685341 passed), MergeGuard (run 47777685339 passed) and full Windows Trinity/QEMU CI (run 47777685369 passed).
+- [x] Pass merge-push Express host-contract CI (run 47779329828 passed) and full Windows Trinity/QEMU CI (run 47779329137 passed).
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded glShaderBinary variable payload (Chunk 106)
+
+- [x] Replace raw guest-pointer/fallback header and payload reads with bounded fixed-header decoding and exact payload materialization.
+- [x] Decode the existing `GLsizei count`, `GLenum binaryFormat` and `GLsizei length` header using aligned-safe `memcpy` extraction.
+- [x] Reject negative shader counts and binary lengths before offset arithmetic or host GL dispatch.
+- [x] Compute the shader-ID array extent, binary offset and aggregate payload size with overflow-safe `size_t` arithmetic.
+- [x] Validate the complete fixed header, shader-ID array and binary bytes against the declared descriptor before materializing only the exact required payload.
+- [x] Preserve the function ID, field order, shader IDs, binary bytes, `glShaderBinary` dispatch and Direct Express transport layout.
+- [x] Add portable C99 coverage for unaligned input, exact payloads, truncated header/array/binary data, negative fields, zero-count/zero-length payload, excess descriptor tails and invalid inputs.
+- [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
 
