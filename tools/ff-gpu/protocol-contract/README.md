@@ -45,7 +45,7 @@ It contains twelve test executables:
   signed output lengths, exact and truncated guest capacities, negative and
   zero lengths, and overflow. Coverage includes `glBeginQuery`, `glEndQuery`,
   `glMapBufferRange_read`, `glValidateProgramPipeline`, `glVertexBindingDivisor`, `glDrawArraysIndirect_with_bound`, `glDrawArraysIndirect_without_bound`, `glDrawElementsIndirect_with_bound`, `glDrawElementsIndirect_without_bound`, `glQueryMatrixxOES`, `glGetShaderPrecisionFormat`,
-  `glClientWaitSync`, `glWaitSync`, `glShaderBinary`, `glProgramBinary_special`, `glDrawBuffers`, `glDrawArrays_origin`, `glDrawArraysInstanced_origin` and `glDrawElementsInstanced_with_bound`, `glDrawElements_with_bound` and `glDrawElementsInstanced_without_bound`.
+  `glClientWaitSync`, `glWaitSync`, `glShaderBinary`, `glProgramBinary_special`, `glDrawBuffers`, `glDrawArrays_origin`, `glDrawArraysInstanced_origin` and `glDrawElementsInstanced_with_bound`, `glDrawElements_with_bound`, `glDrawElementsInstanced_without_bound` and `glDrawElements_without_bound`.
 
 ## Build and run on Windows
 
