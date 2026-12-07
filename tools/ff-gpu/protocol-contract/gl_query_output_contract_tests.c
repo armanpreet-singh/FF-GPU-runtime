@@ -1293,8 +1293,8 @@ int main(void) {
     }
 
     {
-        uint8_t payload[24] = {0};
-        uint8_t unaligned_payload[25] = {0};
+        uint8_t payload[28] = {0};
+        uint8_t unaligned_payload[29] = {0};
         uint8_t *unaligned = unaligned_payload + 1;
         uint32_t mode = UINT32_C(0x00000004);
         int32_t count = -23;
@@ -1319,7 +1319,7 @@ int main(void) {
         memcpy(payload + offset, &indices, sizeof(indices));
         offset += sizeof(indices);
         memcpy(payload + offset, &instance_count, sizeof(instance_count));
-        memcpy(unaligned, payload, header_bytes);
+        memcpy(unaligned, payload, header_bytes + 4);
 
         check(express_gpu_gl_draw_elements_instanced_bound_header_decode(
                   unaligned, header_bytes, &decoded_mode, &decoded_count,
