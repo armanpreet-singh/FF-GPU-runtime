@@ -7,6 +7,9 @@
  */
 int express_gpu_gl_two_uint_header_decode(const void *payload,
     size_t payload_bytes, uint32_t *first, uint32_t *second);
+/* Decode a fixed single-GLuint input header; descriptor tail is ignored. */
+int express_gpu_gl_uint_header_decode(const void *payload,
+    size_t payload_bytes, uint32_t *value);
 /* Decode the packed 20-byte glBindVertexBuffer record:
  * GLuint binding index, GLuint guest buffer ID, signed 64-bit GLintptr offset,
  * and signed 32-bit GLsizei stride. Descriptor tail bytes are ignored.
