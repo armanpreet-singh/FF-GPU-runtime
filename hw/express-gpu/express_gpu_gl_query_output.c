@@ -280,3 +280,49 @@ int express_gpu_gl_signed_output_bytes(int64_t requested_bytes,
     }
     return 1;
 }
+
+int express_gpu_gl_draw_elements_instanced_bound_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *mode,
+    int32_t *count, uint32_t *type, int64_t *indices,
+    int32_t *instance_count)
+{
+    const size_t required_bytes = 3 * sizeof(uint32_t) +
+        sizeof(int64_t) + sizeof(int32_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    uint32_t mode_value;
+    int32_t count_value;
+    uint32_t type_value;
+    int64_t indices_value;
+    int32_t instance_count_value;
+    size_t offset = 0;
+
+    if (mode == NULL || count == NULL || type == NULL ||
+        indices == NULL || instance_count == NULL) {
+        return 0;
+    }
+    *mode = 0;
+    *count = 0;
+    *type = 0;
+    *indices = 0;
+    *instance_count = 0;
+
+    if (bytes == NULL || payload_bytes < required_bytes) return 0;
+
+    memcpy(&mode_value, bytes + offset, sizeof(mode_value));
+    offset += sizeof(mode_value);
+    memcpy(&count_value, bytes + offset, sizeof(count_value));
+    offset += sizeof(count_value);
+    memcpy(&type_value, bytes + offset, sizeof(type_value));
+    offset += sizeof(type_value);
+    memcpy(&indices_value, bytes + offset, sizeof(indices_value));
+    offset += sizeof(indices_value);
+    memcpy(&instance_count_value, bytes + offset,
+        sizeof(instance_count_value));
+
+    *mode = mode_value;
+    *count = count_value;
+    *type = type_value;
+    *indices = indices_value;
+    *instance_count = instance_count_value;
+    return 1;
+}
