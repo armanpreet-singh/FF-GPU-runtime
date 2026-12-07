@@ -1105,6 +1105,21 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Validate the complete fixed header, shader-ID array and binary bytes against the declared descriptor before materializing only the exact required payload.
 - [x] Preserve the function ID, field order, shader IDs, binary bytes, `glShaderBinary` dispatch and Direct Express transport layout.
 - [x] Add portable C99 coverage for unaligned input, exact payloads, truncated header/array/binary data, negative fields, zero-count/zero-length payload, excess descriptor tails and invalid inputs.
+- [x] Pass PR-head Express host-contract CI [47785820941], MergeGuard [47785821432] and full Windows Trinity/QEMU CI [47785820922].
+- [x] Pass merge-push Express host-contract CI [47787516980].
+- [ ] Pass merge-push full Windows Trinity/QEMU CI [47787517449] (still running at the latest check).
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded glProgramBinary_special variable payload (Chunk 107)
+
+- [x] Replace raw guest-pointer/fallback decoding with bounded fixed-header extraction and exact binary payload materialization.
+- [x] Decode the existing `GLuint program + GLenum binaryFormat + GLsizei length` 12-byte header with aligned-safe `memcpy`.
+- [x] Reject negative binary lengths and validate the complete binary byte extent before host dispatch.
+- [x] Validate the separate four-byte result descriptor and its complete scatter capacity before invoking the host program-binary handler.
+- [x] Preserve program-handle translation, binary format, binary bytes, custom dispatch and the four-byte guest result.
+- [x] Add portable C99 coverage for unaligned input, exact/truncated headers and binaries, negative and zero lengths, descriptor tails, null payloads and invalid outputs.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
