@@ -2,6 +2,11 @@
 #define EXPRESS_GPU_GL_QUERY_OUTPUT_H
 #include <stddef.h>
 #include <stdint.h>
+/* Decode the fixed two-GLuint header used by vertex attribute binding calls.
+ * Extra descriptor tail bytes are ignored.
+ */
+int express_gpu_gl_two_uint_header_decode(const void *payload,
+    size_t payload_bytes, uint32_t *first, uint32_t *second);
 /* Validate a fixed result header plus a guest-requested variable output area.
  * Reject negative capacities, addition overflow, and buffers too short for the
  * complete result. required_bytes is cleared on failure when provided.
