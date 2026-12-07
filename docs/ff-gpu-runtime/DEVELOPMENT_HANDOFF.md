@@ -1,10 +1,19 @@
-## 0. Current checkpoint — Chunk 103 in progress (2026-12-07)
+## 0. Current checkpoint — Chunk 104 in progress (2026-12-07)
 
-- Main baseline: `239d64147ceca091aa793e191f9e9f97e41c19d9` (Chunk 102 merged through PR #56).
-- Chunk 102 PR #56 merged at `239d64147ceca091aa793e191f9e9f97e41c19d9`. PR-head Express host-contract [47761725071], MergeGuard [47761724997] and full Windows Trinity/QEMU [47761725054] passed. Branch-push Express host-contract [47761717323], merge-push Express host-contract [47763097131] and merge-push Windows Trinity/QEMU [47763097206] passed.
-- Chunk 103 branch: `chunk-103-bounded-draw-elements-indirect-offset`.
-- Scope: replace the legacy direct guest-pointer/fallback read in `glDrawElementsIndirect_with_bound` with bounded typed decoding of the fixed `GLenum mode + GLenum type + GLintptr indirect` header. Correct the parameter-count guard to use the function's own minimum-parameter macro. Preserve mode/type/offset order, bound-buffer offset semantics, dispatch and Direct Express transport layout; add C99 exact, truncated and oversized 16-byte x64 header checks.
+- Main baseline: `f1a0fddce08c1c7454949f11bbf0a974e02631fb` (Chunk 103 merged through PR #57).
+- Chunk 103 PR #57 merged at `f1a0fddce08c1c7454949f11bbf0a974e02631fb`. PR-head Express host-contract [47771301462], MergeGuard [47771301370] and full Windows Trinity/QEMU [47771301342] passed. Merge-push Express host-contract [47772780056] passed; merge-push Windows Trinity/QEMU [47772780198] was still running at the last check.
+- Chunk 104 branch: `chunk-104-bounded-draw-elements-indirect-inline-payload`.
+- Scope: replace the raw guest-pointer/fallback read in `glDrawElementsIndirect_without_bound` with bounded materialization of the existing inline payload. Require both `GLenum mode` and `GLenum type` followed by the full five-`GLuint` indexed indirect command record (28 bytes total). Materialize only that minimum extent, preserve field order and command bytes, release owned temporary storage, and add C99 exact/truncated/oversized capacity checks.
 - The proprietary guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
+
+---
+
+## Historical checkpoint — Chunk 103 (2026-12-07)
+
+- PR [#57](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/57) merged at `f1a0fddce08c1c7454949f11bbf0a974e02631fb`.
+- It replaced direct guest-pointer/fallback decoding in `glDrawElementsIndirect_with_bound` with bounded `GLenum mode + GLenum type + GLintptr indirect` decoding and corrected the handler's parameter-count guard.
+- PR-head Express host-contract [47771301462], MergeGuard [47771301370] and full Windows Trinity/QEMU [47771301342] passed. Merge-push Express host-contract [47772780056] passed; merge-push Windows Trinity/QEMU [47772780198] was still running at the last check.
+- Guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
 
 ---
 

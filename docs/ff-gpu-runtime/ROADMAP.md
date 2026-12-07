@@ -1064,5 +1064,18 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Preserve the function ID, field order, bound-buffer offset semantics, OpenGL dispatch and Direct Express transport layout.
 - [x] Add portable C99 exact, truncated and oversized 16-byte x64 header capacity checks.
 - [x] Record that checks validate host-side payload bounds only, not proprietary guest ABI compatibility or physical GPU rendering.
+- [x] Pass PR-head Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
+- [x] Pass merge-push Express host-contract CI.
+- [ ] Pass merge-push full Windows Trinity/QEMU CI.
+
+
+## Bounded glDrawElementsIndirect_without_bound payload (Chunk 104)
+
+- [x] Replace the raw guest-pointer/fallback path with bounded guest-payload materialization.
+- [x] Require the two-`GLenum` mode/type prefix plus the full five-`GLuint` indexed indirect command record (28 bytes total).
+- [x] Preserve the function ID, mode/type field order, command bytes, dispatch helper and Direct Express transport layout.
+- [x] Materialize only the exact minimum command extent and release temporary storage when allocated.
+- [x] Add portable C99 exact, truncated and oversized 28-byte payload-capacity checks.
+- [x] Record that the checks validate host-side payload bounds only, not proprietary guest ABI compatibility or physical GPU rendering.
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
