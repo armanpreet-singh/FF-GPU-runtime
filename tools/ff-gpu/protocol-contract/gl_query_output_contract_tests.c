@@ -63,6 +63,83 @@ int main(void) {
               "two-GLuint header rejects missing second output");
     }
 
+    {
+        uint8_t payload[24] = {0};
+        uint8_t unaligned_payload[25] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        const uint32_t bindingindex = UINT32_C(0x12345678);
+        const uint32_t buffer = UINT32_C(0x9ABCDEF0);
+        const int64_t offset = INT64_C(-0x0102030405060708);
+        const int32_t stride = -257;
+        uint32_t decoded_bindingindex = 99;
+        uint32_t decoded_buffer = 99;
+        int64_t decoded_offset = 99;
+        int32_t decoded_stride = 99;
+        const size_t header_bytes = 2 * sizeof(uint32_t) +
+            sizeof(int64_t) + sizeof(int32_t);
+        size_t cursor = 0;
+
+        memcpy(payload + cursor, &bindingindex, sizeof(bindingindex));
+        cursor += sizeof(bindingindex);
+        memcpy(payload + cursor, &buffer, sizeof(buffer));
+        cursor += sizeof(buffer);
+        memcpy(payload + cursor, &offset, sizeof(offset));
+        cursor += sizeof(offset);
+        memcpy(payload + cursor, &stride, sizeof(stride));
+        payload[20] = 0xA1;
+        payload[21] = 0xB2;
+        payload[22] = 0xC3;
+        payload[23] = 0xD4;
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_bind_vertex_buffer_header_decode(
+                  unaligned, header_bytes, &decoded_bindingindex,
+                  &decoded_buffer, &decoded_offset, &decoded_stride),
+              "glBindVertexBuffer accepts its exact unaligned 20-byte header");
+        check(decoded_bindingindex == bindingindex &&
+                  decoded_buffer == buffer && decoded_offset == offset &&
+                  decoded_stride == stride,
+              "glBindVertexBuffer preserves field order, signed 64-bit offset and stride");
+
+        check(express_gpu_gl_bind_vertex_buffer_header_decode(
+                  unaligned, sizeof(payload), &decoded_bindingindex,
+                  &decoded_buffer, &decoded_offset, &decoded_stride),
+              "glBindVertexBuffer ignores unused descriptor tail capacity");
+
+        decoded_bindingindex = 99;
+        decoded_buffer = 99;
+        decoded_offset = 99;
+        decoded_stride = 99;
+        check(!express_gpu_gl_bind_vertex_buffer_header_decode(
+                  unaligned, header_bytes - 1, &decoded_bindingindex,
+                  &decoded_buffer, &decoded_offset, &decoded_stride),
+              "glBindVertexBuffer rejects a truncated fixed header");
+        check(decoded_bindingindex == 0 && decoded_buffer == 0 &&
+                  decoded_offset == 0 && decoded_stride == 0,
+              "glBindVertexBuffer clears all outputs after truncation");
+
+        check(!express_gpu_gl_bind_vertex_buffer_header_decode(
+                  NULL, header_bytes, &decoded_bindingindex,
+                  &decoded_buffer, &decoded_offset, &decoded_stride),
+              "glBindVertexBuffer rejects a null payload");
+        check(!express_gpu_gl_bind_vertex_buffer_header_decode(
+                  unaligned, header_bytes, NULL, &decoded_buffer,
+                  &decoded_offset, &decoded_stride),
+              "glBindVertexBuffer rejects a missing binding-index output");
+        check(!express_gpu_gl_bind_vertex_buffer_header_decode(
+                  unaligned, header_bytes, &decoded_bindingindex, NULL,
+                  &decoded_offset, &decoded_stride),
+              "glBindVertexBuffer rejects a missing buffer output");
+        check(!express_gpu_gl_bind_vertex_buffer_header_decode(
+                  unaligned, header_bytes, &decoded_bindingindex,
+                  &decoded_buffer, NULL, &decoded_stride),
+              "glBindVertexBuffer rejects a missing offset output");
+        check(!express_gpu_gl_bind_vertex_buffer_header_decode(
+                  unaligned, header_bytes, &decoded_bindingindex,
+                  &decoded_buffer, &decoded_offset, NULL),
+              "glBindVertexBuffer rejects a missing stride output");
+    }
+
     check(express_gpu_gl_query_output_bytes(8, 12, 20, &required),
           "metadata plus requested string capacity is accepted");
     check(required == 20, "required size includes fixed header");
