@@ -193,4 +193,21 @@ int express_gpu_gl_vertex_attrib_ipointer_without_bound_header_decode(
     int32_t *size, uint32_t *type, int32_t *stride,
     uint32_t *data_offset, uint32_t *data_length);
 
+
+/* Decode the packed 17-byte glVertexAttribFormat header:
+ * GLuint attribindex, signed GLint size, GLenum type, one GLboolean
+ * normalized byte, then GLuint relativeoffset with no padding.
+ */
+int express_gpu_gl_vertex_attrib_format_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *attribindex,
+    int32_t *size, uint32_t *type, uint8_t *normalized,
+    uint32_t *relativeoffset);
+
+/* Decode the 16-byte glVertexAttribIFormat header:
+ * GLuint attribindex, signed GLint size, GLenum type and GLuint relativeoffset.
+ */
+int express_gpu_gl_vertex_attrib_iformat_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *attribindex,
+    int32_t *size, uint32_t *type, uint32_t *relativeoffset);
+
 #endif /* EXPRESS_GPU_GL_QUERY_OUTPUT_H */

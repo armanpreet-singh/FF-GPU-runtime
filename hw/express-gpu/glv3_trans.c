@@ -22067,129 +22067,98 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glVertexAttribFormat:
-
     {
-
         GLuint attribindex;
         GLint size;
         GLenum type;
         GLboolean normalized;
         GLuint relativeoffset;
-
+        const size_t header_bytes = 3 * sizeof(uint32_t) +
+            sizeof(uint8_t) + sizeof(uint32_t);
+        unsigned char *payload = NULL;
+        int payload_allocated = 0;
+        uint32_t attribindex_value = 0;
+        int32_t size_value = 0;
+        uint32_t type_value = 0;
+        uint8_t normalized_value = 0;
+        uint32_t relativeoffset_value = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glVertexAttribFormat)
-        {
+
+        if (para_num < PARA_NUM_MIN_glVertexAttribFormat) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 17 * 1)
-        {
+        payload = glv3_get_guest_payload(&all_para[0], header_bytes,
+            &payload_allocated);
+        if (payload == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+        if (!express_gpu_gl_vertex_attrib_format_header_decode(payload,
+                all_para[0].data_len, &attribindex_value, &size_value,
+                &type_value, &normalized_value, &relativeoffset_value)) {
+            if (payload_allocated) {
+                g_free(payload);
             }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        attribindex = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        size = *(GLint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        type = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        normalized = *(GLboolean *)(temp + temp_loc);
-        temp_loc += 1;
-
-        relativeoffset = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
             break;
         }
-        glVertexAttribFormat(attribindex, size, type, normalized, relativeoffset);
+
+        if (payload_allocated) {
+            g_free(payload);
+        }
+
+        attribindex = (GLuint)attribindex_value;
+        size = (GLint)size_value;
+        type = (GLenum)type_value;
+        normalized = (GLboolean)normalized_value;
+        relativeoffset = (GLuint)relativeoffset_value;
+        glVertexAttribFormat(attribindex, size, type, normalized,
+            relativeoffset);
     }
     break;
 
     case FUNID_glVertexAttribIFormat:
-
     {
-
         GLuint attribindex;
         GLint size;
         GLenum type;
         GLuint relativeoffset;
-
+        const size_t header_bytes = 4 * sizeof(uint32_t);
+        unsigned char *payload = NULL;
+        int payload_allocated = 0;
+        uint32_t attribindex_value = 0;
+        int32_t size_value = 0;
+        uint32_t type_value = 0;
+        uint32_t relativeoffset_value = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glVertexAttribIFormat)
-        {
+
+        if (para_num < PARA_NUM_MIN_glVertexAttribIFormat) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 16 * 1)
-        {
+        payload = glv3_get_guest_payload(&all_para[0], header_bytes,
+            &payload_allocated);
+        if (payload == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+        if (!express_gpu_gl_vertex_attrib_iformat_header_decode(payload,
+                all_para[0].data_len, &attribindex_value, &size_value,
+                &type_value, &relativeoffset_value)) {
+            if (payload_allocated) {
+                g_free(payload);
             }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        attribindex = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        size = *(GLint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        type = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        relativeoffset = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
             break;
         }
+
+        if (payload_allocated) {
+            g_free(payload);
+        }
+
+        attribindex = (GLuint)attribindex_value;
+        size = (GLint)size_value;
+        type = (GLenum)type_value;
+        relativeoffset = (GLuint)relativeoffset_value;
         glVertexAttribIFormat(attribindex, size, type, relativeoffset);
     }
     break;

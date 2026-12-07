@@ -1412,3 +1412,23 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 
+
+## Bounded vertex attribute format headers (Chunk 122)
+
+- [x] Replace raw guest-pointer casts and fallback allocation in
+  `FUNID_glVertexAttribFormat` and `FUNID_glVertexAttribIFormat` with
+  bounded guest-payload materialization.
+- [x] Add alignment-safe C99 decoders for the packed 17-byte floating-point
+  format header and 16-byte integer format header.
+- [x] Preserve the exact packed field order, including the one-byte
+  normalized flag immediately followed by the unaligned relative offset.
+- [x] Preserve signed `GLint size`, unsigned attribute/type/relative-offset
+  fields, function IDs 390/391 and original GL dispatch.
+- [x] Add tests for unaligned payloads, exact/truncated lengths, descriptor
+  tail capacity, signed-field preservation, null inputs and missing outputs.
+- [ ] Pass branch-push Express host-contract CI.
+- [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
+  Trinity/QEMU CI.
+- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.

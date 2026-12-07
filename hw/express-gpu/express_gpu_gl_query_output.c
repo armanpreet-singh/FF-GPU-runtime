@@ -864,3 +864,88 @@ int express_gpu_gl_vertex_attrib_ipointer_without_bound_header_decode(
     *data_length = data_length_value;
     return 1;
 }
+
+
+int express_gpu_gl_vertex_attrib_format_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *attribindex,
+    int32_t *size, uint32_t *type, uint8_t *normalized,
+    uint32_t *relativeoffset)
+{
+    const size_t required_bytes = 3 * sizeof(uint32_t) +
+        sizeof(uint8_t) + sizeof(uint32_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    uint32_t attribindex_value;
+    int32_t size_value;
+    uint32_t type_value;
+    uint8_t normalized_value;
+    uint32_t relativeoffset_value;
+    size_t cursor = 0;
+
+    if (attribindex == NULL || size == NULL || type == NULL ||
+        normalized == NULL || relativeoffset == NULL) {
+        return 0;
+    }
+    *attribindex = 0;
+    *size = 0;
+    *type = 0;
+    *normalized = 0;
+    *relativeoffset = 0;
+
+    if (bytes == NULL || payload_bytes < required_bytes) return 0;
+
+    memcpy(&attribindex_value, bytes + cursor, sizeof(attribindex_value));
+    cursor += sizeof(attribindex_value);
+    memcpy(&size_value, bytes + cursor, sizeof(size_value));
+    cursor += sizeof(size_value);
+    memcpy(&type_value, bytes + cursor, sizeof(type_value));
+    cursor += sizeof(type_value);
+    memcpy(&normalized_value, bytes + cursor, sizeof(normalized_value));
+    cursor += sizeof(normalized_value);
+    memcpy(&relativeoffset_value, bytes + cursor, sizeof(relativeoffset_value));
+
+    *attribindex = attribindex_value;
+    *size = size_value;
+    *type = type_value;
+    *normalized = normalized_value;
+    *relativeoffset = relativeoffset_value;
+    return 1;
+}
+
+
+int express_gpu_gl_vertex_attrib_iformat_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *attribindex,
+    int32_t *size, uint32_t *type, uint32_t *relativeoffset)
+{
+    const size_t required_bytes = 4 * sizeof(uint32_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    uint32_t attribindex_value;
+    int32_t size_value;
+    uint32_t type_value;
+    uint32_t relativeoffset_value;
+    size_t cursor = 0;
+
+    if (attribindex == NULL || size == NULL || type == NULL ||
+        relativeoffset == NULL) {
+        return 0;
+    }
+    *attribindex = 0;
+    *size = 0;
+    *type = 0;
+    *relativeoffset = 0;
+
+    if (bytes == NULL || payload_bytes < required_bytes) return 0;
+
+    memcpy(&attribindex_value, bytes + cursor, sizeof(attribindex_value));
+    cursor += sizeof(attribindex_value);
+    memcpy(&size_value, bytes + cursor, sizeof(size_value));
+    cursor += sizeof(size_value);
+    memcpy(&type_value, bytes + cursor, sizeof(type_value));
+    cursor += sizeof(type_value);
+    memcpy(&relativeoffset_value, bytes + cursor, sizeof(relativeoffset_value));
+
+    *attribindex = attribindex_value;
+    *size = size_value;
+    *type = type_value;
+    *relativeoffset = relativeoffset_value;
+    return 1;
+}
