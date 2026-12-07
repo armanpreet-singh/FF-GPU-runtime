@@ -1,12 +1,21 @@
-## 0. Current checkpoint — Chunk 115 in progress (2026-12-07)
+## 0. Current checkpoint — Chunk 116 in progress (2026-12-07)
 
-- Main baseline: `b05ddd5d9897cbf13b0462d1353383a430b9d771` (Chunk 114 merged through PR #68).
-- PR [#68](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/68) merged at `b05ddd5d9897cbf13b0462d1353383a430b9d771`. Exact-head Express host-contract [47808406697], MergeGuard [47808406722] and full Windows Trinity/QEMU [47808406782] passed. Merge-push Express host-contract [47810154164] passed; merge-push full Windows Trinity/QEMU [47810154370] was still running at this checkpoint.
-- Chunk 114 hardened the 20-byte `FUNID_glDrawRangeElements_without_bound` header and preserved the separate second-parameter indices payload. Chunk 113's post-merge Express host-contract [47807965003] and Windows Trinity/QEMU [47807964802] both passed.
-- Chunk 115 branch: `chunk-115-bounded-draw-range-elements-with-bound`, based on the Chunk 114 merge commit.
-- Scope: replace the raw-pointer/fallback read in `FUNID_glDrawRangeElements_with_bound` with bounded payload materialization and a portable C99 decoder for its 28-byte `mode + start + end + count + type + 64-bit indices offset` header. Preserve the complete 64-bit index offset, signed count, function ID, field order and existing bound-buffer dispatch. Add unaligned, exact/truncated, descriptor-tail, null and missing-output tests.
+- Main baseline: `47f0c42fd8db2a9d2ae597aba5fd3d4bd520308a` (Chunk 115 merged through PR #69).
+- PR [#69](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/69) merged at `47f0c42fd8db2a9d2ae597aba5fd3d4bd520308a`. Branch-push Express host-contract [47810516698], [47810524171], [47810539521] and [47810547407], PR-head Express host-contract [47810700976], MergeGuard [47810701433], full Windows Trinity/QEMU [47810700921], merge-push Express host-contract [47812091239] and full Windows Trinity/QEMU [47812091067] all passed.
+- Chunk 115 hardened the 28-byte `FUNID_glDrawRangeElements_with_bound` header, preserving its signed count and complete 64-bit indices offset. Chunk 114 post-merge Express host-contract [47810154164] and Windows Trinity/QEMU [47810154370] both passed.
+- Chunk 116 branch: `chunk-116-bounded-vertex-attrib-pointer-bound`, based on the Chunk 115 merge commit.
+- Scope: replace raw guest-pointer casts and fallback allocation in `FUNID_glVertexAttribPointer_with_bound` with bounded materialization and a portable C99 decoder for the existing 28-byte record: index, signed size, type, normalized byte in a four-byte slot, signed stride and 64-bit pointer offset. Preserve the three normalized-slot padding bytes, function ID and existing bound-buffer dispatch. Add unaligned, exact/truncated, descriptor-tail, signed-value, offset, null and missing-output tests.
 - The authoritative implementation roadmap is [ROADMAP.md](ROADMAP.md). Update CI checkboxes only after the corresponding branch, PR-head and post-merge runs have actually completed.
 - The proprietary guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified. Host-only tests and Windows QEMU CI do not establish those runtime claims.
+
+---
+
+## Historical checkpoint — Chunk 115 (2026-12-07)
+
+- PR [#69](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/69) merged at `47f0c42fd8db2a9d2ae597aba5fd3d4bd520308a`.
+- It hardened the 28-byte `glDrawRangeElements_with_bound` header using bounded guest-payload materialization and an alignment-safe C99 decoder, preserving the signed count and complete 64-bit index offset.
+- Branch-push Express host-contract [47810516698], [47810524171], [47810539521] and [47810547407], PR-head Express host-contract [47810700976], MergeGuard [47810701433], full Windows Trinity/QEMU [47810700921], merge-push host-contract [47812091239] and Windows Trinity/QEMU [47812091067] all passed.
+- Guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
 
 ---
 
