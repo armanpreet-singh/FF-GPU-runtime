@@ -1292,6 +1292,88 @@ int main(void) {
               "glDrawArraysInstanced rejects a missing instance-count output");
     }
 
+    {
+        uint8_t payload[24] = {0};
+        uint8_t unaligned_payload[25] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        uint32_t mode = UINT32_C(0x00000004);
+        int32_t count = -23;
+        uint32_t type = UINT32_C(0x00001405);
+        int64_t indices = INT64_C(0x0102030405060708);
+        int32_t instance_count = -7;
+        uint32_t decoded_mode = 99;
+        int32_t decoded_count = 99;
+        uint32_t decoded_type = 99;
+        int64_t decoded_indices = 99;
+        int32_t decoded_instances = 99;
+        const size_t header_bytes = 3 * sizeof(uint32_t) +
+            sizeof(int64_t) + sizeof(int32_t);
+        size_t offset = 0;
+
+        memcpy(payload + offset, &mode, sizeof(mode));
+        offset += sizeof(mode);
+        memcpy(payload + offset, &count, sizeof(count));
+        offset += sizeof(count);
+        memcpy(payload + offset, &type, sizeof(type));
+        offset += sizeof(type);
+        memcpy(payload + offset, &indices, sizeof(indices));
+        offset += sizeof(indices);
+        memcpy(payload + offset, &instance_count, sizeof(instance_count));
+        memcpy(unaligned, payload, header_bytes);
+
+        check(express_gpu_gl_draw_elements_instanced_bound_header_decode(
+                  unaligned, header_bytes, &decoded_mode, &decoded_count,
+                  &decoded_type, &decoded_indices, &decoded_instances),
+              "bound glDrawElementsInstanced accepts an exact unaligned header");
+        check(decoded_mode == mode && decoded_count == count &&
+                  decoded_type == type && decoded_indices == indices &&
+                  decoded_instances == instance_count,
+              "bound glDrawElementsInstanced preserves all fields and signed values");
+
+        check(express_gpu_gl_draw_elements_instanced_bound_header_decode(
+                  unaligned, header_bytes + 4, &decoded_mode, &decoded_count,
+                  &decoded_type, &decoded_indices, &decoded_instances),
+              "bound glDrawElementsInstanced ignores unused descriptor tail capacity");
+
+        decoded_mode = 9;
+        decoded_count = 9;
+        decoded_type = 9;
+        decoded_indices = 9;
+        decoded_instances = 9;
+        check(!express_gpu_gl_draw_elements_instanced_bound_header_decode(
+                  unaligned, header_bytes - 1, &decoded_mode, &decoded_count,
+                  &decoded_type, &decoded_indices, &decoded_instances),
+              "bound glDrawElementsInstanced rejects a truncated fixed header");
+        check(decoded_mode == 0 && decoded_count == 0 && decoded_type == 0 &&
+                  decoded_indices == 0 && decoded_instances == 0,
+              "bound glDrawElementsInstanced clears outputs after truncation");
+
+        check(!express_gpu_gl_draw_elements_instanced_bound_header_decode(
+                  NULL, header_bytes, &decoded_mode, &decoded_count,
+                  &decoded_type, &decoded_indices, &decoded_instances),
+              "bound glDrawElementsInstanced rejects a null payload");
+        check(!express_gpu_gl_draw_elements_instanced_bound_header_decode(
+                  unaligned, header_bytes, NULL, &decoded_count,
+                  &decoded_type, &decoded_indices, &decoded_instances),
+              "bound glDrawElementsInstanced rejects a missing mode output");
+        check(!express_gpu_gl_draw_elements_instanced_bound_header_decode(
+                  unaligned, header_bytes, &decoded_mode, NULL,
+                  &decoded_type, &decoded_indices, &decoded_instances),
+              "bound glDrawElementsInstanced rejects a missing count output");
+        check(!express_gpu_gl_draw_elements_instanced_bound_header_decode(
+                  unaligned, header_bytes, &decoded_mode, &decoded_count,
+                  NULL, &decoded_indices, &decoded_instances),
+              "bound glDrawElementsInstanced rejects a missing type output");
+        check(!express_gpu_gl_draw_elements_instanced_bound_header_decode(
+                  unaligned, header_bytes, &decoded_mode, &decoded_count,
+                  &decoded_type, NULL, &decoded_instances),
+              "bound glDrawElementsInstanced rejects a missing index output");
+        check(!express_gpu_gl_draw_elements_instanced_bound_header_decode(
+                  unaligned, header_bytes, &decoded_mode, &decoded_count,
+                  &decoded_type, &decoded_indices, NULL),
+              "bound glDrawElementsInstanced rejects a missing instance-count output");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
