@@ -1029,7 +1029,7 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Record that the checks validate host-side payload bounds only, not proprietary guest ABI compatibility or physical GPU rendering.
 - [x] Pass PR-head Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
 - [x] Pass merge-push Express host-contract CI.
-- [ ] Pass merge-push full Windows Trinity/QEMU CI.
+- [x] Pass merge-push full Windows Trinity/QEMU CI.
 
 
 ## Bounded glDrawArraysIndirect_with_bound payload (Chunk 101)
@@ -1039,5 +1039,18 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Preserve the function ID, mode/offset order, bound-buffer helper, OpenGL dispatch and Direct Express transport layout.
 - [x] Add portable C99 exact, truncated and oversized 12-byte x64 header checks.
 - [x] Record that the checks validate host-side payload boundaries only, not proprietary guest ABI compatibility or physical GPU rendering.
+- [x] Pass PR-head Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
+- [x] Pass merge-push Express host-contract CI.
+- [ ] Pass merge-push full Windows Trinity/QEMU CI.
+
+
+## Bounded glDrawArraysIndirect_without_bound payload (Chunk 102)
+
+- [x] Replace the raw guest-pointer/fallback path with bounded guest-payload materialization.
+- [x] Require the complete inline payload: the `GLenum mode` prefix plus the four-`GLuint` indirect command record.
+- [x] Preserve the function ID, mode prefix, command-byte contents, existing dispatch helper and Direct Express transport layout.
+- [x] Materialize only the exact minimum command extent and release temporary storage when allocated.
+- [x] Add portable C99 exact, truncated and oversized 20-byte payload-capacity checks.
+- [x] Record that these checks validate host-side payload bounds only, not proprietary guest ABI compatibility or physical GPU rendering.
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.

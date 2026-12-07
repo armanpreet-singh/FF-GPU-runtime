@@ -677,6 +677,33 @@ int main(void) {
               "glDrawArraysIndirect_with_bound header extent excludes descriptor tail");
     }
 
+    {
+        size_t draw_arrays_indirect_payload_bytes = 99;
+        const size_t draw_arrays_indirect_payload_size =
+            sizeof(uint32_t) + 4U * sizeof(uint32_t);
+
+        check(express_gpu_gl_counted_array_bytes(1,
+                  draw_arrays_indirect_payload_size,
+                  draw_arrays_indirect_payload_size,
+                  &draw_arrays_indirect_payload_bytes) &&
+                  draw_arrays_indirect_payload_bytes ==
+                      draw_arrays_indirect_payload_size,
+              "glDrawArraysIndirect_without_bound accepts mode plus full command payload");
+        check(!express_gpu_gl_counted_array_bytes(1,
+                  draw_arrays_indirect_payload_size,
+                  draw_arrays_indirect_payload_size - 1,
+                  &draw_arrays_indirect_payload_bytes) &&
+                  draw_arrays_indirect_payload_bytes == 0,
+              "glDrawArraysIndirect_without_bound rejects a truncated command payload");
+        check(express_gpu_gl_counted_array_bytes(1,
+                  draw_arrays_indirect_payload_size,
+                  draw_arrays_indirect_payload_size + 16,
+                  &draw_arrays_indirect_payload_bytes) &&
+                  draw_arrays_indirect_payload_bytes ==
+                      draw_arrays_indirect_payload_size,
+              "glDrawArraysIndirect_without_bound extent excludes unused descriptor tail");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
