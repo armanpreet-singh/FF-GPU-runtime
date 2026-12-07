@@ -1,6 +1,63 @@
 #include "express-gpu/express_gpu_gl_query_output.h"
 #include <stdint.h>
 #include <string.h>
+int express_gpu_gl_shader_binary_payload_layout(const void *payload,
+    size_t payload_bytes, int32_t *shader_count, uint32_t *binary_format,
+    int32_t *binary_length, size_t *shader_ids_offset, size_t *binary_offset,
+    size_t *required_bytes)
+{
+    const size_t header_bytes = 3 * sizeof(uint32_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    int32_t count_value;
+    uint32_t format_value;
+    int32_t length_value;
+    size_t shader_bytes;
+    size_t shader_end;
+    size_t binary_size;
+    size_t total_bytes;
+
+    if (shader_count == NULL || binary_format == NULL ||
+        binary_length == NULL || shader_ids_offset == NULL ||
+        binary_offset == NULL || required_bytes == NULL) {
+        return 0;
+    }
+
+    *shader_count = 0;
+    *binary_format = 0;
+    *binary_length = 0;
+    *shader_ids_offset = 0;
+    *binary_offset = 0;
+    *required_bytes = 0;
+
+    if (bytes == NULL || payload_bytes < header_bytes) return 0;
+
+    memcpy(&count_value, bytes, sizeof(count_value));
+    memcpy(&format_value, bytes + sizeof(count_value), sizeof(format_value));
+    memcpy(&length_value, bytes + sizeof(count_value) + sizeof(format_value),
+        sizeof(length_value));
+
+    if (count_value < 0 || length_value < 0) return 0;
+
+    if ((size_t)count_value > (SIZE_MAX - header_bytes) / sizeof(uint32_t)) {
+        return 0;
+    }
+    shader_bytes = (size_t)count_value * sizeof(uint32_t);
+    shader_end = header_bytes + shader_bytes;
+    if ((size_t)length_value > SIZE_MAX - shader_end) return 0;
+
+    binary_size = (size_t)length_value;
+    total_bytes = shader_end + binary_size;
+    if (total_bytes > payload_bytes) return 0;
+
+    *shader_count = count_value;
+    *binary_format = format_value;
+    *binary_length = length_value;
+    *shader_ids_offset = header_bytes;
+    *binary_offset = shader_end;
+    *required_bytes = total_bytes;
+    return 1;
+}
+
 int express_gpu_gl_sync_wait_header_decode(const void *payload,
     size_t payload_bytes, uint64_t *sync_handle, uint32_t *flags,
     uint64_t *timeout)

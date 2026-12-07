@@ -512,6 +512,171 @@ int main(void) {
 
 
     {
+        const size_t shader_binary_header_bytes = 3 * sizeof(uint32_t);
+        uint8_t payload[32] = {0};
+        uint8_t unaligned_payload[33] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        int32_t shader_count = 2;
+        uint32_t binary_format = UINT32_C(0x8e21);
+        int32_t binary_length = 5;
+        uint32_t shader_ids[2] = { UINT32_C(0x10203040), UINT32_C(0x50607080) };
+        const uint8_t binary_bytes[5] = { 0x11, 0x22, 0x33, 0x44, 0x55 };
+        int32_t decoded_count = -1;
+        uint32_t decoded_format = 0;
+        int32_t decoded_length = -1;
+        size_t shader_ids_offset = 99;
+        size_t binary_offset = 99;
+        size_t required_bytes = 99;
+        size_t exact_bytes = shader_binary_header_bytes +
+            sizeof(shader_ids) + sizeof(binary_bytes);
+
+        memcpy(payload, &shader_count, sizeof(shader_count));
+        memcpy(payload + sizeof(shader_count), &binary_format,
+            sizeof(binary_format));
+        memcpy(payload + sizeof(shader_count) + sizeof(binary_format),
+            &binary_length, sizeof(binary_length));
+        memcpy(payload + shader_binary_header_bytes, shader_ids,
+            sizeof(shader_ids));
+        memcpy(payload + shader_binary_header_bytes + sizeof(shader_ids),
+            binary_bytes, sizeof(binary_bytes));
+        memcpy(unaligned, payload, exact_bytes);
+
+        check(express_gpu_gl_shader_binary_payload_layout(unaligned,
+                  exact_bytes, &decoded_count, &decoded_format,
+                  &decoded_length, &shader_ids_offset, &binary_offset,
+                  &required_bytes),
+              "glShaderBinary accepts exact unaligned variable payload");
+        check(decoded_count == shader_count && decoded_format == binary_format &&
+                  decoded_length == binary_length,
+              "glShaderBinary decodes count, format and binary length");
+        check(shader_ids_offset == shader_binary_header_bytes &&
+                  binary_offset == shader_binary_header_bytes + sizeof(shader_ids),
+              "glShaderBinary computes shader-ID and binary offsets");
+        check(required_bytes == exact_bytes,
+              "glShaderBinary computes the exact aggregate payload size");
+        check(memcmp(unaligned + shader_ids_offset, shader_ids,
+                  sizeof(shader_ids)) == 0 &&
+                  memcmp(unaligned + binary_offset, binary_bytes,
+                  sizeof(binary_bytes)) == 0,
+              "glShaderBinary payload offsets preserve IDs and binary bytes");
+
+        decoded_count = 7;
+        decoded_format = 7;
+        decoded_length = 7;
+        shader_ids_offset = 7;
+        binary_offset = 7;
+        required_bytes = 7;
+        check(!express_gpu_gl_shader_binary_payload_layout(unaligned,
+                  exact_bytes - 1, &decoded_count, &decoded_format,
+                  &decoded_length, &shader_ids_offset, &binary_offset,
+                  &required_bytes),
+              "glShaderBinary rejects a truncated binary payload");
+        check(decoded_count == 0 && decoded_format == 0 &&
+                  decoded_length == 0 && shader_ids_offset == 0 &&
+                  binary_offset == 0 && required_bytes == 0,
+              "glShaderBinary clears output fields after truncation");
+
+        check(!express_gpu_gl_shader_binary_payload_layout(unaligned,
+                  shader_binary_header_bytes - 1, &decoded_count,
+                  &decoded_format, &decoded_length, &shader_ids_offset,
+                  &binary_offset, &required_bytes),
+              "glShaderBinary rejects a truncated fixed header");
+
+        check(!express_gpu_gl_shader_binary_payload_layout(unaligned,
+                  shader_binary_header_bytes + sizeof(shader_ids) - 1,
+                  &decoded_count, &decoded_format, &decoded_length,
+                  &shader_ids_offset, &binary_offset, &required_bytes),
+              "glShaderBinary rejects a truncated shader-ID array");
+        check(!express_gpu_gl_shader_binary_payload_layout(NULL,
+                  exact_bytes, &decoded_count, &decoded_format,
+                  &decoded_length, &shader_ids_offset, &binary_offset,
+                  &required_bytes),
+              "glShaderBinary rejects a null payload");
+
+        {
+            int32_t negative_count = -1;
+            memcpy(unaligned, &negative_count, sizeof(negative_count));
+            check(!express_gpu_gl_shader_binary_payload_layout(unaligned,
+                      sizeof(unaligned_payload) - 1, &decoded_count,
+                      &decoded_format, &decoded_length, &shader_ids_offset,
+                      &binary_offset, &required_bytes),
+                  "glShaderBinary rejects a negative shader count");
+            memcpy(unaligned, &shader_count, sizeof(shader_count));
+        }
+
+        {
+            int32_t negative_length = -1;
+            memcpy(unaligned + sizeof(shader_count) + sizeof(binary_format),
+                &negative_length, sizeof(negative_length));
+            check(!express_gpu_gl_shader_binary_payload_layout(unaligned,
+                      sizeof(unaligned_payload) - 1, &decoded_count,
+                      &decoded_format, &decoded_length, &shader_ids_offset,
+                      &binary_offset, &required_bytes),
+                  "glShaderBinary rejects a negative binary length");
+            memcpy(unaligned + sizeof(shader_count) + sizeof(binary_format),
+                &binary_length, sizeof(binary_length));
+        }
+
+        check(express_gpu_gl_shader_binary_payload_layout(unaligned,
+                  sizeof(unaligned_payload) - 1, &decoded_count,
+                  &decoded_format, &decoded_length, &shader_ids_offset,
+                  &binary_offset, &required_bytes) &&
+                  required_bytes == exact_bytes,
+              "glShaderBinary ignores unused descriptor tail bytes");
+
+        {
+            int32_t zero = 0;
+            uint32_t zero_format = UINT32_C(0x8e21);
+            memcpy(unaligned, &zero, sizeof(zero));
+            memcpy(unaligned + sizeof(zero), &zero_format,
+                sizeof(zero_format));
+            memcpy(unaligned + sizeof(zero) + sizeof(zero_format),
+                &zero, sizeof(zero));
+            check(express_gpu_gl_shader_binary_payload_layout(unaligned,
+                      shader_binary_header_bytes, &decoded_count,
+                      &decoded_format, &decoded_length, &shader_ids_offset,
+                      &binary_offset, &required_bytes) &&
+                      decoded_count == 0 && decoded_length == 0 &&
+                      shader_ids_offset == shader_binary_header_bytes &&
+                      binary_offset == shader_binary_header_bytes &&
+                      required_bytes == shader_binary_header_bytes,
+                  "glShaderBinary accepts an empty zero-count payload");
+        }
+
+        check(!express_gpu_gl_shader_binary_payload_layout(unaligned,
+                  exact_bytes, NULL, &decoded_format, &decoded_length,
+                  &shader_ids_offset, &binary_offset, &required_bytes),
+              "glShaderBinary rejects a missing decoded-field output");
+#if SIZE_MAX == UINT32_MAX
+        {
+            int32_t maximum_count = INT32_MAX;
+            int32_t count_before_binary_overflow =
+                (int32_t)((SIZE_MAX - shader_binary_header_bytes) /
+                    sizeof(uint32_t));
+            int32_t short_binary_length = 4;
+
+            memcpy(unaligned, &maximum_count, sizeof(maximum_count));
+            check(!express_gpu_gl_shader_binary_payload_layout(unaligned,
+                      SIZE_MAX, &decoded_count, &decoded_format,
+                      &decoded_length, &shader_ids_offset, &binary_offset,
+                      &required_bytes),
+                  "glShaderBinary rejects shader-array multiplication overflow");
+
+            memcpy(unaligned, &count_before_binary_overflow,
+                sizeof(count_before_binary_overflow));
+            memcpy(unaligned + sizeof(count_before_binary_overflow) +
+                sizeof(binary_format), &short_binary_length,
+                sizeof(short_binary_length));
+            check(!express_gpu_gl_shader_binary_payload_layout(unaligned,
+                      SIZE_MAX, &decoded_count, &decoded_format,
+                      &decoded_length, &shader_ids_offset, &binary_offset,
+                      &required_bytes),
+                  "glShaderBinary rejects binary-size addition overflow");
+        }
+#endif
+    }
+
+    {
         size_t wait_sync_header_bytes = 99;
         uint64_t sync_handle = UINT64_C(0x1122334455667788);
         uint32_t flags = UINT32_C(0xa1b2c3d4);

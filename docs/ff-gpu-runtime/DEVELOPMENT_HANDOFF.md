@@ -1,9 +1,9 @@
-## 0. Current checkpoint — Chunk 104 in progress (2026-12-07)
+## 0. Current checkpoint — Chunk 106 in progress (2026-12-07)
 
-- Main baseline: `f1a0fddce08c1c7454949f11bbf0a974e02631fb` (Chunk 103 merged through PR #57).
-- Chunk 103 PR #57 merged at `f1a0fddce08c1c7454949f11bbf0a974e02631fb`. PR-head Express host-contract [47771301462], MergeGuard [47771301370] and full Windows Trinity/QEMU [47771301342] passed. Merge-push Express host-contract [47772780056] passed; merge-push Windows Trinity/QEMU [47772780198] was still running at the last check.
-- Chunk 104 branch: `chunk-104-bounded-draw-elements-indirect-inline-payload`.
-- Scope: replace the raw guest-pointer/fallback read in `glDrawElementsIndirect_without_bound` with bounded materialization of the existing inline payload. Require both `GLenum mode` and `GLenum type` followed by the full five-field indexed indirect command record (four unsigned 32-bit fields and signed `baseVertex`, 28 bytes total). Materialize only that minimum extent, preserve field order and command bytes, release owned temporary storage, and add C99 exact/truncated/oversized capacity checks.
+- Main baseline: `2d48226b16215698d5e141430060f1624594b416` (Chunk 105 merged through PR #59).
+- PR [#59](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/59) merged at `2d48226b16215698d5e141430060f1624594b416`. PR-head Express host-contract [47777685341], MergeGuard [47777685339] and full Windows Trinity/QEMU [47777685369] passed. Merge-push Express host-contract [47779329828] and Windows Trinity/QEMU [47779329137] passed.
+- Chunk 106 branch: `chunk-106-bounded-shader-binary-payload`.
+- Scope: replace the legacy `glShaderBinary` direct guest-pointer/fallback read with a bounded 12-byte fixed-header decoder, checked signed count/length and exact payload-size calculation. Validate count shader IDs and binary bytes before host GL dispatch. Materialize only the required payload, copy shader IDs into aligned host storage before dispatch, preserve shader ID order and bytes, and free all owned temporary storage. Add C99 tests for exact/truncated/unaligned/negative/zero/tail cases.
 - The proprietary guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
 
 ---
@@ -1652,4 +1652,4 @@ The `glClientWaitSync` and `glWaitSync` host handlers contained duplicated field
 
 The portable C99 query/output contract test exercises exact and truncated capacities, a real extended descriptor buffer, preservation of distinct field values, null payload rejection, missing output pointer rejection and output clearing after truncation. This is a host-side extraction of the existing handler behaviour. It does not establish the proprietary guest producer ABI, end-to-end Android compatibility, physical GPU rendering or game compatibility.
 
-The current Chunk 105 branch is `chunk-105-bounded-wait-sync-header`. Before continuing, inspect its PR and CI evidence, then select the next host-side Express handler only after checking the roadmap and actual handler source. Do not restart completed payload-hardening work or claim guest ABI compatibility from host-only tests.
+Chunk 105 was merged through PR #59 at `2d48226b16215698d5e141430060f1624594b416`; its PR-head Express host-contract run [47777685341], MergeGuard [47777685339], Windows Trinity/QEMU run [47777685369], merge-push Express host-contract run [47779329828] and merge-push Windows Trinity/QEMU run [47779329137] all passed. Chunk 106 is now the active branch. Continue from the current roadmap and source state; do not restart completed payload-hardening work or claim guest ABI compatibility from host-only tests.
