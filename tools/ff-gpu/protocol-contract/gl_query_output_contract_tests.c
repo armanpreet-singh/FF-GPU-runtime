@@ -517,6 +517,7 @@ int main(void) {
         uint32_t flags = UINT32_C(0xa1b2c3d4);
         uint64_t timeout = UINT64_C(0x8877665544332211);
         unsigned char wait_sync_header[20] = {0};
+        unsigned char wait_sync_header_with_tail[36] = {0};
         uint64_t decoded_handle = 0;
         uint32_t decoded_flags = 0;
         uint64_t decoded_timeout = 0;
@@ -527,6 +528,8 @@ int main(void) {
         memcpy(wait_sync_header + sizeof(sync_handle), &flags, sizeof(flags));
         memcpy(wait_sync_header + sizeof(sync_handle) + sizeof(flags),
             &timeout, sizeof(timeout));
+        memcpy(wait_sync_header_with_tail, wait_sync_header,
+            sizeof(wait_sync_header));
         check(wait_sync_header_size == sizeof(wait_sync_header),
               "glWaitSync wire header is exactly 20 bytes");
         check(express_gpu_gl_query_output_bytes(0, wait_sync_header_size,
@@ -562,8 +565,8 @@ int main(void) {
               "glWaitSync shared decoder rejects a truncated header");
         check(decoded_handle == 0 && decoded_flags == 0 && decoded_timeout == 0,
               "glWaitSync decoder clears outputs after a truncated header");
-        check(express_gpu_gl_sync_wait_header_decode(wait_sync_header,
-                  sizeof(wait_sync_header) + 16, &decoded_handle, &decoded_flags,
+        check(express_gpu_gl_sync_wait_header_decode(wait_sync_header_with_tail,
+                  sizeof(wait_sync_header_with_tail), &decoded_handle, &decoded_flags,
                   &decoded_timeout),
               "glWaitSync decoder accepts a descriptor with unused tail bytes");
         check(decoded_handle == sync_handle && decoded_flags == flags &&
