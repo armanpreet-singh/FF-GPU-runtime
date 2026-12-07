@@ -1,13 +1,13 @@
-## 0. Current checkpoint — Chunk 121 in progress (2026-12-07)
+## 0. Current checkpoint — Chunk 122 in progress (2026-12-07)
 
-- Main baseline: `8e54a36d5b1cb894fdb5fa77ab53a1523f855247` (Chunk 120 merged through PR #74).
-- PR [#74](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/74) merged Chunk 120; it bounded the 28-byte `glVertexAttribPointer_without_bound` first-parameter header.
-- Chunk 121 branch: `chunk-121-bounded-vertex-attrib-ipointer-without-bound`, based on current `main`; implementation is proposed in [PR #75](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/75).
-- Scope: replace direct guest-pointer casts and fallback allocation in `FUNID_glVertexAttribIPointer_without_bound` with bounded materialization and an alignment-safe C99 decoder for its existing 24-byte header: unsigned index, signed size, type, signed stride, unsigned data offset and unsigned data length. Keep the separate vertex-data pointer in parameter 2 unchanged.
-- Add coverage for unaligned input, exact/truncated capacities, descriptor-tail handling, signed/unsigned fields, null input and every missing output pointer. Do not change function IDs, parameter order, transport layout or assert guest ABI compatibility.
-- Current PR-head and post-merge CI status must be recorded only after the corresponding workflow runs complete.
+- Main baseline: `f68f4a2afc8356f27f9d74fdd07c1385920b6b12` (Chunk 121 merged through PR #75).
+- PR [#75](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/75) completed bounded decoding of the 24-byte `glVertexAttribIPointer_without_bound` header. PR-head host-contract [47831294213], MergeGuard [47831294270], full Windows Trinity/QEMU [47831294257] and merge-push host-contract [47833279786] plus full Windows Trinity/QEMU [47833279712] passed.
+- Chunk 122 branch: `chunk-122-bounded-vertex-attrib-format-headers`, based on current `main`.
+- Scope: remove raw guest-pointer casts and fallback allocation from `FUNID_glVertexAttribFormat` and `FUNID_glVertexAttribIFormat`, preserving their packed 17-byte and 16-byte input layouts, field types, function IDs and GL dispatch.
+- The floating-point format header packs one `GLboolean` byte immediately before the four-byte relative offset. Decoder and tests must preserve this 17-byte packed order without introducing padding.
+- Add C99 coverage for unaligned input, truncation, descriptor-tail capacity, signed size, exact normalized byte, null input and missing outputs.
 - The authoritative implementation roadmap is [ROADMAP.md](ROADMAP.md).
-- Proprietary guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
+- The proprietary guest producer ABI, Android runtime, physical GPU rendering and application compatibility remain unverified.
 
 
 ## Historical checkpoint — Chunk 119 (2026-12-07)
