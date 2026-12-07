@@ -1452,3 +1452,23 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded glBindVertexBuffer fixed header (Chunk 124)
+
+- [x] Replace raw guest-pointer casts and fallback guest reads in
+  `FUNID_glBindVertexBuffer` with bounded guest-payload materialization.
+- [x] Decode the packed 20-byte record as two unsigned 32-bit IDs, the full
+  signed 64-bit `GLintptr offset`, and signed 32-bit `GLsizei stride`
+  using alignment-safe C99 `memcpy`.
+- [x] Preserve function ID, field order, guest buffer ID translation through
+  `get_host_buffer_id`, and the original `glBindVertexBuffer` dispatch.
+- [x] Add portable C99 coverage for unaligned input, exact/truncated sizes,
+  descriptor tail capacity, 64-bit signed offset, signed stride, null input
+  and every missing output pointer.
+- [ ] Pass branch-push Express host-contract CI.
+- [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
+  Trinity/QEMU CI.
+- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
