@@ -1,15 +1,21 @@
-## 0. Current checkpoint — Chunk 123 in progress (2026-12-07)
+## 0. Current checkpoint — Chunk 124 in progress (2026-12-07)
 
-- Main baseline: `aecc6f8f735576f13ae4ecd626081622f7656fc4` (Chunk 122 merged through PR #76).
-- PR [#76](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/76) hardened the packed 17-byte `glVertexAttribFormat` and 16-byte `glVertexAttribIFormat` headers with bounded guest-payload materialization and alignment-safe C99 decoders.
-- Chunk 122 PR-head Express host-contract [47840207414], MergeGuard [47840207538] and full Windows Trinity/QEMU [47840207423] all passed. Merge-push Express host-contract [47842744067] passed; merge-push Windows Trinity/QEMU [47842743806] is still running at this checkpoint.
-- Chunk 123 branch: `chunk-123-bounded-vertex-attrib-binding`, based on current `main`.
-- Scope: replace raw guest-pointer casts, unaligned `GLuint` dereferences and legacy fallback guest reads in `FUNID_glVertexAttribBinding` with bounded two-`GLuint` decoding. Preserve its 8-byte field order, function ID 392 and original GL dispatch.
-- A reusable C99 two-`uint32_t` decoder backs the existing bounded two-`GLuint` helper; portable tests cover unaligned input, exact/truncated sizes, descriptor tail capacity, value preservation, null payload and missing outputs.
-- The adjacent `FUNID_glBindVertexBuffer` handler remains a separate candidate: its packed 20-byte header includes a 64-bit `GLintptr` offset and host buffer-handle translation.
+- Main baseline: `8f1486ea200b5bcd78d1532e86fe68fb1aff3190` (Chunk 123 merged through PR #77).
+- Chunk 123 hardened `FUNID_glVertexAttribBinding` (function ID 392), replacing raw guest-pointer reads with bounded two-`GLuint` decoding and portable C99 contract tests.
+- Chunk 123 PR-head host-contract [47843565793], MergeGuard [47843565787] and full Windows Trinity/QEMU [47843565689] passed. Merge-push Express host-contract [47846186678] and full Windows Trinity/QEMU [47846186978] also passed.
+- PR [#77](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/77) merged at `8f1486ea200b5bcd78d1532e86fe68fb1aff3190`.
+- Chunk 124 branch: `chunk-124-bounded-bind-vertex-buffer`, based on the merged Chunk 123 main.
+- Scope: replace the unsafe 20-byte `FUNID_glBindVertexBuffer` header read with bounded guest-payload materialization and an alignment-safe C99 decoder. Preserve both unsigned IDs, signed 64-bit offset, signed stride, function ID, buffer-handle translation and GL dispatch.
+- Tests cover unaligned and truncated input, exact byte extent, descriptor tail capacity, signed 64-bit offset and stride, null payload and each missing output.
 - The authoritative implementation roadmap is [ROADMAP.md](ROADMAP.md).
 - The proprietary guest producer ABI, Android runtime, physical GPU rendering and application compatibility remain unverified.
 
+## Historical checkpoint — Chunk 123 (2026-12-07)
+
+- PR [#77](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/77) merged at `8f1486ea200b5bcd78d1532e86fe68fb1aff3190`.
+- It hardened the fixed 8-byte `FUNID_glVertexAttribBinding` header with bounded guest-payload materialization, an alignment-safe C99 two-`uint32_t` decoder and portable boundary tests.
+- PR-head Express host-contract [47843565793], MergeGuard [47843565787], full Windows Trinity/QEMU [47843565689], merge-push Express host-contract [47846186678] and merge-push full Windows Trinity/QEMU [47846186978] all passed.
+- Guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
 
 ## Historical checkpoint — Chunk 122 (2026-12-07)
 
