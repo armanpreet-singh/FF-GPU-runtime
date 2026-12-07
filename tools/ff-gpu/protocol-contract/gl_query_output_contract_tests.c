@@ -581,6 +581,12 @@ int main(void) {
                   &decoded_format, &decoded_length, &shader_ids_offset,
                   &binary_offset, &required_bytes),
               "glShaderBinary rejects a truncated fixed header");
+
+        check(!express_gpu_gl_shader_binary_payload_layout(unaligned,
+                  shader_binary_header_bytes + sizeof(shader_ids) - 1,
+                  &decoded_count, &decoded_format, &decoded_length,
+                  &shader_ids_offset, &binary_offset, &required_bytes),
+              "glShaderBinary rejects a truncated shader-ID array");
         check(!express_gpu_gl_shader_binary_payload_layout(NULL,
                   exact_bytes, &decoded_count, &decoded_format,
                   &decoded_length, &shader_ids_offset, &binary_offset,
@@ -644,12 +650,28 @@ int main(void) {
 #if SIZE_MAX == UINT32_MAX
         {
             int32_t maximum_count = INT32_MAX;
+            int32_t count_before_binary_overflow =
+                (int32_t)((SIZE_MAX - shader_binary_header_bytes) /
+                    sizeof(uint32_t));
+            int32_t short_binary_length = 4;
+
             memcpy(unaligned, &maximum_count, sizeof(maximum_count));
             check(!express_gpu_gl_shader_binary_payload_layout(unaligned,
                       SIZE_MAX, &decoded_count, &decoded_format,
                       &decoded_length, &shader_ids_offset, &binary_offset,
                       &required_bytes),
-                  "glShaderBinary rejects shader-array size overflow");
+                  "glShaderBinary rejects shader-array multiplication overflow");
+
+            memcpy(unaligned, &count_before_binary_overflow,
+                sizeof(count_before_binary_overflow));
+            memcpy(unaligned + sizeof(count_before_binary_overflow) +
+                sizeof(binary_format), &short_binary_length,
+                sizeof(short_binary_length));
+            check(!express_gpu_gl_shader_binary_payload_layout(unaligned,
+                      SIZE_MAX, &decoded_count, &decoded_format,
+                      &decoded_length, &shader_ids_offset, &binary_offset,
+                      &required_bytes),
+                  "glShaderBinary rejects binary-size addition overflow");
         }
 #endif
     }
