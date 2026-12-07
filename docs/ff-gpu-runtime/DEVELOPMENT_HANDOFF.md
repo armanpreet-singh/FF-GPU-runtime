@@ -1,14 +1,14 @@
-## 0. Current checkpoint — Chunk 120 in progress (2026-12-07)
+## 0. Current checkpoint — Chunk 121 in progress (2026-12-07)
 
-- Main baseline: `944489c431f52607b3c0678f913b1d2c60f7ac06` (Chunk 119 merged through PR #73).
-- PR [#73](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/73) merged at `944489c431f52607b3c0678f913b1d2c60f7ac06`. Branch-push Express host-contract [47823013673], exact-head Express host-contract [47823061348], MergeGuard [47823061543], full Windows Trinity/QEMU [47823061413] and merge-push Express host-contract [47824986528] all passed. Merge-push Windows Trinity/QEMU [47824986933] is running at this checkpoint.
-- Chunks 117 and 118 post-merge Windows Trinity/QEMU runs [47818884899] and [47822234502] both passed.
-- Chunk 120 branch: `chunk-120-bounded-vertex-attrib-pointer-without-bound`, based on the Chunk 119 merge commit.
-- Scope: replace raw guest-pointer casts and fallback allocation in `FUNID_glVertexAttribPointer_without_bound` with bounded materialization and a portable C99 decoder for the existing 28-byte first-parameter header: unsigned index, signed size, type, normalized byte in a four-byte slot, signed stride, unsigned data offset and data length. Preserve field order and pass the separate second-parameter vertex-data pointer through unchanged. Add unaligned, exact/truncated, descriptor-tail, padding, signed/unsigned field, null and missing-output tests.
-- The authoritative implementation roadmap is [ROADMAP.md](ROADMAP.md). Update CI checkboxes only after the corresponding branch, PR-head and post-merge runs have actually completed.
-- The proprietary guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified. Host-only tests and Windows QEMU CI do not establish those runtime claims.
+- Main baseline: `8e54a36d5b1cb894fdb5fa77ab53a1523f855247` (Chunk 120 merged through PR #74).
+- PR [#74](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/74) merged Chunk 120; it bounded the 28-byte `glVertexAttribPointer_without_bound` first-parameter header.
+- Chunk 121 branch: `chunk-121-bounded-vertex-attrib-ipointer-without-bound`, based on current `main`.
+- Scope: replace direct guest-pointer casts and fallback allocation in `FUNID_glVertexAttribIPointer_without_bound` with bounded materialization and an alignment-safe C99 decoder for its existing 24-byte header: unsigned index, signed size, type, signed stride, unsigned data offset and unsigned data length. Keep the separate vertex-data pointer in parameter 2 unchanged.
+- Add coverage for unaligned input, exact/truncated capacities, signed/unsigned fields, null input and every missing output pointer. Do not change function IDs, parameter order, transport layout or assert guest ABI compatibility.
+- Current CI status: pending; update roadmap/handoff evidence only after actual workflow completion.
+- The authoritative implementation roadmap is [ROADMAP.md](ROADMAP.md).
+- Proprietary guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
 
-## Historical checkpoint — Chunk 119 (2026-12-07)
 
 - PR [#73](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/73) merged at `944489c431f52607b3c0678f913b1d2c60f7ac06`.
 - It hardened the 28-byte `glVertexAttribIPointer_offset` header using bounded guest-payload materialization and an alignment-safe C99 decoder, preserving signed size/stride, parent-buffer index and the full 64-bit offset.
