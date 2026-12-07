@@ -6252,56 +6252,70 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glDrawBuffers:
-
     {
-
         GLsizei n;
-
+        const size_t header_bytes = sizeof(int32_t);
+        size_t buffers_offset = 0;
+        size_t required_bytes = 0;
+        size_t buffers_bytes = 0;
+        unsigned char *header_payload = NULL;
+        unsigned char *payload = NULL;
+        GLenum *aligned_buffers = NULL;
+        int header_allocated = 0;
+        int payload_allocated = 0;
+        int32_t buffer_count = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glDrawBuffers)
-        {
+
+        if (para_num < PARA_NUM_MIN_glDrawBuffers ||
+            all_para[0].data_len < header_bytes) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 4 * 1)
-        {
+        header_payload = glv3_get_guest_payload(&all_para[0], header_bytes,
+            &header_allocated);
+        if (header_payload == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+        if (!express_gpu_gl_draw_buffers_payload_layout(header_payload,
+                all_para[0].data_len, &buffer_count, &buffers_offset,
+                &required_bytes)) {
+            if (header_allocated) {
+                g_free(header_payload);
             }
-            else
-            {
+            break;
+        }
+        if (header_allocated) {
+            g_free(header_payload);
+        }
+
+        payload = glv3_get_guest_payload(&all_para[0], required_bytes,
+            &payload_allocated);
+        if (payload == NULL) {
+            break;
+        }
+
+        n = (GLsizei)buffer_count;
+        buffers_bytes = required_bytes - buffers_offset;
+        if (n > 0) {
+            aligned_buffers = g_try_malloc(buffers_bytes);
+            if (aligned_buffers == NULL) {
+                if (payload_allocated) {
+                    g_free(payload);
+                }
                 break;
             }
+            memcpy(aligned_buffers, payload + buffers_offset, buffers_bytes);
         }
 
-        unsigned int temp_loc = 0;
+        glDrawBuffers(n, aligned_buffers);
 
-        n = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-
-        const GLenum *bufs = (const GLenum *)(temp + temp_loc);
-        temp_loc += n * sizeof(GLenum);
-
-        if (temp_len < temp_loc)
-        {
-            break;
+        if (aligned_buffers != NULL) {
+            g_free(aligned_buffers);
         }
-
-        glDrawBuffers(n, bufs);
+        if (payload_allocated) {
+            g_free(payload);
+        }
     }
     break;
 
