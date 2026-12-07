@@ -12,6 +12,15 @@ int express_gpu_gl_query_output_bytes(int32_t variable_bytes, size_t fixed_bytes
 int express_gpu_gl_signed_output_bytes(int64_t requested_bytes,
     size_t available_bytes, size_t *required_bytes);
 
+/* Validate the glProgramBinary_special input layout:
+ * GLuint program, GLenum binaryFormat, GLsizei length, then exactly length
+ * binary bytes. Output offsets are relative to payload; descriptor tail bytes
+ * are not included in required_bytes.
+ */
+int express_gpu_gl_program_binary_payload_layout(const void *payload,
+    size_t payload_bytes, uint32_t *program, uint32_t *binary_format,
+    int32_t *binary_length, size_t *binary_offset, size_t *required_bytes);
+
 /* Validate and decode the existing glShaderBinary input layout:
  * GLsizei count, GLenum binaryFormat, GLsizei length, count GLuint shader
  * handles, then exactly length binary bytes. Output offsets are relative to
