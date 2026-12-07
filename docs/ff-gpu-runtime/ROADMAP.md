@@ -1388,3 +1388,27 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded unbound glVertexAttribIPointer fixed header (Chunk 121)
+
+- [x] Replace direct guest-pointer casts and fallback allocation in
+  `FUNID_glVertexAttribIPointer_without_bound` with bounded guest-payload
+  materialization of the fixed first-parameter header.
+- [x] Decode the existing 24-byte record: unsigned index, signed size,
+  type, signed stride, unsigned data offset and unsigned data length using
+  alignment-safe C99 `memcpy`.
+- [x] Preserve the independent vertex-data payload in parameter 2 and pass
+  `all_para[1].data` unchanged to the existing dispatch.
+- [x] Preserve function ID 365, parameter ordering, signed field values,
+  unsigned offset/length values and dispatch semantics.
+- [x] Add C99 coverage for unaligned input, exact/truncated capacities,
+  descriptor bounds, signed/unsigned preservation, null payload and every
+  missing output pointer.
+- [ ] Pass branch-push Express host-contract CI.
+- [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
+  Trinity/QEMU CI.
+- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
