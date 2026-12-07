@@ -1163,6 +1163,12 @@ int main(void) {
         check(!express_gpu_gl_draw_buffers_payload_layout(unaligned,
                   exact_bytes, NULL, &buffers_offset, &required_bytes),
               "glDrawBuffers rejects a missing decoded-count output");
+        check(!express_gpu_gl_draw_buffers_payload_layout(unaligned,
+                  exact_bytes, &decoded_count, NULL, &required_bytes),
+              "glDrawBuffers rejects a missing array-offset output");
+        check(!express_gpu_gl_draw_buffers_payload_layout(unaligned,
+                  exact_bytes, &decoded_count, &buffers_offset, NULL),
+              "glDrawBuffers rejects a missing required-size output");
 #if SIZE_MAX == UINT32_MAX
         {
             int32_t maximum_count = INT32_MAX;
