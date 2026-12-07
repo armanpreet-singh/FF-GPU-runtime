@@ -1183,6 +1183,28 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Add portable C99 checks for unaligned input, exact/truncated headers,
   descriptor tails, signed values, 64-bit offset preservation, null payloads
   and missing output pointers.
+- [x] Pass branch-push Express host-contract CI [47800345176], [47800360603], [47800371591] and [47800378015].
+- [x] Pass PR-head Express host-contract CI [47800472578], MergeGuard [47800472738] and full Windows Trinity/QEMU CI [47800472591].
+- [x] Pass merge-push Express host-contract CI [47802213648].
+- [ ] Pass merge-push full Windows Trinity/QEMU CI [47802213500] (was in progress at the latest check).
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+
+## Bounded unbound glDrawElementsInstanced fixed header (Chunk 112)
+
+- [x] Replace raw guest-pointer casts and fallback copies in
+  `FUNID_glDrawElementsInstanced_without_bound` with bounded materialization
+  of the required fixed header.
+- [x] Decode the existing 16-byte `mode + count + type + instancecount`
+  header with a portable C99 `memcpy` decoder.
+- [x] Preserve signed count and instance count, field order, function ID,
+  separate second-parameter index payload, Direct Express transport and GL
+  dispatch.
+- [x] Read only the required header prefix and ignore unused descriptor tail.
+- [x] Add portable C99 cases for unaligned input, exact/truncated headers,
+  descriptor tails, signed values, null payloads and missing output pointers.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
   Trinity/QEMU CI.
