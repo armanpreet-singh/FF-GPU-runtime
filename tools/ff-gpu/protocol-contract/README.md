@@ -44,7 +44,7 @@ It contains twelve test executables:
   string/log/program-binary output sizing, fixed-size input headers, positive
   signed output lengths, exact and truncated guest capacities, negative and
   zero lengths, and overflow. Coverage includes `glBeginQuery`, `glEndQuery`,
-  `glMapBufferRange_read`, `glValidateProgramPipeline`, `glQueryMatrixxOES`, `glGetShaderPrecisionFormat`,
+  `glMapBufferRange_read`, `glValidateProgramPipeline`, `glVertexBindingDivisor`, `glQueryMatrixxOES`, `glGetShaderPrecisionFormat`,
   `glClientWaitSync` and `glWaitSync`.
 
 ## Build and run on Windows

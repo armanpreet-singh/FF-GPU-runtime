@@ -1019,3 +1019,13 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Record that the tests validate host-side payload boundaries only, not proprietary guest ABI compatibility or physical GPU rendering.
 - [ ] Pass branch-push and PR Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+
+## Bounded glVertexBindingDivisor payload (Chunk 100)
+
+- [x] Replace the legacy direct guest-pointer/fallback read with a bounded two-`GLuint` payload decoder.
+- [x] Decode binding index and divisor with aligned `memcpy` extraction and ownership-aware temporary cleanup.
+- [x] Preserve the function ID, parameter order, existing special dispatch and Direct Express transport layout.
+- [x] Add portable C99 exact, truncated and oversized eight-byte input-header checks.
+- [x] Record that the checks validate host-side payload bounds only, not proprietary guest ABI compatibility or physical GPU rendering.
+- [ ] Pass branch-push and PR Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
+- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.

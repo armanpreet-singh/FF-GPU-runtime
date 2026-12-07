@@ -632,6 +632,28 @@ int main(void) {
               "glValidateProgramPipeline header extent excludes descriptor tail");
     }
 
+
+    {
+        size_t binding_divisor_header_bytes = 99;
+        const size_t binding_divisor_header_size = 2 * sizeof(uint32_t);
+
+        check(express_gpu_gl_counted_array_bytes(2, sizeof(uint32_t),
+                  binding_divisor_header_size,
+                  &binding_divisor_header_bytes) &&
+                  binding_divisor_header_bytes == binding_divisor_header_size,
+              "glVertexBindingDivisor accepts its exact two-GLuint header");
+        check(!express_gpu_gl_counted_array_bytes(2, sizeof(uint32_t),
+                  binding_divisor_header_size - 1,
+                  &binding_divisor_header_bytes) &&
+                  binding_divisor_header_bytes == 0,
+              "glVertexBindingDivisor rejects a truncated two-GLuint header");
+        check(express_gpu_gl_counted_array_bytes(2, sizeof(uint32_t),
+                  binding_divisor_header_size + 16,
+                  &binding_divisor_header_bytes) &&
+                  binding_divisor_header_bytes == binding_divisor_header_size,
+              "glVertexBindingDivisor header extent excludes descriptor tail");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
