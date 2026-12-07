@@ -1,11 +1,19 @@
-## 0. Current checkpoint — Chunk 99 in progress (2026-12-07)
+## 0. Current checkpoint — Chunk 100 in progress (2026-12-07)
 
-- Main baseline: `fc1ce082c6a6a603c665104a85984d53bfd11974` (Chunk 98 merged through PR #52).
-- Chunk 98 PR #52 merged at `fc1ce082c6a6a603c665104a85984d53bfd11974`. PR-head Express host-contract run [47691589188], MergeGuard [47691589325] and full Windows Trinity/QEMU run [47691589268] all passed. Merge-push Express host-contract run [47692961173] passed. The merge-push Windows run [47692961076] was still building Trinity/QEMU at the last recorded check.
-- Chunk 99 branch: `chunk-99-bounded-validate-program-pipeline-payload`.
-- Scope: replace the legacy direct-pointer read in `glValidateProgramPipeline` with the existing bounded single-`GLuint` decoder `glv3_get_uint_param`. Preserve the pipeline guest-to-host handle translation, OpenGL dispatch, function ID, parameter ordering and transport layout. Extend the C99 payload contract tests to cover exact, truncated and oversized four-byte pipeline headers.
-- Chunk 98 Windows PR-head CI completed its integrated build, binary smoke tests and runtime preflight successfully. Merge-push Windows validation remains pending from the last recorded check.
-- The proprietary guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
+- Main baseline: `6e3ef6dc8453b2b15f34e10cc69099641244f83a` (Chunk 99 merged through PR #53).
+- Chunk 99 PR #53 merged at `6e3ef6dc8453b2b15f34e10cc69099641244f83a`. PR-head Express host-contract [47693438527], MergeGuard [47693438413] and full Windows Trinity/QEMU [47693438467] all passed. Merge-push Express host-contract [47694723133] and full Windows Trinity/QEMU [47694723218] also passed.
+- Chunk 100 branch: `chunk-100-bounded-vertex-binding-divisor-payload`.
+- Scope: replace the direct guest-pointer/fallback read in `glVertexBindingDivisor` with a dedicated bounded two-`GLuint` decoder. Use the shared bounded guest-payload materializer, aligned `memcpy` extraction and ownership-aware temporary cleanup. Preserve the function ID, parameter order, existing `d_glVertexBindingDivisor_special` dispatch and Direct Express transport layout. Add C99 exact, truncated and oversized eight-byte header checks.
+- The matching proprietary guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
+
+---
+
+## Historical checkpoint — Chunk 99 (2026-12-07)
+
+- PR [#53](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/53) merged at `6e3ef6dc8453b2b15f34e10cc69099641244f83a`.
+- It replaced the legacy direct guest-pointer read in `glValidateProgramPipeline` with the bounded single-`GLuint` decoder while retaining guest-to-host pipeline handle translation and OpenGL dispatch.
+- PR-head Express host-contract [47693438527], MergeGuard [47693438413] and full Windows Trinity/QEMU [47693438467] passed. Merge-push Express host-contract [47694723133] and Windows Trinity/QEMU [47694723218] passed.
+- Guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
 
 ---
 
@@ -13,7 +21,7 @@
 
 - PR [#52](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/52) merged at `fc1ce082c6a6a603c665104a85984d53bfd11974`.
 - It bounded `glMapBufferRange_read` fixed-header decoding, used aligned `memcpy` and ownership-aware temporary cleanup, rejected negative offsets and non-positive lengths, and validated read output capacity before host mapping dispatch.
-- PR-head Express host-contract [47691589188], MergeGuard [47691589325] and full Windows Trinity/QEMU [47691589268] all passed. Merge-push Express host-contract [47692961173] passed; merge-push Windows Trinity/QEMU [47692961076] was compiling at the last check.
+- PR-head Express host-contract [47691589188], MergeGuard [47691589325] and full Windows Trinity/QEMU [47691589268] all passed. Merge-push Express host-contract [47692961173] and Windows Trinity/QEMU [47692961076] also passed.
 - Guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
 
 ---

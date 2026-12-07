@@ -1008,8 +1008,8 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] When `GL_MAP_READ_BIT` is present, validate requested copy length against the destination descriptor length and complete scatter/gather capacity before dispatch.
 - [x] Add portable C99 exact/truncated/oversized fixed-header and exact/short/zero/negative destination-length checks.
 - [x] Record that this validates host-side contracts only, not proprietary guest ABI compatibility or physical GPU rendering.
-- [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
-- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+- [x] Pass PR-head Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
+- [x] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
 
 ## Bounded glValidateProgramPipeline payload (Chunk 99)
 
@@ -1017,5 +1017,15 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Preserve the existing pipeline guest-to-host handle translation, GL dispatch, function ID, parameter order and Direct Express transport layout.
 - [x] Add portable C99 exact, truncated and oversized four-byte header capacity checks.
 - [x] Record that the tests validate host-side payload boundaries only, not proprietary guest ABI compatibility or physical GPU rendering.
-- [ ] Pass branch-push and PR Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
+- [x] Pass PR-head Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
+- [x] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+
+## Bounded glVertexBindingDivisor payload (Chunk 100)
+
+- [x] Replace the legacy direct guest-pointer/fallback read with a bounded two-`GLuint` payload decoder.
+- [x] Decode binding index and divisor with aligned `memcpy` extraction and ownership-aware temporary cleanup.
+- [x] Preserve the function ID, parameter order, existing special dispatch and Direct Express transport layout.
+- [x] Add portable C99 exact, truncated and oversized eight-byte input-header checks.
+- [x] Record that the checks validate host-side payload bounds only, not proprietary guest ABI compatibility or physical GPU rendering.
+- [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
