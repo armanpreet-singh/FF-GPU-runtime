@@ -752,3 +752,64 @@ int express_gpu_gl_vertex_attrib_ipointer_offset_header_decode(
     *offset = offset_value;
     return 1;
 }
+
+
+/* Decode the fixed glVertexAttribPointer-without-bound header:
+ * GLuint index, GLint size, GLenum type, GLboolean normalized in a four-byte
+ * slot, GLsizei stride, GLuint data offset and GLuint data length.
+ * The vertex-data bytes remain in the separate second call parameter.
+ */
+int express_gpu_gl_vertex_attrib_pointer_without_bound_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *index,
+    int32_t *size, uint32_t *type, uint8_t *normalized, int32_t *stride,
+    uint32_t *data_offset, uint32_t *data_length)
+{
+    const size_t required_bytes = 7 * sizeof(uint32_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    uint32_t index_value;
+    int32_t size_value;
+    uint32_t type_value;
+    uint8_t normalized_value;
+    int32_t stride_value;
+    uint32_t data_offset_value;
+    uint32_t data_length_value;
+    size_t cursor = 0;
+
+    if (index == NULL || size == NULL || type == NULL ||
+        normalized == NULL || stride == NULL || data_offset == NULL ||
+        data_length == NULL) {
+        return 0;
+    }
+    *index = 0;
+    *size = 0;
+    *type = 0;
+    *normalized = 0;
+    *stride = 0;
+    *data_offset = 0;
+    *data_length = 0;
+
+    if (bytes == NULL || payload_bytes < required_bytes) return 0;
+
+    memcpy(&index_value, bytes + cursor, sizeof(index_value));
+    cursor += sizeof(index_value);
+    memcpy(&size_value, bytes + cursor, sizeof(size_value));
+    cursor += sizeof(size_value);
+    memcpy(&type_value, bytes + cursor, sizeof(type_value));
+    cursor += sizeof(type_value);
+    memcpy(&normalized_value, bytes + cursor, sizeof(normalized_value));
+    cursor += sizeof(uint32_t);
+    memcpy(&stride_value, bytes + cursor, sizeof(stride_value));
+    cursor += sizeof(stride_value);
+    memcpy(&data_offset_value, bytes + cursor, sizeof(data_offset_value));
+    cursor += sizeof(data_offset_value);
+    memcpy(&data_length_value, bytes + cursor, sizeof(data_length_value));
+
+    *index = index_value;
+    *size = size_value;
+    *type = type_value;
+    *normalized = normalized_value;
+    *stride = stride_value;
+    *data_offset = data_offset_value;
+    *data_length = data_length_value;
+    return 1;
+}
