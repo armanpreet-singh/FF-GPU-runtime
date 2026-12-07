@@ -6236,7 +6236,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         binaryFormat = (GLenum)binary_format;
         length = (GLsizei)binary_length;
 
-        express_printf("context %llx program binary %u host %u\\n",
+        express_printf("context %llx program binary %u host %u\n",
             opengl_context, program,
             (GLuint)get_host_program_id(opengl_context, (unsigned int)program));
         d_glProgramBinary_special(opengl_context,
