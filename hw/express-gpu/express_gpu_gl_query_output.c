@@ -813,3 +813,54 @@ int express_gpu_gl_vertex_attrib_pointer_without_bound_header_decode(
     *data_length = data_length_value;
     return 1;
 }
+
+
+int express_gpu_gl_vertex_attrib_ipointer_without_bound_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *index,
+    int32_t *size, uint32_t *type, int32_t *stride,
+    uint32_t *data_offset, uint32_t *data_length)
+{
+    const size_t required_bytes = 6 * sizeof(uint32_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    uint32_t index_value;
+    int32_t size_value;
+    uint32_t type_value;
+    int32_t stride_value;
+    uint32_t data_offset_value;
+    uint32_t data_length_value;
+    size_t cursor = 0;
+
+    if (index == NULL || size == NULL || type == NULL || stride == NULL ||
+        data_offset == NULL || data_length == NULL) {
+        return 0;
+    }
+    *index = 0;
+    *size = 0;
+    *type = 0;
+    *stride = 0;
+    *data_offset = 0;
+    *data_length = 0;
+
+    /* Any bytes after this fixed header belong to descriptor capacity only. */
+    if (bytes == NULL || payload_bytes < required_bytes) return 0;
+
+    memcpy(&index_value, bytes + cursor, sizeof(index_value));
+    cursor += sizeof(index_value);
+    memcpy(&size_value, bytes + cursor, sizeof(size_value));
+    cursor += sizeof(size_value);
+    memcpy(&type_value, bytes + cursor, sizeof(type_value));
+    cursor += sizeof(type_value);
+    memcpy(&stride_value, bytes + cursor, sizeof(stride_value));
+    cursor += sizeof(stride_value);
+    memcpy(&data_offset_value, bytes + cursor, sizeof(data_offset_value));
+    cursor += sizeof(data_offset_value);
+    memcpy(&data_length_value, bytes + cursor, sizeof(data_length_value));
+
+    *index = index_value;
+    *size = size_value;
+    *type = type_value;
+    *stride = stride_value;
+    *data_offset = data_offset_value;
+    *data_length = data_length_value;
+    return 1;
+}

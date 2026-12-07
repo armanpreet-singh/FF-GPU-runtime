@@ -182,4 +182,15 @@ int express_gpu_gl_vertex_attrib_pointer_without_bound_header_decode(
     int32_t *size, uint32_t *type, uint8_t *normalized, int32_t *stride,
     uint32_t *data_offset, uint32_t *data_length);
 
+
+/* Decode the 24-byte glVertexAttribIPointer-without-bound header:
+ * GLuint index, signed GLint size, GLenum type, signed GLsizei stride,
+ * GLuint data offset and unsigned GLuint data length. The separate vertex
+ * data payload remains in the original second parameter.
+ */
+int express_gpu_gl_vertex_attrib_ipointer_without_bound_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *index,
+    int32_t *size, uint32_t *type, int32_t *stride,
+    uint32_t *data_offset, uint32_t *data_length);
+
 #endif /* EXPRESS_GPU_GL_QUERY_OUTPUT_H */
