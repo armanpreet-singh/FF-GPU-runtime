@@ -1229,7 +1229,7 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [ ] Pass branch-push Express host-contract CI (no final branch-push run was returned).
 - [x] Pass PR-head Express host-contract [47805667615], MergeGuard [47805667409] and full Windows Trinity/QEMU CI [47805667428].
 - [x] Pass merge-push Express host-contract CI [47807965003].
-- [ ] Pass merge-push full Windows Trinity/QEMU CI [47807964802] (running at this checkpoint).
+- [x] Pass merge-push full Windows Trinity/QEMU CI [47807964802].
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 
@@ -1247,6 +1247,29 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   capacity.
 - [x] Add C99 tests for unaligned input, exact/truncated headers, descriptor
   tails, signed count, null payloads and every missing output pointer.
+- [x] Pass branch-push Express host-contract CI [47808190893], [47808198614], [47808216624] and [47808223497].
+- [x] Pass PR-head Express host-contract [47808406697], MergeGuard [47808406722] and full Windows Trinity/QEMU CI [47808406782].
+- [x] Pass merge-push Express host-contract CI [47810154164].
+- [ ] Pass merge-push full Windows Trinity/QEMU CI [47810154370] (running at this checkpoint).
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded bound glDrawRangeElements fixed header (Chunk 115)
+
+- [x] Replace raw guest-pointer reads and fallback allocation in
+  `FUNID_glDrawRangeElements_with_bound` with bounded guest-payload
+  materialization.
+- [x] Decode the existing 28-byte `mode + start + end + count + type + 64-bit
+  indices offset` header using a portable C99 decoder and alignment-safe
+  `memcpy`.
+- [x] Preserve the complete 64-bit `GLsizeiptr` offset, signed `GLsizei`
+  count, field order, function ID and existing bound-buffer dispatch.
+- [x] Read only the required 28-byte prefix and ignore unused descriptor tail
+  capacity.
+- [x] Add portable C99 tests for unaligned input, exact/truncated headers,
+  tail capacity, signed count, full 64-bit offset, null payload and all
+  missing output pointers.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
   Trinity/QEMU CI.
