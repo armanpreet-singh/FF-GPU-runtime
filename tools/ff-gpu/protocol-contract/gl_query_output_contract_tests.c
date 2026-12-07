@@ -1966,6 +1966,87 @@ int main(void) {
               "glVertexAttribPointer offset rejects a missing offset output");
     }
 
+    {
+        uint8_t payload[28] = {0};
+        uint8_t unaligned_payload[29] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        uint32_t index = UINT32_C(0xA1B2C3D4);
+        int32_t size = -7;
+        uint32_t type = UINT32_C(0x1404);
+        int32_t stride = -37;
+        int64_t pointer = INT64_C(0x12345678ABCDEF01);
+        uint32_t decoded_index = 99;
+        int32_t decoded_size = 99;
+        uint32_t decoded_type = 99;
+        int32_t decoded_stride = 99;
+        int64_t decoded_pointer = 99;
+        const size_t header_bytes = 4 * sizeof(uint32_t) + sizeof(int64_t);
+        size_t offset = 0;
+
+        memcpy(payload + offset, &index, sizeof(index));
+        offset += sizeof(index);
+        memcpy(payload + offset, &size, sizeof(size));
+        offset += sizeof(size);
+        memcpy(payload + offset, &type, sizeof(type));
+        offset += sizeof(type);
+        memcpy(payload + offset, &stride, sizeof(stride));
+        offset += sizeof(stride);
+        memcpy(payload + offset, &pointer, sizeof(pointer));
+        memcpy(unaligned, payload, header_bytes + 4);
+
+        check(express_gpu_gl_vertex_attrib_ipointer_bound_header_decode(
+                  unaligned, header_bytes, &decoded_index, &decoded_size,
+                  &decoded_type, &decoded_stride, &decoded_pointer),
+              "bound glVertexAttribIPointer accepts an exact unaligned header");
+        check(decoded_index == index && decoded_size == size &&
+                  decoded_type == type && decoded_stride == stride &&
+                  decoded_pointer == pointer,
+              "bound glVertexAttribIPointer preserves ordered fields, signed values and full 64-bit pointer");
+
+        check(express_gpu_gl_vertex_attrib_ipointer_bound_header_decode(
+                  unaligned, header_bytes + 4, &decoded_index, &decoded_size,
+                  &decoded_type, &decoded_stride, &decoded_pointer),
+              "bound glVertexAttribIPointer ignores unused descriptor tail capacity");
+
+        decoded_index = 9;
+        decoded_size = 9;
+        decoded_type = 9;
+        decoded_stride = 9;
+        decoded_pointer = 9;
+        check(!express_gpu_gl_vertex_attrib_ipointer_bound_header_decode(
+                  unaligned, header_bytes - 1, &decoded_index, &decoded_size,
+                  &decoded_type, &decoded_stride, &decoded_pointer),
+              "bound glVertexAttribIPointer rejects a truncated fixed header");
+        check(decoded_index == 0 && decoded_size == 0 && decoded_type == 0 &&
+                  decoded_stride == 0 && decoded_pointer == 0,
+              "bound glVertexAttribIPointer clears all outputs after truncation");
+
+        check(!express_gpu_gl_vertex_attrib_ipointer_bound_header_decode(
+                  NULL, header_bytes, &decoded_index, &decoded_size,
+                  &decoded_type, &decoded_stride, &decoded_pointer),
+              "bound glVertexAttribIPointer rejects a null payload");
+        check(!express_gpu_gl_vertex_attrib_ipointer_bound_header_decode(
+                  unaligned, header_bytes, NULL, &decoded_size, &decoded_type,
+                  &decoded_stride, &decoded_pointer),
+              "bound glVertexAttribIPointer rejects a missing index output");
+        check(!express_gpu_gl_vertex_attrib_ipointer_bound_header_decode(
+                  unaligned, header_bytes, &decoded_index, NULL, &decoded_type,
+                  &decoded_stride, &decoded_pointer),
+              "bound glVertexAttribIPointer rejects a missing size output");
+        check(!express_gpu_gl_vertex_attrib_ipointer_bound_header_decode(
+                  unaligned, header_bytes, &decoded_index, &decoded_size, NULL,
+                  &decoded_stride, &decoded_pointer),
+              "bound glVertexAttribIPointer rejects a missing type output");
+        check(!express_gpu_gl_vertex_attrib_ipointer_bound_header_decode(
+                  unaligned, header_bytes, &decoded_index, &decoded_size,
+                  &decoded_type, NULL, &decoded_pointer),
+              "bound glVertexAttribIPointer rejects a missing stride output");
+        check(!express_gpu_gl_vertex_attrib_ipointer_bound_header_decode(
+                  unaligned, header_bytes, &decoded_index, &decoded_size,
+                  &decoded_type, &decoded_stride, NULL),
+              "bound glVertexAttribIPointer rejects a missing pointer output");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
