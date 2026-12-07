@@ -13,6 +13,56 @@ int main(void) {
     const size_t binary_prefix = sizeof(int32_t) + sizeof(uint32_t);
     const size_t length_prefix = sizeof(int32_t);
 
+    {
+        uint8_t payload[12] = {0};
+        uint8_t unaligned_payload[13] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        const uint32_t first = UINT32_C(0x12345678);
+        const uint32_t second = UINT32_C(0x9ABCDEF0);
+        uint32_t decoded_first = 99;
+        uint32_t decoded_second = 99;
+
+        memcpy(payload, &first, sizeof(first));
+        memcpy(payload + sizeof(first), &second, sizeof(second));
+        payload[8] = 0xA1;
+        payload[9] = 0xB2;
+        payload[10] = 0xC3;
+        payload[11] = 0xD4;
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_two_uint_header_decode(
+                  unaligned, 2 * sizeof(uint32_t),
+                  &decoded_first, &decoded_second),
+              "two-GLuint header accepts exact unaligned input");
+        check(decoded_first == first && decoded_second == second,
+              "two-GLuint header preserves order and full values");
+        check(express_gpu_gl_two_uint_header_decode(
+                  unaligned, sizeof(payload),
+                  &decoded_first, &decoded_second),
+              "two-GLuint header ignores descriptor tail capacity");
+
+        decoded_first = 99;
+        decoded_second = 99;
+        check(!express_gpu_gl_two_uint_header_decode(
+                  unaligned, 2 * sizeof(uint32_t) - 1,
+                  &decoded_first, &decoded_second),
+              "two-GLuint header rejects truncated input");
+        check(decoded_first == 0 && decoded_second == 0,
+              "two-GLuint header clears outputs on truncation");
+        check(!express_gpu_gl_two_uint_header_decode(
+                  NULL, 2 * sizeof(uint32_t),
+                  &decoded_first, &decoded_second),
+              "two-GLuint header rejects null payload");
+        check(!express_gpu_gl_two_uint_header_decode(
+                  unaligned, 2 * sizeof(uint32_t),
+                  NULL, &decoded_second),
+              "two-GLuint header rejects missing first output");
+        check(!express_gpu_gl_two_uint_header_decode(
+                  unaligned, 2 * sizeof(uint32_t),
+                  &decoded_first, NULL),
+              "two-GLuint header rejects missing second output");
+    }
+
     check(express_gpu_gl_query_output_bytes(8, 12, 20, &required),
           "metadata plus requested string capacity is accepted");
     check(required == 20, "required size includes fixed header");
