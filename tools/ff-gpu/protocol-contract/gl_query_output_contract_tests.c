@@ -734,7 +734,8 @@ int main(void) {
     {
         size_t draw_elements_indirect_payload_bytes = 99;
         const size_t draw_elements_indirect_payload_size =
-            2U * sizeof(uint32_t) + 5U * sizeof(uint32_t);
+            2U * sizeof(uint32_t) + 4U * sizeof(uint32_t) +
+            sizeof(int32_t);
 
         check(express_gpu_gl_counted_array_bytes(1,
                   draw_elements_indirect_payload_size,

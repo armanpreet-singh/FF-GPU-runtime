@@ -1072,7 +1072,7 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 ## Bounded glDrawElementsIndirect_without_bound payload (Chunk 104)
 
 - [x] Replace the raw guest-pointer/fallback path with bounded guest-payload materialization.
-- [x] Require the two-`GLenum` mode/type prefix plus the full five-`GLuint` indexed indirect command record (28 bytes total).
+- [x] Require the two-`GLenum` mode/type prefix plus the full five-field indexed indirect command record (four unsigned 32-bit fields and signed `baseVertex`, 28 bytes total).
 - [x] Preserve the function ID, mode/type field order, command bytes, dispatch helper and Direct Express transport layout.
 - [x] Materialize only the exact minimum command extent and release temporary storage when allocated.
 - [x] Add portable C99 exact, truncated and oversized 28-byte payload-capacity checks.

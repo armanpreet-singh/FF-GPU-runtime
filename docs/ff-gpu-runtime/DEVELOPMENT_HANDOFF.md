@@ -3,7 +3,7 @@
 - Main baseline: `f1a0fddce08c1c7454949f11bbf0a974e02631fb` (Chunk 103 merged through PR #57).
 - Chunk 103 PR #57 merged at `f1a0fddce08c1c7454949f11bbf0a974e02631fb`. PR-head Express host-contract [47771301462], MergeGuard [47771301370] and full Windows Trinity/QEMU [47771301342] passed. Merge-push Express host-contract [47772780056] passed; merge-push Windows Trinity/QEMU [47772780198] was still running at the last check.
 - Chunk 104 branch: `chunk-104-bounded-draw-elements-indirect-inline-payload`.
-- Scope: replace the raw guest-pointer/fallback read in `glDrawElementsIndirect_without_bound` with bounded materialization of the existing inline payload. Require both `GLenum mode` and `GLenum type` followed by the full five-`GLuint` indexed indirect command record (28 bytes total). Materialize only that minimum extent, preserve field order and command bytes, release owned temporary storage, and add C99 exact/truncated/oversized capacity checks.
+- Scope: replace the raw guest-pointer/fallback read in `glDrawElementsIndirect_without_bound` with bounded materialization of the existing inline payload. Require both `GLenum mode` and `GLenum type` followed by the full five-field indexed indirect command record (four unsigned 32-bit fields and signed `baseVertex`, 28 bytes total). Materialize only that minimum extent, preserve field order and command bytes, release owned temporary storage, and add C99 exact/truncated/oversized capacity checks.
 - The proprietary guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
 
 ---

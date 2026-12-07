@@ -151,15 +151,15 @@ static int glv3_get_enum_enum_intptr_params(const Call_Para *input,
     return 1;
 }
 
-/* Materialize mode, type and the complete five-GLuint draw-elements command. */
+/* Materialize mode, type and the complete five-field draw-elements command. */
 static int glv3_get_draw_elements_indirect_payload(const Call_Para *input,
                                                    GLenum *mode, GLenum *type,
                                                    unsigned char **payload,
                                                    int *allocated)
 {
     unsigned char *temp;
-    size_t required_bytes = sizeof(*mode) + sizeof(*type) +
-        5 * sizeof(GLuint);
+    size_t command_bytes = 4 * sizeof(GLuint) + sizeof(GLint);
+    size_t required_bytes = sizeof(*mode) + sizeof(*type) + command_bytes;
 
     if (payload == NULL || allocated == NULL) return 0;
     *payload = NULL;
