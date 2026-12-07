@@ -1182,8 +1182,8 @@ int main(void) {
     }
 
     {
-        uint8_t payload[24] = {0};
-        uint8_t unaligned_payload[25] = {0};
+        uint8_t payload[28] = {0};
+        uint8_t unaligned_payload[29] = {0};
         uint8_t *unaligned = unaligned_payload + 1;
         uint32_t mode = UINT32_C(0x00000004);
         int32_t first = -17;
@@ -2289,7 +2289,11 @@ int main(void) {
         memcpy(payload + cursor, &data_offset, sizeof(data_offset));
         cursor += sizeof(data_offset);
         memcpy(payload + cursor, &data_length, sizeof(data_length));
-        memcpy(unaligned, payload, header_bytes);
+        payload[24] = UINT8_C(0xD1);
+        payload[25] = UINT8_C(0xD2);
+        payload[26] = UINT8_C(0xD3);
+        payload[27] = UINT8_C(0xD4);
+        memcpy(unaligned, payload, sizeof(payload));
 
         check(express_gpu_gl_vertex_attrib_ipointer_without_bound_header_decode(
                   unaligned, header_bytes, &decoded_index, &decoded_size,
@@ -2302,10 +2306,10 @@ int main(void) {
               "unbound glVertexAttribIPointer preserves ordered fields, signed values and unsigned data range");
 
         check(express_gpu_gl_vertex_attrib_ipointer_without_bound_header_decode(
-                  unaligned, header_bytes + 0, &decoded_index, &decoded_size,
+                  unaligned, header_bytes + 4, &decoded_index, &decoded_size,
                   &decoded_type, &decoded_stride, &decoded_offset,
                   &decoded_length),
-              "unbound glVertexAttribIPointer accepts exact descriptor capacity");
+              "unbound glVertexAttribIPointer ignores unused descriptor tail capacity");
 
         decoded_index = 9;
         decoded_size = 9;
