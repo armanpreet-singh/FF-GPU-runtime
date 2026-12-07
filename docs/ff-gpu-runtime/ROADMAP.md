@@ -1491,3 +1491,20 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+## Bounded glBindVertexArray fixed header (Chunk 126)
+
+- [x] Replace raw guest-pointer casts and fallback allocation in
+  `FUNID_glBindVertexArray_special` with the bounded single-`GLuint` helper.
+- [x] Add a portable C99 single-`uint32_t` decoder and route the existing
+  bounded `glv3_get_uint_param` helper through it.
+- [x] Preserve the guest array ID, existing host-array diagnostic lookup,
+  function ID and `d_glBindVertexArray_special` dispatch.
+- [x] Add C99 checks for unaligned input, exact/truncated length, descriptor
+  tail capacity, complete value preservation, null payload and missing output.
+- [ ] Pass branch-push Express host-contract CI.
+- [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
+  Trinity/QEMU CI.
+- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
