@@ -1123,7 +1123,7 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Pass branch-push Express host-contract CI [47788921798].
 - [x] Pass PR-head Express host-contract CI [47788948372], MergeGuard [47788948333] and full Windows Trinity/QEMU CI [47788948327].
 - [x] Pass merge-push Express host-contract CI [47791208152].
-- [ ] Pass merge-push full Windows Trinity/QEMU CI [47791208169] (still running at the latest check).
+- [x] Pass merge-push full Windows Trinity/QEMU CI [47791208169].
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 
