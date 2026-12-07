@@ -118,4 +118,14 @@ int express_gpu_gl_draw_range_elements_without_bound_header_decode(
     const void *payload, size_t payload_bytes, uint32_t *mode,
     uint32_t *start, uint32_t *end, int32_t *count, uint32_t *type);
 
+/* Decode the fixed bound glDrawRangeElements header:
+ * GLenum mode, GLuint start, GLuint end, GLsizei count, GLenum type, then the
+ * complete 64-bit GLsizeiptr indices offset. Signed count and offset bits are
+ * preserved; unused descriptor tail bytes are ignored.
+ */
+int express_gpu_gl_draw_range_elements_bound_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *mode,
+    uint32_t *start, uint32_t *end, int32_t *count, uint32_t *type,
+    int64_t *indices);
+
 #endif /* EXPRESS_GPU_GL_QUERY_OUTPUT_H */
