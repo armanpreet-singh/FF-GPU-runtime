@@ -6184,80 +6184,70 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glProgramBinary_special:
-
     {
-
         GLuint program;
         GLenum binaryFormat;
         GLsizei length;
-
-        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glProgramBinary_special)
-        {
-            break;
-        }
-
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 12 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        program = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        binaryFormat = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        length = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-
-        const void *binary = (const void *)(temp + temp_loc);
-        temp_loc += length;
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-
-        int out_buf_len = all_para[1].data_len;
-
+        const size_t header_bytes = 3 * sizeof(uint32_t);
+        size_t binary_offset = 0;
+        size_t required_bytes = 0;
+        unsigned char *header_payload = NULL;
+        unsigned char *payload = NULL;
+        int header_allocated = 0;
+        int payload_allocated = 0;
+        uint32_t program_id = 0;
+        uint32_t binary_format = 0;
+        int32_t binary_length = 0;
         int ret_int = 0;
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
 
-        int *program_data_len = (int *)(&ret_int);
-
-        if (out_buf_len != 4)
-        {
-
-            printf("error! glProgramBinary program_data_len != 4 %d\n", out_buf_len);
+        if (para_num < PARA_NUM_MIN_glProgramBinary_special ||
+            all_para[0].data_len < header_bytes ||
+            all_para[1].data_len != sizeof(ret_int) ||
+            !glv3_guest_payload_capacity(&all_para[1], sizeof(ret_int))) {
             break;
         }
-        express_printf("context %llx program binary %u host %u\n", opengl_context, program,
-                       (GLuint)get_host_program_id(opengl_context, (unsigned int)program));
-        d_glProgramBinary_special(opengl_context, (GLuint)get_host_program_id(opengl_context, (unsigned int)program), binaryFormat, binary, length, program_data_len);
 
-        guest_read(all_para[1].data, program_data_len, 0, out_buf_len);
+        header_payload = glv3_get_guest_payload(&all_para[0], header_bytes,
+            &header_allocated);
+        if (header_payload == NULL) {
+            break;
+        }
+
+        if (!express_gpu_gl_program_binary_payload_layout(header_payload,
+                all_para[0].data_len, &program_id, &binary_format,
+                &binary_length, &binary_offset, &required_bytes)) {
+            if (header_allocated) {
+                g_free(header_payload);
+            }
+            break;
+        }
+        if (header_allocated) {
+            g_free(header_payload);
+        }
+
+        payload = glv3_get_guest_payload(&all_para[0], required_bytes,
+            &payload_allocated);
+        if (payload == NULL) {
+            break;
+        }
+
+        program = (GLuint)program_id;
+        binaryFormat = (GLenum)binary_format;
+        length = (GLsizei)binary_length;
+
+        express_printf("context %llx program binary %u host %u\\n",
+            opengl_context, program,
+            (GLuint)get_host_program_id(opengl_context, (unsigned int)program));
+        d_glProgramBinary_special(opengl_context,
+            (GLuint)get_host_program_id(opengl_context, (unsigned int)program),
+            binaryFormat, payload + binary_offset, length, &ret_int);
+
+        guest_read(all_para[1].data, &ret_int, 0, sizeof(ret_int));
+
+        if (payload_allocated) {
+            g_free(payload);
+        }
     }
     break;
 
