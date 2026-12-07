@@ -22012,64 +22012,47 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glBindVertexBuffer:
-
     {
-
         GLuint bindingindex;
         GLuint buffer;
         GLintptr offset;
         GLsizei stride;
-
+        uint32_t bindingindex_value = 0;
+        uint32_t buffer_value = 0;
+        int64_t offset_value = 0;
+        int32_t stride_value = 0;
+        unsigned char *payload = NULL;
+        int payload_allocated = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glBindVertexBuffer)
-        {
+
+        if (para_num < PARA_NUM_MIN_glBindVertexBuffer) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 20 * 1)
-        {
+        payload = glv3_get_guest_payload(&all_para[0],
+            2 * sizeof(uint32_t) + sizeof(int64_t) + sizeof(int32_t),
+            &payload_allocated);
+        if (payload == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        bindingindex = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        buffer = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        offset = *(GLintptr *)(temp + temp_loc);
-        temp_loc += 8;
-
-        stride = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
+        if (!express_gpu_gl_bind_vertex_buffer_header_decode(payload,
+                2 * sizeof(uint32_t) + sizeof(int64_t) + sizeof(int32_t),
+                &bindingindex_value, &buffer_value, &offset_value,
+                &stride_value)) {
+            if (payload_allocated) g_free(payload);
             break;
         }
-        glBindVertexBuffer(bindingindex, (GLuint)get_host_buffer_id(opengl_context, (unsigned int)buffer), offset, stride);
+        if (payload_allocated) g_free(payload);
+
+        bindingindex = (GLuint)bindingindex_value;
+        buffer = (GLuint)buffer_value;
+        offset = (GLintptr)offset_value;
+        stride = (GLsizei)stride_value;
+
+        glBindVertexBuffer(bindingindex,
+            (GLuint)get_host_buffer_id(opengl_context, (unsigned int)buffer),
+            offset, stride);
     }
     break;
 
