@@ -1445,6 +1445,77 @@ int main(void) {
               "bound glDrawElements rejects a missing index output");
     }
 
+    {
+        uint8_t payload[20] = {0};
+        uint8_t unaligned_payload[21] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        uint32_t mode = UINT32_C(0x00000004);
+        int32_t count = -29;
+        uint32_t type = UINT32_C(0x00001405);
+        int32_t instance_count = -11;
+        uint32_t decoded_mode = 99;
+        int32_t decoded_count = 99;
+        uint32_t decoded_type = 99;
+        int32_t decoded_instances = 99;
+        const size_t header_bytes = 3 * sizeof(uint32_t) + sizeof(int32_t);
+        size_t offset = 0;
+
+        memcpy(payload + offset, &mode, sizeof(mode));
+        offset += sizeof(mode);
+        memcpy(payload + offset, &count, sizeof(count));
+        offset += sizeof(count);
+        memcpy(payload + offset, &type, sizeof(type));
+        offset += sizeof(type);
+        memcpy(payload + offset, &instance_count, sizeof(instance_count));
+        memcpy(unaligned, payload, header_bytes + 4);
+
+        check(express_gpu_gl_draw_elements_instanced_without_bound_header_decode(
+                  unaligned, header_bytes, &decoded_mode, &decoded_count,
+                  &decoded_type, &decoded_instances),
+              "unbound glDrawElementsInstanced accepts an exact unaligned header");
+        check(decoded_mode == mode && decoded_count == count &&
+                  decoded_type == type && decoded_instances == instance_count,
+              "unbound glDrawElementsInstanced preserves fields and signed values");
+
+        check(express_gpu_gl_draw_elements_instanced_without_bound_header_decode(
+                  unaligned, header_bytes + 4, &decoded_mode, &decoded_count,
+                  &decoded_type, &decoded_instances),
+              "unbound glDrawElementsInstanced ignores descriptor tail capacity");
+
+        decoded_mode = 9;
+        decoded_count = 9;
+        decoded_type = 9;
+        decoded_instances = 9;
+        check(!express_gpu_gl_draw_elements_instanced_without_bound_header_decode(
+                  unaligned, header_bytes - 1, &decoded_mode, &decoded_count,
+                  &decoded_type, &decoded_instances),
+              "unbound glDrawElementsInstanced rejects truncated fixed headers");
+        check(decoded_mode == 0 && decoded_count == 0 &&
+                  decoded_type == 0 && decoded_instances == 0,
+              "unbound glDrawElementsInstanced clears outputs after truncation");
+
+        check(!express_gpu_gl_draw_elements_instanced_without_bound_header_decode(
+                  NULL, header_bytes, &decoded_mode, &decoded_count,
+                  &decoded_type, &decoded_instances),
+              "unbound glDrawElementsInstanced rejects null payloads");
+        check(!express_gpu_gl_draw_elements_instanced_without_bound_header_decode(
+                  unaligned, header_bytes, NULL, &decoded_count,
+                  &decoded_type, &decoded_instances),
+              "unbound glDrawElementsInstanced rejects missing mode output");
+        check(!express_gpu_gl_draw_elements_instanced_without_bound_header_decode(
+                  unaligned, header_bytes, &decoded_mode, NULL,
+                  &decoded_type, &decoded_instances),
+              "unbound glDrawElementsInstanced rejects missing count output");
+        check(!express_gpu_gl_draw_elements_instanced_without_bound_header_decode(
+                  unaligned, header_bytes, &decoded_mode, &decoded_count,
+                  NULL, &decoded_instances),
+              "unbound glDrawElementsInstanced rejects missing type output");
+        check(!express_gpu_gl_draw_elements_instanced_without_bound_header_decode(
+                  unaligned, header_bytes, &decoded_mode, &decoded_count,
+                  &decoded_type, NULL),
+              "unbound glDrawElementsInstanced rejects missing instance output");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
