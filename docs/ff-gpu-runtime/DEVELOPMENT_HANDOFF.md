@@ -2,13 +2,15 @@
 
 - Main baseline: `8e54a36d5b1cb894fdb5fa77ab53a1523f855247` (Chunk 120 merged through PR #74).
 - PR [#74](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/74) merged Chunk 120; it bounded the 28-byte `glVertexAttribPointer_without_bound` first-parameter header.
-- Chunk 121 branch: `chunk-121-bounded-vertex-attrib-ipointer-without-bound`, based on current `main`.
+- Chunk 121 branch: `chunk-121-bounded-vertex-attrib-ipointer-without-bound`, based on current `main`; implementation is proposed in [PR #75](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/75).
 - Scope: replace direct guest-pointer casts and fallback allocation in `FUNID_glVertexAttribIPointer_without_bound` with bounded materialization and an alignment-safe C99 decoder for its existing 24-byte header: unsigned index, signed size, type, signed stride, unsigned data offset and unsigned data length. Keep the separate vertex-data pointer in parameter 2 unchanged.
-- Add coverage for unaligned input, exact/truncated capacities, signed/unsigned fields, null input and every missing output pointer. Do not change function IDs, parameter order, transport layout or assert guest ABI compatibility.
-- Current CI status: pending; update roadmap/handoff evidence only after actual workflow completion.
+- Add coverage for unaligned input, exact/truncated capacities, descriptor-tail handling, signed/unsigned fields, null input and every missing output pointer. Do not change function IDs, parameter order, transport layout or assert guest ABI compatibility.
+- Current PR-head and post-merge CI status must be recorded only after the corresponding workflow runs complete.
 - The authoritative implementation roadmap is [ROADMAP.md](ROADMAP.md).
 - Proprietary guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
 
+
+## Historical checkpoint — Chunk 119 (2026-12-07)
 
 - PR [#73](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/73) merged at `944489c431f52607b3c0678f913b1d2c60f7ac06`.
 - It hardened the 28-byte `glVertexAttribIPointer_offset` header using bounded guest-payload materialization and an alignment-safe C99 decoder, preserving signed size/stride, parent-buffer index and the full 64-bit offset.
