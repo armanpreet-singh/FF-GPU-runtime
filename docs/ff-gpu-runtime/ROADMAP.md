@@ -1041,7 +1041,7 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Record that the checks validate host-side payload boundaries only, not proprietary guest ABI compatibility or physical GPU rendering.
 - [x] Pass PR-head Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
 - [x] Pass merge-push Express host-contract CI.
-- [ ] Pass merge-push full Windows Trinity/QEMU CI.
+- [x] Pass merge-push full Windows Trinity/QEMU CI.
 
 
 ## Bounded glDrawArraysIndirect_without_bound payload (Chunk 102)
@@ -1052,5 +1052,17 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Materialize only the exact minimum command extent and release temporary storage when allocated.
 - [x] Add portable C99 exact, truncated and oversized 20-byte payload-capacity checks.
 - [x] Record that these checks validate host-side payload bounds only, not proprietary guest ABI compatibility or physical GPU rendering.
+- [x] Pass PR-head Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
+- [x] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+
+
+## Bounded glDrawElementsIndirect_with_bound payload (Chunk 103)
+
+- [x] Replace direct guest-pointer/fallback decoding with the bounded guest-payload helper.
+- [x] Decode the existing `GLenum mode + GLenum type + GLintptr indirect` fields with aligned `memcpy` and ownership-aware cleanup.
+- [x] Use `PARA_NUM_MIN_glDrawElementsIndirect_with_bound` for the handler's parameter-count guard.
+- [x] Preserve the function ID, field order, bound-buffer offset semantics, OpenGL dispatch and Direct Express transport layout.
+- [x] Add portable C99 exact, truncated and oversized 16-byte x64 header capacity checks.
+- [x] Record that checks validate host-side payload bounds only, not proprietary guest ABI compatibility or physical GPU rendering.
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
