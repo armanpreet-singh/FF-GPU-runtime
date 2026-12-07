@@ -650,3 +650,51 @@ int express_gpu_gl_vertex_attrib_pointer_offset_header_decode(
     *offset = offset_value;
     return 1;
 }
+
+
+/* Decode the fixed glVertexAttribIPointer-with-bound header:
+ * GLuint index, GLint size, GLenum type, GLsizei stride and the complete
+ * 64-bit GLintptr pointer offset.
+ */
+int express_gpu_gl_vertex_attrib_ipointer_bound_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *index,
+    int32_t *size, uint32_t *type, int32_t *stride, int64_t *pointer)
+{
+    const size_t required_bytes = 4 * sizeof(uint32_t) + sizeof(int64_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    uint32_t index_value;
+    int32_t size_value;
+    uint32_t type_value;
+    int32_t stride_value;
+    int64_t pointer_value;
+    size_t offset = 0;
+
+    if (index == NULL || size == NULL || type == NULL || stride == NULL ||
+        pointer == NULL) {
+        return 0;
+    }
+    *index = 0;
+    *size = 0;
+    *type = 0;
+    *stride = 0;
+    *pointer = 0;
+
+    if (bytes == NULL || payload_bytes < required_bytes) return 0;
+
+    memcpy(&index_value, bytes + offset, sizeof(index_value));
+    offset += sizeof(index_value);
+    memcpy(&size_value, bytes + offset, sizeof(size_value));
+    offset += sizeof(size_value);
+    memcpy(&type_value, bytes + offset, sizeof(type_value));
+    offset += sizeof(type_value);
+    memcpy(&stride_value, bytes + offset, sizeof(stride_value));
+    offset += sizeof(stride_value);
+    memcpy(&pointer_value, bytes + offset, sizeof(pointer_value));
+
+    *index = index_value;
+    *size = size_value;
+    *type = type_value;
+    *stride = stride_value;
+    *pointer = pointer_value;
+    return 1;
+}

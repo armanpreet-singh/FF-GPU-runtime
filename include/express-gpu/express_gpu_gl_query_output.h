@@ -150,4 +150,14 @@ int express_gpu_gl_vertex_attrib_pointer_offset_header_decode(
     uint32_t *index_father, int64_t *offset);
 
 
+
+/* Decode the 24-byte glVertexAttribIPointer-with-bound header:
+ * GLuint index, signed GLint size, GLenum type, signed GLsizei stride and
+ * the complete 64-bit GLintptr pointer offset. Unused descriptor tail bytes
+ * are ignored.
+ */
+int express_gpu_gl_vertex_attrib_ipointer_bound_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *index,
+    int32_t *size, uint32_t *type, int32_t *stride, int64_t *pointer);
+
 #endif /* EXPRESS_GPU_GL_QUERY_OUTPUT_H */
