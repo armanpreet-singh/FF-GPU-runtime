@@ -1647,15 +1647,13 @@ remain outstanding.
 
 ## Development continuation checkpoint — 7 December 2026
 
-The authoritative implementation roadmap is [ROADMAP.md](ROADMAP.md). Chunk 106 (`glShaderBinary`) merged through [PR #60](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/60) at `427629fe3cdc5c172cec2079d05243545fb9a008`; branch and PR-head host-contract tests, MergeGuard, full Windows Trinity/QEMU, and merge-push host-contract and Windows Trinity/QEMU checks passed.
+The authoritative implementation roadmap is [ROADMAP.md](ROADMAP.md).
 
-Chunk 107 (`glProgramBinary_special`) merged through [PR #61](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/61) at `d587a25ed0e27452d74666415da39beba40738db`; branch-push and PR-head host-contract, MergeGuard, full Windows Trinity/QEMU, and merge-push host-contract and Windows Trinity/QEMU checks passed.
+Chunk 106 (`glShaderBinary`) merged through [PR #60](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/60) at `427629fe3cdc5c172cec2079d05243545fb9a008`; branch, PR-head and merge-push Express host-contract plus full Windows Trinity/QEMU checks passed.
 
-Chunk 108 (`glDrawBuffers`) merged through [PR #62](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/62) at `b557919969c635ae00f8e273f8c67f560d52f69a`. Branch-push host-contract [47791879411], PR-head host-contract [47791905552], MergeGuard [47791905585] and Windows Trinity/QEMU [47791905424] passed. Merge-push host-contract [47794164860] passed; merge-push Windows Trinity/QEMU [47794164839] remained in progress at the latest checkpoint.
+Chunk 107 (`glProgramBinary_special`) merged through [PR #61](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/61) at `d587a25ed0e27452d74666415da39beba40738db`; branch, PR-head and merge-push Express host-contract plus full Windows Trinity/QEMU checks passed.
 
-Chunk 108 bounds the signed count and count-derived GLenum array in `glDrawBuffers`, materializes only the exact required input and copies its elements to aligned host storage before dispatch.
-
-Chunk 109 is active on `chunk-109-bounded-draw-arrays-headers` and submitted as [PR #63](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/63). PR-head Express host-contract [47794947562] and Windows Trinity/QEMU [47794947641] are running. The implementation hardens the fixed 12-byte and 16-byte headers for `glDrawArrays_origin` and `glDrawArraysInstanced_origin`, using bounded guest payload reads, alignment-safe C99 decoders and tests that preserve the signed arguments as supplied. MergeGuard [47794947628] completed its initial run; auto-merge remains gated on successful project CI.
+Chunk 108 (`glDrawBuffers`) merged through [PR #62](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/62) at `b557919969c635ae00f8e273f8c67f560d52f69a`. Branch-push host-contract [47791879411], PR-head host-contract [47791905552], MergeGuard [47791905585], Windows Trinity/QEMU [47791905424], merge-push host-contract [47794164860] and merge-push Windows Trinity/QEMU [47794164839] passed.
 
 Chunk 109 (`glDrawArrays_origin` and `glDrawArraysInstanced_origin`) merged through [PR #63](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/63) at `e387d6eaab9e3bb582a6239380d49fa02b321beb`. Exact-head host-contract [47795110276], MergeGuard [47795110473] and full Windows Trinity/QEMU [47795110331] passed. Merge-push host-contract [47796455063] passed; merge-push Windows [47796455289] was in progress at the latest checkpoint.
 
