@@ -109,4 +109,13 @@ int express_gpu_gl_draw_elements_without_bound_header_decode(
     const void *payload, size_t payload_bytes, uint32_t *mode,
     int32_t *count, uint32_t *type);
 
+/* Decode the fixed glDrawRangeElements header without a bound element buffer:
+ * GLenum mode, GLuint start, GLuint end, GLsizei count, GLenum type.
+ * The separate index payload remains in the second parameter; signed count is
+ * preserved and unused descriptor tail bytes are ignored.
+ */
+int express_gpu_gl_draw_range_elements_without_bound_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *mode,
+    uint32_t *start, uint32_t *end, int32_t *count, uint32_t *type);
+
 #endif /* EXPRESS_GPU_GL_QUERY_OUTPUT_H */
