@@ -1408,10 +1408,10 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Add C99 coverage for unaligned input, exact/truncated capacities,
   descriptor bounds, signed/unsigned preservation, null payload and every
   missing output pointer.
-- [ ] Pass branch-push Express host-contract CI.
-- [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
-  Trinity/QEMU CI.
-- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+- [x] Pass branch-push Express host-contract CI [48079880643](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48079880643), [48079895967](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48079895967) and [48079908700](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48079908700).
+- [x] Pass PR-head Express host-contract [48080521338](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48080521338), MergeGuard [48080521419](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48080521419) and full Windows Trinity/QEMU [48080521305](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48080521305); merged through PR [#89](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/89) at `91e1d0f109b32c23610ae18fd3583d4d76fadfe6`.
+- [x] Pass merge-push Express host-contract [48082611411](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48082611411).
+- [ ] Pass merge-push full Windows Trinity/QEMU CI [48082611451](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48082611451); still running at this checkpoint.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 
@@ -1671,9 +1671,8 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   tail capacity, field ordering, null payload and missing outputs.
 - [x] Add `glBindFramebuffer` to the protocol-contract coverage inventory.
 - [x] Pass branch-push Express host-contract CI (runs [48076054096](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076054096), [48076079794](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076079794), [48076095138](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076095138) and [48076107462](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076107462)).
-- [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
-  Trinity/QEMU CI. PR [#88](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/88): host [48076446759](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076446759), MergeGuard [48076446686](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076446686) and Windows build [48076446976](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076446976) are running.
-- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+- [x] Pass PR-head Express host-contract [48076632271](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076632271), MergeGuard and full Windows Trinity/QEMU [48076630845](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076630845); merged through PR [#88](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/88) at `a9d134cd570b36467912e9a4a97a4ef612399cfc`.
+- [x] Pass merge-push Express host-contract [48079184756](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48079184756) and full Windows Trinity/QEMU [48079184740](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48079184740).
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 
@@ -1691,6 +1690,29 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   `glBindProgramPipeline` header, including unaligned input, exact extent,
   descriptor tail capacity, truncation, null payload and missing output.
 - [x] Add `glBindProgramPipeline` to the protocol-contract coverage inventory.
+- [ ] Pass branch-push Express host-contract CI.
+- [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
+  Trinity/QEMU CI.
+- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+## Bounded glBindTransformFeedback target/feedback-ID header (Chunk 136)
+
+- [x] Replace raw guest-pointer casts, unaligned reads and legacy fallback
+  allocation in `FUNID_glBindTransformFeedback` with bounded guest-payload
+  decoding.
+- [x] Reuse `glv3_get_enum_index_params` and the existing alignment-safe
+  `express_gpu_gl_two_uint_header_decode` for the fixed 8-byte record:
+  `GLenum target` followed by `GLuint feedback_id`.
+- [x] Harden the shared enum/index helper with explicit 32-bit type-width
+  checks and checked decoder output before assigning typed values.
+- [x] Preserve the parameter-count guard, target/feedback-ID field order,
+  guest-to-host feedback-ID translation and `glBindTransformFeedback`
+  dispatch.
+- [x] Add operation-specific C99 checks for unaligned input, exact extent,
+  descriptor tail capacity, field ordering and truncated-header rejection.
+- [x] Add `glBindTransformFeedback` to the protocol-contract coverage inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
   Trinity/QEMU CI.

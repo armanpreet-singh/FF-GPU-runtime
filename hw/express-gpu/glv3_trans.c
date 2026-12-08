@@ -476,20 +476,28 @@ static int glv3_get_enum_index_params(const Call_Para *input,
 {
     unsigned char *temp;
     int temp_allocated = 0;
+    const size_t header_bytes = 2 * sizeof(uint32_t);
+    uint32_t enum_value;
+    uint32_t index_value;
+    int decoded;
 
-    if (enum_name == NULL || index == NULL) return 0;
-    if (input == NULL ||
-        input->data_len < sizeof(*enum_name) + sizeof(*index)) {
+    if (input == NULL || enum_name == NULL || index == NULL ||
+        sizeof(*enum_name) != sizeof(enum_value) ||
+        sizeof(*index) != sizeof(index_value) ||
+        input->data_len < header_bytes) {
         return 0;
     }
 
-    temp = glv3_get_guest_payload(input, sizeof(*enum_name) + sizeof(*index),
-        &temp_allocated);
+    temp = glv3_get_guest_payload(input, header_bytes, &temp_allocated);
     if (temp == NULL) return 0;
 
-    memcpy(enum_name, temp, sizeof(*enum_name));
-    memcpy(index, temp + sizeof(*enum_name), sizeof(*index));
+    decoded = express_gpu_gl_two_uint_header_decode(temp, header_bytes,
+        &enum_value, &index_value);
     if (temp_allocated) g_free(temp);
+    if (!decoded) return 0;
+
+    *enum_name = (GLenum)enum_value;
+    *index = (GLuint)index_value;
     return 1;
 }
 
@@ -9078,57 +9086,18 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glBindTransformFeedback:
-
     {
-
         GLenum target;
         GLuint feedback_id;
-
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glBindTransformFeedback)
-        {
+
+        if (para_num < PARA_NUM_MIN_glBindTransformFeedback ||
+            !glv3_get_enum_index_params(&all_para[0], &target, &feedback_id)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 8 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        feedback_id = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-
-        glBindTransformFeedback(target, (GLuint)get_host_feedback_id(opengl_context, (unsigned int)feedback_id));
+        glBindTransformFeedback(target, (GLuint)get_host_feedback_id(
+            opengl_context, (unsigned int)feedback_id));
     }
     break;
 
