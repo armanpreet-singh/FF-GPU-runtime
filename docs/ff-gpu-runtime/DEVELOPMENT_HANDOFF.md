@@ -1827,3 +1827,11 @@ Chunk 109 (`glDrawArrays_origin` and `glDrawArraysInstanced_origin`) merged thro
 Chunk 110 is active on `chunk-110-bounded-draw-elements-instanced-header`. It bounds the fixed 24-byte input to `FUNID_glDrawElementsInstanced_with_bound`, preserving the mode/count/type/index-offset/instance-count layout and existing dispatch while decoding with `memcpy`.
 
 Continue from the current roadmap and source state. Do not restart completed payload-hardening work or claim guest ABI compatibility from host-only tests.
+
+## Development continuation checkpoint — 8 December 2026
+
+Chunk 134 (`glBindFramebuffer`) merged through [PR #88](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/88) at `a9d134cd570b36467912e9a4a97a4ef612399cfc`. Exact-head Express host contracts [48076632271](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076632271) and full Windows Trinity/QEMU [48076630845](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076630845) passed.
+
+Chunk 135 is active on `chunk-135-bounded-bind-program-pipeline`. The next handler, `FUNID_glBindProgramPipeline`, has a fixed single-`GLuint pipeline` input. The implementation reuses `glv3_get_uint_param` and the existing alignment-safe `express_gpu_gl_uint_header_decode`, retaining the parameter-count guard, guest-to-host pipeline-name mapping and `glBindProgramPipeline` call. The protocol C99 test messages and inventory identify this operation. Branch and PR CI remain pending.
+
+Continue from the current roadmap and source state. Do not add a redundant decoder for the existing single-`GLuint` wire type, and do not claim guest ABI compatibility from host-only tests.
