@@ -3149,6 +3149,48 @@ int main(void) {
               "glBindFramebuffer rejects a missing framebuffer output");
     }
 
+
+    {
+        uint8_t payload[24] = {0};
+        uint8_t unaligned_payload[25] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        const uint32_t expected_program = UINT32_C(0xF1234567);
+        const uint32_t expected_index = UINT32_C(0x89ABCDEF);
+        const char valid_name[] = "a_position";
+        uint32_t decoded_program = 0;
+        uint32_t decoded_index = 0;
+
+        memcpy(payload, &expected_program, sizeof(expected_program));
+        memcpy(payload + sizeof(expected_program), &expected_index,
+            sizeof(expected_index));
+        memcpy(payload + 8, valid_name, sizeof(valid_name));
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_two_uint_header_decode(unaligned, 8,
+                  &decoded_program, &decoded_index),
+              "glBindAttribLocation accepts an unaligned fixed header");
+        check(decoded_program == expected_program &&
+                  decoded_index == expected_index,
+              "glBindAttribLocation preserves program/index field order");
+        check(memchr(unaligned + 8, '\0', sizeof(valid_name)) != NULL,
+              "glBindAttribLocation finds the name terminator within bounds");
+        check(memchr(unaligned + 8, '\0', sizeof(valid_name) - 1) == NULL,
+              "glBindAttribLocation does not accept a truncated name");
+        check(!express_gpu_gl_two_uint_header_decode(unaligned, 7,
+                  &decoded_program, &decoded_index),
+              "glBindAttribLocation rejects a truncated fixed header");
+        check(!express_gpu_gl_two_uint_header_decode(NULL, 8,
+                  &decoded_program, &decoded_index),
+              "glBindAttribLocation rejects null fixed-header input");
+        check(!express_gpu_gl_two_uint_header_decode(unaligned, 8,
+                  NULL, &decoded_index),
+              "glBindAttribLocation rejects a missing program output");
+        check(!express_gpu_gl_two_uint_header_decode(unaligned, 8,
+                  &decoded_program, NULL),
+              "glBindAttribLocation rejects a missing index output");
+    }
+
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
