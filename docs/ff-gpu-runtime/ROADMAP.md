@@ -1733,6 +1733,23 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   truncated headers, missing outputs, bounded NUL termination and
   unterminated names.
 - [x] Add glBindAttribLocation to the protocol-contract coverage inventory.
+- [x] Pass branch-push Express host-contract CI [48087778100](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48087778100).
+- [x] Pass PR-head Express host-contract [48087877739](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48087877739), MergeGuard [48087877605](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48087877605) and full Windows Trinity/QEMU [48087877619](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48087877619).
+- [x] Pass merge-push Express host-contract [48090737371](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48090737371) and full Windows Trinity/QEMU [48090736610](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48090736610).
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+## Bounded glMemoryBarrier bitfield header (Chunk 138)
+
+- [x] Replace raw guest-pointer casts, unaligned GLbitfield reads and
+  legacy fallback allocation in FUNID_glMemoryBarrier.
+- [x] Reuse glv3_get_uint_param and the existing alignment-safe C99
+  single-uint32_t decoder for the fixed 4-byte GLbitfield value.
+- [x] Preserve the parameter-count guard, complete bitfield value,
+  function ID and glMemoryBarrier dispatch.
+- [x] Add C99 contract coverage for unaligned input, complete bitfield
+  preservation, descriptor tail capacity, truncated input, null input
+  and missing output.
+- [x] Add glMemoryBarrier to the protocol-contract coverage inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
   Trinity/QEMU CI.

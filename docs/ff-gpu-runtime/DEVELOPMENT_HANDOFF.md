@@ -1858,3 +1858,27 @@ Do not alter guest IDs, argument order or transport layout. Do not claim
 proprietary guest ABI compatibility from host-only tests. Continue the
 single-operation bounded-decoder sequence only after checking live branch,
 PR and CI state.
+## Development continuation checkpoint: 8 December 2026 (Chunk 138)
+
+Chunk 137 (glBindAttribLocation) merged through PR #91 at
+4d4e0f87b127ba494027812feeda101c82781568. Branch-push Express host-contract
+48087778100, exact-head Express host-contract 48087877739, MergeGuard
+48087877605, full Windows Trinity/QEMU 48087877619, merge-push
+Express host-contract 48090737371 and merge-push Windows Trinity/QEMU
+48090736610 all passed.
+
+Chunk 138 is active on chunk-138-bounded-memory-barrier.
+The selected operation is FUNID_glMemoryBarrier. Its 4-byte GLbitfield
+input previously used raw guest-pointer casts and the legacy fallback path.
+The current change uses glv3_get_uint_param and the shared alignment-safe
+C99 single-uint32_t decoder, preserves the complete bitfield and original
+OpenGL dispatch, and adds unaligned/truncated/tail/null/missing-output tests.
+
+The immediate architecture priority remains obtaining authoritative
+guest-side Express producer ABI evidence. PROTOCOL_CONTRACT.md records that
+the public host source does not include the proprietary guest producer and
+that no versioned guest ABI specification has been identified. Do not infer
+guest compatibility or alter wire layout from host-only tests.
+
+Do not alter guest IDs, argument order or transport layout. Continue only
+after checking the live branch, PR and CI state.

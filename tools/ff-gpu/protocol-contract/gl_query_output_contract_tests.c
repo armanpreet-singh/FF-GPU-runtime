@@ -3191,6 +3191,46 @@ int main(void) {
     }
 
 
+
+    /* glMemoryBarrier reuses the bounded single-GLuint decoder for GLbitfield. */
+    {
+        uint8_t payload[8] = {0};
+        uint8_t unaligned_payload[9] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        const uint32_t expected_barriers = UINT32_C(0xA5C3F00F);
+        uint32_t decoded_barriers = UINT32_C(0xFFFFFFFF);
+
+        memcpy(payload, &expected_barriers, sizeof(expected_barriers));
+        payload[4] = UINT8_C(0xA1);
+        payload[5] = UINT8_C(0xB2);
+        payload[6] = UINT8_C(0xC3);
+        payload[7] = UINT8_C(0xD4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_uint_header_decode(unaligned,
+                  sizeof(uint32_t), &decoded_barriers),
+              "glMemoryBarrier accepts its exact unaligned GLbitfield header");
+        check(decoded_barriers == expected_barriers,
+              "glMemoryBarrier preserves the full barrier bitfield");
+        check(express_gpu_gl_uint_header_decode(unaligned,
+                  sizeof(payload), &decoded_barriers),
+              "glMemoryBarrier ignores unused descriptor tail capacity");
+
+        decoded_barriers = UINT32_C(0xFFFFFFFF);
+        check(!express_gpu_gl_uint_header_decode(unaligned,
+                  sizeof(uint32_t) - 1, &decoded_barriers),
+              "glMemoryBarrier rejects a truncated GLbitfield header");
+        check(decoded_barriers == 0,
+              "glMemoryBarrier clears its decoded bitfield after truncation");
+        check(!express_gpu_gl_uint_header_decode(NULL, sizeof(uint32_t),
+                  &decoded_barriers),
+              "glMemoryBarrier rejects a null payload");
+        check(!express_gpu_gl_uint_header_decode(unaligned,
+                  sizeof(uint32_t), NULL),
+              "glMemoryBarrier rejects a missing decoded output");
+    }
+
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
