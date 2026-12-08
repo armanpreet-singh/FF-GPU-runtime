@@ -118,6 +118,49 @@ static int glv3_get_uint_uint_params(const Call_Para *input,
     }
 }
 
+/* Decode the fixed glBindBufferRange header from bounded guest bytes. */
+static int glv3_get_bind_buffer_range_params(const Call_Para *input,
+    GLenum *target, GLuint *index, GLuint *buffer,
+    GLintptr *offset, GLsizeiptr *size)
+{
+    unsigned char *temp;
+    int temp_allocated = 0;
+    const size_t header_bytes = 3 * sizeof(uint32_t) + 2 * sizeof(int64_t);
+    uint32_t target_value;
+    uint32_t index_value;
+    uint32_t buffer_value;
+    int64_t offset_value;
+    int64_t size_value;
+    int decoded;
+
+    if (input == NULL || target == NULL || index == NULL || buffer == NULL ||
+        offset == NULL || size == NULL ||
+        input->data_len < header_bytes ||
+        sizeof(*target) != sizeof(target_value) ||
+        sizeof(*index) != sizeof(index_value) ||
+        sizeof(*buffer) != sizeof(buffer_value) ||
+        sizeof(*offset) != sizeof(offset_value) ||
+        sizeof(*size) != sizeof(size_value)) {
+        return 0;
+    }
+
+    temp = glv3_get_guest_payload(input, header_bytes, &temp_allocated);
+    if (temp == NULL) return 0;
+
+    decoded = express_gpu_gl_bind_buffer_range_header_decode(
+        temp, header_bytes, &target_value, &index_value, &buffer_value,
+        &offset_value, &size_value);
+    if (temp_allocated) g_free(temp);
+    if (!decoded) return 0;
+
+    *target = (GLenum)target_value;
+    *index = (GLuint)index_value;
+    *buffer = (GLuint)buffer_value;
+    *offset = (GLintptr)offset_value;
+    *size = (GLsizeiptr)size_value;
+    return 1;
+}
+
 /* Decode the fixed GLenum mode + GLintptr indirect-offset header. */
 static int glv3_get_enum_intptr_params(const Call_Para *input,
                                        GLenum *mode, GLintptr *indirect)
@@ -8724,70 +8767,40 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glBindBufferRange:
-
     {
-
         GLenum target;
         GLuint index;
         GLuint buffer;
         GLintptr offset;
         GLsizeiptr size;
-
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glBindBufferRange)
-        {
+        int64_t offset_value;
+        int64_t size_value;
+        int64_t end_value;
+
+        if (para_num < PARA_NUM_MIN_glBindBufferRange ||
+            !glv3_get_bind_buffer_range_params(&all_para[0], &target, &index,
+                                               &buffer, &offset, &size)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 28 * 1)
-        {
-            break;
+        offset_value = (int64_t)offset;
+        size_value = (int64_t)size;
+        if (size_value > 0 && offset_value > INT64_MAX - size_value) {
+            end_value = INT64_MAX;
+        } else if (size_value < 0 && offset_value < INT64_MIN - size_value) {
+            end_value = INT64_MIN;
+        } else {
+            end_value = offset_value + size_value;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        index = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        buffer = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        offset = *(GLintptr *)(temp + temp_loc);
-        temp_loc += 8;
-
-        size = *(GLsizeiptr *)(temp + temp_loc);
-        temp_loc += 8;
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-        express_printf("mapbufferrange glbindbufferRange target %x index %d buffer %d offset %lld size %lld end %lld\n", target, index, (GLuint)get_host_buffer_id(opengl_context, (unsigned int)buffer), offset, size, offset + size);
-
-        d_glBindBufferRange_special(opengl_context, target, index, buffer, offset, size);
+        express_printf("mapbufferrange glbindbufferRange target %x index %d buffer %d offset %lld size %lld end %lld\\n",
+            target, index,
+            (GLuint)get_host_buffer_id(opengl_context, (unsigned int)buffer),
+            (long long)offset_value, (long long)size_value,
+            (long long)end_value);
+        d_glBindBufferRange_special(opengl_context, target, index, buffer,
+                                    offset, size);
     }
     break;
 
