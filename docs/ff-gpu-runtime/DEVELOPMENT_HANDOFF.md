@@ -1,15 +1,22 @@
-## 0. Current checkpoint — Chunk 128 in progress (2026-12-08)
+## 0. Current checkpoint — Chunk 129 in progress (2026-12-08)
 
-- Main baseline: `55e38817afb0cf13357f244fbcaf014241ff07d8` (Chunk 127 merged through PR #81).
-- Chunk 127 hardened the fixed 8-byte `FUNID_glBindBuffer_origin` header using bounded two-`GLuint` guest-payload decoding.
-- PR [#81](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/81) merged at `55e38817afb0cf13357f244fbcaf014241ff07d8`.
-- Chunk 127 branch-push host-contract [47891858727], [47891869462] and [47891875651], PR-head host-contract [47891991020], MergeGuard [47891991217], Windows Trinity/QEMU [47891991155], merge-push host-contract [47894640493] and Windows Trinity/QEMU [47894640390] all passed.
-- Chunk 128 branch: `chunk-128-bounded-begin-transform-feedback`, based directly on the merged Chunk 127 main.
-- Scope: replace raw guest-pointer casts, unaligned reads and fallback allocation in `FUNID_glBeginTransformFeedback` with bounded `glv3_get_uint_param` decoding.
-- Preserve the 32-bit `GLenum primitiveMode` value, parameter-count guard, function ID and original `glBeginTransformFeedback` dispatch.
-- Added operation-specific C99 tests for unaligned input, exact header extent, descriptor tail capacity, primitive-mode value preservation and truncated input.
-- Updated the protocol-contract coverage inventory, roadmap, status and this handoff. Chunk 128 CI validation is pending.
+- Main baseline: `ca17e82d86bc168e4bc0ff886b412c455c1c153d` (Chunk 128 merged through PR #82).
+- Chunk 128 replaced the raw guest-pointer read in `FUNID_glBeginTransformFeedback` with bounded single-`GLuint` decoding.
+- PR [#82](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/82) merged at `ca17e82d86bc168e4bc0ff886b412c455c1c153d`.
+- Chunk 128 branch-push Express host-contract [48055072746], [48055082129] and [48055087997], PR-head Express host-contract [48055176395], MergeGuard [48055176316], full Windows Trinity/QEMU [48055176333], merge-push Express host-contract [48057419119] and full Windows Trinity/QEMU [48057419122] all passed.
+- Chunk 129 branch: `chunk-129-bounded-bind-buffer-range`, based directly on merged Chunk 128 main.
+- Scope: replace raw guest-pointer reads, unaligned casts and fallback allocation in `FUNID_glBindBufferRange` with bounded guest-payload decoding.
+- New C99 decoder validates the fixed 28-byte field order: `GLenum target`, `GLuint index`, `GLuint buffer`, signed 64-bit `GLintptr offset` and signed 64-bit `GLsizeiptr size`.
+- Preserve the original GL dispatch arguments and host-buffer diagnostic mapping. The diagnostic endpoint calculation now saturates on signed overflow without modifying values passed to GL.
+- Added mixed-width decoder tests for unaligned input, exact/truncated extent, descriptor tail capacity, full signed values, null payload and missing output pointers.
+- Updated protocol coverage, roadmap, status and this handoff. Chunk 129 CI validation is pending.
 - The proprietary guest producer ABI, Android runtime, physical GPU rendering and application compatibility remain unverified.
+
+## Historical checkpoint — Chunk 128 (2026-12-08)
+
+- PR [#82](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/82) merged at `ca17e82d86bc168e4bc0ff886b412c455c1c153d`.
+- It replaced the raw guest-pointer read in `FUNID_glBeginTransformFeedback` with bounded single-`GLuint` decoding and added operation-specific C99 regression coverage.
+- Branch-push Express host-contract [48055072746], [48055082129] and [48055087997], PR-head Express host-contract [48055176395], MergeGuard [48055176316], Windows Trinity/QEMU [48055176333], merge-push Express host-contract [48057419119] and Windows Trinity/QEMU [48057419122] all passed.
 
 ## Historical checkpoint — Chunk 127 (2026-12-08)
 

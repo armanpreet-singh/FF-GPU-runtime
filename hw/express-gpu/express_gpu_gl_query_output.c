@@ -79,6 +79,49 @@ int express_gpu_gl_bind_vertex_buffer_header_decode(const void *payload,
     *stride = stride_value;
     return 1;
 }
+int express_gpu_gl_bind_buffer_range_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *target,
+    uint32_t *index, uint32_t *buffer, int64_t *offset, int64_t *size)
+{
+    const size_t required_bytes = 3 * sizeof(uint32_t) + 2 * sizeof(int64_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    uint32_t target_value;
+    uint32_t index_value;
+    uint32_t buffer_value;
+    int64_t offset_value;
+    int64_t size_value;
+    size_t cursor = 0;
+
+    if (target == NULL || index == NULL || buffer == NULL ||
+        offset == NULL || size == NULL) {
+        return 0;
+    }
+    *target = 0;
+    *index = 0;
+    *buffer = 0;
+    *offset = 0;
+    *size = 0;
+
+    if (bytes == NULL || payload_bytes < required_bytes) return 0;
+
+    memcpy(&target_value, bytes + cursor, sizeof(target_value));
+    cursor += sizeof(target_value);
+    memcpy(&index_value, bytes + cursor, sizeof(index_value));
+    cursor += sizeof(index_value);
+    memcpy(&buffer_value, bytes + cursor, sizeof(buffer_value));
+    cursor += sizeof(buffer_value);
+    memcpy(&offset_value, bytes + cursor, sizeof(offset_value));
+    cursor += sizeof(offset_value);
+    memcpy(&size_value, bytes + cursor, sizeof(size_value));
+
+    *target = target_value;
+    *index = index_value;
+    *buffer = buffer_value;
+    *offset = offset_value;
+    *size = size_value;
+    return 1;
+}
+
 int express_gpu_gl_draw_arrays_header_decode(const void *payload,
     size_t payload_bytes, uint32_t *mode, int32_t *first, int32_t *count)
 {

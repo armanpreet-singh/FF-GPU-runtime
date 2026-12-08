@@ -105,6 +105,95 @@ int main(void) {
     }
 
     {
+        uint8_t payload[32] = {0};
+        uint8_t unaligned_payload[33] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        const uint32_t expected_target = UINT32_C(0x8A11);
+        const uint32_t expected_index = UINT32_C(0x12345678);
+        const uint32_t expected_buffer = UINT32_C(0x9ABCDEF0);
+        const int64_t expected_offset = INT64_MIN + INT64_C(17);
+        const int64_t expected_size = INT64_MAX - INT64_C(31);
+        uint32_t decoded_target = 99;
+        uint32_t decoded_index = 99;
+        uint32_t decoded_buffer = 99;
+        int64_t decoded_offset = 99;
+        int64_t decoded_size = 99;
+        const size_t header_bytes = 3 * sizeof(uint32_t) +
+            2 * sizeof(int64_t);
+        size_t cursor = 0;
+
+        memcpy(payload + cursor, &expected_target, sizeof(expected_target));
+        cursor += sizeof(expected_target);
+        memcpy(payload + cursor, &expected_index, sizeof(expected_index));
+        cursor += sizeof(expected_index);
+        memcpy(payload + cursor, &expected_buffer, sizeof(expected_buffer));
+        cursor += sizeof(expected_buffer);
+        memcpy(payload + cursor, &expected_offset, sizeof(expected_offset));
+        cursor += sizeof(expected_offset);
+        memcpy(payload + cursor, &expected_size, sizeof(expected_size));
+        payload[28] = 0xA1;
+        payload[29] = 0xB2;
+        payload[30] = 0xC3;
+        payload[31] = 0xD4;
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_bind_buffer_range_header_decode(
+                  unaligned, header_bytes, &decoded_target, &decoded_index,
+                  &decoded_buffer, &decoded_offset, &decoded_size),
+              "glBindBufferRange accepts exact unaligned 28-byte input");
+        check(decoded_target == expected_target &&
+                  decoded_index == expected_index &&
+                  decoded_buffer == expected_buffer &&
+                  decoded_offset == expected_offset &&
+                  decoded_size == expected_size,
+              "glBindBufferRange preserves field order and full signed 64-bit values");
+
+        check(express_gpu_gl_bind_buffer_range_header_decode(
+                  unaligned, sizeof(payload), &decoded_target, &decoded_index,
+                  &decoded_buffer, &decoded_offset, &decoded_size),
+              "glBindBufferRange ignores descriptor tail capacity");
+
+        decoded_target = 99;
+        decoded_index = 99;
+        decoded_buffer = 99;
+        decoded_offset = 99;
+        decoded_size = 99;
+        check(!express_gpu_gl_bind_buffer_range_header_decode(
+                  unaligned, header_bytes - 1, &decoded_target, &decoded_index,
+                  &decoded_buffer, &decoded_offset, &decoded_size),
+              "glBindBufferRange rejects truncated fixed header");
+        check(decoded_target == 0 && decoded_index == 0 &&
+                  decoded_buffer == 0 && decoded_offset == 0 &&
+                  decoded_size == 0,
+              "glBindBufferRange clears outputs after truncation");
+
+        check(!express_gpu_gl_bind_buffer_range_header_decode(
+                  NULL, header_bytes, &decoded_target, &decoded_index,
+                  &decoded_buffer, &decoded_offset, &decoded_size),
+              "glBindBufferRange rejects null payload");
+        check(!express_gpu_gl_bind_buffer_range_header_decode(
+                  unaligned, header_bytes, NULL, &decoded_index,
+                  &decoded_buffer, &decoded_offset, &decoded_size),
+              "glBindBufferRange rejects missing target output");
+        check(!express_gpu_gl_bind_buffer_range_header_decode(
+                  unaligned, header_bytes, &decoded_target, NULL,
+                  &decoded_buffer, &decoded_offset, &decoded_size),
+              "glBindBufferRange rejects missing index output");
+        check(!express_gpu_gl_bind_buffer_range_header_decode(
+                  unaligned, header_bytes, &decoded_target, &decoded_index,
+                  NULL, &decoded_offset, &decoded_size),
+              "glBindBufferRange rejects missing buffer output");
+        check(!express_gpu_gl_bind_buffer_range_header_decode(
+                  unaligned, header_bytes, &decoded_target, &decoded_index,
+                  &decoded_buffer, NULL, &decoded_size),
+              "glBindBufferRange rejects missing offset output");
+        check(!express_gpu_gl_bind_buffer_range_header_decode(
+                  unaligned, header_bytes, &decoded_target, &decoded_index,
+                  &decoded_buffer, &decoded_offset, NULL),
+              "glBindBufferRange rejects missing size output");
+    }
+
+    {
         uint8_t payload[24] = {0};
         uint8_t unaligned_payload[25] = {0};
         uint8_t *unaligned = unaligned_payload + 1;
