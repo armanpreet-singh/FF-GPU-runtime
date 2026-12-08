@@ -1,16 +1,23 @@
-## 0. Current checkpoint — Chunk 130 in progress (2026-12-08)
+## 0. Current checkpoint — Chunk 131 in progress (2026-12-08)
 
-- Main baseline: `bb72043e3cd1ea1f533e89f5d539e00b88ba7e3c` (Chunk 129 merged through PR #83).
-- Chunk 129 replaced raw guest-pointer decoding in `FUNID_glBindBufferRange` with bounded materialization and an alignment-safe C99 decoder for its 28-byte mixed-width record.
-- PR [#83](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/83) merged at `bb72043e3cd1ea1f533e89f5d539e00b88ba7e3c`.
-- Chunk 129 branch-push Express host-contract [48060501762], PR-head Express host-contract [48060585018], MergeGuard [48060585106], full Windows Trinity/QEMU [48060584998] and post-merge Express host-contract [48062091170] passed. Post-merge full Windows Trinity/QEMU [48062091123] was still compiling at the latest check.
-- Chunk 130 branch: `chunk-130-bounded-bind-buffer-base`, based directly on merged Chunk 129 main.
-- Scope: replace unaligned raw pointer reads and legacy fallback allocation in `FUNID_glBindBufferBase` with bounded decoding.
-- New C99 decoder validates the exact 12-byte field order: `GLenum target`, `GLuint index`, `GLuint buffer`.
-- Preserve the parameter-count guard and `d_glBindBufferBase_special` dispatch.
+- Main baseline: `5e12c074864853843bd750b983f281c73bdb9a33` (Chunk 130 merged through PR #84).
+- Chunk 130 replaced unsafe guest-pointer decoding in `FUNID_glBindBufferBase` with bounded materialization and alignment-safe C99 decoding of its 12-byte three-GLuint record.
+- PR [#84](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/84) merged at `5e12c074864853843bd750b983f281c73bdb9a33`.
+- Post-merge Express host-contract [48064551095] passed. Post-merge full Windows Trinity/QEMU [48064551099] was still running at the latest check.
+- Chunk 131 branch: `chunk-131-bounded-bind-texture`, based directly on merged Chunk 130 main.
+- Scope: replace raw guest-pointer reads and legacy fallback allocation in `FUNID_glBindTexture` with bounded decoding.
+- New C99 decoder validates the exact 8-byte field order: `GLenum target`, then `GLuint texture`.
+- Preserve the parameter-count guard and `d_glBindTexture_special` dispatch.
 - Added regression checks for unaligned input, exact/truncated extent, descriptor tail capacity, field order, null payload and missing output pointers.
-- Updated protocol coverage, roadmap, status and this handoff. Chunk 130 CI validation is pending.
+- Updated protocol coverage, roadmap, status and this handoff. Chunk 131 CI validation is pending.
 - The proprietary guest producer ABI, Android runtime, physical GPU rendering and application compatibility remain unverified.
+
+## Historical checkpoint — Chunk 130 (2026-12-08)
+
+- PR [#84](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/84) merged at `5e12c074864853843bd750b983f281c73bdb9a33`.
+- It hardened the fixed 12-byte `FUNID_glBindBufferBase` record with bounded guest-payload materialization and alignment-safe C99 decoding.
+- Post-merge Express host-contract [48064551095] passed. Post-merge full Windows Trinity/QEMU [48064551099] was still in progress at the latest check.
+- Guest producer ABI, Android runtime, physical GPU rendering and application compatibility remain unverified.
 
 ## Historical checkpoint — Chunk 129 (2026-12-08)
 

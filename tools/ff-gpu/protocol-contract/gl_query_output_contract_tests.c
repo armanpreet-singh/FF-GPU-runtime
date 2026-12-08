@@ -2910,6 +2910,56 @@ int main(void) {
               "glBindBufferBase rejects a missing buffer output");
     }
 
+
+    {
+        const size_t header_bytes = 2 * sizeof(uint32_t);
+        uint8_t payload[12] = {0};
+        uint8_t unaligned_payload[13] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        const uint32_t expected_target = UINT32_C(0x0DE1);
+        const uint32_t expected_texture = UINT32_C(0x89ABCDEF);
+        uint32_t decoded_target = 99;
+        uint32_t decoded_texture = 99;
+
+        memcpy(payload, &expected_target, sizeof(expected_target));
+        memcpy(payload + sizeof(expected_target), &expected_texture,
+            sizeof(expected_texture));
+        payload[8] = UINT8_C(0xA1);
+        payload[9] = UINT8_C(0xB2);
+        payload[10] = UINT8_C(0xC3);
+        payload[11] = UINT8_C(0xD4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_bind_texture_header_decode(unaligned,
+                  header_bytes, &decoded_target, &decoded_texture),
+              "glBindTexture accepts exact unaligned 8-byte input");
+        check(decoded_target == expected_target &&
+                  decoded_texture == expected_texture,
+              "glBindTexture preserves target/texture field order");
+
+        check(express_gpu_gl_bind_texture_header_decode(unaligned,
+                  sizeof(payload), &decoded_target, &decoded_texture),
+              "glBindTexture ignores descriptor tail capacity");
+
+        decoded_target = 99;
+        decoded_texture = 99;
+        check(!express_gpu_gl_bind_texture_header_decode(unaligned,
+                  header_bytes - 1, &decoded_target, &decoded_texture),
+              "glBindTexture rejects a truncated fixed header");
+        check(decoded_target == 0 && decoded_texture == 0,
+              "glBindTexture clears outputs after truncation");
+
+        check(!express_gpu_gl_bind_texture_header_decode(NULL, header_bytes,
+                  &decoded_target, &decoded_texture),
+              "glBindTexture rejects a null payload");
+        check(!express_gpu_gl_bind_texture_header_decode(unaligned,
+                  header_bytes, NULL, &decoded_texture),
+              "glBindTexture rejects a missing target output");
+        check(!express_gpu_gl_bind_texture_header_decode(unaligned,
+                  header_bytes, &decoded_target, NULL),
+              "glBindTexture rejects a missing texture output");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
