@@ -2,12 +2,12 @@
 
 - Main baseline: `54a49db2141370ea7d9dd37401915f288f2a8d1e` (Chunk 132 merged through PR #86).
 - Chunk 132 hardened `FUNID_glBindRenderbuffer` with bounded guest-payload materialization and alignment-safe decoding of its 8-byte `GLenum target + GLuint renderbuffer` header.
-- PR [#86](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/86) merged at `54a49db2141370ea7d9dd37401915f288f2a8d1e`. PR-head Express host-contract [48071094406], MergeGuard [48071094867] and full Windows Trinity/QEMU [48071094555] passed. Post-merge Express host-contract [48073016132] and Windows Trinity/QEMU [48073016181] were still running at the latest check.
-- Chunk 133 branch: `chunk-133-bounded-bind-sampler`, based directly on merged Chunk 132 main.
+- PR [#86](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/86) merged at `54a49db2141370ea7d9dd37401915f288f2a8d1e`. PR-head Express host-contract [48071094406], MergeGuard [48071094867] and full Windows Trinity/QEMU [48071094555] passed. Post-merge Express host-contract [48073016132] passed; post-merge Windows Trinity/QEMU [48073016181] was still running at the latest check.
+- Chunk 133 branch: `chunk-133-bounded-bind-sampler`, based directly on merged Chunk 132 main and submitted as [PR #87](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/87).
 - Scope: replace raw guest-pointer reads and legacy fallback allocation in `FUNID_glBindSampler` (function ID 175) with bounded guest-payload decoding.
 - The exact 8-byte header is `GLuint unit` followed by `GLuint sampler`; the handler continues translating the guest sampler name with `get_host_sampler_id` before `glBindSampler`.
 - Added a dedicated alignment-safe C99 decoder and regression coverage for unaligned input, exact/truncated extent, descriptor tail capacity, field order, null payload and missing outputs.
-- Updated protocol coverage, roadmap, status and this handoff. Branch-push, PR-head and post-merge CI for Chunk 133 are pending.
+- Updated protocol coverage, roadmap, status and this handoff. Branch-push Express host-contract runs [48073438493], [48073459040], [48073470095] and [48073479781] passed. PR-head host-contract, MergeGuard and full Windows Trinity/QEMU checks are pending.
 - The proprietary guest producer ABI, Android runtime, physical GPU rendering and application compatibility remain unverified.
 
 ## Historical checkpoint — Chunk 132 (2026-12-08)
@@ -15,7 +15,7 @@
 - PR [#86](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/86) merged at `54a49db2141370ea7d9dd37401915f288f2a8d1e`.
 - It hardened the fixed 8-byte `FUNID_glBindRenderbuffer` record with bounded guest-payload materialization and alignment-safe C99 decoding.
 - Branch-push Express host-contract runs [48070803101], [48070847201], [48070883040] and [48070908051] passed.
-- PR-head Express host-contract [48071094406], MergeGuard [48071094867] and full Windows Trinity/QEMU [48071094555] passed. Post-merge Express host-contract [48073016132] and full Windows Trinity/QEMU [48073016181] were still in progress at the latest check.
+- PR-head Express host-contract [48071094406], MergeGuard [48071094867] and full Windows Trinity/QEMU [48071094555] passed. Post-merge Express host-contract [48073016132] passed; full Windows Trinity/QEMU [48073016181] remained in progress at the latest check.
 - Guest producer ABI, Android runtime, physical GPU rendering and application compatibility remain unverified.
 
 ## Historical checkpoint — Chunk 131 (2026-12-08)
