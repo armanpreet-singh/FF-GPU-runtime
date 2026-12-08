@@ -41,6 +41,56 @@ int express_gpu_gl_two_uint_header_decode(const void *payload,
     return 1;
 }
 
+int express_gpu_gl_tex_storage_2d_multisample_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *target,
+    int32_t *samples, uint32_t *internalformat, int32_t *width,
+    int32_t *height, uint8_t *fixedsamplelocations)
+{
+    const size_t required_bytes = 5 * sizeof(uint32_t) + sizeof(uint8_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    uint32_t target_value;
+    int32_t samples_value;
+    uint32_t internalformat_value;
+    int32_t width_value;
+    int32_t height_value;
+    uint8_t fixedsamplelocations_value;
+    size_t cursor = 0;
+
+    if (target == NULL || samples == NULL || internalformat == NULL ||
+        width == NULL || height == NULL || fixedsamplelocations == NULL) {
+        return 0;
+    }
+    *target = 0;
+    *samples = 0;
+    *internalformat = 0;
+    *width = 0;
+    *height = 0;
+    *fixedsamplelocations = 0;
+
+    if (bytes == NULL || payload_bytes < required_bytes) return 0;
+
+    memcpy(&target_value, bytes + cursor, sizeof(target_value));
+    cursor += sizeof(target_value);
+    memcpy(&samples_value, bytes + cursor, sizeof(samples_value));
+    cursor += sizeof(samples_value);
+    memcpy(&internalformat_value, bytes + cursor, sizeof(internalformat_value));
+    cursor += sizeof(internalformat_value);
+    memcpy(&width_value, bytes + cursor, sizeof(width_value));
+    cursor += sizeof(width_value);
+    memcpy(&height_value, bytes + cursor, sizeof(height_value));
+    cursor += sizeof(height_value);
+    memcpy(&fixedsamplelocations_value, bytes + cursor,
+        sizeof(fixedsamplelocations_value));
+
+    *target = target_value;
+    *samples = samples_value;
+    *internalformat = internalformat_value;
+    *width = width_value;
+    *height = height_value;
+    *fixedsamplelocations = fixedsamplelocations_value;
+    return 1;
+}
+
 int express_gpu_gl_bind_vertex_buffer_header_decode(const void *payload,
     size_t payload_bytes, uint32_t *bindingindex, uint32_t *buffer,
     int64_t *offset, int32_t *stride)

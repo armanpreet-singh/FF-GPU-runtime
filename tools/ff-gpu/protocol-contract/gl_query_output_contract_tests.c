@@ -3382,6 +3382,115 @@ int main(void) {
               "glSampleMaski rejects a missing mask output");
     }
 
+    /* glTexStorage2DMultisample is a packed 21-byte mixed-type input record. */
+    {
+        const size_t header_bytes = 5 * sizeof(uint32_t) + sizeof(uint8_t);
+        uint8_t payload[25] = {0};
+        uint8_t unaligned_payload[26] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        const uint32_t expected_target = UINT32_C(0x9100);
+        const int32_t expected_samples = -7;
+        const uint32_t expected_internalformat = UINT32_C(0x8058);
+        const int32_t expected_width = 1920;
+        const int32_t expected_height = -1080;
+        const uint8_t expected_fixedsamplelocations = UINT8_C(0xA5);
+        uint32_t decoded_target = UINT32_C(0xFFFFFFFF);
+        int32_t decoded_samples = INT32_MAX;
+        uint32_t decoded_internalformat = UINT32_C(0xFFFFFFFF);
+        int32_t decoded_width = INT32_MAX;
+        int32_t decoded_height = INT32_MAX;
+        uint8_t decoded_fixedsamplelocations = UINT8_C(0xFF);
+        size_t cursor = 0;
+
+        memcpy(payload + cursor, &expected_target, sizeof(expected_target));
+        cursor += sizeof(expected_target);
+        memcpy(payload + cursor, &expected_samples, sizeof(expected_samples));
+        cursor += sizeof(expected_samples);
+        memcpy(payload + cursor, &expected_internalformat,
+            sizeof(expected_internalformat));
+        cursor += sizeof(expected_internalformat);
+        memcpy(payload + cursor, &expected_width, sizeof(expected_width));
+        cursor += sizeof(expected_width);
+        memcpy(payload + cursor, &expected_height, sizeof(expected_height));
+        cursor += sizeof(expected_height);
+        memcpy(payload + cursor, &expected_fixedsamplelocations,
+            sizeof(expected_fixedsamplelocations));
+        payload[21] = UINT8_C(0xB1);
+        payload[22] = UINT8_C(0xB2);
+        payload[23] = UINT8_C(0xB3);
+        payload[24] = UINT8_C(0xB4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_tex_storage_2d_multisample_header_decode(
+                  unaligned, header_bytes, &decoded_target, &decoded_samples,
+                  &decoded_internalformat, &decoded_width, &decoded_height,
+                  &decoded_fixedsamplelocations),
+              "glTexStorage2DMultisample accepts exact unaligned 21-byte input");
+        check(decoded_target == expected_target &&
+                  decoded_samples == expected_samples &&
+                  decoded_internalformat == expected_internalformat &&
+                  decoded_width == expected_width &&
+                  decoded_height == expected_height &&
+                  decoded_fixedsamplelocations == expected_fixedsamplelocations,
+              "glTexStorage2DMultisample preserves packed field order and signed values");
+        check(express_gpu_gl_tex_storage_2d_multisample_header_decode(
+                  unaligned, sizeof(payload), &decoded_target, &decoded_samples,
+                  &decoded_internalformat, &decoded_width, &decoded_height,
+                  &decoded_fixedsamplelocations),
+              "glTexStorage2DMultisample ignores descriptor tail capacity");
+
+        decoded_target = UINT32_C(0xFFFFFFFF);
+        decoded_samples = INT32_MAX;
+        decoded_internalformat = UINT32_C(0xFFFFFFFF);
+        decoded_width = INT32_MAX;
+        decoded_height = INT32_MAX;
+        decoded_fixedsamplelocations = UINT8_C(0xFF);
+        check(!express_gpu_gl_tex_storage_2d_multisample_header_decode(
+                  unaligned, header_bytes - 1, &decoded_target, &decoded_samples,
+                  &decoded_internalformat, &decoded_width, &decoded_height,
+                  &decoded_fixedsamplelocations),
+              "glTexStorage2DMultisample rejects a truncated 21-byte input");
+        check(decoded_target == 0 && decoded_samples == 0 &&
+                  decoded_internalformat == 0 && decoded_width == 0 &&
+                  decoded_height == 0 && decoded_fixedsamplelocations == 0,
+              "glTexStorage2DMultisample clears outputs after truncation");
+        check(!express_gpu_gl_tex_storage_2d_multisample_header_decode(
+                  NULL, header_bytes, &decoded_target, &decoded_samples,
+                  &decoded_internalformat, &decoded_width, &decoded_height,
+                  &decoded_fixedsamplelocations),
+              "glTexStorage2DMultisample rejects a null payload");
+        check(!express_gpu_gl_tex_storage_2d_multisample_header_decode(
+                  unaligned, header_bytes, NULL, &decoded_samples,
+                  &decoded_internalformat, &decoded_width, &decoded_height,
+                  &decoded_fixedsamplelocations),
+              "glTexStorage2DMultisample rejects a missing target output");
+        check(!express_gpu_gl_tex_storage_2d_multisample_header_decode(
+                  unaligned, header_bytes, &decoded_target, NULL,
+                  &decoded_internalformat, &decoded_width, &decoded_height,
+                  &decoded_fixedsamplelocations),
+              "glTexStorage2DMultisample rejects a missing samples output");
+        check(!express_gpu_gl_tex_storage_2d_multisample_header_decode(
+                  unaligned, header_bytes, &decoded_target, &decoded_samples,
+                  NULL, &decoded_width, &decoded_height,
+                  &decoded_fixedsamplelocations),
+              "glTexStorage2DMultisample rejects a missing internalformat output");
+        check(!express_gpu_gl_tex_storage_2d_multisample_header_decode(
+                  unaligned, header_bytes, &decoded_target, &decoded_samples,
+                  &decoded_internalformat, NULL, &decoded_height,
+                  &decoded_fixedsamplelocations),
+              "glTexStorage2DMultisample rejects a missing width output");
+        check(!express_gpu_gl_tex_storage_2d_multisample_header_decode(
+                  unaligned, header_bytes, &decoded_target, &decoded_samples,
+                  &decoded_internalformat, &decoded_width, NULL,
+                  &decoded_fixedsamplelocations),
+              "glTexStorage2DMultisample rejects a missing height output");
+        check(!express_gpu_gl_tex_storage_2d_multisample_header_decode(
+                  unaligned, header_bytes, &decoded_target, &decoded_samples,
+                  &decoded_internalformat, &decoded_width, &decoded_height,
+                  NULL),
+              "glTexStorage2DMultisample rejects a missing fixedsamplelocations output");
+    }
+
 
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);

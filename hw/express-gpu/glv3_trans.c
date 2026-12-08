@@ -158,6 +158,55 @@ static int glv3_get_framebuffer_parameter_params(const Call_Para *input,
     return 1;
 }
 
+/* Decode the packed GLenum/GLsizei/GLenum/GLsizei/GLsizei/GLboolean header. */
+static int glv3_get_tex_storage_2d_multisample_params(
+    const Call_Para *input, GLenum *target, GLsizei *samples,
+    GLenum *internalformat, GLsizei *width, GLsizei *height,
+    GLboolean *fixedsamplelocations)
+{
+    unsigned char *temp;
+    int temp_allocated = 0;
+    const size_t header_bytes = 5 * sizeof(uint32_t) + sizeof(uint8_t);
+    uint32_t target_value;
+    int32_t samples_value;
+    uint32_t internalformat_value;
+    int32_t width_value;
+    int32_t height_value;
+    uint8_t fixedsamplelocations_value;
+    int decoded;
+
+    if (input == NULL || target == NULL || samples == NULL ||
+        internalformat == NULL || width == NULL || height == NULL ||
+        fixedsamplelocations == NULL ||
+        input->data_len < header_bytes ||
+        sizeof(*target) != sizeof(target_value) ||
+        sizeof(*samples) != sizeof(samples_value) ||
+        sizeof(*internalformat) != sizeof(internalformat_value) ||
+        sizeof(*width) != sizeof(width_value) ||
+        sizeof(*height) != sizeof(height_value) ||
+        sizeof(*fixedsamplelocations) != sizeof(fixedsamplelocations_value)) {
+        return 0;
+    }
+
+    temp = glv3_get_guest_payload(input, header_bytes, &temp_allocated);
+    if (temp == NULL) return 0;
+
+    decoded = express_gpu_gl_tex_storage_2d_multisample_header_decode(
+        temp, header_bytes, &target_value, &samples_value,
+        &internalformat_value, &width_value, &height_value,
+        &fixedsamplelocations_value);
+    if (temp_allocated) g_free(temp);
+    if (!decoded) return 0;
+
+    *target = (GLenum)target_value;
+    *samples = (GLsizei)samples_value;
+    *internalformat = (GLenum)internalformat_value;
+    *width = (GLsizei)width_value;
+    *height = (GLsizei)height_value;
+    *fixedsamplelocations = (GLboolean)fixedsamplelocations_value;
+    return 1;
+}
+
 /* Decode the fixed GLenum target + GLuint guest framebuffer binding header. */
 static int glv3_get_bind_framebuffer_params(const Call_Para *input,
                                              GLenum *target,
@@ -22158,69 +22207,19 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glTexStorage2DMultisample:
-
     {
-
         GLenum target;
         GLsizei samples;
         GLenum internalformat;
         GLsizei width;
         GLsizei height;
         GLboolean fixedsamplelocations;
-
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glTexStorage2DMultisample)
-        {
-            break;
-        }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 21 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        samples = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-
-        internalformat = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        width = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-
-        height = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-
-        fixedsamplelocations = *(GLboolean *)(temp + temp_loc);
-        temp_loc += 1;
-
-        if (temp_len < temp_loc)
-        {
+        if (para_num < PARA_NUM_MIN_glTexStorage2DMultisample ||
+            !glv3_get_tex_storage_2d_multisample_params(&all_para[0],
+                &target, &samples, &internalformat, &width, &height,
+                &fixedsamplelocations)) {
             break;
         }
 

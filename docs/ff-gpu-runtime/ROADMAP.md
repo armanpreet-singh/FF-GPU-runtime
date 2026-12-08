@@ -1805,6 +1805,27 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Add C99 checks for unaligned input, exact field order, full mask bits,
   descriptor tail capacity, truncated input, null input and missing outputs.
 - [x] Add glSampleMaski to the protocol-contract coverage inventory.
+- [x] Pass branch-push Express host-contract CI [48118437374](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48118437374).
+- [x] Pass exact-head PR Express host-contract [48118479397](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48118479397), MergeGuard [48118479417](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48118479417) and full Windows Trinity/QEMU [48118479578](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48118479578).
+- [x] Pass merge-push Express host-contract [48121060119](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48121060119) and full Windows Trinity/QEMU [48121059987](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48121059987).
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+## Bounded glTexStorage2DMultisample packed input header (Chunk 142)
+
+- [x] Replace raw guest-pointer casts, unaligned reads and legacy fallback
+  allocation in FUNID_glTexStorage2DMultisample.
+- [x] Add a C99 decoder for the exact packed 21-byte record:
+  GLenum target, signed GLsizei samples, GLenum internalformat,
+  signed GLsizei width, signed GLsizei height and one GLboolean byte.
+- [x] Validate the host GL field widths and materialize only the required
+  guest payload bytes before decoding.
+- [x] Preserve all field values, parameter order, function ID and DSA/non-DSA
+  glTexStorage2DMultisample dispatch paths.
+- [x] Add C99 tests for unaligned input, mixed signed/unsigned field order,
+  one-byte boolean preservation, descriptor tail capacity, truncation,
+  null input and missing outputs.
+- [x] Add glTexStorage2DMultisample to protocol-contract coverage inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
   Windows Trinity/QEMU CI.

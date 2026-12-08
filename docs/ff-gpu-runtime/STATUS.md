@@ -4,9 +4,9 @@
 
 **Status date:** 2026-12-08  
 
-**Latest checkpoint:** Chunk 141 is active on `chunk-141-bounded-sample-mask`, based on main merge commit `bd0a8285bebeb82be0784eaf24a239bbf15ed380` after Chunk 140 merged through [PR #94](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/94). Chunk 141 hardens `FUNID_glSampleMaski` (function ID 398), replacing unaligned reads and fallback allocation for its 8-byte `GLuint maskNumber + GLbitfield mask` header with `glv3_get_uint_uint_params`. Explicit 32-bit width guards retain the wire representation, field order and dispatch. C99 tests cover unaligned input, field order, complete mask bits, descriptor tail capacity, truncation, null input and missing outputs. Branch/PR validation is pending.
+**Latest checkpoint:** Chunk 142 is active on `chunk-142-bounded-tex-storage-multisample`, based on main merge commit `df6c0572ce9e13844d9148117f495028c3d31502` after Chunk 141 merged through [PR #95](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/95). Chunk 142 hardens `FUNID_glTexStorage2DMultisample` (function ID 399), replacing unaligned reads and fallback allocation for its packed 21-byte mixed-type header with bounded payload materialization and a dedicated C99 decoder. The header remains `GLenum target`, signed `GLsizei samples`, `GLenum internalformat`, signed `GLsizei width`, signed `GLsizei height`, then one `GLboolean` byte. Field order and both DSA/non-DSA dispatch paths are preserved. C99 tests cover unaligned input, signed values, one-byte boolean preservation, descriptor tail, truncation, null payload and missing outputs. Branch/PR validation is pending.
 
-Chunk 140 PR #94 merged at [`bd0a828`](https://github.com/armanpreet-singh/FF-GPU-runtime/commit/bd0a8285bebeb82be0784eaf24a239bbf15ed380). Branch-push Express host-contract [48104622488](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48104622488), exact-head Express host-contract [48104687210](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48104687210), MergeGuard [48104687499](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48104687499), full Windows Trinity/QEMU [48104687467](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48104687467), merge-push Express host-contract [48107400065](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48107400065) and merge-push full Windows Trinity/QEMU [48107400156](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48107400156) all passed.
+Chunk 141 PR #95 merged at [`df6c057`](https://github.com/armanpreet-singh/FF-GPU-runtime/commit/df6c0572ce9e13844d9148117f495028c3d31502). Branch-push Express host-contract [48118437374](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48118437374), exact-head Express host-contract [48118479397](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48118479397), MergeGuard [48118479417](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48118479417), full Windows Trinity/QEMU [48118479578](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48118479578), merge-push Express host-contract [48121060119](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48121060119) and merge-push full Windows Trinity/QEMU [48121059987](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48121059987) all passed.
 
 Chunk 133 PR #87 merged at [5ad599b](https://github.com/armanpreet-singh/FF-GPU-runtime/commit/5ad599b0269ae19fa2d34922902be94a9be7a97d). All four branch-push host-contract runs [48073438493](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073438493), [48073459040](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073459040), [48073470095](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073470095) and [48073479781](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073479781) passed. PR-head Express host-contract [48073817567](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073817567), MergeGuard [48073817522](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073817522) and full Windows Trinity/QEMU [48073817647](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073817647) passed. Post-merge Express host-contract [48075736328](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48075736328) and Windows Trinity/QEMU [48075736321](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48075736321) are still being verified. The proprietary guest producer ABI, Android runtime, physical GPU rendering and application compatibility remain unverified.
 
@@ -697,23 +697,24 @@ Branch and PR validation are pending.
 
 The proprietary guest producer ABI, Android runtime, physical GPU rendering
 and application compatibility remain unverified.
-## Current checkpoint: 8 December 2026 (Chunk 141)
+## Current checkpoint: 8 December 2026 (Chunk 142)
 
-Chunk 140 (glFramebufferParameteri) merged through PR #94 at merge commit
-bd0a8285bebeb82be0784eaf24a239bbf15ed380. Branch-push Express host-contract
-48104622488, exact-head Express host-contract 48104687210, MergeGuard
-48104687499, full Windows Trinity/QEMU 48104687467, merge-push Express
-host-contract 48107400065 and merge-push full Windows Trinity/QEMU
-48107400156 all passed.
+Chunk 141 (glSampleMaski) merged through PR #95 at merge commit
+df6c0572ce9e13844d9148117f495028c3d31502. Branch-push Express
+host-contract 48118437374, exact-head Express host-contract 48118479397,
+MergeGuard 48118479417, full Windows Trinity/QEMU 48118479578, merge-push
+Express host-contract 48121060119 and merge-push full Windows Trinity/QEMU
+48121059987 all passed.
 
-Chunk 141 is active on chunk-141-bounded-sample-mask.
-It replaces the raw unaligned 8-byte read in FUNID_glSampleMaski with
-glv3_get_uint_uint_params and the shared alignment-safe C99 two-uint32_t
-decoder. Explicit width guards ensure GLuint and GLbitfield match the
-32-bit wire fields. The maskNumber/mask ordering, complete mask bits,
-parameter-count guard, function ID and OpenGL dispatch are preserved.
-C99 tests cover unaligned input, field order, mask value, descriptor tails,
-truncation, null input and missing outputs. Branch and PR validation pending.
+Chunk 142 is active on chunk-142-bounded-tex-storage-multisample.
+It replaces unaligned raw reads in FUNID_glTexStorage2DMultisample with
+bounded guest-payload materialization and a dedicated C99 decoder for the
+exact packed 21-byte header. The order remains GLenum target, signed
+GLsizei samples, GLenum internalformat, signed GLsizei width, signed
+GLsizei height and one GLboolean byte. Field values and the DSA/non-DSA
+dispatch paths remain unchanged. C99 tests cover unaligned input, signed
+values, boolean-byte preservation, descriptor tails, truncation, null input
+and missing outputs. Branch and PR validation are pending.
 
 The proprietary guest producer ABI, Android runtime, physical GPU rendering
 and application compatibility remain unverified.
