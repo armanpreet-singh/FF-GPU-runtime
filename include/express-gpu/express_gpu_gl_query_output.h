@@ -43,6 +43,15 @@ int express_gpu_gl_tex_storage_2d_multisample_header_decode(
     const void *payload, size_t payload_bytes, uint32_t *target,
     int32_t *samples, uint32_t *internalformat, int32_t *width,
     int32_t *height, uint8_t *fixedsamplelocations);
+/* Decode the glDiscardFramebufferEXT prefix and counted GLenum array.
+ * Positive counts require a complete bounded array and sufficient output
+ * capacity. Negative GLsizei values are preserved without reading an array,
+ * allowing the caller to pass them to GL for normal error handling.
+ */
+int express_gpu_gl_discard_framebuffer_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *target,
+    int32_t *num_attachments, uint32_t *attachments,
+    size_t attachment_capacity);
 /* Decode a fixed single-GLuint input header; descriptor tail is ignored. */
 int express_gpu_gl_uint_header_decode(const void *payload,
     size_t payload_bytes, uint32_t *value);

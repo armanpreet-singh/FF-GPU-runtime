@@ -3491,6 +3491,98 @@ int main(void) {
               "glTexStorage2DMultisample rejects a missing fixedsamplelocations output");
     }
 
+    /* glDiscardFramebufferEXT uses a fixed target/count prefix and GLenum array. */
+    {
+        const size_t prefix_bytes = 2 * sizeof(uint32_t);
+        const size_t required_bytes = prefix_bytes + 2 * sizeof(uint32_t);
+        uint8_t payload[20] = {0};
+        uint8_t unaligned_payload[21] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        const uint32_t expected_target = UINT32_C(0x8D40);
+        const int32_t expected_count = 2;
+        const uint32_t expected_attachments[2] = {
+            UINT32_C(0x1800), UINT32_C(0x1801)
+        };
+        uint32_t decoded_target = UINT32_C(0xFFFFFFFF);
+        int32_t decoded_count = INT32_MAX;
+        uint32_t decoded_attachments[2] = {
+            UINT32_C(0xFFFFFFFF), UINT32_C(0xFFFFFFFF)
+        };
+
+        memcpy(payload, &expected_target, sizeof(expected_target));
+        memcpy(payload + sizeof(expected_target), &expected_count,
+            sizeof(expected_count));
+        memcpy(payload + prefix_bytes, expected_attachments,
+            sizeof(expected_attachments));
+        payload[16] = UINT8_C(0xA1);
+        payload[17] = UINT8_C(0xB2);
+        payload[18] = UINT8_C(0xC3);
+        payload[19] = UINT8_C(0xD4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_discard_framebuffer_header_decode(
+                  unaligned, required_bytes, &decoded_target, &decoded_count,
+                  decoded_attachments, 2),
+              "glDiscardFramebufferEXT accepts exact unaligned counted input");
+        check(decoded_target == expected_target && decoded_count == expected_count &&
+                  decoded_attachments[0] == expected_attachments[0] &&
+                  decoded_attachments[1] == expected_attachments[1],
+              "glDiscardFramebufferEXT preserves target/count/attachment order");
+        check(express_gpu_gl_discard_framebuffer_header_decode(
+                  unaligned, sizeof(payload), &decoded_target, &decoded_count,
+                  decoded_attachments, 2),
+              "glDiscardFramebufferEXT ignores descriptor tail capacity");
+
+        decoded_target = UINT32_C(0xFFFFFFFF);
+        decoded_count = INT32_MAX;
+        check(!express_gpu_gl_discard_framebuffer_header_decode(
+                  unaligned, required_bytes - 1, &decoded_target, &decoded_count,
+                  decoded_attachments, 2),
+              "glDiscardFramebufferEXT rejects a truncated attachment array");
+        check(decoded_target == 0 && decoded_count == 0,
+              "glDiscardFramebufferEXT clears header outputs after truncation");
+        check(!express_gpu_gl_discard_framebuffer_header_decode(
+                  unaligned, required_bytes, &decoded_target, &decoded_count,
+                  decoded_attachments, 1),
+              "glDiscardFramebufferEXT rejects insufficient attachment output capacity");
+        check(!express_gpu_gl_discard_framebuffer_header_decode(
+                  unaligned, required_bytes, &decoded_target, &decoded_count,
+                  NULL, 0),
+              "glDiscardFramebufferEXT rejects a missing positive-count array output");
+        check(!express_gpu_gl_discard_framebuffer_header_decode(
+                  NULL, required_bytes, &decoded_target, &decoded_count,
+                  decoded_attachments, 2),
+              "glDiscardFramebufferEXT rejects a null payload");
+        check(!express_gpu_gl_discard_framebuffer_header_decode(
+                  unaligned, required_bytes, NULL, &decoded_count,
+                  decoded_attachments, 2),
+              "glDiscardFramebufferEXT rejects a missing target output");
+        check(!express_gpu_gl_discard_framebuffer_header_decode(
+                  unaligned, required_bytes, &decoded_target, NULL,
+                  decoded_attachments, 2),
+              "glDiscardFramebufferEXT rejects a missing count output");
+
+        {
+            const int32_t zero_count = 0;
+            const int32_t negative_count = -1;
+            memcpy(payload + sizeof(expected_target), &zero_count,
+                sizeof(zero_count));
+            check(express_gpu_gl_discard_framebuffer_header_decode(
+                      payload, prefix_bytes, &decoded_target, &decoded_count,
+                      NULL, 0) &&
+                      decoded_target == expected_target && decoded_count == 0,
+                  "glDiscardFramebufferEXT accepts a zero-count header without an array");
+            memcpy(payload + sizeof(expected_target), &negative_count,
+                sizeof(negative_count));
+            check(express_gpu_gl_discard_framebuffer_header_decode(
+                      payload, prefix_bytes, &decoded_target, &decoded_count,
+                      NULL, 0) &&
+                      decoded_target == expected_target &&
+                      decoded_count == negative_count,
+                  "glDiscardFramebufferEXT preserves negative counts for GL error handling");
+        }
+    }
+
 
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);

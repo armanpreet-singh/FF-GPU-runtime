@@ -1,13 +1,13 @@
-## 0. Current checkpoint — Chunk 142 in progress (2026-12-08)
+## 0. Current checkpoint — Chunk 143 in progress (2026-12-08)
 
-- Main baseline: `df6c0572ce9e13844d9148117f495028c3d31502`, Chunk 141 merge commit from PR #95.
-- Chunk 141 hardened `FUNID_glSampleMaski` using bounded decoding of the 8-byte `GLuint maskNumber + GLbitfield mask` record. Branch-push Express host-contract [48118437374], exact-head Express host-contract [48118479397], MergeGuard [48118479417], full Windows Trinity/QEMU [48118479578], post-merge Express host-contract [48121060119] and post-merge full Windows Trinity/QEMU [48121059987] passed.
-- Chunk 142 branch: `chunk-142-bounded-tex-storage-multisample`, based directly on the merged main commit.
-- Scope: replace the raw unaligned reads and fallback allocation in `FUNID_glTexStorage2DMultisample` (function ID 399) with bounded decoding of its fixed 21-byte packed header.
-- Layout remains `GLenum target`, signed `GLsizei samples`, `GLenum internalformat`, signed `GLsizei width`, signed `GLsizei height`, and one `GLboolean` byte, without padding.
-- Add a public C99 decoder and host materializer with explicit host-width checks. Preserve all field values, parameter order, function ID and both DSA/non-DSA dispatch branches.
-- Add C99 contract checks for unaligned input, mixed signed/unsigned field order, boolean byte preservation, descriptor tail capacity, truncation, null input and missing outputs. Update protocol inventory, roadmap, status and this handoff.
-- Branch-push/PR validation for Chunk 142 is pending. Do not claim success until runs reference the exact final branch head.
+- Main baseline: `e1353b0fa1fa910ef5f461f7fbc93adfd324b9be`, Chunk 142 merge commit from PR #96.
+- Chunk 142 hardened `FUNID_glTexStorage2DMultisample` with a packed 21-byte decoder. Branch-push Express host-contract [48126129299], exact-head Express host-contract [48126190885], MergeGuard [48126190545], full Windows Trinity/QEMU [48126190864] and post-merge Express host-contract [48128247369] passed. Post-merge full Windows Trinity/QEMU [48128246986] was still running at the latest check.
+- Chunk 143 branch: `chunk-143-bounded-discard-framebuffer`, based directly on the merged main commit.
+- Scope: replace the raw guest-pointer reads and fallback allocation in `FUNID_glDiscardFramebufferEXT` (function ID 406) with bounded decoding of the target/count prefix and variable-length GLenum attachment array.
+- Add a C99 decoder using overflow-safe prefix-plus-array sizing. Preserve negative `GLsizei` counts for OpenGL error handling; require complete payload and output capacity for positive counts; permit zero count with only the fixed prefix.
+- Copy decoded attachments to aligned host storage before applying the existing GL_COLOR/GL_DEPTH/GL_STENCIL mapping. Preserve function ID, parameter-count guard and `glInvalidateFramebuffer` dispatch.
+- Add C99 coverage for unaligned input, exact field order, counted values, descriptor tail, truncation, insufficient output capacity, null/missing outputs, zero count and negative-count passthrough. Update protocol inventory, roadmap, status and this handoff.
+- Branch-push/PR validation for Chunk 143 is pending. Do not claim success until runs reference the exact final branch head.
 - The proprietary guest producer ABI is not present in the public host source and no versioned guest ABI specification has been identified. Host-only tests do not prove guest compatibility.
 - Physical GPU rendering, Android runtime validation and target-application compatibility remain unverified.
 
@@ -1859,27 +1859,26 @@ Do not alter guest IDs, argument order or transport layout. Do not claim
 proprietary guest ABI compatibility from host-only tests. Continue the
 single-operation bounded-decoder sequence only after checking live branch,
 PR and CI state.
-## Development continuation checkpoint: 8 December 2026 (Chunk 142)
+## Development continuation checkpoint: 8 December 2026 (Chunk 143)
 
-Chunk 141 (glSampleMaski) merged through PR #95 at
-df6c0572ce9e13844d9148117f495028c3d31502. Branch-push Express
-host-contract 48118437374, exact-head Express host-contract 48118479397,
-MergeGuard 48118479417, full Windows Trinity/QEMU 48118479578,
-post-merge Express host-contract 48121060119 and post-merge full Windows
-Trinity/QEMU 48121059987 all passed.
+Chunk 142 (glTexStorage2DMultisample) merged through PR #96 at
+e1353b0fa1fa910ef5f461f7fbc93adfd324b9be. Branch-push Express
+host-contract 48126129299, exact-head Express host-contract 48126190885,
+MergeGuard 48126190545, full Windows Trinity/QEMU 48126190864 and
+post-merge Express host-contract 48128247369 passed. Post-merge full
+Windows Trinity/QEMU 48128246986 remained in progress at the latest check.
 
-Chunk 142 is active on chunk-142-bounded-tex-storage-multisample.
-The selected operation is FUNID_glTexStorage2DMultisample (function ID 399).
-Its packed 21-byte header contains GLenum target, signed GLsizei samples,
-GLenum internalformat, signed GLsizei width, signed GLsizei height and a
-one-byte GLboolean fixedsamplelocations field. The old handler used
-unaligned raw pointer casts and a legacy fallback allocation. The current
-implementation adds a dedicated C99 decoder plus a bounded Call_Para helper
-with explicit host field-width checks. It preserves the packed field order,
-all signed values, the boolean byte, the function ID, and both DSA and
-non-DSA dispatch paths. Operation-specific C99 tests cover unaligned input,
-signed fields, boolean-byte preservation, descriptor tail capacity,
-truncation, null payload and missing outputs.
+Chunk 143 is active on chunk-143-bounded-discard-framebuffer.
+The selected operation is FUNID_glDiscardFramebufferEXT (function ID 406).
+Its input has a fixed GLenum target + signed GLsizei count prefix followed
+by a variable-length GLenum attachment list. The old handler used unaligned
+raw reads, unsafe count-based byte arithmetic and a legacy fallback
+allocation. The current change introduces a C99 decoder backed by checked
+prefix-plus-array sizing, validates the complete positive-count payload,
+and copies attachments into aligned host storage before existing enum
+remapping. Negative counts are preserved so OpenGL can report its normal
+error; zero count requires no array. The function ID, parameter guard and
+glInvalidateFramebuffer dispatch remain unchanged.
 
 The immediate architecture priority remains obtaining authoritative
 guest-side Express producer ABI evidence. PROTOCOL_CONTRACT.md records that

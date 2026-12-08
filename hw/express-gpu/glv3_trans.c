@@ -207,6 +207,93 @@ static int glv3_get_tex_storage_2d_multisample_params(
     return 1;
 }
 
+/* Decode and own a bounded glDiscardFramebufferEXT target/count/attachment list. */
+static int glv3_get_discard_framebuffer_params(const Call_Para *input,
+                                                GLenum *target,
+                                                GLsizei *num_attachments,
+                                                GLenum **attachments,
+                                                int *attachments_allocated)
+{
+    const size_t prefix_bytes = 2 * sizeof(uint32_t);
+    unsigned char *header = NULL;
+    unsigned char *payload = NULL;
+    int header_allocated = 0;
+    int payload_allocated = 0;
+    int32_t count_value;
+    uint32_t decoded_target;
+    int32_t decoded_count;
+    uint32_t *decoded_attachments = NULL;
+    GLenum *host_attachments = NULL;
+    size_t required_bytes = 0;
+    size_t i;
+    int decoded;
+
+    if (input == NULL || target == NULL || num_attachments == NULL ||
+        attachments == NULL || attachments_allocated == NULL) return 0;
+    *target = 0;
+    *num_attachments = 0;
+    *attachments = NULL;
+    *attachments_allocated = 0;
+
+    if (sizeof(*target) != sizeof(uint32_t) ||
+        sizeof(*num_attachments) != sizeof(int32_t) ||
+        sizeof(GLenum) != sizeof(uint32_t) ||
+        input->data_len < prefix_bytes) return 0;
+
+    header = glv3_get_guest_payload(input, prefix_bytes, &header_allocated);
+    if (header == NULL) return 0;
+    memcpy(&count_value, header + sizeof(uint32_t), sizeof(count_value));
+
+    if (count_value <= 0) {
+        decoded = express_gpu_gl_discard_framebuffer_header_decode(
+            header, prefix_bytes, &decoded_target, &decoded_count, NULL, 0);
+        if (header_allocated) g_free(header);
+        if (!decoded) return 0;
+        *target = (GLenum)decoded_target;
+        *num_attachments = (GLsizei)decoded_count;
+        return 1;
+    }
+
+    if (!express_gpu_gl_counted_array_bytes_with_prefix(count_value,
+            sizeof(uint32_t), prefix_bytes, input->data_len, &required_bytes)) {
+        if (header_allocated) g_free(header);
+        return 0;
+    }
+    if (header_allocated) g_free(header);
+
+    payload = glv3_get_guest_payload(input, required_bytes, &payload_allocated);
+    if (payload == NULL) return 0;
+
+    decoded_attachments = g_try_malloc((size_t)count_value * sizeof(uint32_t));
+    host_attachments = g_try_malloc((size_t)count_value * sizeof(GLenum));
+    if (decoded_attachments == NULL || host_attachments == NULL) {
+        if (decoded_attachments != NULL) g_free(decoded_attachments);
+        if (host_attachments != NULL) g_free(host_attachments);
+        if (payload_allocated) g_free(payload);
+        return 0;
+    }
+
+    decoded = express_gpu_gl_discard_framebuffer_header_decode(
+        payload, required_bytes, &decoded_target, &decoded_count,
+        decoded_attachments, (size_t)count_value);
+    if (payload_allocated) g_free(payload);
+    if (!decoded || decoded_count != count_value) {
+        g_free(decoded_attachments);
+        g_free(host_attachments);
+        return 0;
+    }
+
+    for (i = 0; i < (size_t)count_value; ++i)
+        host_attachments[i] = (GLenum)decoded_attachments[i];
+    g_free(decoded_attachments);
+
+    *target = (GLenum)decoded_target;
+    *num_attachments = (GLsizei)decoded_count;
+    *attachments = host_attachments;
+    *attachments_allocated = 1;
+    return 1;
+}
+
 /* Decode the fixed GLenum target + GLuint guest framebuffer binding header. */
 static int glv3_get_bind_framebuffer_params(const Call_Para *input,
                                              GLenum *target,
@@ -22340,75 +22427,34 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glDiscardFramebufferEXT:
-
     {
-
         GLenum target;
         GLsizei numAttachments;
-
+        GLenum *attachments = NULL;
+        GLenum negative_count_placeholder = 0;
+        int attachments_allocated = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glDiscardFramebufferEXT)
-        {
-            break;
-        }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 8 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        numAttachments = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-
-        GLenum *attachments = (const GLenum *)(temp + temp_loc);
-        temp_loc += numAttachments * sizeof(GLenum);
-
-        if (temp_len < temp_loc)
-        {
+        if (para_num < PARA_NUM_MIN_glDiscardFramebufferEXT ||
+            !glv3_get_discard_framebuffer_params(&all_para[0], &target,
+                &numAttachments, &attachments, &attachments_allocated)) {
             break;
         }
 
         for (int i = 0; i < numAttachments; i++)
         {
             if (attachments[i] == GL_COLOR)
-            {
                 attachments[i] = GL_COLOR_ATTACHMENT0;
-            }
             if (attachments[i] == GL_DEPTH)
-            {
                 attachments[i] = GL_DEPTH_ATTACHMENT;
-            }
             if (attachments[i] == GL_STENCIL)
-            {
                 attachments[i] = GL_DEPTH_STENCIL_ATTACHMENT;
-            }
         }
-        glInvalidateFramebuffer(target, numAttachments, attachments);
+
+        /* Negative counts are passed through for the driver's GL error path. */
+        glInvalidateFramebuffer(target, numAttachments,
+            numAttachments < 0 ? &negative_count_placeholder : attachments);
+        if (attachments_allocated) g_free(attachments);
     }
     break;
 
