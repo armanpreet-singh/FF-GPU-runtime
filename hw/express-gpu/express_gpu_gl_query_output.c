@@ -1071,6 +1071,28 @@ int express_gpu_gl_vertex_attrib_iformat_header_decode(
     return 1;
 }
 
+int express_gpu_gl_bind_texture_header_decode(const void *payload,
+    size_t payload_bytes, uint32_t *target, uint32_t *texture)
+{
+    const size_t required_bytes = 2 * sizeof(uint32_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    uint32_t target_value;
+    uint32_t texture_value;
+
+    if (target == NULL || texture == NULL) return 0;
+    *target = 0;
+    *texture = 0;
+
+    if (bytes == NULL || payload_bytes < required_bytes) return 0;
+
+    memcpy(&target_value, bytes, sizeof(target_value));
+    memcpy(&texture_value, bytes + sizeof(target_value), sizeof(texture_value));
+
+    *target = target_value;
+    *texture = texture_value;
+    return 1;
+}
+
 int express_gpu_gl_three_uint_header_decode(const void *payload,
     size_t payload_bytes, uint32_t *first, uint32_t *second, uint32_t *third)
 {
