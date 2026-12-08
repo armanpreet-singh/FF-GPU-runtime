@@ -1628,6 +1628,25 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Add C99 checks for unaligned input, exact/truncated extent, descriptor
   tail capacity, field ordering, null payload and missing outputs.
 - [x] Add `glBindRenderbuffer` to the protocol-contract coverage inventory.
+- [x] Pass branch-push Express host-contract CI.
+- [x] Pass PR-head Express host-contract CI, MergeGuard and full Windows
+  Trinity/QEMU CI.
+- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded glBindSampler unit/sampler header (Chunk 133)
+
+- [x] Replace raw guest-pointer casts, unaligned reads and legacy fallback
+  allocation in `FUNID_glBindSampler` with bounded guest-payload materialization.
+- [x] Add an alignment-safe C99 decoder for the exact 8-byte record:
+  `GLuint unit` followed by `GLuint sampler`.
+- [x] Preserve the parameter-count guard, guest-to-host sampler ID translation
+  and `glBindSampler` dispatch.
+- [x] Add C99 checks for unaligned input, exact/truncated extent, descriptor
+  tail capacity, field ordering, null payload and missing outputs.
+- [x] Add `glBindSampler` to the protocol-contract coverage inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
   Trinity/QEMU CI.
