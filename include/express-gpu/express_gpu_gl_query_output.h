@@ -7,6 +7,12 @@
  */
 int express_gpu_gl_two_uint_header_decode(const void *payload,
     size_t payload_bytes, uint32_t *first, uint32_t *second);
+/* Decode the fixed 8-byte glBindRenderbuffer header:
+ * GLenum target followed by GLuint guest renderbuffer name. Descriptor tail
+ * bytes are ignored.
+ */
+int express_gpu_gl_bind_renderbuffer_header_decode(const void *payload,
+    size_t payload_bytes, uint32_t *target, uint32_t *renderbuffer);
 /* Decode the fixed 8-byte glBindTexture header:
  * GLenum target followed by GLuint guest texture name. Descriptor tail bytes
  * are ignored.
