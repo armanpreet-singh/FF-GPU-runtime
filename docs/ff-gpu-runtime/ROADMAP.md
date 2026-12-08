@@ -1648,8 +1648,27 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   tail capacity, field ordering, null payload and missing outputs.
 - [x] Add `glBindSampler` to the protocol-contract coverage inventory.
 - [x] Pass branch-push Express host-contract CI (runs [48073438493](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073438493), [48073459040](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073459040), [48073470095](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073470095) and [48073479781](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073479781)).
+- [x] Pass PR-head Express host-contract CI, MergeGuard and full Windows
+  Trinity/QEMU CI (PR [#87](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/87)). Submitted as [PR #87](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/87).
+- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded glBindFramebuffer target/framebuffer header (Chunk 134)
+
+- [x] Replace raw guest-pointer casts, unaligned reads and legacy fallback
+  allocation in `FUNID_glBindFramebuffer` with bounded guest-payload materialization.
+- [x] Add an alignment-safe C99 decoder for the exact 8-byte record:
+  `GLenum target` followed by `GLuint framebuffer`.
+- [x] Preserve the parameter-count guard, guest-to-host framebuffer ID
+  translation and `d_glBindFramebuffer_special` dispatch.
+- [x] Add C99 checks for unaligned input, exact/truncated extent, descriptor
+  tail capacity, field ordering, null payload and missing outputs.
+- [x] Add `glBindFramebuffer` to the protocol-contract coverage inventory.
+- [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
-  Trinity/QEMU CI. Submitted as [PR #87](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/87).
+  Trinity/QEMU CI.
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
