@@ -301,6 +301,7 @@ int main(void) {
               "glBeginTransformFeedback clears its decoded mode after truncation");
     }
 
+    /* glBindProgramPipeline shares this bounded single-GLuint contract. */
     {
         uint8_t payload[8] = {0};
         uint8_t unaligned_payload[9] = {0};
@@ -317,25 +318,25 @@ int main(void) {
 
         check(express_gpu_gl_uint_header_decode(
                   unaligned, sizeof(uint32_t), &decoded),
-              "single-GLuint header accepts an exact unaligned input");
+              "glBindProgramPipeline single-GLuint header accepts exact unaligned input");
         check(decoded == expected,
-              "single-GLuint header preserves the complete value");
+              "glBindProgramPipeline header preserves the complete pipeline name");
         check(express_gpu_gl_uint_header_decode(
                   unaligned, sizeof(payload), &decoded),
-              "single-GLuint header ignores unused descriptor tail capacity");
+              "glBindProgramPipeline header ignores unused descriptor tail capacity");
 
         decoded = UINT32_C(0xFFFFFFFF);
         check(!express_gpu_gl_uint_header_decode(
                   unaligned, sizeof(uint32_t) - 1, &decoded),
-              "single-GLuint header rejects truncated input");
+              "glBindProgramPipeline header rejects truncated pipeline name");
         check(decoded == 0,
-              "single-GLuint header clears output on truncation");
+              "glBindProgramPipeline header clears output on truncation");
         check(!express_gpu_gl_uint_header_decode(
                   NULL, sizeof(uint32_t), &decoded),
-              "single-GLuint header rejects null payload");
+              "glBindProgramPipeline header rejects null payload");
         check(!express_gpu_gl_uint_header_decode(
                   unaligned, sizeof(uint32_t), NULL),
-              "single-GLuint header rejects a missing output pointer");
+              "glBindProgramPipeline header rejects a missing output pointer");
     }
 
     check(express_gpu_gl_query_output_bytes(8, 12, 20, &required),

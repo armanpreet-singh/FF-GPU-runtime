@@ -1164,7 +1164,7 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Preserve signed `count`, signed `instancecount`, the full 64-bit index offset, field order, function ID, GL dispatch and Direct Express transport layout.
 - [x] Read only the required header prefix and ignore unused descriptor tail capacity.
 - [x] Add portable C99 tests for unaligned input, exact/truncated capacities, descriptor tails, signed values, 64-bit offset preservation, null payloads and missing outputs.
-- [ ] Pass branch-push Express host-contract CI.
+- [x] Pass branch-push Express host-contract CI [48079880643](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48079880643), [48079895967](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48079895967) and [48079908700](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48079908700).
 - [x] Pass PR-head Express host-contract CI [47797594915], MergeGuard [47797594916] and full Windows Trinity/QEMU CI [47797594861].
 - [x] Pass merge-push Express host-contract [47799863860] and full Windows Trinity/QEMU CI [47799863842].
 
@@ -1673,6 +1673,27 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Pass branch-push Express host-contract CI (runs [48076054096](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076054096), [48076079794](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076079794), [48076095138](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076095138) and [48076107462](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076107462)).
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
   Trinity/QEMU CI. PR [#88](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/88): host [48076446759](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076446759), MergeGuard [48076446686](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076446686) and Windows build [48076446976](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076446976) are running.
+- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+## Bounded glBindProgramPipeline single-GLuint header (Chunk 135)
+
+- [x] Replace the raw guest-pointer cast and legacy fallback allocation in
+  `FUNID_glBindProgramPipeline` with bounded `glv3_get_uint_param`
+  materialization.
+- [x] Reuse the existing alignment-safe C99 single-`uint32_t` decoder for
+  the exact 4-byte `GLuint pipeline` header instead of introducing a
+  duplicate operation-specific decoder.
+- [x] Preserve the parameter-count guard, guest-to-host pipeline-name
+  translation and `glBindProgramPipeline` dispatch.
+- [x] Extend the C99 single-`GLuint` contract checks to identify the
+  `glBindProgramPipeline` header, including unaligned input, exact extent,
+  descriptor tail capacity, truncation, null payload and missing output.
+- [x] Add `glBindProgramPipeline` to the protocol-contract coverage inventory.
+- [ ] Pass branch-push Express host-contract CI.
+- [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
+  Trinity/QEMU CI.
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
