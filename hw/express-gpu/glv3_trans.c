@@ -19942,63 +19942,56 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glBindAttribLocation:
-
     {
-
-        GLuint program;
-        GLuint index;
-
+        uint32_t program_value = 0;
+        uint32_t index_value = 0;
+        unsigned char *payload = NULL;
+        int payload_allocated = 0;
+        size_t payload_len = 0;
+        const GLchar *name = NULL;
+        size_t name_len = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glBindAttribLocation)
-        {
+
+        if (para_num < PARA_NUM_MIN_glBindAttribLocation) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 8 * 1)
-        {
+        payload_len = all_para[0].data_len;
+        if (payload_len < 8) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
+        payload = glv3_get_guest_payload(&all_para[0], payload_len,
+            &payload_allocated);
+        if (payload == NULL) {
+            break;
+        }
+
+        if (!express_gpu_gl_two_uint_header_decode(payload, 8,
+                &program_value, &index_value)) {
+            if (payload_allocated) {
+                g_free(payload);
             }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        program = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        index = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        const GLchar *name = (const GLchar *)(temp + temp_loc);
-        temp_loc += strlen(name) + 1;
-
-        if (temp_len < temp_loc)
-        {
             break;
         }
 
-        glBindAttribLocation((GLuint)get_host_program_id(opengl_context, (unsigned int)program), index, name);
+        name_len = payload_len - 8;
+        name = (const GLchar *)(payload + 8);
+        if (memchr(name, '\0', name_len) == NULL) {
+            if (payload_allocated) {
+                g_free(payload);
+            }
+            break;
+        }
+
+        glBindAttribLocation((GLuint)get_host_program_id(opengl_context,
+            (unsigned int)program_value), (GLuint)index_value, name);
+
+        if (payload_allocated) {
+            g_free(payload);
+        }
     }
     break;
-
     case FUNID_glTexEnvf:
 
     {

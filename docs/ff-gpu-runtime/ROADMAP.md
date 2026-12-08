@@ -1719,3 +1719,23 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+## Bounded glBindAttribLocation program/index/name payload (Chunk 137)
+
+- [x] Replace raw guest-pointer casts, unaligned GLuint reads and legacy
+  fallback allocation in FUNID_glBindAttribLocation.
+- [x] Decode the fixed 8-byte GLuint program + GLuint index prefix using
+  the existing alignment-safe C99 two-uint32_t decoder.
+- [x] Bound the trailing attribute name to the remaining payload extent and
+  require a NUL terminator within that exact range before host GL dispatch.
+- [x] Preserve guest-to-host program-name translation, index value,
+  operation ID, parameter order and glBindAttribLocation dispatch.
+- [x] Add C99 checks for unaligned input, value/order preservation,
+  truncated headers, missing outputs, bounded NUL termination and
+  unterminated names.
+- [x] Add glBindAttribLocation to the protocol-contract coverage inventory.
+- [ ] Pass branch-push Express host-contract CI.
+- [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
+  Trinity/QEMU CI.
+- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.

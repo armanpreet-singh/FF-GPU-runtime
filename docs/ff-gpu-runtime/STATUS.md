@@ -680,3 +680,18 @@ Chunk 135 (`glBindProgramPipeline`) merged through [PR #89](https://github.com/a
 Chunk 136 is active on `chunk-136-bounded-bind-transform-feedback`. It replaces the raw input reads in `FUNID_glBindTransformFeedback` with the existing bounded enum/index path. The shared `glv3_get_enum_index_params` now uses the existing C99 two-`uint32_t` decoder with explicit type-width checks. Parameter order and guest-to-host feedback-ID translation are preserved. Branch and PR validation are pending.
 
 The proprietary guest producer ABI, Android runtime, physical GPU rendering and application compatibility remain unverified.
+## Current checkpoint: 8 December 2026
+
+Chunk 136 (glBindTransformFeedback) exact-head Express host-contract,
+MergeGuard and full Windows Trinity/QEMU checks passed on
+ae83c1efa18bd6752e3d7846516fc368eecb6348. PR #90 is merged.
+
+Chunk 137 is active on chunk-137-bounded-bind-attrib-location.
+It replaces the unaligned fixed-header casts and unbounded name scan in
+FUNID_glBindAttribLocation with the shared bounded payload materializer,
+the C99 two-uint32_t header decoder and an in-range NUL-terminator check.
+Guest-to-host program translation and GL dispatch remain unchanged.
+Branch and PR validation are pending.
+
+The proprietary guest producer ABI, Android runtime, physical GPU rendering
+and application compatibility remain unverified.

@@ -1839,3 +1839,22 @@ Chunk 135 (`glBindProgramPipeline`) merged through [PR #89](https://github.com/a
 Chunk 136 is active on `chunk-136-bounded-bind-transform-feedback`. `FUNID_glBindTransformFeedback` (function ID 178) carries an 8-byte `GLenum target + GLuint feedback_id` header in the host handler. The change removes the legacy raw-pointer/fallback path, reuses `glv3_get_enum_index_params` and the alignment-safe C99 `express_gpu_gl_two_uint_header_decode`, adds a 32-bit type-width guard to the shared helper, and preserves guest-to-host feedback-ID translation plus `glBindTransformFeedback` dispatch. C99 tests identify the exact unaligned header, field order, descriptor tail and truncated-input cases. Branch and PR CI remain pending.
 
 Continue from the current roadmap and source state. Do not change guest function IDs, parameter order or transport layout, and do not claim guest ABI compatibility from host-only tests.
+## Development continuation checkpoint: 8 December 2026 (Chunk 137)
+
+Chunk 136 (glBindTransformFeedback) exact-head Express host-contract,
+MergeGuard and full Windows Trinity/QEMU runs passed on exact head
+ae83c1efa18bd6752e3d7846516fc368eecb6348.
+
+Chunk 137 is active on chunk-137-bounded-bind-attrib-location.
+The selected operation is FUNID_glBindAttribLocation: it still reads the
+program and index via unaligned raw casts and scans the trailing guest name
+using strlen before verifying that the string fits the payload. The current
+change decodes the fixed 8-byte prefix with the existing C99 two-uint32_t
+decoder, validates a NUL terminator within the remaining payload, and
+retains host-program translation and GL dispatch. Contract tests cover
+unaligned input, field order, truncated prefix and bounded names.
+
+Do not alter guest IDs, argument order or transport layout. Do not claim
+proprietary guest ABI compatibility from host-only tests. Continue the
+single-operation bounded-decoder sequence only after checking live branch,
+PR and CI state.
