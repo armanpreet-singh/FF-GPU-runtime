@@ -1164,7 +1164,7 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Preserve signed `count`, signed `instancecount`, the full 64-bit index offset, field order, function ID, GL dispatch and Direct Express transport layout.
 - [x] Read only the required header prefix and ignore unused descriptor tail capacity.
 - [x] Add portable C99 tests for unaligned input, exact/truncated capacities, descriptor tails, signed values, 64-bit offset preservation, null payloads and missing outputs.
-- [ ] Pass branch-push Express host-contract CI.
+- [x] Pass branch-push Express host-contract CI [48079880643](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48079880643), [48079895967](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48079895967) and [48079908700](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48079908700).
 - [x] Pass PR-head Express host-contract CI [47797594915], MergeGuard [47797594916] and full Windows Trinity/QEMU CI [47797594861].
 - [x] Pass merge-push Express host-contract [47799863860] and full Windows Trinity/QEMU CI [47799863842].
 
