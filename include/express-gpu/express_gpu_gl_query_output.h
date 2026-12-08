@@ -7,6 +7,9 @@
  */
 int express_gpu_gl_two_uint_header_decode(const void *payload,
     size_t payload_bytes, uint32_t *first, uint32_t *second);
+/* Decode the fixed three-GLuint header; descriptor tail bytes are ignored. */
+int express_gpu_gl_three_uint_header_decode(const void *payload,
+    size_t payload_bytes, uint32_t *first, uint32_t *second, uint32_t *third);
 /* Decode a fixed single-GLuint input header; descriptor tail is ignored. */
 int express_gpu_gl_uint_header_decode(const void *payload,
     size_t payload_bytes, uint32_t *value);
