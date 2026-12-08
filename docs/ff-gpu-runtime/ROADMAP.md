@@ -1750,9 +1750,27 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   preservation, descriptor tail capacity, truncated input, null input
   and missing output.
 - [x] Add glMemoryBarrier to the protocol-contract coverage inventory.
+- [x] Pass branch-push Express host-contract CI [48095268683](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48095268683).
+- [x] Pass exact-head PR Express host-contract [48095476566](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48095476566), MergeGuard [48095476838](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48095476838) and full Windows Trinity/QEMU [48095476406](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48095476406).
+- [x] Pass merge-push Express host-contract [48098100688](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48098100688) and full Windows Trinity/QEMU [48098100472](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48098100472).
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+## Bounded glMemoryBarrierByRegion bitfield header (Chunk 139)
+
+- [x] Replace raw guest-pointer casts, unaligned GLbitfield reads and
+  legacy fallback allocation in FUNID_glMemoryBarrierByRegion.
+- [x] Reuse glv3_get_uint_param and the alignment-safe C99 single-uint32_t
+  decoder for its fixed 4-byte GLbitfield input.
+- [x] Preserve the parameter-count guard, complete bitfield value,
+  function ID and glMemoryBarrierByRegion dispatch.
+- [x] Add operation-specific C99 tests for unaligned input, full-value
+  preservation, descriptor-tail capacity, truncated input, null input
+  and missing output.
+- [x] Add glMemoryBarrierByRegion to the protocol-contract inventory.
 - [ ] Pass branch-push Express host-contract CI.
-- [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
-  Trinity/QEMU CI.
+- [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
+  Windows Trinity/QEMU CI.
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
