@@ -1672,7 +1672,7 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Add `glBindFramebuffer` to the protocol-contract coverage inventory.
 - [x] Pass branch-push Express host-contract CI (runs [48076054096](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076054096), [48076079794](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076079794), [48076095138](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076095138) and [48076107462](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076107462)).
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
-  Trinity/QEMU CI.
+  Trinity/QEMU CI. PR [#88](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/88): host [48076446759](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076446759), MergeGuard [48076446686](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076446686) and Windows build [48076446976](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076446976) are running.
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
