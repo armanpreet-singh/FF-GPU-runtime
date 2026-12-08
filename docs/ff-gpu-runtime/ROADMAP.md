@@ -1647,9 +1647,9 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Add C99 checks for unaligned input, exact/truncated extent, descriptor
   tail capacity, field ordering, null payload and missing outputs.
 - [x] Add `glBindSampler` to the protocol-contract coverage inventory.
-- [ ] Pass branch-push Express host-contract CI.
+- [x] Pass branch-push Express host-contract CI (runs [48073438493](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073438493), [48073459040](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073459040), [48073470095](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073470095) and [48073479781](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073479781)).
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
-  Trinity/QEMU CI.
+  Trinity/QEMU CI. Submitted as [PR #87](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/87).
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
