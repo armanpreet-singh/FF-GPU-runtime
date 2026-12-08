@@ -185,6 +185,37 @@ int main(void) {
         uint8_t payload[8] = {0};
         uint8_t unaligned_payload[9] = {0};
         uint8_t *unaligned = unaligned_payload + 1;
+        const uint32_t expected_mode = UINT32_C(0x00000004);
+        uint32_t decoded_mode = UINT32_C(0xFFFFFFFF);
+
+        memcpy(payload, &expected_mode, sizeof(expected_mode));
+        payload[4] = 0xA1;
+        payload[5] = 0xB2;
+        payload[6] = 0xC3;
+        payload[7] = 0xD4;
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_uint_header_decode(
+                  unaligned, sizeof(uint32_t), &decoded_mode),
+              "glBeginTransformFeedback accepts its exact unaligned GLenum header");
+        check(decoded_mode == expected_mode,
+              "glBeginTransformFeedback preserves the primitive mode value");
+        check(express_gpu_gl_uint_header_decode(
+                  unaligned, sizeof(payload), &decoded_mode),
+              "glBeginTransformFeedback ignores descriptor tail capacity");
+
+        decoded_mode = UINT32_C(0xFFFFFFFF);
+        check(!express_gpu_gl_uint_header_decode(
+                  unaligned, sizeof(uint32_t) - 1, &decoded_mode),
+              "glBeginTransformFeedback rejects a truncated GLenum header");
+        check(decoded_mode == 0,
+              "glBeginTransformFeedback clears its decoded mode after truncation");
+    }
+
+    {
+        uint8_t payload[8] = {0};
+        uint8_t unaligned_payload[9] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
         const uint32_t expected = UINT32_C(0xF1E2D3C4);
         uint32_t decoded = UINT32_C(0xFFFFFFFF);
 
