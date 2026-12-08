@@ -3334,6 +3334,54 @@ int main(void) {
               "glFramebufferParameteri rejects a missing param output");
     }
 
+    /* glSampleMaski uses an exact GLuint maskNumber + GLbitfield mask header. */
+    {
+        const size_t header_bytes = 2 * sizeof(uint32_t);
+        uint8_t payload[12] = {0};
+        uint8_t unaligned_payload[13] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        const uint32_t expected_mask_number = UINT32_C(1);
+        const uint32_t expected_mask = UINT32_C(0xA5C3F00F);
+        uint32_t decoded_mask_number = UINT32_C(0xFFFFFFFF);
+        uint32_t decoded_mask = UINT32_C(0xFFFFFFFF);
+
+        memcpy(payload, &expected_mask_number, sizeof(expected_mask_number));
+        memcpy(payload + sizeof(expected_mask_number), &expected_mask,
+            sizeof(expected_mask));
+        payload[8] = UINT8_C(0xA1);
+        payload[9] = UINT8_C(0xB2);
+        payload[10] = UINT8_C(0xC3);
+        payload[11] = UINT8_C(0xD4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_two_uint_header_decode(unaligned, header_bytes,
+                  &decoded_mask_number, &decoded_mask),
+              "glSampleMaski accepts its exact unaligned 8-byte header");
+        check(decoded_mask_number == expected_mask_number &&
+                  decoded_mask == expected_mask,
+              "glSampleMaski preserves maskNumber/mask field order and full mask bits");
+        check(express_gpu_gl_two_uint_header_decode(unaligned,
+                  sizeof(payload), &decoded_mask_number, &decoded_mask),
+              "glSampleMaski ignores descriptor tail capacity");
+
+        decoded_mask_number = UINT32_C(0xFFFFFFFF);
+        decoded_mask = UINT32_C(0xFFFFFFFF);
+        check(!express_gpu_gl_two_uint_header_decode(unaligned,
+                  header_bytes - 1, &decoded_mask_number, &decoded_mask),
+              "glSampleMaski rejects a truncated 8-byte header");
+        check(decoded_mask_number == 0 && decoded_mask == 0,
+              "glSampleMaski clears both decoded outputs after truncation");
+        check(!express_gpu_gl_two_uint_header_decode(NULL, header_bytes,
+                  &decoded_mask_number, &decoded_mask),
+              "glSampleMaski rejects a null payload");
+        check(!express_gpu_gl_two_uint_header_decode(unaligned, header_bytes,
+                  NULL, &decoded_mask),
+              "glSampleMaski rejects a missing maskNumber output");
+        check(!express_gpu_gl_two_uint_header_decode(unaligned, header_bytes,
+                  &decoded_mask_number, NULL),
+              "glSampleMaski rejects a missing mask output");
+    }
+
 
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
