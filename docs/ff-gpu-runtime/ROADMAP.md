@@ -995,7 +995,8 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Copy back only the three metadata fields and requested varying-name bytes, excluding unused descriptor tails.
 - [x] Add portable C99 cases for exact and truncated capacities, empty names, negative capacities, result-size overflow and excess tails.
 - [ ] Pass branch-push and PR Express host-contract CI, MergeGuard and full Windows Trinity/QEMU CI.
-- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+- [x] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI
+  (runs [48073016132](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073016132) and [48073016181](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073016181)).
 - [ ] Verify program/index handles and transform-feedback varying output descriptor conventions against the matching versioned guest producer ABI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
@@ -1650,7 +1651,10 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Pass branch-push Express host-contract CI (runs [48073438493](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073438493), [48073459040](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073459040), [48073470095](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073470095) and [48073479781](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073479781)).
 - [x] Pass PR-head Express host-contract CI, MergeGuard and full Windows
   Trinity/QEMU CI (PR [#87](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/87)). Submitted as [PR #87](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/87).
-- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+- [x] Pass merge-push Express host-contract CI
+  ([48075736328](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48075736328)).
+- [ ] Pass merge-push full Windows Trinity/QEMU CI
+  ([48075736321](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48075736321) is still running).
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 
@@ -1666,7 +1670,7 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Add C99 checks for unaligned input, exact/truncated extent, descriptor
   tail capacity, field ordering, null payload and missing outputs.
 - [x] Add `glBindFramebuffer` to the protocol-contract coverage inventory.
-- [ ] Pass branch-push Express host-contract CI.
+- [x] Pass branch-push Express host-contract CI (runs [48076054096](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076054096), [48076079794](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076079794), [48076095138](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076095138) and [48076107462](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076107462)).
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
   Trinity/QEMU CI.
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
