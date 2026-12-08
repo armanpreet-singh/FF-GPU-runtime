@@ -118,6 +118,38 @@ static int glv3_get_uint_uint_params(const Call_Para *input,
     }
 }
 
+/* Decode the fixed GLenum target + GLuint renderbuffer binding header. */
+static int glv3_get_bind_renderbuffer_params(const Call_Para *input,
+                                             GLenum *target,
+                                             GLuint *renderbuffer)
+{
+    unsigned char *temp;
+    int temp_allocated = 0;
+    const size_t header_bytes = 2 * sizeof(uint32_t);
+    uint32_t target_value;
+    uint32_t renderbuffer_value;
+    int decoded;
+
+    if (input == NULL || target == NULL || renderbuffer == NULL ||
+        input->data_len < header_bytes ||
+        sizeof(*target) != sizeof(target_value) ||
+        sizeof(*renderbuffer) != sizeof(renderbuffer_value)) {
+        return 0;
+    }
+
+    temp = glv3_get_guest_payload(input, header_bytes, &temp_allocated);
+    if (temp == NULL) return 0;
+
+    decoded = express_gpu_gl_bind_renderbuffer_header_decode(temp, header_bytes,
+        &target_value, &renderbuffer_value);
+    if (temp_allocated) g_free(temp);
+    if (!decoded) return 0;
+
+    *target = (GLenum)target_value;
+    *renderbuffer = (GLuint)renderbuffer_value;
+    return 1;
+}
+
 /* Decode the fixed GLenum target + GLuint texture binding header. */
 static int glv3_get_bind_texture_params(const Call_Para *input,
                                         GLenum *target, GLuint *texture)
@@ -8921,45 +8953,13 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 8 * 1)
-        {
+        if (!glv3_get_bind_renderbuffer_params(&all_para[0], &target,
+                &renderbuffer)) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        renderbuffer = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-
-        glBindRenderbuffer(target, (GLuint)get_host_renderbuffer_id(opengl_context, (unsigned int)renderbuffer));
+        glBindRenderbuffer(target, (GLuint)get_host_renderbuffer_id(
+            opengl_context, (unsigned int)renderbuffer));
     }
     break;
 

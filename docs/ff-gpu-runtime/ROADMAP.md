@@ -1614,3 +1614,23 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded glBindRenderbuffer target/renderbuffer header (Chunk 132)
+
+- [x] Replace raw guest-pointer casts, unaligned reads and fallback allocation
+  in `FUNID_glBindRenderbuffer` with bounded guest-payload materialization.
+- [x] Add an alignment-safe C99 decoder for the exact 8-byte record:
+  `GLenum target` followed by `GLuint renderbuffer`.
+- [x] Preserve the parameter-count guard, target/renderbuffer field order,
+  guest-to-host renderbuffer ID translation and `glBindRenderbuffer`
+  dispatch.
+- [x] Add C99 checks for unaligned input, exact/truncated extent, descriptor
+  tail capacity, field ordering, null payload and missing outputs.
+- [x] Add `glBindRenderbuffer` to the protocol-contract coverage inventory.
+- [ ] Pass branch-push Express host-contract CI.
+- [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
+  Trinity/QEMU CI.
+- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
