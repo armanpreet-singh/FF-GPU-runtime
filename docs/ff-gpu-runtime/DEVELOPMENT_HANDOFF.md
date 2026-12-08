@@ -1,13 +1,13 @@
-## 0. Current checkpoint — Chunk 140 in progress (2026-12-08)
+## 0. Current checkpoint — Chunk 141 in progress (2026-12-08)
 
-- Main baseline: `989b1b5c6182f50c6a667f0b6f2fd103102cf51b`, Chunk 139 merge commit from PR #93.
-- Chunk 139 hardened `FUNID_glMemoryBarrierByRegion` using bounded single-`uint32_t` decoding. Branch-push Express host-contract [48100515403], exact-head Express host-contract [48100592360], MergeGuard [48100592383], full Windows Trinity/QEMU [48100592414] and post-merge Express host-contract [48103373071] passed. Post-merge Windows Trinity/QEMU [48103373063] was still running at the latest check.
-- Chunk 140 branch: `chunk-140-bounded-framebuffer-parameter`, based directly on the merged main commit.
-- Scope: replace the raw 12-byte guest-memory read and fallback allocation in `FUNID_glFramebufferParameteri` (function ID 397) with bounded decoding of the two 32-bit enum fields and signed 32-bit integer parameter.
-- The handler-specific helper reuses `express_gpu_gl_three_uint_header_decode`, checks all target/pname/parameter widths, and uses `memcpy` to preserve the signed `GLint` bit pattern.
-- Preserve the parameter-count guard, function ID, exact field order, signed parameter value and `glFramebufferParameteri` dispatch.
-- Add C99 contract checks for unaligned input, exact field order, negative GLint value preservation, descriptor tail capacity, truncated input, null input and missing outputs. Update protocol inventory, roadmap, status and this handoff.
-- Branch-push/PR validation for Chunk 140 is pending. Do not claim success until runs reference the exact final branch head.
+- Main baseline: `bd0a8285bebeb82be0784eaf24a239bbf15ed380`, Chunk 140 merge commit from PR #94.
+- Chunk 140 hardened `FUNID_glFramebufferParameteri` using bounded decoding of the 12-byte target/pname/signed-param header. Branch-push Express host-contract [48104622488], exact-head Express host-contract [48104687210], MergeGuard [48104687499], full Windows Trinity/QEMU [48104687467], post-merge Express host-contract [48107400065] and post-merge full Windows Trinity/QEMU [48107400156] passed.
+- Chunk 141 branch: `chunk-141-bounded-sample-mask`, based directly on the merged main commit.
+- Scope: replace raw guest-pointer reads and fallback allocation in `FUNID_glSampleMaski` (function ID 398) with bounded decoding of the fixed 8-byte `GLuint maskNumber + GLbitfield mask` record.
+- Reuse `glv3_get_uint_uint_params`, with explicit `GLuint` and `GLbitfield` width checks before decoding.
+- Preserve maskNumber/mask field order, complete mask bits, function ID, parameter-count guard and `glSampleMaski` dispatch.
+- Add C99 contract checks for unaligned input, exact field order, full mask bits, descriptor tail capacity, truncated input, null input and missing outputs. Update protocol inventory, roadmap, status and this handoff.
+- Branch-push/PR validation for Chunk 141 is pending. Do not claim success until runs reference the exact final branch head.
 - The proprietary guest producer ABI is not present in the public host source and no versioned guest ABI specification has been identified. Host-only tests do not prove guest compatibility.
 - Physical GPU rendering, Android runtime validation and target-application compatibility remain unverified.
 
@@ -1859,24 +1859,25 @@ Do not alter guest IDs, argument order or transport layout. Do not claim
 proprietary guest ABI compatibility from host-only tests. Continue the
 single-operation bounded-decoder sequence only after checking live branch,
 PR and CI state.
-## Development continuation checkpoint: 8 December 2026 (Chunk 140)
+## Development continuation checkpoint: 8 December 2026 (Chunk 141)
 
-Chunk 139 (glMemoryBarrierByRegion) merged through PR #93 at
-989b1b5c6182f50c6a667f0b6f2fd103102cf51b. Branch-push Express host-contract
-48100515403, exact-head Express host-contract 48100592360, MergeGuard
-48100592383, full Windows Trinity/QEMU 48100592414 and post-merge Express
-host-contract 48103373071 passed. Post-merge Windows Trinity/QEMU
-48103373063 remained in progress at the latest check.
+Chunk 140 (glFramebufferParameteri) merged through PR #94 at
+bd0a8285bebeb82be0784eaf24a239bbf15ed380. Branch-push Express host-contract
+48104622488, exact-head Express host-contract 48104687210, MergeGuard
+48104687499, full Windows Trinity/QEMU 48104687467, post-merge Express
+host-contract 48107400065 and post-merge Windows Trinity/QEMU 48107400156
+all passed.
 
-Chunk 140 is active on chunk-140-bounded-framebuffer-parameter.
-The selected operation is FUNID_glFramebufferParameteri (function ID 397).
-Its fixed 12-byte input consists of GLenum target, GLenum pname and signed
-GLint param. The old handler read all three fields through unaligned raw
-casts and could allocate a legacy fallback buffer. The current implementation
-uses a handler-specific bounded helper backed by the shared C99
-three-uint32_t decoder, validates all field widths, and uses memcpy to
-preserve the signed GLint bit pattern. The function ID, parameter order,
-parameter-count guard and GL dispatch are preserved.
+Chunk 141 is active on chunk-141-bounded-sample-mask.
+The selected operation is FUNID_glSampleMaski (function ID 398). Its
+fixed 8-byte input consists of GLuint maskNumber followed by GLbitfield
+mask. The old handler used unaligned raw pointer casts and a legacy fallback
+allocation. The current implementation reuses glv3_get_uint_uint_params
+and the shared alignment-safe C99 two-uint32_t decoder, with explicit
+32-bit width guards for both host fields. Mask field order, all mask bits,
+parameter-count guard and original OpenGL dispatch remain unchanged.
+Operation-specific C99 tests cover unaligned input, field order, full mask
+bits, descriptor tail capacity, truncation, null input and missing outputs.
 
 The immediate architecture priority remains obtaining authoritative
 guest-side Express producer ABI evidence. PROTOCOL_CONTRACT.md records that

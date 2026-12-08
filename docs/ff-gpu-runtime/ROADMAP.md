@@ -1787,6 +1787,24 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   preservation, descriptor tail capacity, truncated input, null input
   and missing outputs.
 - [x] Add glFramebufferParameteri to the protocol-contract inventory.
+- [x] Pass branch-push Express host-contract CI [48104622488](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48104622488).
+- [x] Pass exact-head PR Express host-contract [48104687210](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48104687210), MergeGuard [48104687499](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48104687499) and full Windows Trinity/QEMU [48104687467](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48104687467).
+- [x] Pass merge-push Express host-contract [48107400065](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48107400065) and full Windows Trinity/QEMU [48107400156](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48107400156).
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+## Bounded glSampleMaski mask-number/mask header (Chunk 141)
+
+- [x] Replace raw guest-pointer casts, unaligned GLuint/GLbitfield reads
+  and legacy fallback allocation in FUNID_glSampleMaski.
+- [x] Reuse glv3_get_uint_uint_params and the alignment-safe C99 two-uint32_t
+  decoder for the fixed 8-byte GLuint maskNumber + GLbitfield mask header.
+- [x] Require both host field widths to match the 32-bit wire representation.
+- [x] Preserve maskNumber/mask order, full mask bits, function ID and
+  glSampleMaski dispatch.
+- [x] Add C99 checks for unaligned input, exact field order, full mask bits,
+  descriptor tail capacity, truncated input, null input and missing outputs.
+- [x] Add glSampleMaski to the protocol-contract coverage inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
   Windows Trinity/QEMU CI.
