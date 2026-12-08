@@ -1676,3 +1676,24 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+## Bounded glBindProgramPipeline single-GLuint header (Chunk 135)
+
+- [x] Replace the raw guest-pointer cast and legacy fallback allocation in
+  `FUNID_glBindProgramPipeline` with bounded `glv3_get_uint_param`
+  materialization.
+- [x] Reuse the existing alignment-safe C99 single-`uint32_t` decoder for
+  the exact 4-byte `GLuint pipeline` header instead of introducing a
+  duplicate operation-specific decoder.
+- [x] Preserve the parameter-count guard, guest-to-host pipeline-name
+  translation and `glBindProgramPipeline` dispatch.
+- [x] Extend the C99 single-`GLuint` contract checks to identify the
+  `glBindProgramPipeline` header, including unaligned input, exact extent,
+  descriptor tail capacity, truncation, null payload and missing output.
+- [x] Add `glBindProgramPipeline` to the protocol-contract coverage inventory.
+- [ ] Pass branch-push Express host-contract CI.
+- [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
+  Trinity/QEMU CI.
+- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
