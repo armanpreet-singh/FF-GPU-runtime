@@ -670,3 +670,9 @@ Chunk 108 (`glDrawBuffers`) merged through [PR #62](https://github.com/armanpree
 Chunk 109 is active on `chunk-109-bounded-draw-arrays-headers` and submitted as [PR #63](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/63). PR-head Express host-contract [47794947562] and full Windows Trinity/QEMU [47794947641] are running; MergeGuard [47794947628] completed its initial run. The chunk bounds and alignment-safely decodes fixed headers for `glDrawArrays_origin` and `glDrawArraysInstanced_origin`, preserving the original signed GL arguments.
 
 The proprietary guest producer ABI, Android runtime, physical GPU rendering and game compatibility remain unverified.
+
+## Latest checkpoint — 8 December 2026
+
+Chunk 134 (`glBindFramebuffer`) merged through [PR #88](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/88) at `a9d134cd570b36467912e9a4a97a4ef612399cfc`. Its exact-head Express host-contract run [48076632271](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076632271) and full Windows Trinity/QEMU run [48076630845](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48076630845) both passed before MergeGuard completed the merge.
+
+Chunk 135 is active on `chunk-135-bounded-bind-program-pipeline`. It replaces the legacy raw-pointer read in `FUNID_glBindProgramPipeline` with the existing bounded single-`GLuint` decoder, preserving pipeline handle translation and GL dispatch. C99 contract labels and the coverage inventory now include `glBindProgramPipeline`; CI and PR validation are pending.
