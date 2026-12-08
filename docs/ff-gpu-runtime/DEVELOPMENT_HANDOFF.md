@@ -7,7 +7,7 @@
 - Scope: replace raw guest-pointer reads and legacy fallback allocation in `FUNID_glBindFramebuffer` (function ID 176) with bounded guest-payload decoding.
 - The exact 8-byte header is `GLenum target` followed by `GLuint framebuffer`; preserve translation through `get_host_framebuffer_id` and `d_glBindFramebuffer_special` dispatch.
 - Added a dedicated alignment-safe C99 decoder and regression coverage for unaligned input, exact/truncated extent, descriptor tail capacity, field order, null payload and missing outputs.
-- Updated protocol coverage, roadmap, status and this handoff. Branch-push Express host-contract runs [48076054096], [48076079794], [48076095138] and [48076107462] passed; PR-head and merge-push CI are pending.
+- Updated protocol coverage, roadmap, status and this handoff. Branch-push Express host-contract runs [48076054096], [48076079794], [48076095138] and [48076107462] passed. PR [#88](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/88) is open; PR-head Express host-contract [48076446759], MergeGuard [48076446686] and full Windows Trinity/QEMU [48076446976] are started, with the two validation workflows still running.
 - The proprietary guest producer ABI, Android runtime, physical GPU rendering and application compatibility remain unverified.
 
 ## Historical checkpoint — Chunk 133 (2026-12-08)
