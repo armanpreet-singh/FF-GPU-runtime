@@ -1,12 +1,13 @@
-## 0. Current checkpoint — Chunk 139 in progress (2026-12-08)
+## 0. Current checkpoint — Chunk 140 in progress (2026-12-08)
 
-- Main baseline: `d54a2d3b624aa6f196ad8e03f6d919c5837bcae9`, Chunk 138 merge commit from PR #92.
-- Chunk 138 hardened `FUNID_glMemoryBarrier` using bounded single-`uint32_t` decoding. PR-head Express host-contract [48095476566], MergeGuard [48095476838] and full Windows Trinity/QEMU [48095476406] passed. Post-merge Express host-contract [48098100688] and full Windows Trinity/QEMU [48098100472] passed.
-- Chunk 139 branch: `chunk-139-bounded-memory-barrier-by-region`, based directly on the merged main commit.
-- Scope: replace the raw 4-byte `GLbitfield` read and legacy fallback allocation in `FUNID_glMemoryBarrierByRegion` (function ID 396) with `glv3_get_uint_param`, guarded by the `GLbitfield`/32-bit width check.
-- Preserve the parameter-count guard, bitfield value, guest function ID, parameter order and `glMemoryBarrierByRegion` dispatch.
-- Add C99 contract checks for unaligned input, full-value preservation, descriptor tail capacity, truncated input, null input and missing output. Update protocol inventory, roadmap, status and this handoff.
-- Branch-push/PR validation for Chunk 139 is pending. Do not claim success until runs reference the exact final branch head.
+- Main baseline: `989b1b5c6182f50c6a667f0b6f2fd103102cf51b`, Chunk 139 merge commit from PR #93.
+- Chunk 139 hardened `FUNID_glMemoryBarrierByRegion` using bounded single-`uint32_t` decoding. Branch-push Express host-contract [48100515403], exact-head Express host-contract [48100592360], MergeGuard [48100592383], full Windows Trinity/QEMU [48100592414] and post-merge Express host-contract [48103373071] passed. Post-merge Windows Trinity/QEMU [48103373063] was still running at the latest check.
+- Chunk 140 branch: `chunk-140-bounded-framebuffer-parameter`, based directly on the merged main commit.
+- Scope: replace the raw 12-byte guest-memory read and fallback allocation in `FUNID_glFramebufferParameteri` (function ID 397) with bounded decoding of the two 32-bit enum fields and signed 32-bit integer parameter.
+- The handler-specific helper reuses `express_gpu_gl_three_uint_header_decode`, checks all target/pname/parameter widths, and uses `memcpy` to preserve the signed `GLint` bit pattern.
+- Preserve the parameter-count guard, function ID, exact field order, signed parameter value and `glFramebufferParameteri` dispatch.
+- Add C99 contract checks for unaligned input, exact field order, negative GLint value preservation, descriptor tail capacity, truncated input, null input and missing outputs. Update protocol inventory, roadmap, status and this handoff.
+- Branch-push/PR validation for Chunk 140 is pending. Do not claim success until runs reference the exact final branch head.
 - The proprietary guest producer ABI is not present in the public host source and no versioned guest ABI specification has been identified. Host-only tests do not prove guest compatibility.
 - Physical GPU rendering, Android runtime validation and target-application compatibility remain unverified.
 
@@ -1858,23 +1859,24 @@ Do not alter guest IDs, argument order or transport layout. Do not claim
 proprietary guest ABI compatibility from host-only tests. Continue the
 single-operation bounded-decoder sequence only after checking live branch,
 PR and CI state.
-## Development continuation checkpoint: 8 December 2026 (Chunk 139)
+## Development continuation checkpoint: 8 December 2026 (Chunk 140)
 
-Chunk 138 (glMemoryBarrier) merged through PR #92 at
-d54a2d3b624aa6f196ad8e03f6d919c5837bcae9. Exact-head Express host-contract
-48095476566, MergeGuard 48095476838, full Windows Trinity/QEMU 48095476406,
-post-merge Express host-contract 48098100688 and post-merge Windows
-Trinity/QEMU 48098100472 all passed.
+Chunk 139 (glMemoryBarrierByRegion) merged through PR #93 at
+989b1b5c6182f50c6a667f0b6f2fd103102cf51b. Branch-push Express host-contract
+48100515403, exact-head Express host-contract 48100592360, MergeGuard
+48100592383, full Windows Trinity/QEMU 48100592414 and post-merge Express
+host-contract 48103373071 passed. Post-merge Windows Trinity/QEMU
+48103373063 remained in progress at the latest check.
 
-Chunk 139 is active on chunk-139-bounded-memory-barrier-by-region.
-The selected operation is FUNID_glMemoryBarrierByRegion (function ID 396).
-Its fixed 4-byte GLbitfield input previously used raw guest-pointer casts,
-a fallback allocation and an unaligned dereference. The current change
-reuses glv3_get_uint_param and the shared alignment-safe C99 single-uint32_t
-decoder, guarded by a GLbitfield width check. The full bitfield,
-parameter-count guard and original OpenGL dispatch remain unchanged.
-Operation-specific C99 tests cover unaligned input, value preservation,
-descriptor tail capacity, truncation, null input and missing output.
+Chunk 140 is active on chunk-140-bounded-framebuffer-parameter.
+The selected operation is FUNID_glFramebufferParameteri (function ID 397).
+Its fixed 12-byte input consists of GLenum target, GLenum pname and signed
+GLint param. The old handler read all three fields through unaligned raw
+casts and could allocate a legacy fallback buffer. The current implementation
+uses a handler-specific bounded helper backed by the shared C99
+three-uint32_t decoder, validates all field widths, and uses memcpy to
+preserve the signed GLint bit pattern. The function ID, parameter order,
+parameter-count guard and GL dispatch are preserved.
 
 The immediate architecture priority remains obtaining authoritative
 guest-side Express producer ABI evidence. PROTOCOL_CONTRACT.md records that

@@ -3268,6 +3268,72 @@ int main(void) {
               "glMemoryBarrierByRegion rejects a missing decoded output");
     }
 
+    /* glFramebufferParameteri carries two enums and one signed GLint. */
+    {
+        const size_t header_bytes = 3 * sizeof(uint32_t);
+        uint8_t payload[16] = {0};
+        uint8_t unaligned_payload[17] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        const uint32_t expected_target = UINT32_C(0x8D40);
+        const uint32_t expected_pname = UINT32_C(0x9310);
+        const int32_t expected_param = -123456789;
+        uint32_t expected_param_bits = 0;
+        uint32_t decoded_target = UINT32_C(0xFFFFFFFF);
+        uint32_t decoded_pname = UINT32_C(0xFFFFFFFF);
+        uint32_t decoded_param_bits = UINT32_C(0xFFFFFFFF);
+        int32_t decoded_param = 0;
+
+        memcpy(&expected_param_bits, &expected_param,
+            sizeof(expected_param_bits));
+        memcpy(payload, &expected_target, sizeof(expected_target));
+        memcpy(payload + sizeof(expected_target), &expected_pname,
+            sizeof(expected_pname));
+        memcpy(payload + 2 * sizeof(uint32_t), &expected_param_bits,
+            sizeof(expected_param_bits));
+        payload[12] = UINT8_C(0xA1);
+        payload[13] = UINT8_C(0xB2);
+        payload[14] = UINT8_C(0xC3);
+        payload[15] = UINT8_C(0xD4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_three_uint_header_decode(unaligned,
+                  header_bytes, &decoded_target, &decoded_pname,
+                  &decoded_param_bits),
+              "glFramebufferParameteri accepts exact unaligned 12-byte input");
+        memcpy(&decoded_param, &decoded_param_bits, sizeof(decoded_param));
+        check(decoded_target == expected_target &&
+                  decoded_pname == expected_pname &&
+                  decoded_param == expected_param,
+              "glFramebufferParameteri preserves field order and signed GLint bits");
+        check(express_gpu_gl_three_uint_header_decode(unaligned,
+                  sizeof(payload), &decoded_target, &decoded_pname,
+                  &decoded_param_bits),
+              "glFramebufferParameteri ignores descriptor tail capacity");
+
+        decoded_target = UINT32_C(0xFFFFFFFF);
+        decoded_pname = UINT32_C(0xFFFFFFFF);
+        decoded_param_bits = UINT32_C(0xFFFFFFFF);
+        check(!express_gpu_gl_three_uint_header_decode(unaligned,
+                  header_bytes - 1, &decoded_target, &decoded_pname,
+                  &decoded_param_bits),
+              "glFramebufferParameteri rejects a truncated 12-byte header");
+        check(decoded_target == 0 && decoded_pname == 0 &&
+                  decoded_param_bits == 0,
+              "glFramebufferParameteri clears outputs after truncation");
+        check(!express_gpu_gl_three_uint_header_decode(NULL, header_bytes,
+                  &decoded_target, &decoded_pname, &decoded_param_bits),
+              "glFramebufferParameteri rejects a null payload");
+        check(!express_gpu_gl_three_uint_header_decode(unaligned,
+                  header_bytes, NULL, &decoded_pname, &decoded_param_bits),
+              "glFramebufferParameteri rejects a missing target output");
+        check(!express_gpu_gl_three_uint_header_decode(unaligned,
+                  header_bytes, &decoded_target, NULL, &decoded_param_bits),
+              "glFramebufferParameteri rejects a missing pname output");
+        check(!express_gpu_gl_three_uint_header_decode(unaligned,
+                  header_bytes, &decoded_target, &decoded_pname, NULL),
+              "glFramebufferParameteri rejects a missing param output");
+    }
+
 
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);

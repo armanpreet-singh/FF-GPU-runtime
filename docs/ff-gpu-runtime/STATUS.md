@@ -4,9 +4,9 @@
 
 **Status date:** 2026-12-08  
 
-**Latest checkpoint:** Chunk 139 is active on `chunk-139-bounded-memory-barrier-by-region`, based on main merge commit `d54a2d3b624aa6f196ad8e03f6d919c5837bcae9` after Chunk 138 merged through [PR #92](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/92). Chunk 139 hardens `FUNID_glMemoryBarrierByRegion` (function ID 396), replacing the raw 4-byte `GLbitfield` guest-memory read and fallback allocation with `glv3_get_uint_param` plus a 32-bit width guard. Its parameter-count guard, full bitfield and OpenGL dispatch are preserved. Operation-specific C99 tests cover unaligned input, full-value preservation, descriptor tail capacity, truncation, null input and missing output. Branch/PR validation is pending.
+**Latest checkpoint:** Chunk 140 is active on `chunk-140-bounded-framebuffer-parameter`, based on main merge commit `989b1b5c6182f50c6a667f0b6f2fd103102cf51b` after Chunk 139 merged through [PR #93](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/93). Chunk 140 hardens `FUNID_glFramebufferParameteri` (function ID 397), replacing the raw 12-byte guest-pointer reads with bounded decoding of `GLenum target`, `GLenum pname` and signed `GLint param`. The existing C99 three-`uint32_t` decoder is reused with explicit type-width checks, and the signed parameter bit pattern is preserved with `memcpy`. Parameter-count guard and GL dispatch remain unchanged. Operation-specific tests cover unaligned input, field order, negative signed value, descriptor tail, truncation, null input and missing outputs. Branch/PR validation is pending.
 
-Chunk 138 PR #92 merged at [`d54a2d3`](https://github.com/armanpreet-singh/FF-GPU-runtime/commit/d54a2d3b624aa6f196ad8e03f6d919c5837bcae9). Exact-head Express host-contract [48095476566](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48095476566), MergeGuard [48095476838](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48095476838) and full Windows Trinity/QEMU [48095476406](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48095476406) passed. Post-merge Express host-contract [48098100688](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48098100688) and full Windows Trinity/QEMU [48098100472](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48098100472) also passed.
+Chunk 139 PR #93 merged at [`989b1b5`](https://github.com/armanpreet-singh/FF-GPU-runtime/commit/989b1b5c6182f50c6a667f0b6f2fd103102cf51b). Branch-push Express host-contract [48100515403](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48100515403), exact-head Express host-contract [48100592360](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48100592360), MergeGuard [48100592383](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48100592383), full Windows Trinity/QEMU [48100592414](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48100592414) and merge-push Express host-contract [48103373071](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48103373071) passed. Merge-push Windows Trinity/QEMU [48103373063](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48103373063) was still running at the latest check.
 
 Chunk 133 PR #87 merged at [5ad599b](https://github.com/armanpreet-singh/FF-GPU-runtime/commit/5ad599b0269ae19fa2d34922902be94a9be7a97d). All four branch-push host-contract runs [48073438493](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073438493), [48073459040](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073459040), [48073470095](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073470095) and [48073479781](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073479781) passed. PR-head Express host-contract [48073817567](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073817567), MergeGuard [48073817522](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073817522) and full Windows Trinity/QEMU [48073817647](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48073817647) passed. Post-merge Express host-contract [48075736328](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48075736328) and Windows Trinity/QEMU [48075736321](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48075736321) are still being verified. The proprietary guest producer ABI, Android runtime, physical GPU rendering and application compatibility remain unverified.
 
@@ -697,21 +697,24 @@ Branch and PR validation are pending.
 
 The proprietary guest producer ABI, Android runtime, physical GPU rendering
 and application compatibility remain unverified.
-## Current checkpoint: 8 December 2026 (Chunk 139)
+## Current checkpoint: 8 December 2026 (Chunk 140)
 
-Chunk 138 (glMemoryBarrier) merged through PR #92 at merge commit
-d54a2d3b624aa6f196ad8e03f6d919c5837bcae9. Exact-head Express host-contract
-48095476566, MergeGuard 48095476838, full Windows Trinity/QEMU 48095476406,
-post-merge Express host-contract 48098100688 and post-merge Windows
-Trinity/QEMU 48098100472 all passed.
+Chunk 139 (glMemoryBarrierByRegion) merged through PR #93 at merge commit
+989b1b5c6182f50c6a667f0b6f2fd103102cf51b. Branch-push Express host-contract
+48100515403, exact-head Express host-contract 48100592360, MergeGuard
+48100592383, full Windows Trinity/QEMU 48100592414 and merge-push Express
+host-contract 48103373071 all passed. Merge-push full Windows Trinity/QEMU
+48103373063 was still running at this checkpoint.
 
-Chunk 139 is active on chunk-139-bounded-memory-barrier-by-region.
-It replaces the raw 4-byte GLbitfield guest-memory read in
-FUNID_glMemoryBarrierByRegion with glv3_get_uint_param and a 32-bit
-GLbitfield width guard. The complete bitfield and original
-glMemoryBarrierByRegion dispatch are preserved. C99 coverage checks
-unaligned input, full-value preservation, descriptor tails, truncation,
-null input and missing output. Branch and PR validation are pending.
+Chunk 140 is active on chunk-140-bounded-framebuffer-parameter.
+It replaces the unaligned raw 12-byte read in FUNID_glFramebufferParameteri
+with bounded decoding of GLenum target, GLenum pname and signed GLint param.
+The new helper reuses the existing alignment-safe C99 three-uint32_t decoder
+and checks all relevant type widths. memcpy preserves the signed GLint bit
+pattern. Parameter-count guard, function ID, field order and GL dispatch
+remain unchanged. C99 tests cover unaligned input, field order, negative
+signed value, descriptor tails, truncation, null input and missing outputs.
+Branch and PR validation are pending.
 
 The proprietary guest producer ABI, Android runtime, physical GPU rendering
 and application compatibility remain unverified.

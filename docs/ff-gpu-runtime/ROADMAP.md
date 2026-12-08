@@ -1768,6 +1768,25 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   preservation, descriptor-tail capacity, truncated input, null input
   and missing output.
 - [x] Add glMemoryBarrierByRegion to the protocol-contract inventory.
+- [x] Pass branch-push Express host-contract CI [48100515403](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48100515403).
+- [x] Pass exact-head PR Express host-contract [48100592360](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48100592360), MergeGuard [48100592383](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48100592383) and full Windows Trinity/QEMU [48100592414](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48100592414).
+- [x] Pass merge-push Express host-contract [48103373071](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48103373071).
+- [ ] Pass merge-push full Windows Trinity/QEMU [48103373063](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48103373063) (running at the Chunk 140 checkpoint).
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+## Bounded glFramebufferParameteri target/pname/parameter header (Chunk 140)
+
+- [x] Replace raw guest-pointer casts, unaligned GLenum/GLint reads and
+  legacy fallback allocation in FUNID_glFramebufferParameteri.
+- [x] Add a bounded host helper using the existing C99 three-uint32_t decoder
+  with explicit GLenum/GLint width checks.
+- [x] Preserve the exact target, pname and signed GLint parameter bit pattern,
+  function ID and glFramebufferParameteri dispatch.
+- [x] Add C99 checks for unaligned input, field order, negative GLint
+  preservation, descriptor tail capacity, truncated input, null input
+  and missing outputs.
+- [x] Add glFramebufferParameteri to the protocol-contract inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
   Windows Trinity/QEMU CI.
