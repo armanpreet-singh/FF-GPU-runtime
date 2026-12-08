@@ -1826,6 +1826,30 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   one-byte boolean preservation, descriptor tail capacity, truncation,
   null input and missing outputs.
 - [x] Add glTexStorage2DMultisample to protocol-contract coverage inventory.
+- [x] Pass branch-push Express host-contract CI [48126129299](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48126129299).
+- [x] Pass exact-head PR Express host-contract [48126190885](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48126190885), MergeGuard [48126190545](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48126190545) and full Windows Trinity/QEMU [48126190864](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48126190864).
+- [x] Pass merge-push Express host-contract [48128247369](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48128247369).
+- [ ] Pass merge-push full Windows Trinity/QEMU [48128246986](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48128246986) (running at the Chunk 143 checkpoint).
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+## Bounded glDiscardFramebufferEXT counted attachment payload (Chunk 143)
+
+- [x] Replace raw guest-pointer casts, unaligned target/count reads and
+  legacy fallback allocation in FUNID_glDiscardFramebufferEXT.
+- [x] Add a C99 decoder for the fixed target/count prefix and counted GLenum
+  attachment array, with checked prefix-plus-array sizing.
+- [x] Preserve negative GLsizei counts for normal OpenGL error handling;
+  require the complete attachment array for positive counts; permit zero
+  count with only the fixed prefix.
+- [x] Copy attachments into aligned host storage before applying the existing
+  GL_COLOR/GL_DEPTH/GL_STENCIL to attachment-point mapping.
+- [x] Preserve the function ID, parameter-count guard and
+  glInvalidateFramebuffer dispatch.
+- [x] Add C99 tests for unaligned input, field order, counted values,
+  descriptor tail capacity, truncation, insufficient output capacity,
+  null/missing outputs, zero count and negative-count passthrough.
+- [x] Add glDiscardFramebufferEXT to the protocol-contract coverage inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
   Windows Trinity/QEMU CI.

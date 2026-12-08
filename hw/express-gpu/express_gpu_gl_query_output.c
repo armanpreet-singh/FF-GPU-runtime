@@ -1,4 +1,5 @@
 #include "express-gpu/express_gpu_gl_query_output.h"
+#include "express-gpu/express_gpu_gl_uniform_payload.h"
 #include <stdint.h>
 #include <string.h>
 
@@ -88,6 +89,50 @@ int express_gpu_gl_tex_storage_2d_multisample_header_decode(
     *width = width_value;
     *height = height_value;
     *fixedsamplelocations = fixedsamplelocations_value;
+    return 1;
+}
+
+int express_gpu_gl_discard_framebuffer_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *target,
+    int32_t *num_attachments, uint32_t *attachments,
+    size_t attachment_capacity)
+{
+    const size_t prefix_bytes = 2 * sizeof(uint32_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    uint32_t target_value;
+    int32_t count_value;
+    size_t required_bytes = 0;
+    size_t i;
+
+    if (target == NULL || num_attachments == NULL) return 0;
+    *target = 0;
+    *num_attachments = 0;
+    if (bytes == NULL || payload_bytes < prefix_bytes) return 0;
+
+    memcpy(&target_value, bytes, sizeof(target_value));
+    memcpy(&count_value, bytes + sizeof(target_value), sizeof(count_value));
+
+    if (count_value < 0) {
+        *target = target_value;
+        *num_attachments = count_value;
+        return 1;
+    }
+
+    if ((size_t)count_value > attachment_capacity ||
+        (count_value > 0 && attachments == NULL) ||
+        !express_gpu_gl_counted_array_bytes_with_prefix(count_value,
+            sizeof(uint32_t), prefix_bytes, payload_bytes, &required_bytes)) {
+        return 0;
+    }
+
+    for (i = 0; i < (size_t)count_value; ++i) {
+        memcpy(&attachments[i],
+            bytes + prefix_bytes + i * sizeof(uint32_t),
+            sizeof(attachments[i]));
+    }
+
+    *target = target_value;
+    *num_attachments = count_value;
     return 1;
 }
 
