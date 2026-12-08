@@ -1070,3 +1070,30 @@ int express_gpu_gl_vertex_attrib_iformat_header_decode(
     *relativeoffset = relativeoffset_value;
     return 1;
 }
+
+int express_gpu_gl_three_uint_header_decode(const void *payload,
+    size_t payload_bytes, uint32_t *first, uint32_t *second, uint32_t *third)
+{
+    const size_t required_bytes = 3 * sizeof(uint32_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    uint32_t first_value;
+    uint32_t second_value;
+    uint32_t third_value;
+
+    if (first == NULL || second == NULL || third == NULL) return 0;
+    *first = 0;
+    *second = 0;
+    *third = 0;
+
+    if (bytes == NULL || payload_bytes < required_bytes) return 0;
+
+    memcpy(&first_value, bytes, sizeof(first_value));
+    memcpy(&second_value, bytes + sizeof(first_value), sizeof(second_value));
+    memcpy(&third_value, bytes + sizeof(first_value) + sizeof(second_value),
+        sizeof(third_value));
+
+    *first = first_value;
+    *second = second_value;
+    *third = third_value;
+    return 1;
+}
