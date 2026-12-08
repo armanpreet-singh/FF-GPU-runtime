@@ -3059,6 +3059,55 @@ int main(void) {
               "glBindSampler rejects a missing sampler output");
     }
 
+    {
+        const size_t header_bytes = 2 * sizeof(uint32_t);
+        uint8_t payload[12] = {0};
+        uint8_t unaligned_payload[13] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        const uint32_t expected_target = UINT32_C(0x8D40);
+        const uint32_t expected_framebuffer = UINT32_C(0xE2F30415);
+        uint32_t decoded_target = 99;
+        uint32_t decoded_framebuffer = 99;
+
+        memcpy(payload, &expected_target, sizeof(expected_target));
+        memcpy(payload + sizeof(expected_target), &expected_framebuffer,
+            sizeof(expected_framebuffer));
+        payload[8] = UINT8_C(0xA5);
+        payload[9] = UINT8_C(0xB6);
+        payload[10] = UINT8_C(0xC7);
+        payload[11] = UINT8_C(0xD8);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_bind_framebuffer_header_decode(unaligned,
+                  header_bytes, &decoded_target, &decoded_framebuffer),
+              "glBindFramebuffer accepts exact unaligned 8-byte input");
+        check(decoded_target == expected_target &&
+                  decoded_framebuffer == expected_framebuffer,
+              "glBindFramebuffer preserves target/framebuffer field order");
+
+        check(express_gpu_gl_bind_framebuffer_header_decode(unaligned,
+                  sizeof(payload), &decoded_target, &decoded_framebuffer),
+              "glBindFramebuffer ignores unused descriptor tail capacity");
+
+        decoded_target = 99;
+        decoded_framebuffer = 99;
+        check(!express_gpu_gl_bind_framebuffer_header_decode(unaligned,
+                  header_bytes - 1, &decoded_target, &decoded_framebuffer),
+              "glBindFramebuffer rejects a truncated fixed header");
+        check(decoded_target == 0 && decoded_framebuffer == 0,
+              "glBindFramebuffer clears outputs after truncation");
+
+        check(!express_gpu_gl_bind_framebuffer_header_decode(NULL, header_bytes,
+                  &decoded_target, &decoded_framebuffer),
+              "glBindFramebuffer rejects a null payload");
+        check(!express_gpu_gl_bind_framebuffer_header_decode(unaligned,
+                  header_bytes, NULL, &decoded_framebuffer),
+              "glBindFramebuffer rejects a missing target output");
+        check(!express_gpu_gl_bind_framebuffer_header_decode(unaligned,
+                  header_bytes, &decoded_target, NULL),
+              "glBindFramebuffer rejects a missing framebuffer output");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
