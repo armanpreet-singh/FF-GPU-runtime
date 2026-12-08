@@ -3010,6 +3010,55 @@ int main(void) {
               "glBindRenderbuffer rejects a missing renderbuffer output");
     }
 
+    {
+        const size_t header_bytes = 2 * sizeof(uint32_t);
+        uint8_t payload[12] = {0};
+        uint8_t unaligned_payload[13] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        const uint32_t expected_unit = UINT32_C(0x00000007);
+        const uint32_t expected_sampler = UINT32_C(0xD1E2F304);
+        uint32_t decoded_unit = 99;
+        uint32_t decoded_sampler = 99;
+
+        memcpy(payload, &expected_unit, sizeof(expected_unit));
+        memcpy(payload + sizeof(expected_unit), &expected_sampler,
+            sizeof(expected_sampler));
+        payload[8] = UINT8_C(0xA5);
+        payload[9] = UINT8_C(0xB6);
+        payload[10] = UINT8_C(0xC7);
+        payload[11] = UINT8_C(0xD8);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_bind_sampler_header_decode(unaligned,
+                  header_bytes, &decoded_unit, &decoded_sampler),
+              "glBindSampler accepts exact unaligned 8-byte input");
+        check(decoded_unit == expected_unit &&
+                  decoded_sampler == expected_sampler,
+              "glBindSampler preserves unit/sampler field order");
+
+        check(express_gpu_gl_bind_sampler_header_decode(unaligned,
+                  sizeof(payload), &decoded_unit, &decoded_sampler),
+              "glBindSampler ignores unused descriptor tail capacity");
+
+        decoded_unit = 99;
+        decoded_sampler = 99;
+        check(!express_gpu_gl_bind_sampler_header_decode(unaligned,
+                  header_bytes - 1, &decoded_unit, &decoded_sampler),
+              "glBindSampler rejects a truncated fixed header");
+        check(decoded_unit == 0 && decoded_sampler == 0,
+              "glBindSampler clears outputs after truncation");
+
+        check(!express_gpu_gl_bind_sampler_header_decode(NULL, header_bytes,
+                  &decoded_unit, &decoded_sampler),
+              "glBindSampler rejects a null payload");
+        check(!express_gpu_gl_bind_sampler_header_decode(unaligned,
+                  header_bytes, NULL, &decoded_sampler),
+              "glBindSampler rejects a missing unit output");
+        check(!express_gpu_gl_bind_sampler_header_decode(unaligned,
+                  header_bytes, &decoded_unit, NULL),
+              "glBindSampler rejects a missing sampler output");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;

@@ -1071,6 +1071,28 @@ int express_gpu_gl_vertex_attrib_iformat_header_decode(
     return 1;
 }
 
+int express_gpu_gl_bind_sampler_header_decode(const void *payload,
+    size_t payload_bytes, uint32_t *unit, uint32_t *sampler)
+{
+    const size_t required_bytes = 2 * sizeof(uint32_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    uint32_t unit_value;
+    uint32_t sampler_value;
+
+    if (unit == NULL || sampler == NULL) return 0;
+    *unit = 0;
+    *sampler = 0;
+
+    if (bytes == NULL || payload_bytes < required_bytes) return 0;
+
+    memcpy(&unit_value, bytes, sizeof(unit_value));
+    memcpy(&sampler_value, bytes + sizeof(unit_value), sizeof(sampler_value));
+
+    *unit = unit_value;
+    *sampler = sampler_value;
+    return 1;
+}
+
 int express_gpu_gl_bind_renderbuffer_header_decode(const void *payload,
     size_t payload_bytes, uint32_t *target, uint32_t *renderbuffer)
 {
