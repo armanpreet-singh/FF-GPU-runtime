@@ -34,6 +34,15 @@ int express_gpu_gl_bind_texture_header_decode(const void *payload,
 /* Decode the fixed three-GLuint header; descriptor tail bytes are ignored. */
 int express_gpu_gl_three_uint_header_decode(const void *payload,
     size_t payload_bytes, uint32_t *first, uint32_t *second, uint32_t *third);
+/* Decode the packed 21-byte glTexStorage2DMultisample header:
+ * GLenum target, signed GLsizei samples, GLenum internalformat,
+ * signed GLsizei width, signed GLsizei height and one GLboolean byte.
+ * Fields are tightly packed with no padding; descriptor tail bytes are ignored.
+ */
+int express_gpu_gl_tex_storage_2d_multisample_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *target,
+    int32_t *samples, uint32_t *internalformat, int32_t *width,
+    int32_t *height, uint8_t *fixedsamplelocations);
 /* Decode a fixed single-GLuint input header; descriptor tail is ignored. */
 int express_gpu_gl_uint_header_decode(const void *payload,
     size_t payload_bytes, uint32_t *value);
