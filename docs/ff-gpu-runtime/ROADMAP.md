@@ -1522,6 +1522,26 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   extent, descriptor tail capacity, field order/value preservation and
   truncated input.
 - [x] Add `glBindBuffer_origin` to the protocol-contract coverage inventory.
+- [x] Pass branch-push Express host-contract CI [47891858727],
+  [47891869462] and [47891875651].
+- [x] Pass PR-head Express host-contract [47891991020], MergeGuard
+  [47891991217] and full Windows Trinity/QEMU CI [47891991155].
+- [x] Pass merge-push Express host-contract [47894640493] and full Windows
+  Trinity/QEMU CI [47894640390].
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+## Bounded glBeginTransformFeedback mode header (Chunk 128)
+
+- [x] Replace raw guest-pointer casts, unaligned reads and fallback allocation
+  in `FUNID_glBeginTransformFeedback` with bounded
+  `glv3_get_uint_param` decoding.
+- [x] Preserve the single 32-bit `GLenum primitiveMode` value and the original
+  `glBeginTransformFeedback` GL dispatch.
+- [x] Add operation-specific C99 checks for unaligned input, exact header
+  extent, descriptor tail capacity, complete primitive-mode preservation and
+  truncated input.
+- [x] Add `glBeginTransformFeedback` to the protocol-contract coverage inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
   Trinity/QEMU CI.
