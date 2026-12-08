@@ -1429,9 +1429,10 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   fields, function IDs 390/391 and original GL dispatch.
 - [x] Add tests for unaligned payloads, exact/truncated lengths, descriptor
   tail capacity, signed-field preservation, null inputs and missing outputs.
-- [x] Pass branch-push Express host-contract CI [48087778100](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48087778100).
-- [x] Pass PR-head Express host-contract [48087877739](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48087877739), MergeGuard [48087877605](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48087877605) and full Windows Trinity/QEMU [48087877619](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48087877619).
-- [x] Pass merge-push Express host-contract [48090737371](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48090737371) and full Windows Trinity/QEMU [48090736610](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48090736610).
+- [ ] Pass branch-push Express host-contract CI.
+- [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
+  Trinity/QEMU CI.
+- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 
@@ -1732,10 +1733,9 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   truncated headers, missing outputs, bounded NUL termination and
   unterminated names.
 - [x] Add glBindAttribLocation to the protocol-contract coverage inventory.
-- [ ] Pass branch-push Express host-contract CI.
-- [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
-  Trinity/QEMU CI.
-- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+- [x] Pass branch-push Express host-contract CI [48087778100](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48087778100).
+- [x] Pass PR-head Express host-contract [48087877739](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48087877739), MergeGuard [48087877605](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48087877605) and full Windows Trinity/QEMU [48087877619](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48087877619).
+- [x] Pass merge-push Express host-contract [48090737371](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48090737371) and full Windows Trinity/QEMU [48090736610](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48090736610).
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 ## Bounded glMemoryBarrier bitfield header (Chunk 138)
