@@ -14,6 +14,14 @@ int express_gpu_gl_uint_header_decode(const void *payload,
  * GLuint binding index, GLuint guest buffer ID, signed 64-bit GLintptr offset,
  * and signed 32-bit GLsizei stride. Descriptor tail bytes are ignored.
  */
+/* Decode the packed 28-byte glBindBufferRange record:
+ * GLenum target, GLuint index, GLuint guest buffer ID, signed 64-bit
+ * GLintptr offset and signed 64-bit GLsizeiptr size. Descriptor tail bytes
+ * are ignored.
+ */
+int express_gpu_gl_bind_buffer_range_header_decode(const void *payload,
+    size_t payload_bytes, uint32_t *target, uint32_t *index, uint32_t *buffer,
+    int64_t *offset, int64_t *size);
 int express_gpu_gl_bind_vertex_buffer_header_decode(const void *payload,
     size_t payload_bytes, uint32_t *bindingindex, uint32_t *buffer,
     int64_t *offset, int32_t *stride);
