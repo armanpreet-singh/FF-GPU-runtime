@@ -1382,10 +1382,12 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Add C99 coverage for unaligned input, exact/truncated headers,
   descriptor tail capacity, normalized-slot padding, signed and unsigned
   field preservation, null payload and every missing output pointer.
-- [ ] Pass branch-push Express host-contract CI.
-- [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
-  Trinity/QEMU CI.
-- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+- [x] Pass branch-push Express host-contract [48060501762].
+- [x] Pass PR-head Express host-contract [48060585018], MergeGuard
+  [48060585106] and full Windows Trinity/QEMU CI [48060584998].
+- [x] Pass merge-push Express host-contract [48062091170].
+- [ ] Finish merge-push full Windows Trinity/QEMU CI [48062091123]
+  (build step was still running at the latest check).
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 
@@ -1567,6 +1569,26 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Add C99 tests for unaligned input, exact/truncated length, descriptor
   tail capacity, all fields, signed 64-bit extrema and missing outputs.
 - [x] Add `glBindBufferRange` to the protocol-contract coverage inventory.
+- [ ] Pass branch-push Express host-contract CI.
+- [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
+  Trinity/QEMU CI.
+- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded glBindBufferBase three-GLuint header (Chunk 130)
+
+- [x] Replace raw guest-pointer casts, unaligned field reads and legacy
+  fallback allocation in `FUNID_glBindBufferBase` with bounded guest-payload
+  materialization.
+- [x] Add an alignment-safe C99 decoder for the exact 12-byte record:
+  `GLenum target`, `GLuint index`, `GLuint buffer`.
+- [x] Preserve the existing parameter-count guard, field order and
+  `d_glBindBufferBase_special` dispatch.
+- [x] Add C99 checks for unaligned input, exact/truncated extent, descriptor
+  tail capacity, field order, null payload and missing outputs.
+- [x] Add `glBindBufferBase` to the protocol-contract coverage inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
   Trinity/QEMU CI.

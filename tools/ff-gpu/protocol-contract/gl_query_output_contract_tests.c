@@ -2850,6 +2850,66 @@ int main(void) {
     }
 
 
+    {
+        const size_t header_bytes = 3 * sizeof(uint32_t);
+        uint8_t payload[16] = {0};
+        uint8_t unaligned_payload[17] = {0};
+        uint8_t *unaligned = unaligned_payload + 1;
+        const uint32_t expected_target = UINT32_C(0x8A8B8C8D);
+        const uint32_t expected_index = UINT32_C(0x10203040);
+        const uint32_t expected_buffer = UINT32_C(0xFEDCBA98);
+        uint32_t decoded_target = 99;
+        uint32_t decoded_index = 99;
+        uint32_t decoded_buffer = 99;
+
+        memcpy(payload, &expected_target, sizeof(expected_target));
+        memcpy(payload + sizeof(expected_target), &expected_index,
+            sizeof(expected_index));
+        memcpy(payload + sizeof(expected_target) + sizeof(expected_index),
+            &expected_buffer, sizeof(expected_buffer));
+        payload[12] = 0xA1;
+        payload[13] = 0xB2;
+        payload[14] = 0xC3;
+        payload[15] = 0xD4;
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_three_uint_header_decode(unaligned, header_bytes,
+                  &decoded_target, &decoded_index, &decoded_buffer),
+              "glBindBufferBase accepts exact unaligned 12-byte input");
+        check(decoded_target == expected_target &&
+                  decoded_index == expected_index &&
+                  decoded_buffer == expected_buffer,
+              "glBindBufferBase preserves target/index/buffer field order");
+
+        check(express_gpu_gl_three_uint_header_decode(unaligned,
+                  sizeof(payload), &decoded_target, &decoded_index,
+                  &decoded_buffer),
+              "glBindBufferBase ignores descriptor tail capacity");
+
+        decoded_target = 99;
+        decoded_index = 99;
+        decoded_buffer = 99;
+        check(!express_gpu_gl_three_uint_header_decode(unaligned,
+                  header_bytes - 1, &decoded_target, &decoded_index,
+                  &decoded_buffer),
+              "glBindBufferBase rejects a truncated fixed header");
+        check(decoded_target == 0 && decoded_index == 0 && decoded_buffer == 0,
+              "glBindBufferBase clears outputs after truncation");
+
+        check(!express_gpu_gl_three_uint_header_decode(NULL, header_bytes,
+                  &decoded_target, &decoded_index, &decoded_buffer),
+              "glBindBufferBase rejects a null payload");
+        check(!express_gpu_gl_three_uint_header_decode(unaligned, header_bytes,
+                  NULL, &decoded_index, &decoded_buffer),
+              "glBindBufferBase rejects a missing target output");
+        check(!express_gpu_gl_three_uint_header_decode(unaligned, header_bytes,
+                  &decoded_target, NULL, &decoded_buffer),
+              "glBindBufferBase rejects a missing index output");
+        check(!express_gpu_gl_three_uint_header_decode(unaligned, header_bytes,
+                  &decoded_target, &decoded_index, NULL),
+              "glBindBufferBase rejects a missing buffer output");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
