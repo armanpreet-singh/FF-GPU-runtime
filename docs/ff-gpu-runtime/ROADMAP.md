@@ -1542,6 +1542,31 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   extent, descriptor tail capacity, complete primitive-mode preservation and
   truncated input.
 - [x] Add `glBeginTransformFeedback` to the protocol-contract coverage inventory.
+- [x] Pass branch-push Express host-contract runs [48055072746],
+  [48055082129] and [48055087997].
+- [x] Pass PR-head Express host-contract [48055176395], MergeGuard
+  [48055176316] and full Windows Trinity/QEMU CI [48055176333].
+- [x] Pass merge-push Express host-contract [48057419119] and full Windows
+  Trinity/QEMU CI [48057419122].
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+## Bounded glBindBufferRange mixed-width header (Chunk 129)
+
+- [x] Replace the legacy raw guest-pointer casts, unaligned field reads and
+  fallback allocation in `FUNID_glBindBufferRange` with bounded guest-payload
+  decoding.
+- [x] Add an alignment-safe C99 decoder for the exact 28-byte record:
+  `GLenum target`, `GLuint index`, `GLuint buffer`, signed 64-bit
+  `GLintptr offset`, signed 64-bit `GLsizeiptr size`.
+- [x] Preserve guest field order, the parameter-count guard, host-buffer
+  diagnostic translation, logging and `d_glBindBufferRange_special` dispatch.
+- [x] Keep the diagnostic end calculation defined for signed 64-bit overflow
+  by saturating only the logged endpoint. The decoded offset and size passed
+  to the GL dispatch remain unchanged.
+- [x] Add C99 tests for unaligned input, exact/truncated length, descriptor
+  tail capacity, all fields, signed 64-bit extrema and missing outputs.
+- [x] Add `glBindBufferRange` to the protocol-contract coverage inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass PR-head Express host-contract CI, MergeGuard and full Windows
   Trinity/QEMU CI.
