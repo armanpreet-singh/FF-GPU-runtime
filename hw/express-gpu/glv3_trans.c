@@ -8794,7 +8794,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             end_value = offset_value + size_value;
         }
 
-        express_printf("mapbufferrange glbindbufferRange target %x index %d buffer %d offset %lld size %lld end %lld\\n",
+        express_printf("mapbufferrange glbindbufferRange target %x index %d buffer %d offset %lld size %lld end %lld\n",
             target, index,
             (GLuint)get_host_buffer_id(opengl_context, (unsigned int)buffer),
             (long long)offset_value, (long long)size_value,
