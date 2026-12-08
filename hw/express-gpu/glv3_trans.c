@@ -118,6 +118,37 @@ static int glv3_get_uint_uint_params(const Call_Para *input,
     }
 }
 
+/* Decode the fixed GLenum target + GLuint texture binding header. */
+static int glv3_get_bind_texture_params(const Call_Para *input,
+                                        GLenum *target, GLuint *texture)
+{
+    unsigned char *temp;
+    int temp_allocated = 0;
+    const size_t header_bytes = 2 * sizeof(uint32_t);
+    uint32_t target_value;
+    uint32_t texture_value;
+    int decoded;
+
+    if (input == NULL || target == NULL || texture == NULL ||
+        input->data_len < header_bytes ||
+        sizeof(*target) != sizeof(target_value) ||
+        sizeof(*texture) != sizeof(texture_value)) {
+        return 0;
+    }
+
+    temp = glv3_get_guest_payload(input, header_bytes, &temp_allocated);
+    if (temp == NULL) return 0;
+
+    decoded = express_gpu_gl_bind_texture_header_decode(temp, header_bytes,
+        &target_value, &texture_value);
+    if (temp_allocated) g_free(temp);
+    if (!decoded) return 0;
+
+    *target = (GLenum)target_value;
+    *texture = (GLuint)texture_value;
+    return 1;
+}
+
 /* Decode the fixed GLenum target + GLuint index + GLuint buffer header. */
 static int glv3_get_three_uint_params(const Call_Para *input, GLenum *target,
                                       GLuint *index, GLuint *buffer)
@@ -8868,40 +8899,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 8 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        texture = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
+        if (!glv3_get_bind_texture_params(&all_para[0], &target, &texture))
         {
             break;
         }
