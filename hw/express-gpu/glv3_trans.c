@@ -71,7 +71,9 @@ static int glv3_get_uint_param(const Call_Para *input, GLuint *value)
     unsigned char *temp;
     int temp_allocated = 0;
 
-    if (input == NULL || value == NULL || input->data_len < sizeof(*value)) {
+    if (input == NULL || value == NULL ||
+        sizeof(*value) != sizeof(uint32_t) ||
+        input->data_len < sizeof(*value)) {
         return 0;
     }
 
