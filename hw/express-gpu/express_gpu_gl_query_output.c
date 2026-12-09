@@ -1329,6 +1329,38 @@ int express_gpu_gl_texture_parameter_payload_layout(const void *payload,
         values_offset, required_bytes);
 }
 
+/* Validate one GLenum followed by a fixed-width GLfixed vector. */
+int express_gpu_gl_enum_fixed_vector_payload_layout(const void *payload,
+    size_t payload_bytes, size_t value_count, uint32_t *enum_value,
+    size_t *values_offset, size_t *required_bytes)
+{
+    const size_t prefix_bytes = sizeof(uint32_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    uint32_t enum_copy;
+    size_t total_bytes;
+
+    if (enum_value == NULL || values_offset == NULL || required_bytes == NULL) {
+        return 0;
+    }
+    *enum_value = 0;
+    *values_offset = 0;
+    *required_bytes = 0;
+
+    if (bytes == NULL || value_count == 0 ||
+        value_count > (SIZE_MAX - prefix_bytes) / sizeof(uint32_t)) {
+        return 0;
+    }
+
+    total_bytes = prefix_bytes + value_count * sizeof(uint32_t);
+    if (total_bytes > payload_bytes) return 0;
+
+    memcpy(&enum_copy, bytes, sizeof(enum_copy));
+    *enum_value = enum_copy;
+    *values_offset = prefix_bytes;
+    *required_bytes = total_bytes;
+    return 1;
+}
+
 /* Validate an unprefixed fixed-width vector, ignoring descriptor tail bytes. */
 int express_gpu_gl_fixed_vector_payload_layout(const void *payload,
     size_t payload_bytes, size_t element_size, size_t value_count,

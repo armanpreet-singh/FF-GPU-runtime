@@ -1144,3 +1144,21 @@ C99 coverage checks unaligned input, face/pname ordering, signed
 fixed-point preservation, descriptor-tail capacity, truncation, null
 input and output clearing on truncation. Host-side tests do not prove
 compatibility with the proprietary Android guest producer ABI.
+
+
+## 66. Bounded fixed-point multi-texture coordinate input (Chunk 170)
+
+The `FUNID_glMultiTexCoord4xOES` handler (function ID 258) now validates
+and materializes its packed 20-byte payload through a bounded decoder:
+one 32-bit `GLenum texture` followed by four signed 32-bit `GLfixed`
+values in `s`, `t`, `r`, `q` order. The enum prefix is decoded with
+`memcpy`, and the coordinate vector is copied into aligned host storage
+before the unchanged `glMultiTexCoord4xOES` dispatch.
+
+The previous raw guest-pointer casts and descriptor-sized fallback
+allocation are removed. Function ID, parameter-count guard, field order,
+payload width, dispatch and transport layout remain unchanged. Portable
+C99 coverage checks unaligned input, texture/coordinate ordering, signed
+fixed-point preservation, descriptor-tail capacity, truncation, null
+input, zero elements and overflowing element counts. Host-side tests do
+not prove compatibility with the proprietary Android guest producer ABI.

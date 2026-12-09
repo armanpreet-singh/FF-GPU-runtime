@@ -63,6 +63,84 @@ int main(void) {
               "two-GLuint header rejects missing second output");
     }
 
+    /* glMultiTexCoord4xOES packs GLenum texture followed by four GLfixed values. */
+    {
+        const size_t value_count = 4;
+        const size_t payload_bytes = sizeof(uint32_t) +
+            value_count * sizeof(uint32_t);
+        uint8_t payload[sizeof(uint32_t) + 5 * sizeof(uint32_t)] = {0};
+        uint8_t unaligned_storage[sizeof(payload) + 1] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_texture = UINT32_C(0x84C0); /* GL_TEXTURE0 */
+        const int32_t expected_coords[4] = {
+            INT32_MIN + INT32_C(0x2468), INT32_MAX - INT32_C(0x3579),
+            INT32_C(-65536), INT32_C(32768)
+        };
+        uint32_t decoded_texture = 0;
+        int32_t decoded_coords[4] = {0};
+        size_t values_offset = 99;
+        size_t required_bytes = 99;
+
+        memcpy(payload, &expected_texture, sizeof(expected_texture));
+        memcpy(payload + sizeof(expected_texture), expected_coords,
+            sizeof(expected_coords));
+        payload[payload_bytes] = UINT8_C(0xA1);
+        payload[payload_bytes + 1] = UINT8_C(0xB2);
+        payload[payload_bytes + 2] = UINT8_C(0xC3);
+        payload[payload_bytes + 3] = UINT8_C(0xD4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_enum_fixed_vector_payload_layout(unaligned,
+                  payload_bytes, value_count, &decoded_texture,
+                  &values_offset, &required_bytes),
+              "glMultiTexCoord4xOES accepts exact unaligned texture/coordinate input");
+        memcpy(decoded_coords, unaligned + values_offset,
+            sizeof(decoded_coords));
+        check(decoded_texture == expected_texture &&
+                  values_offset == sizeof(uint32_t) &&
+                  required_bytes == payload_bytes &&
+                  memcmp(decoded_coords, expected_coords,
+                      sizeof(expected_coords)) == 0,
+              "glMultiTexCoord4xOES preserves texture and s/t/r/q order with signed GLfixed bits");
+        check(express_gpu_gl_enum_fixed_vector_payload_layout(unaligned,
+                  sizeof(payload), value_count, &decoded_texture,
+                  &values_offset, &required_bytes) &&
+                  decoded_texture == expected_texture &&
+                  required_bytes == payload_bytes,
+              "glMultiTexCoord4xOES ignores unused descriptor tail capacity");
+
+        decoded_texture = UINT32_C(0xFFFFFFFF);
+        values_offset = 99;
+        required_bytes = 99;
+        check(!express_gpu_gl_enum_fixed_vector_payload_layout(unaligned,
+                  payload_bytes - 1, value_count, &decoded_texture,
+                  &values_offset, &required_bytes),
+              "glMultiTexCoord4xOES rejects truncated coordinate vector");
+        check(decoded_texture == 0 && values_offset == 0 &&
+                  required_bytes == 0,
+              "glMultiTexCoord4xOES clears decoded layout outputs on truncation");
+
+        decoded_texture = UINT32_C(0xFFFFFFFF);
+        values_offset = 99;
+        required_bytes = 99;
+        check(!express_gpu_gl_enum_fixed_vector_payload_layout(NULL,
+                  payload_bytes, value_count, &decoded_texture,
+                  &values_offset, &required_bytes),
+              "glMultiTexCoord4xOES rejects null payload");
+        check(decoded_texture == 0 && values_offset == 0 &&
+                  required_bytes == 0,
+              "glMultiTexCoord4xOES clears decoded layout outputs on null payload");
+
+        check(!express_gpu_gl_enum_fixed_vector_payload_layout(unaligned,
+                  payload_bytes, 0, &decoded_texture, &values_offset,
+                  &required_bytes),
+              "glMultiTexCoord4xOES rejects empty coordinate vector");
+        check(!express_gpu_gl_enum_fixed_vector_payload_layout(unaligned,
+                  sizeof(payload), SIZE_MAX, &decoded_texture, &values_offset,
+                  &required_bytes),
+              "glMultiTexCoord4xOES rejects overflowing coordinate count");
+    }
+
     /* glAlphaFuncxOES packs GLenum func followed by signed GLfixed ref. */
     {
         uint8_t payload[12] = {0};
