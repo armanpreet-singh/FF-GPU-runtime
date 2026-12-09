@@ -499,6 +499,58 @@ int main(void) {
               "glTexEnvf/glTexEnvi reject null payloads");
     }
 
+    /* glTexGenxOES uses coord/pname/signed-GLfixed in a fixed 12-byte record. */
+    {
+        const size_t header_bytes = 3 * sizeof(uint32_t);
+        uint8_t payload[16] = {0};
+        uint8_t unaligned_storage[17] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_coord = UINT32_C(0x2000); /* GL_S */
+        const uint32_t expected_pname = UINT32_C(0x2500); /* GL_TEXTURE_GEN_MODE */
+        const int32_t expected_fixed = INT32_C(-32768);
+        uint32_t decoded_coord = 0;
+        uint32_t decoded_pname = 0;
+        uint32_t decoded_fixed_bits = 0;
+        int32_t decoded_fixed = 0;
+
+        memcpy(payload, &expected_coord, sizeof(expected_coord));
+        memcpy(payload + sizeof(expected_coord), &expected_pname,
+            sizeof(expected_pname));
+        memcpy(payload + 2 * sizeof(uint32_t), &expected_fixed,
+            sizeof(expected_fixed));
+        payload[12] = UINT8_C(0xA1);
+        payload[13] = UINT8_C(0xB2);
+        payload[14] = UINT8_C(0xC3);
+        payload[15] = UINT8_C(0xD4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_three_uint_header_decode(unaligned,
+                  header_bytes, &decoded_coord, &decoded_pname,
+                  &decoded_fixed_bits),
+              "glTexGenxOES accepts exact unaligned 12-byte input");
+        memcpy(&decoded_fixed, &decoded_fixed_bits, sizeof(decoded_fixed));
+        check(decoded_coord == expected_coord &&
+                  decoded_pname == expected_pname &&
+                  decoded_fixed == expected_fixed,
+              "glTexGenxOES preserves coord/pname order and signed fixed-point bits");
+        check(express_gpu_gl_three_uint_header_decode(unaligned,
+                  sizeof(payload), &decoded_coord, &decoded_pname,
+                  &decoded_fixed_bits),
+              "glTexGenxOES ignores descriptor tail capacity");
+
+        decoded_coord = decoded_pname = decoded_fixed_bits = UINT32_C(0xFFFFFFFF);
+        check(!express_gpu_gl_three_uint_header_decode(unaligned,
+                  header_bytes - 1, &decoded_coord, &decoded_pname,
+                  &decoded_fixed_bits),
+              "glTexGenxOES rejects truncated fixed-point payload");
+        check(decoded_coord == 0 && decoded_pname == 0 &&
+                  decoded_fixed_bits == 0,
+              "glTexGenxOES clears decoded fields after truncation");
+        check(!express_gpu_gl_three_uint_header_decode(NULL, header_bytes,
+                  &decoded_coord, &decoded_pname, &decoded_fixed_bits),
+              "glTexGenxOES rejects null payload");
+    }
+
     /* glBindProgramPipeline shares this bounded single-GLuint contract. */
     {
         uint8_t payload[8] = {0};

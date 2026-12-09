@@ -767,3 +767,19 @@ target/pname ordering, exact float-bit preservation, negative signed
 integer values, descriptor-tail capacity, truncation and null input.
 Host-side contract tests do not prove compatibility with the
 proprietary guest producer ABI.
+
+
+## 45. Bounded fixed-point texture-generation setter (Chunk 149)
+
+The `FUNID_glTexGenxOES` handler (function ID 269) now validates and
+materializes its fixed 12-byte `GLenum coord + GLenum pname + GLfixed param`
+record through the bounded guest-payload path. It reuses the generalized
+`glv3_get_enum_enum_glint_params` decoder, checks that `GLfixed` matches
+the 32-bit wire width, and uses `memcpy` to preserve the signed fixed-point
+bit pattern without an unaligned dereference.
+
+The existing `glTexGenxOES` dispatch, function ID, parameter order and
+transport layout remain unchanged. C99 coverage checks unaligned input,
+coord/pname ordering, negative fixed-point preservation, descriptor-tail
+capacity, truncation and null input. These host-side checks do not prove
+compatibility with the proprietary guest producer ABI.

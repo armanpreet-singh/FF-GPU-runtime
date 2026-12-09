@@ -1,15 +1,15 @@
-## 0. Current checkpoint: Chunk 148 in progress (2026-12-09)
+## 0. Current checkpoint: Chunk 149 in progress (2026-12-09)
 
-- Verified main baseline: `d94915170bba0e08655490c5a309f0a7e2a77b60`, the merge commit for Chunk 147 through [PR #101](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/101).
-- Chunk 147 branch-push Express host-contract runs [48245159193], [48245169520] and [48245176256] passed. Exact-head PR Express host-contract [48245378531], MergeGuard [48245378642] and full Windows Trinity/QEMU [48245378577] passed. Post-merge Express host-contract [48247173288] and full Windows Trinity/QEMU [48247173331] also passed.
-- Chunk 147 hardened `FUNID_glTexEnvx` (function ID 361), with bounded decoding of the fixed 12-byte `GLenum target + GLenum pname + GLfixed param` record. PR #101 merged at `d94915170bba0e08655490c5a309f0a7e2a77b60`.
-- Chunk 148 branch: `chunk-148-bounded-tex-env-payloads`, created from the verified Chunk 147 main commit above.
-- Scope: harden `FUNID_glTexEnvf` (function ID 359) and `FUNID_glTexEnvi` (function ID 360), both of which still decoded their fixed 12-byte `GLenum target + GLenum pname + 32-bit value` records through raw guest-pointer casts and whole-descriptor fallback allocation.
-- Reuse `glv3_get_enum_enum_glint_params` and the bounded guest-payload materializer. Decode the float wire bits into a fixed-width `GLint` container and transfer them into `GLfloat` with `memcpy`; decode the integer operation as a signed `GLint`.
-- Preserve `d_glTexEnvf_special` and `d_glTexEnvi_special`, operation IDs, target/pname/value order, 12-byte wire width and transport layout. No guest producer ABI claim is introduced.
-- Add C99 checks for unaligned records, target/pname ordering, exact float bit preservation, negative signed integer values, descriptor tails, truncation and null payloads. Update the protocol map, roadmap, status, handoff and host-contract inventory.
-- Source and regression-test commits are present on the Chunk 148 branch. Branch-push and PR-head Express host-contract, MergeGuard, full Windows Trinity/QEMU and post-merge validation are pending.
-- The public host source does not include the proprietary guest producer. Host-only contract tests do not prove Android guest compatibility.
+- Verified main baseline: `519935e8affdb974e06e5e53c57dda79d88b8eba`, the merge commit for Chunk 148 through [PR #102](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/102).
+- Chunk 148 branch-push Express host-contract runs [48249246727](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48249246727), [48249320060](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48249320060), [48249370473](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48249370473) and final-head [48249589196](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48249589196) passed. Exact-head PR Express host-contract [48249637173](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48249637173), MergeGuard [48249637178](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48249637178) and full Windows Trinity/QEMU [48249637177](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48249637177) passed. Post-merge Express host-contract [48251567694](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48251567694) passed; post-merge full Windows Trinity/QEMU [48251567729](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48251567729) was still running at the latest checkpoint.
+- Chunk 148 hardened `FUNID_glTexEnvf` (function ID 359) and `FUNID_glTexEnvi` (function ID 360) using bounded decoding of their fixed 12-byte target/pname/value records. It preserves float bits with a fixed-width container and `memcpy`, and keeps integer values signed. PR #102 merged at `519935e8affdb974e06e5e53c57dda79d88b8eba`.
+- Chunk 149 branch: `chunk-149-bounded-tex-genxoes-payload`, created from the verified Chunk 148 main commit above.
+- Scope: harden `FUNID_glTexGenxOES` (function ID 269), whose fixed 12-byte `GLenum coord + GLenum pname + GLfixed param` record still uses raw guest-pointer casts and whole-descriptor fallback allocation.
+- Reuse `glv3_get_enum_enum_glint_params` and the bounded guest-payload materializer. Decode the signed fixed-point wire bits into a `GLint` container and preserve them through `memcpy` into `GLfixed`.
+- Preserve the existing `glTexGenxOES` dispatch, function ID, coordinate/pname/value ordering, 12-byte width and transport layout.
+- Add C99 regression coverage for unaligned input, coord/pname order, negative fixed-point preservation, descriptor tails, truncation and null input. Update the protocol map, roadmap, status, handoff and host-contract coverage inventory.
+- Source and regression-test commits are present on the Chunk 149 branch. Branch-push and PR-head Express host-contract, MergeGuard, full Windows Trinity/QEMU and post-merge validation are pending.
+- The public host source does not include the proprietary guest producer. Host-only contract tests do not prove Android guest ABI compatibility.
 - Android runtime, physical Intel/AMD/NVIDIA rendering, display-route validation and target-application compatibility remain unverified.
 
 ## Historical checkpoint — Chunk 133 (2026-12-08)

@@ -1958,6 +1958,27 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   bit preservation, negative integer values, descriptor tails, truncation
   and null payloads.
 - [x] Update the graphics protocol map and host-contract coverage inventory.
+- [x] Pass branch-push Express host-contract CI [48249246727](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48249246727), [48249320060](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48249320060), [48249370473](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48249370473) and [48249589196](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48249589196).
+- [x] Pass exact-head PR Express host-contract [48249637173](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48249637173), MergeGuard [48249637178](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48249637178) and full Windows Trinity/QEMU [48249637177](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48249637177).
+- [x] Pass merge-push Express host-contract [48251567694](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48251567694).
+- [ ] Pass merge-push full Windows Trinity/QEMU [48251567729](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48251567729) (running at the Chunk 149 checkpoint).
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded texture-generation fixed-point setter (Chunk 149)
+
+- [x] Replace raw guest-pointer reads and whole-descriptor fallback allocation
+  in `FUNID_glTexGenxOES` (function ID 269).
+- [x] Reuse `glv3_get_enum_enum_glint_params` to validate/materialize the
+  fixed 12-byte `GLenum coord + GLenum pname + GLfixed param` record.
+- [x] Preserve the signed fixed-point bit pattern with a fixed-width `GLint`
+  container and `memcpy` into `GLfixed`.
+- [x] Preserve the existing `glTexGenxOES` dispatch, function ID, field order,
+  parameter-count guard, payload width and transport layout.
+- [x] Add C99 checks for unaligned input, coord/pname order, negative fixed-point
+  preservation, descriptor tails, truncation and null input.
+- [x] Update the graphics protocol map and host-contract coverage inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
   Windows Trinity/QEMU CI.
