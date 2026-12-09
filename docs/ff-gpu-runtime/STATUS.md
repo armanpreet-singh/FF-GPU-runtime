@@ -4,38 +4,43 @@
 
 **Status date:** 2026-12-09
 
-**Latest main:** Chunk 160, merge commit
-`3204f9388bb812d9987a1fd1d22eb719f3b9f3f9`, merged through
-[PR #114](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/114).
+**Latest main:** Chunk 161, merge commit
+`e4fbd87475011f32dec76d5226e754f968108bcb`, merged through
+[PR #115](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/115).
 Exact-head Express host-contract
-[48338714917](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48338714917),
-MergeGuard [48338714924](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48338714924)
+[48342901019](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48342901019),
+MergeGuard [48342900895](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48342900895)
 and full Windows Trinity/QEMU
-[48338714690](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48338714690)
+[48342900981](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48342900981)
 passed. Merge-push Express host-contract
-[48340930345](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48340930345)
-passed; merge-push full Windows Trinity/QEMU
+[48345749875](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48345749875)
+passed; merge-push Windows Trinity/QEMU
+[48345749606](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48345749606)
+was still configuring the Windows build at the latest check.
+
+Chunk 160 post-merge Windows Trinity/QEMU
 [48340930237](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48340930237)
-is still running through the Trinity/QEMU build. All three branch-push
-Express host-contract runs also passed.
+eventually passed. Its PR-head Express, MergeGuard, Windows Trinity/QEMU
+and merge-push Express checks also passed.
 
-**Latest completed chunk:** Chunk 160 hardened
-`FUNID_glClearColorxOES` (function ID 248) by reusing the generalized
-bounded fixed-vector materializer for the four RGBA components. The
-16-element matrix path remains on the same helper. Raw guest-pointer casts
-and whole-descriptor fallback allocation were removed from the clear-color
-handler. PR #114 exact-head CI and merge-push Express validation passed.
+**Latest completed chunk:** Chunk 161 hardened
+`FUNID_glClearDepthxOES` (function ID 249), replacing a raw guest-pointer
+read and descriptor-sized fallback allocation with the shared bounded
+fixed-vector helper using one 32-bit `GLfixed` value. C99 tests cover
+unaligned input, signed bit preservation, descriptor tails, truncation,
+null input and overflow. PR #115 exact-head Express, MergeGuard and Windows
+Trinity/QEMU checks all passed. Merge-push Express passed.
 
-**Current checkpoint:** Chunk 161 is in progress on
-`chunk-161-bounded-clear-depthx`, based on main commit
-`3204f9388bb812d9987a1fd1d22eb719f3b9f3f9`. It hardens
-`FUNID_glClearDepthxOES` (function ID 249), replacing its raw guest-pointer
-cast and descriptor-sized fallback allocation with the shared bounded
-fixed-vector materializer for one aligned `GLfixed` value. The original
-parameter-count guard, scalar width, dispatch and transport layout are
-preserved. C99 coverage checks unaligned input, signed bit preservation,
-descriptor tails, truncation, null input and count overflow. Chunk 161 CI
-is pending.
+**Current checkpoint:** Chunk 162 is in progress on
+`chunk-162-bounded-color4x`, based on main commit
+`e4fbd87475011f32dec76d5226e754f968108bcb`. It hardens
+`FUNID_glColor4xOES` (function ID 250) by replacing four raw
+guest-pointer reads and whole-descriptor fallback allocation with the
+shared bounded fixed-vector helper for four aligned `GLfixed` RGBA values.
+Function ID, parameter-count guard, payload width, component ordering,
+dispatch and transport layout are preserved. C99 coverage exercises
+unaligned input, signed component preservation, descriptor tails,
+truncation and null input. Chunk 162 CI is pending.
 
 The proprietary Android guest producer ABI, Android runtime, physical GPU
 rendering, display-route validation and target-application compatibility
