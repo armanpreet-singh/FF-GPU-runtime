@@ -1,14 +1,15 @@
-## 0. Current checkpoint — Chunk 146 in progress (2026-12-09)
+## 0. Current checkpoint — Chunk 147 in progress (2026-12-09)
 
-- Verified main baseline: `ea7ef77ad511d9c7ae5c4e57569044038bb80b4c`, the merge commit for Chunk 145 through [PR #99](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/99).
-- Chunk 145 exact-head PR Express host-contract [48239478479], full Windows Trinity/QEMU [48239478500] and MergeGuard [48239478555] passed. Post-merge Express host-contract [48241211506] passed; post-merge full Windows Trinity/QEMU [48241211499] was still running at this checkpoint.
-- Chunk 145 hardened `FUNID_glTexParameterx` (function ID 362) using the bounded texture-parameter payload materializer to validate the 12-byte target/pname/signed-GLint record. Its regression tests and protocol/roadmap/coverage updates were merged in PR #99.
-- Chunk 146 branch: `chunk-146-bounded-shade-model-enum`, created from the verified main baseline.
-- Scope: harden `FUNID_glShadeModel` (function ID 363), whose fixed one-`GLenum` record was still decoded using raw guest-pointer access and whole-descriptor fallback allocation.
-- Reuse `glv3_get_uint_param` to validate/materialize the single 32-bit value and decode it alignment-safely. Convert the decoded `GLuint` bit pattern to `GLenum` and preserve the existing `d_glShadeModel_special` dispatch.
-- Preserve the function ID, one-value field order, wire width, parameter-count guard and transport layout.
-- Add C99 contract coverage for unaligned input, enum-bit preservation, exact field extent, descriptor tail, truncation and null input. Add the operation to the host-contract coverage inventory and update the protocol map and roadmap.
-- Branch-push Express host-contract runs [48241909133], [48241916489] and [48241921905] have started. Exact final-head PR Express host-contract, MergeGuard and full Windows Trinity/QEMU validation remain pending.
+- Verified main baseline: `4fe92de46f7e7585e30c3128cc7bb4451e6b3af5`, the merge commit for Chunk 146 through [PR #100](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/100).
+- Chunk 146 exact-head PR Express host-contract [48242072411], full Windows Trinity/QEMU [48242072337] and MergeGuard [48242072309] passed. Post-merge Express host-contract [48243754959] passed; post-merge full Windows Trinity/QEMU [48243754844] was still running at this checkpoint.
+- Chunk 146 hardened `FUNID_glShadeModel` (function ID 363), replacing the raw one-GLenum pointer read and whole-descriptor fallback allocation with `glv3_get_uint_param`. The decoded enum bit pattern and `d_glShadeModel_special` dispatch remain unchanged.
+- PR [#100](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/100) merged at `4fe92de46f7e7585e30c3128cc7bb4451e6b3af5`. Exact-head Express, full Windows Trinity/QEMU and MergeGuard passed.
+- Chunk 147 branch: `chunk-147-bounded-tex-envx-payload`, created from the verified main baseline.
+- Scope: harden `FUNID_glTexEnvx` (function ID 361), whose fixed 12-byte `GLenum target + GLenum pname + GLfixed param` record still uses raw guest-pointer casts and whole-descriptor fallback allocation.
+- Reuse the bounded guest-payload materializer and existing three-uint C99 decoder via the generalized `glv3_get_enum_enum_glint_params` helper, preserving the signed fixed-point bits with `memcpy`.
+- Preserve `d_glTexEnvx_special`, the function ID, parameter ordering, wire width and transport layout. The related `glTexEnvf` and `glTexEnvi` operations are not changed in this chunk.
+- Add C99 tests for unaligned input, target/pname ordering, negative fixed-point preservation, descriptor tail capacity, truncation and null input. Update the host-contract coverage inventory, graphics protocol map, roadmap, status and this handoff.
+- Branch-push Express host-contract runs [48245159193], [48245169520] and [48245176256] have started. Exact final-head PR Express host-contract, MergeGuard and full Windows Trinity/QEMU validation remain pending.
 - The public host source does not include the proprietary guest producer. Host-only contract tests do not prove Android guest compatibility.
 - Android runtime, physical Intel/AMD/NVIDIA rendering, display-route validation and target-application compatibility remain unverified.
 
