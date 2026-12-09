@@ -4717,6 +4717,50 @@ int main(void) {
               "fixed-point matrix payload rejects missing size output");
     }
 
+    /* glClearColorxOES carries four unprefixed GLfixed RGBA components. */
+    {
+        const size_t value_count = 4;
+        const size_t color_bytes = value_count * sizeof(uint32_t);
+        uint8_t payload[4 * sizeof(uint32_t) + 4] = {0};
+        uint8_t unaligned_storage[4 * sizeof(uint32_t) + 5] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const int32_t expected_color[4] = {
+            INT32_MIN + 31, -65536, 32768, INT32_MAX - 47
+        };
+        int32_t decoded_color[4] = {0};
+        size_t required_bytes = 99;
+
+        memcpy(payload, expected_color, color_bytes);
+        payload[color_bytes] = UINT8_C(0x51);
+        payload[color_bytes + 1] = UINT8_C(0x62);
+        payload[color_bytes + 2] = UINT8_C(0x73);
+        payload[color_bytes + 3] = UINT8_C(0x84);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, color_bytes, sizeof(uint32_t), value_count,
+                  &required_bytes),
+              "glClearColorxOES accepts an unaligned four-component color");
+        memcpy(decoded_color, unaligned, color_bytes);
+        check(required_bytes == color_bytes &&
+                  memcmp(decoded_color, expected_color, color_bytes) == 0,
+              "glClearColorxOES preserves RGBA order and signed GLfixed bits");
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == color_bytes,
+              "glClearColorxOES ignores descriptor tail capacity");
+
+        required_bytes = 99;
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, color_bytes - 1, sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == 0,
+              "glClearColorxOES rejects truncated RGBA input");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  NULL, color_bytes, sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == 0,
+              "glClearColorxOES rejects null RGBA input");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;

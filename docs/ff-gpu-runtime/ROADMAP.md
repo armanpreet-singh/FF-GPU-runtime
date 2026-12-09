@@ -2211,6 +2211,39 @@ guest ABI are changed.
 - [x] Add C99 coverage for unaligned input, field order, signed value
   preservation, descriptor tails, truncation and null input.
 - [x] Update the graphics protocol map and host-contract coverage inventory.
+- [x] Pass branch-push Express host-contract
+  [48332513380](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48332513380),
+  [48332522857](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48332522857)
+  and [48332530926](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48332530926).
+- [x] Pass exact-head PR Express host-contract
+  [48332687347](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48332687347),
+  MergeGuard [48332687454](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48332687454)
+  and full Windows Trinity/QEMU
+  [48332687836](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48332687836).
+- [x] Pass merge-push Express host-contract
+  [48334910430](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48334910430)
+  and full Windows Trinity/QEMU
+  [48334910402](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48334910402).
+
+No guest function IDs, parameter ordering, transport layout or asserted
+guest ABI are changed.
+
+No guest function IDs, parameter ordering, transport layout or asserted
+guest ABI are changed.
+
+
+## Bounded fixed-point clear-color input (Chunk 160)
+
+- [x] Generalize the bounded fixed-point vector materializer for a caller-
+  supplied number of 32-bit `GLfixed` values.
+- [x] Reuse the shared helper for the existing 16-element matrix handlers.
+- [x] Replace raw guest-pointer casts and whole-descriptor fallback
+  allocation in `FUNID_glClearColorxOES` (function ID 248).
+- [x] Preserve RGBA order, the parameter-count guard, the existing
+  `glClearColorxOES` dispatch and transport layout.
+- [x] Add C99 coverage for unaligned four-component input, signed value
+  preservation, descriptor tails, truncation and null input.
+- [x] Update the graphics protocol map and host-contract coverage inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
   Windows Trinity/QEMU CI.
