@@ -783,3 +783,25 @@ transport layout remain unchanged. C99 coverage checks unaligned input,
 coord/pname ordering, negative fixed-point preservation, descriptor-tail
 capacity, truncation and null input. These host-side checks do not prove
 compatibility with the proprietary guest producer ABI.
+
+
+## 46. Bounded fixed-point texture-generation vector input (Chunk 150)
+
+The `FUNID_glTexGenxvOES` handler (function ID 336) now validates the
+packed `GLenum coord + GLenum pname + GLfixed[]` input before dispatch.
+The value count is resolved from the texture-generation pname: mode uses
+one fixed-point value, while object-plane and eye-plane use four. Unknown
+pnames retain the prior one-value fallback so normal GL invalid-enum
+handling remains with the host implementation.
+
+The bounded payload materializer verifies the complete prefix and vector
+extent against the parameter descriptor and scatter capacity. The handler
+then copies the fixed-point values into aligned host storage before calling
+the existing `glTexGenxvOES` dispatch, avoiding direct unaligned guest-pointer
+reads and whole-descriptor fallback allocations. Function ID, field order,
+parameter guard and transport layout remain unchanged.
+
+C99 coverage checks pname sizing, unaligned input, signed value preservation,
+descriptor-tail capacity, truncation, null input and overflow. These
+host-side tests do not establish compatibility with the proprietary guest
+producer ABI.

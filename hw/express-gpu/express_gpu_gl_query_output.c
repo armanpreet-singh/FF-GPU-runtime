@@ -1317,3 +1317,27 @@ int express_gpu_gl_texture_parameter_payload_layout(const void *payload,
     *required_bytes = total_bytes;
     return 1;
 }
+
+/* Return the pname-sized value count used by glTexGenxvOES. The mode pname
+ * carries one fixed value; object-plane and eye-plane pnames carry four.
+ * Keep the host's historical one-value fallback for unknown pnames so the GL
+ * implementation can report the normal invalid-enum error.
+ */
+int express_gpu_gl_tex_gen_value_count(uint32_t pname, size_t *value_count)
+{
+    if (value_count == NULL) return 0;
+    *value_count = 0;
+
+    switch (pname) {
+    case UINT32_C(0x2501): /* GL_OBJECT_PLANE */
+    case UINT32_C(0x2502): /* GL_EYE_PLANE */
+        *value_count = 4;
+        break;
+    case UINT32_C(0x2500): /* GL_TEXTURE_GEN_MODE_OES */
+    default:
+        *value_count = 1;
+        break;
+    }
+
+    return 1;
+}
