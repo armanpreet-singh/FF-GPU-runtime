@@ -4,43 +4,44 @@
 
 **Status date:** 2026-12-09
 
-**Latest main:** Chunk 161, merge commit
-`e4fbd87475011f32dec76d5226e754f968108bcb`, merged through
-[PR #115](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/115).
+**Latest main:** Chunk 162, merge commit
+`ceab94f156e61e7e95c99c5cfb7fa1b2e935177c`, merged through
+[PR #116](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/116).
 Exact-head Express host-contract
-[48342901019](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48342901019),
-MergeGuard [48342900895](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48342900895)
+[48346468230](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48346468230),
+MergeGuard [48346468125](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48346468125)
 and full Windows Trinity/QEMU
-[48342900981](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48342900981)
+[48346468217](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48346468217)
 passed. Merge-push Express host-contract
-[48345749875](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48345749875)
-passed; merge-push Windows Trinity/QEMU
-[48345749606](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48345749606)
-was still configuring the Windows build at the latest check.
+[48348729145](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48348729145)
+passed; merge-push full Windows Trinity/QEMU
+[48348729251](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48348729251)
+is still running.
 
-Chunk 160 post-merge Windows Trinity/QEMU
-[48340930237](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48340930237)
-eventually passed. Its PR-head Express, MergeGuard, Windows Trinity/QEMU
+Chunk 161 merge-push Windows Trinity/QEMU
+[48345749606](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48345749606)
+eventually passed. Its exact-head PR Express, MergeGuard, Windows Trinity/QEMU
 and merge-push Express checks also passed.
 
-**Latest completed chunk:** Chunk 161 hardened
-`FUNID_glClearDepthxOES` (function ID 249), replacing a raw guest-pointer
-read and descriptor-sized fallback allocation with the shared bounded
-fixed-vector helper using one 32-bit `GLfixed` value. C99 tests cover
-unaligned input, signed bit preservation, descriptor tails, truncation,
-null input and overflow. PR #115 exact-head Express, MergeGuard and Windows
-Trinity/QEMU checks all passed. Merge-push Express passed.
+**Latest completed chunk:** Chunk 162 hardened
+`FUNID_glColor4xOES` (function ID 250), removing raw guest-pointer reads
+and descriptor-sized fallback allocation. It uses the shared bounded
+fixed-vector helper to materialize four aligned `GLfixed` RGBA values.
+C99 coverage checks unaligned input, signed component preservation,
+descriptor tails, truncation and null input. PR #116 exact-head Express,
+MergeGuard and full Windows Trinity/QEMU checks passed. Its merge-push
+Express check passed.
 
-**Current checkpoint:** Chunk 162 is in progress on
-`chunk-162-bounded-color4x`, based on main commit
-`e4fbd87475011f32dec76d5226e754f968108bcb`. It hardens
-`FUNID_glColor4xOES` (function ID 250) by replacing four raw
+**Current checkpoint:** Chunk 163 is in progress on
+`chunk-163-bounded-depth-range-x`, based on main commit
+`ceab94f156e61e7e95c99c5cfb7fa1b2e935177c`. It hardens
+`FUNID_glDepthRangexOES` (function ID 251), replacing two raw
 guest-pointer reads and whole-descriptor fallback allocation with the
-shared bounded fixed-vector helper for four aligned `GLfixed` RGBA values.
-Function ID, parameter-count guard, payload width, component ordering,
-dispatch and transport layout are preserved. C99 coverage exercises
-unaligned input, signed component preservation, descriptor tails,
-truncation and null input. Chunk 162 CI is pending.
+shared bounded fixed-vector helper for exactly two aligned `GLfixed`
+values. Function ID, parameter-count guard, near/far ordering, payload
+width, dispatch and transport layout are preserved. C99 coverage tests
+unaligned input, signed values, ordering, descriptor tails, truncation
+and null input. Chunk 163 CI is pending.
 
 The proprietary Android guest producer ABI, Android runtime, physical GPU
 rendering, display-route validation and target-application compatibility
