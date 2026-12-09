@@ -2096,7 +2096,7 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 
-  
+
 ## Bounded fixed-point material vector payload (Chunk 155)
 
 - [x] Replace raw guest-pointer casts and whole-descriptor fallback allocation
@@ -2108,8 +2108,10 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Preserve function ID, face/pname/value order, parameter guard,
   `glMaterialxvOES` dispatch and transport layout.
 - [x] Add C99 coverage for unaligned four-value `GL_AMBIENT_AND_DIFFUSE`,
-  scalar `GL_SHININESS`, three-value `GL_COLOR_INDEXES`, signed values,
+  scalar `GL_SHININESS`, the shared three-value `GL_SPOT_DIRECTION` sizing entry, signed values,
   descriptor tails, truncation, null input, overflow and missing outputs.
+  The three-value case exercises the shared pname-size table entry only; it
+  does not assert that `GL_SPOT_DIRECTION` is valid for the material API.
 - [x] Update the graphics protocol map and host-contract coverage inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
