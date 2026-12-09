@@ -2386,10 +2386,9 @@ guest ABI are changed.
   and full Windows Trinity/QEMU
   [48359728356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48359728356).
 - [x] Pass merge-push Express host-contract
-  [48361914179](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48361914179).
-- [ ] Pass merge-push full Windows Trinity/QEMU
-  [48361914292](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48361914292)
-  (still running at the latest check).
+  [48361914179](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48361914179)
+  and full Windows Trinity/QEMU
+  [48361914292](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48361914292).
 
 No guest function IDs, parameter ordering, transport layout or asserted
 guest ABI are changed.
@@ -2406,6 +2405,36 @@ guest ABI are changed.
 - [x] Preserve the parameter-count guard, field order, payload width,
   `glLightModelxOES` dispatch and transport layout.
 - [x] Add C99 checks for unaligned input, pname/parameter ordering,
+  signed-bit preservation, descriptor tails, truncation, null input and
+  decoded-output clearing after truncation.
+- [x] Update the graphics protocol map, plan and host-contract inventory.
+- [x] Pass branch-push Express host-contract
+  [48362937119](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48362937119).
+- [x] Pass exact-head PR Express host-contract
+  [48363026334](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48363026334),
+  MergeGuard [48363026379](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48363026379)
+  and full Windows Trinity/QEMU
+  [48363026401](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48363026401).
+- [x] Pass merge-push Express host-contract
+  [48365943162](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48365943162)
+  and full Windows Trinity/QEMU
+  [48365942954](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48365942954).
+
+No guest function IDs, parameter ordering, transport layout or asserted
+guest ABI are changed.
+
+
+## Bounded fixed-point light scalar input (Chunk 167)
+
+- [x] Replace raw guest-pointer casts and descriptor-sized fallback
+  allocation in `FUNID_glLightxOES` (function ID 255).
+- [x] Decode the packed 12-byte `GLenum light + GLenum pname + GLfixed param`
+  record through the bounded three-word decoder.
+- [x] Preserve the signed fixed-point bit pattern with `memcpy` into
+  aligned host storage after checking the destination width.
+- [x] Preserve the parameter-count guard, field order, payload width,
+  `glLightxOES` dispatch and transport layout.
+- [x] Add C99 checks for unaligned input, light/pname ordering,
   signed-bit preservation, descriptor tails, truncation, null input and
   decoded-output clearing after truncation.
 - [x] Update the graphics protocol map, plan and host-contract inventory.

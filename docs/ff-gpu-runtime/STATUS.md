@@ -2,43 +2,44 @@
 
 **Development continuity:** See [DEVELOPMENT_HANDOFF.md](DEVELOPMENT_HANDOFF.md) for the full roadmap, implementation history, validated CI runs, local commands, blockers and continuation prompt.
 
-**Status date:** 2026-12-09
+**Status date:** 2026-12-10
 
-**Latest main:** Chunk 165, merge commit
-`98428d888a8db8ccaba736ac939b519e512f24d3`, merged through
-[PR #119](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/119).
+**Latest main:** Chunk 166, merge commit
+`f8c50e314fd2bca0e940344cab04709432343d6b`, merged through
+[PR #120](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/120).
 Branch-push Express host-contract
-[48359671991](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48359671991),
+[48362937119](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48362937119),
 exact-head PR Express
-[48359728286](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48359728286),
-MergeGuard [48359728442](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48359728442)
+[48363026334](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48363026334),
+MergeGuard [48363026379](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48363026379)
 and full Windows Trinity/QEMU
-[48359728356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48359728356)
+[48363026401](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48363026401)
 passed. Post-merge Express host-contract
-[48361914179](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48361914179)
-passed. Post-merge full Windows Trinity/QEMU
-[48361914292](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48361914292)
-is still in progress.
+[48365943162](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48365943162)
+and full Windows Trinity/QEMU
+[48365942954](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48365942954)
+also passed.
 
-**Latest completed chunk:** Chunk 165 hardened
-`FUNID_glFrustumxOES` (function ID 253), replacing raw guest-pointer reads
-and descriptor-sized fallback allocation with the bounded fixed-vector
-materializer for six 32-bit `GLfixed` values. The original
-left/right/bottom/top/near/far order, parameter-count guard, payload width
-and dispatch remain unchanged. C99 tests cover unaligned input, all six
-signed values and their order, descriptor tails, truncation, null input
-and overflow. PR #119 branch-push, exact-head Express, MergeGuard and
-Windows Trinity/QEMU checks passed.
-
-**Current checkpoint:** Chunk 166 is in progress on
-`chunk-166-bounded-lightmodelx`, based on main commit `98428d888a8db8ccaba736ac939b519e512f24d3`. It hardens
+**Latest completed chunk:** Chunk 166 hardened
 `FUNID_glLightModelxOES` (function ID 254), replacing raw guest-pointer
 casts and descriptor-sized fallback allocation for the packed 8-byte
 `GLenum pname + GLfixed param` input. The bounded two-word decoder
 preserves the fixed-point bit pattern through aligned `memcpy` storage
 before the unchanged dispatch. C99 coverage checks unaligned input,
 field ordering, signed-bit preservation, descriptor tails, truncation,
-null input and output clearing. Chunk 166 CI is pending.
+null input and output clearing.
+
+**Current checkpoint:** Chunk 167 is in progress on
+`chunk-167-bounded-lightx`, based on main commit
+`f8c50e314fd2bca0e940344cab04709432343d6b`. It hardens
+`FUNID_glLightxOES` (function ID 255), replacing raw guest-pointer casts
+and descriptor-sized fallback allocation for the packed 12-byte
+`GLenum light + GLenum pname + GLfixed param` input. The bounded
+three-word decoder validates the complete header; the signed fixed-point
+word is copied into aligned `GLfixed` storage with `memcpy` before the
+unchanged dispatch. C99 coverage checks unaligned input, field ordering,
+signed-bit preservation, descriptor tails, truncation, null input and
+output clearing. Branch and PR validation are pending.
 
 The proprietary Android guest producer ABI, Android runtime, physical GPU
 rendering, display-route validation and target-application compatibility
