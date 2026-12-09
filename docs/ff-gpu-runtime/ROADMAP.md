@@ -2569,11 +2569,40 @@ guest ABI are changed.
 - [x] Add C99 checks for unaligned input, six-value ordering, signed values,
   descriptor tails, truncation, null input, zero count, invalid width and
   overflow.
-- [x] Update the graphics protocol map, plan and host-contract inventory.
+- [x] Pass branch-push Express host-contract runs
+  [48406230486](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48406230486),
+  [48406242253](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48406242253)
+  and [48406249712](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48406249712).
+- [x] Pass exact-head PR Express host-contract
+  [48406487034](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48406487034),
+  MergeGuard [48406487158](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48406487158)
+  and full Windows Trinity/QEMU
+  [48406487131](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48406487131).
+- [x] Pass post-merge Express host-contract
+  [48408803005](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48408803005).
+- [ ] Complete post-merge full Windows Trinity/QEMU
+  [48408803260](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48408803260)
+  (in progress at the latest check).
+
+No guest function IDs, parameter ordering, transport layout or asserted
+guest ABI are changed.
+
+
+## Bounded fixed-point point-size input (Chunk 173)
+
+- [x] Replace the raw guest-pointer cast and descriptor-sized fallback
+  allocation in `FUNID_glPointSizexOES` (function ID 261).
+- [x] Reuse `glv3_copy_fixed_vector_payload` for the unprefixed
+  one-element signed 32-bit `GLfixed size` payload.
+- [x] Preserve parameter-count guard, function ID, 4-byte payload width,
+  dispatch and transport layout.
+- [x] Add C99 checks for unaligned scalar input, signed-value preservation,
+  descriptor tails, truncation, null input, zero count, invalid width and
+  overflow.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
   Windows Trinity/QEMU CI.
-- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+- [ ] Pass post-merge Express host-contract and full Windows Trinity/QEMU CI.
 
 No guest function IDs, parameter ordering, transport layout or asserted
 guest ABI are changed.
