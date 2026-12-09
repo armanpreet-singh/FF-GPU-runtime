@@ -1888,3 +1888,32 @@ guest compatibility or alter wire layout from host-only tests.
 
 Do not alter guest IDs, argument order or transport layout. Continue only
 after checking the live branch, PR and CI state.
+
+
+## Development continuation checkpoint: 9 December 2026 (Chunk 155)
+
+Chunk 154 (`FUNID_glLightxvOES`, function ID 329) merged through
+[PR #108](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/108)
+at `cda350fdd713166d9fdbb8e07a590f2259af2d4c`. Exact-head Express
+host-contract [48272923789](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48272923789),
+MergeGuard [48272923650](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48272923650),
+full Windows Trinity/QEMU [48272923822](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48272923822),
+merge-push Express host-contract [48274726935](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48274726935)
+and merge-push Windows Trinity/QEMU [48274726843](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48274726843)
+all passed.
+
+Chunk 155 is active on `chunk-155-bounded-materialxv-payload`.
+It hardens `FUNID_glMaterialxvOES` (function ID 331), replacing direct
+guest-pointer casts and full-descriptor fallback allocation with the
+generic bounded two-enum vector materializer already introduced for
+Chunk 154. The handler will preserve `face + pname + GLfixed[]`
+ordering and the existing dispatch, while copying the complete pname-sized
+vector into aligned host storage. C99 tests cover unaligned four-value
+`GL_AMBIENT_AND_DIFFUSE`, scalar `GL_SHININESS`, three-value
+`GL_COLOR_INDEXES`, signed fixed-point bits, descriptor tails, truncation,
+null input, overflow and missing output pointers.
+
+The proprietary guest producer ABI, Android runtime, physical GPU rendering,
+display-route validation and target-application compatibility remain
+unverified. Do not infer Android guest compatibility from host-side contract
+tests or alter function IDs, argument order or transport layout.
