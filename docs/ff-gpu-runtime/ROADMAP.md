@@ -2476,7 +2476,7 @@ guest ABI are changed.
   [48393159178](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48393159178).
 - [ ] Pass merge-push full Windows Trinity/QEMU
   [48393159369](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48393159369)
-  (still running at the latest check).
+  and passed.
 
 No guest function IDs, parameter ordering, transport layout or asserted
 guest ABI are changed.

@@ -18,7 +18,7 @@ passed. Post-merge Express host-contract
 [48395984550](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48395984550)
 passed; post-merge full Windows Trinity/QEMU
 [48395984530](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48395984530)
-is still running.
+passed.
 
 **Latest completed chunk:** Chunk 169 hardened
 `FUNID_glMaterialxOES` (function ID 257), replacing raw guest-pointer
