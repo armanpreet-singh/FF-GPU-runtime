@@ -33,8 +33,8 @@ existing `glMaterialxvOES` dispatch.
 ## Validation
 
 C99 contract tests cover unaligned four-value `GL_AMBIENT_AND_DIFFUSE`,
-scalar `GL_SHININESS`, three-value `GL_COLOR_INDEXES`, signed fixed-point
-bits, descriptor tails, truncation, null input, overflow and missing outputs.
+scalar `GL_SHININESS`, the shared three-value `GL_SPOT_DIRECTION` sizing entry, signed fixed-point
+bits, descriptor tails, truncation, null input, overflow and missing outputs. The three-value case tests the shared pname-size table only, not material API enum validity.
 
 Required CI: branch-push Express host-contract, exact-head PR Express
 host-contract, MergeGuard, full Windows Trinity/QEMU, then merge-push
