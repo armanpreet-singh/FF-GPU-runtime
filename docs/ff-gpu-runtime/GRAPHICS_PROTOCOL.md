@@ -1180,3 +1180,21 @@ preservation, descriptor-tail capacity, truncation, null input, zero
 count, invalid element width and overflowing element counts. Host-side
 tests do not prove compatibility with the proprietary Android guest
 producer ABI.
+
+
+## 68. Bounded fixed-point orthographic projection input (Chunk 172)
+
+The `FUNID_glOrthoxOES` handler (function ID 260) now validates and
+materializes its unprefixed 24-byte payload through the shared bounded
+fixed-vector materializer. It copies six signed 32-bit `GLfixed` values
+into aligned host storage in `left`, `right`, `bottom`, `top`,
+`near`, `far` order before the unchanged `glOrthoxOES` dispatch.
+
+The previous raw guest-pointer casts and descriptor-sized fallback
+allocation are removed. Function ID, parameter-count guard, field order,
+payload width, dispatch and transport layout remain unchanged. Portable
+C99 coverage checks unaligned input, all six values and their order,
+signed fixed-point preservation, descriptor-tail capacity, truncation,
+null input, zero count, invalid element width and overflowing element
+counts. Host-side tests do not prove compatibility with the proprietary
+Android guest producer ABI.
