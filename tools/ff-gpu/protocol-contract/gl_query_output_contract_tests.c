@@ -3676,6 +3676,44 @@ int main(void) {
               "glTexParameter vector payload rejects missing offset output");
     }
 
+
+    /* glTexParameterx uses the same packed GLint scalar record. */
+    {
+        uint8_t payload[12] = {0};
+        uint8_t unaligned_storage[13] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_target = UINT32_C(0x0DE1);
+        const uint32_t expected_pname = UINT32_C(0x2801);
+        const int32_t expected_fixed = INT32_C(-65536);
+        int32_t decoded_fixed = 0;
+        uint32_t target = 0, pname = 0;
+        size_t offset = 0, required = 0;
+
+        memcpy(payload, &expected_target, sizeof(expected_target));
+        memcpy(payload + sizeof(expected_target), &expected_pname,
+            sizeof(expected_pname));
+        memcpy(payload + 2 * sizeof(uint32_t), &expected_fixed,
+            sizeof(expected_fixed));
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_texture_parameter_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), 1,
+                  &target, &pname, &offset, &required),
+              "glTexParameterx accepts exact unaligned scalar record");
+        memcpy(&decoded_fixed, unaligned + offset, sizeof(decoded_fixed));
+        check(target == expected_target && pname == expected_pname &&
+                  decoded_fixed == expected_fixed && required == sizeof(payload),
+              "glTexParameterx preserves signed fixed-point parameter bits");
+        check(express_gpu_gl_texture_parameter_payload_layout(
+                  unaligned, sizeof(payload) + 1, sizeof(uint32_t), 1,
+                  &target, &pname, &offset, &required),
+              "glTexParameterx ignores descriptor tail bytes");
+        check(!express_gpu_gl_texture_parameter_payload_layout(
+                  unaligned, sizeof(payload) - 1, sizeof(uint32_t), 1,
+                  &target, &pname, &offset, &required) && required == 0,
+              "glTexParameterx rejects truncated scalar record");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;

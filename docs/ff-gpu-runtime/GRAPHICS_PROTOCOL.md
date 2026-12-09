@@ -693,3 +693,20 @@ The C99 query-payload contract tests cover unaligned input, scalar and
 four-component arrays, exact extents, descriptor tails, truncation, invalid
 widths, missing outputs and overflow. Host-only tests do not prove compatibility
 with the proprietary guest producer ABI.
+
+
+## 41. Bounded fixed-point texture parameter setter (Chunk 145)
+
+The `FUNID_glTexParameterx` handler (function ID 362) now reads its packed
+`GLenum target + GLenum pname + GLint param` record through the bounded
+guest-payload materializer introduced for the scalar texture setters. The
+12-byte record is validated before the signed fixed-point value is extracted
+with `memcpy`, avoiding unaligned pointer dereferences and whole-descriptor
+fallback allocation.
+
+The call remains routed through `d_glTexParameterx_special`; function ID,
+parameter order, signed value bits and transport layout are unchanged. C99
+contract tests cover an unaligned record, negative fixed-point value
+preservation, exact record length, descriptor tail and truncation. The tests
+validate only the host-side layout and do not establish proprietary guest ABI
+compatibility.

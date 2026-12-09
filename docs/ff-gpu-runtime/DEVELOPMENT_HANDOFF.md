@@ -1,16 +1,14 @@
-## 0. Current checkpoint — Chunk 144 in progress (2026-12-09)
+## 0. Current checkpoint — Chunk 145 in progress (2026-12-09)
 
-- Verified main baseline: `dcd84f2a2dbb46668867465d7de3d23d1a0e9676`, the merge commit for Chunk 143 through [PR #97](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/97).
-- Chunk 143 post-merge Express host-contract [48132750517] and full Windows Trinity/QEMU [48132750352] passed.
-- Chunk 144 branch: `chunk-144-bounded-tex-parameter-payload`, created from the verified main baseline.
-- Scope: harden `FUNID_glTexParameterf` (216), `FUNID_glTexParameteri` (217), `FUNID_glTexParameterfv` (290) and `FUNID_glTexParameteriv` (291).
-- Scalar setters now obtain the packed 12-byte target/pname/value record through bounded guest-payload materialization and decode the scalar with `memcpy`.
-- Vector setters validate the target/pname prefix and complete typed value array using the existing host `gl_pname_size(pname)` rule. Only the required bytes are materialized; values are copied into aligned host storage before GL dispatch.
-- Preserve DSA and bind-to-edit branches, including the `GL_TEXTURE_EXTERNAL_OES` binding/active-texture restoration sequence. Do not change function IDs, parameter order or transport layout.
-- Add C99 coverage for unaligned scalar/vector records, exact extents, descriptor tails, truncation, invalid widths, missing outputs and overflow. Update the graphics protocol map, roadmap, status and host-contract inventory.
-- Branch-push, exact-head PR, MergeGuard and full Windows Trinity/QEMU validation are pending. Do not call the chunk complete until the checks refer to the exact final branch head.
-- Chunk 143 is merged through PR #97 at main commit `dcd84f2a2dbb46668867465d7de3d23d1a0e9676`. Its post-merge host-contract and full Windows workflows passed.
-- The public host source does not include the proprietary guest producer. The guest ABI remains unverified; host-only contract tests do not prove Android guest compatibility.
+- Verified main baseline: `1e2b11ca97c49ed9b61c064aeb8e7153f6364af9`, the merge commit for Chunk 144 through [PR #98](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/98).
+- Chunk 144 exact-head PR Express host-contract [48237261790], full Windows Trinity/QEMU [48237262291] and MergeGuard [48237261700] passed. Post-merge Express host-contract [48238582267] passed. Post-merge Windows Trinity/QEMU [48238582067] was still running at the latest check.
+- Chunk 145 branch: `chunk-145-bounded-tex-parameterx-payload`, created from the verified main baseline.
+- Scope: harden `FUNID_glTexParameterx` (function ID 362), the remaining fixed-point scalar texture setter adjacent to Chunk 144's float/integer scalar and vector setters.
+- Reuse `glv3_get_texture_parameter_payload` to validate and materialize the 12-byte `GLenum target + GLenum pname + GLint param` record. Extract the signed fixed-point value using `memcpy`.
+- Preserve `d_glTexParameterx_special`, function ID, field order, signed parameter bits and transport layout.
+- Add C99 contract coverage for unaligned input, negative fixed-point value preservation, exact extent, descriptor tail and truncation. Update the graphics protocol map, roadmap, status and contract inventory.
+- Branch-push, exact-head PR, MergeGuard and full Windows Trinity/QEMU validation are pending. Do not call the chunk complete until checks reference the exact final branch head.
+- The public host source does not include the proprietary guest producer. Host-only contract tests do not prove Android guest compatibility.
 - Android runtime, physical Intel/AMD/NVIDIA rendering, display-route validation and target-application compatibility remain unverified.
 
 ## Historical checkpoint — Chunk 133 (2026-12-08)

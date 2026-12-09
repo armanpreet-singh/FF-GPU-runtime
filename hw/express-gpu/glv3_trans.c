@@ -20276,59 +20276,27 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glTexParameterx:
-
     {
-
         GLenum target;
         GLenum pname;
         GLint param;
-
+        size_t value_count;
+        size_t values_offset;
+        int payload_allocated = 0;
+        unsigned char *payload;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glTexParameterx)
-        {
+
+        if (para_num < PARA_NUM_MIN_glTexParameterx) break;
+        payload = glv3_get_texture_parameter_payload(
+            &all_para[0], sizeof(param), 1, &target, &pname, &value_count,
+            &values_offset, &payload_allocated);
+        if (payload == NULL) break;
+        if (value_count != 1) {
+            if (payload_allocated) g_free(payload);
             break;
         }
-
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 12 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        pname = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        param = *(GLint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
+        memcpy(&param, payload + values_offset, sizeof(param));
+        if (payload_allocated) g_free(payload);
 
         d_glTexParameterx_special(opengl_context, target, pname, param);
     }
