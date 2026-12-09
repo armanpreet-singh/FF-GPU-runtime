@@ -1,15 +1,22 @@
-## 0. Current checkpoint: Chunk 163 in progress (2026-12-09)
+## 0. Current checkpoint: Chunk 164 in progress (2026-12-09)
 
-- Verified main baseline: `ceab94f156e61e7e95c99c5cfb7fa1b2e935177c`, Chunk 162 merged through [PR #116](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/116).
-- Chunk 162 exact-head PR Express host-contract [48346468230](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48346468230), MergeGuard [48346468125](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48346468125) and full Windows Trinity/QEMU [48346468217](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48346468217) passed.
-- Chunk 162 merge-push Express host-contract [48348729145](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48348729145) passed. Merge-push Windows Trinity/QEMU [48348729251](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48348729251) was still running at the latest check.
-- Chunk 161 merge-push Windows Trinity/QEMU [48345749606](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48345749606) eventually passed; its exact-head PR and merge-push Express checks passed.
-- Chunk 163 branch: `chunk-163-bounded-depth-range-x`, created from the verified main merge commit above.
-- Scope: harden `FUNID_glDepthRangexOES` (function ID 251), a packed 8-byte input containing two 32-bit `GLfixed` values currently read through raw guest-pointer casts with descriptor-sized fallback allocation.
-- Replace the old path with `glv3_copy_fixed_vector_payload(&all_para[0], range, 2)`, copy both values into aligned stack storage, then dispatch with the original near/far order.
-- Preserve function ID, payload width, parameter-count guard, near/far order, dispatch and transport layout. Add C99 coverage for unaligned input, signed component preservation, ordering, descriptor tails, truncation and null input.
-- Chunk 163 branch-push, exact-head PR, MergeGuard, full Windows Trinity/QEMU and merge-push validation are pending.
+- Verified main baseline: `2ec5f1f18a7cc4e11caa03dbd7a62e8a00929081`, Chunk 163 merged through [PR #117](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/117).
+- Chunk 163 exact-head Express host-contract [48350062549](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48350062549), MergeGuard [48350062448](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48350062448) and full Windows Trinity/QEMU [48350062487](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48350062487) passed.
+- Chunk 163 post-merge Express host-contract [48352098276](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48352098276) passed. Post-merge Windows Trinity/QEMU [48352098208](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48352098208) is still building Trinity/QEMU; do not mark it passed until completed.
+- Chunk 164 branch: `chunk-164-bounded-fogx`, created from the verified main merge commit above.
+- Target: harden `FUNID_glFogxOES` (function ID 252), whose packed payload contains a 32-bit `GLenum pname` followed by a signed 32-bit `GLfixed param`.
+- Replace the raw guest-pointer casts and whole-descriptor fallback allocation with the existing bounded `glv3_get_uint_uint_params` decoder. Copy the second word into aligned `GLfixed` storage with `memcpy` before the unchanged OpenGL dispatch.
+- Preserve function ID, parameter-count guard, field order, 8-byte payload width, dispatch and transport layout. Add C99 checks for unaligned input, pname/parameter ordering, signed fixed-point bit preservation, descriptor tails, truncation and null input.
+- Chunk 164 branch-push, exact-head PR Express host-contract, MergeGuard, full Windows Trinity/QEMU and post-merge validation are pending.
 - Proprietary Android guest producer ABI, Android runtime, physical GPU rendering, display-route validation and target-application compatibility remain unverified.
+
+## Historical checkpoint — Chunk 163 (2026-12-09)
+
+- PR [#117](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/117) merged at `2ec5f1f18a7cc4e11caa03dbd7a62e8a00929081`.
+- It hardened `FUNID_glDepthRangexOES` (function ID 251) with bounded two-element fixed-vector payload copying into aligned storage.
+- Exact-head Express host-contract [48350062549](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48350062549), MergeGuard [48350062448](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48350062448) and full Windows Trinity/QEMU [48350062487](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48350062487) passed.
+- Post-merge Express host-contract [48352098276](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48352098276) passed. Post-merge Windows Trinity/QEMU [48352098208](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48352098208) remained in progress at this checkpoint.
+- Host-side tests do not prove proprietary Android guest ABI compatibility, Android runtime behavior, physical GPU rendering or target-application compatibility.
 
 ## Historical checkpoint — Chunk 160 (2026-12-09)
 
