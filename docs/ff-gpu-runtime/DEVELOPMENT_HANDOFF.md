@@ -1930,7 +1930,7 @@ and full Windows Trinity/QEMU [48312726293](https://github.com/armanpreet-singh/
 passed. Merge-push Express host-contract [48314370678](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48314370678)
 passed; merge-push Windows Trinity/QEMU
 [48314370561](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48314370561)
-remains in progress at this checkpoint.
+passed after the merge.
 
 Chunk 156 is active on `chunk-156-bounded-point-parameterxv-payload`.
 It hardens `FUNID_glPointParameterxvOES` (function ID 333), replacing
@@ -1940,6 +1940,36 @@ the existing bounded single-enum vector materializer. The handler preserves
 the complete pname-sized vector into aligned host storage. C99 tests cover
 an unaligned three-value `GL_POINT_DISTANCE_ATTENUATION` vector,
 scalar `GL_POINT_SIZE_MIN`, signed fixed-point bits, descriptor tails,
+truncation, null input, overflow and missing output pointers.
+
+The proprietary guest producer ABI, Android runtime, physical GPU rendering,
+display-route validation and target-application compatibility remain
+unverified. Do not infer Android guest compatibility from host-side contract
+tests or alter function IDs, argument order or transport layout.
+
+
+## Development continuation checkpoint: 9 December 2026 (Chunk 157)
+
+Chunk 156 (`FUNID_glPointParameterxvOES`, function ID 333) merged through
+[PR #110](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/110)
+at `d14d6d83d1c55a6445663e2bda1dbed02894554c`. Exact-head Express
+host-contract [48315842862](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48315842862),
+MergeGuard [48315842992](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48315842992)
+and full Windows Trinity/QEMU [48315842851](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48315842851)
+passed. Merge-push Express host-contract
+[48318372268](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48318372268)
+passed; merge-push Windows Trinity/QEMU
+[48318372267](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48318372267)
+remains in progress at this checkpoint.
+
+Chunk 157 is active on `chunk-157-bounded-clipplanex-payload`.
+It hardens `FUNID_glClipPlanexOES` (function ID 326), replacing direct
+guest-pointer casts and whole-descriptor fallback allocation with a fixed
+20-byte bounded payload read. The existing alignment-safe enum-vector
+layout validator decodes the plane enum and validates exactly four
+`GLfixed` values. The equation is copied into aligned host storage before
+the unchanged `glClipPlanexOES` dispatch. C99 coverage checks an unaligned
+plane/equation record, signed fixed-point preservation, descriptor tails,
 truncation, null input, overflow and missing output pointers.
 
 The proprietary guest producer ABI, Android runtime, physical GPU rendering,

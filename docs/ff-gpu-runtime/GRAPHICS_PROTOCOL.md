@@ -919,3 +919,22 @@ fixed-point preservation, descriptor tails, truncation, null input,
 overflow, missing outputs and scalar `GL_POINT_SIZE_MIN`. These host-side
 checks do not prove compatibility with the proprietary Android guest
 producer.
+
+
+## 53. Bounded fixed-point clip-plane equation input (Chunk 157)
+
+The `FUNID_glClipPlanexOES` handler (function ID 326) now validates the
+fixed packed `GLenum plane + GLfixed[4]` input through the bounded
+guest-payload materializer. It requires the complete 20-byte record,
+uses the existing alignment-safe enum-vector layout validator with an
+explicit four-element count, and copies all four signed fixed-point
+equation values into aligned host storage before the existing
+`glClipPlanexOES` dispatch.
+
+The prior unaligned plane/equation pointer casts and whole-descriptor
+fallback allocation are removed. Function ID, plane/equation order,
+parameter guard, dispatch and transport layout remain unchanged. C99
+coverage checks unaligned input, signed value preservation, descriptor
+tails, truncation, null input, overflow and missing outputs. These host-side
+checks do not prove compatibility with the proprietary Android guest
+producer.

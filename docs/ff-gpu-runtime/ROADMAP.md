@@ -2135,6 +2135,28 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   scalar `GL_POINT_SIZE_MIN`, signed values, descriptor tails, truncation,
   null input, overflow and missing outputs.
 - [x] Update the protocol map and host-contract coverage inventory.
+- [x] Pass branch-push Express host-contract [48315676212](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48315676212) and [48315689237](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48315689237).
+- [x] Pass exact-head PR Express host-contract [48315842862](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48315842862), MergeGuard [48315842992](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48315842992) and full Windows Trinity/QEMU [48315842851](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48315842851).
+- [x] Pass merge-push Express host-contract [48318372268](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48318372268).
+- [x] Pass merge-push full Windows Trinity/QEMU [48318372267](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48318372267).
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+  
+## Bounded fixed-point clip-plane equation payload (Chunk 157)
+
+- [x] Replace raw guest-pointer casts and whole-descriptor fallback allocation
+  in `FUNID_glClipPlanexOES` (function ID 326).
+- [x] Decode the fixed `GLenum plane + four GLfixed values` record through
+  the bounded guest-payload materializer and explicit four-element layout
+  validation.
+- [x] Copy the entire equation into aligned host storage before the existing
+  `glClipPlanexOES` dispatch.
+- [x] Preserve function ID, plane/equation order, parameter guard,
+  dispatch and transport layout.
+- [x] Add C99 coverage for unaligned input, signed fixed-point values,
+  descriptor tails, truncation, null input, overflow and missing outputs.
+- [x] Update the protocol map and host-contract coverage inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
   Windows Trinity/QEMU CI.
