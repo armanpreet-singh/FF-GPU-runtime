@@ -1917,3 +1917,32 @@ The proprietary guest producer ABI, Android runtime, physical GPU rendering,
 display-route validation and target-application compatibility remain
 unverified. Do not infer Android guest compatibility from host-side contract
 tests or alter function IDs, argument order or transport layout.
+
+
+## Development continuation checkpoint: 9 December 2026 (Chunk 156)
+
+Chunk 155 (`FUNID_glMaterialxvOES`, function ID 331) merged through
+[PR #109](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/109)
+at `ddf4585ade7356d84e008adc7eaab053aebd315c`. Exact-head Express
+host-contract [48312726287](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48312726287),
+MergeGuard [48312726828](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48312726828)
+and full Windows Trinity/QEMU [48312726293](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48312726293)
+passed. Merge-push Express host-contract [48314370678](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48314370678)
+passed; merge-push Windows Trinity/QEMU
+[48314370561](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48314370561)
+remains in progress at this checkpoint.
+
+Chunk 156 is active on `chunk-156-bounded-point-parameterxv-payload`.
+It hardens `FUNID_glPointParameterxvOES` (function ID 333), replacing
+direct guest-pointer casts and whole-descriptor fallback allocation with
+the existing bounded single-enum vector materializer. The handler preserves
+`GLenum pname + GLfixed[]` ordering and the existing dispatch, while copying
+the complete pname-sized vector into aligned host storage. C99 tests cover
+an unaligned three-value `GL_POINT_DISTANCE_ATTENUATION` vector,
+scalar `GL_POINT_SIZE_MIN`, signed fixed-point bits, descriptor tails,
+truncation, null input, overflow and missing output pointers.
+
+The proprietary guest producer ABI, Android runtime, physical GPU rendering,
+display-route validation and target-application compatibility remain
+unverified. Do not infer Android guest compatibility from host-side contract
+tests or alter function IDs, argument order or transport layout.
