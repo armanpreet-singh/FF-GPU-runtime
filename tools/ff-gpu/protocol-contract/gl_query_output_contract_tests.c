@@ -4553,6 +4553,66 @@ int main(void) {
         }
     }
 
+    /* glClipPlanexOES carries one plane enum and exactly four GLfixed values. */
+    {
+        const size_t prefix_bytes = sizeof(uint32_t);
+        const size_t value_count = 4;
+        uint8_t payload[24] = {0};
+        uint8_t unaligned_storage[25] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_plane = UINT32_C(0x3000); /* GL_CLIP_PLANE0 */
+        const int32_t expected_equation[4] = {
+            INT32_C(-65536), INT32_MIN + 29, INT32_MAX - 41, INT32_C(-17)
+        };
+        int32_t decoded_equation[4] = {0, 0, 0, 0};
+        uint32_t decoded_plane = UINT32_C(0xFFFFFFFF);
+        size_t values_offset = 99;
+        size_t required_bytes = 99;
+        const size_t vector_bytes = sizeof(expected_equation);
+
+        memcpy(payload, &expected_plane, sizeof(expected_plane));
+        memcpy(payload + prefix_bytes, expected_equation, vector_bytes);
+        payload[20] = UINT8_C(0x15);
+        payload[21] = UINT8_C(0x26);
+        payload[22] = UINT8_C(0x37);
+        payload[23] = UINT8_C(0x48);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_enum_vector_payload_layout(
+                  unaligned, prefix_bytes + vector_bytes, sizeof(uint32_t),
+                  value_count, &decoded_plane, &values_offset, &required_bytes),
+              "glClipPlanexOES accepts exact unaligned plane/equation payload");
+        memcpy(decoded_equation, unaligned + values_offset, vector_bytes);
+        check(decoded_plane == expected_plane &&
+                  values_offset == prefix_bytes &&
+                  required_bytes == prefix_bytes + vector_bytes &&
+                  memcmp(decoded_equation, expected_equation, vector_bytes) == 0,
+              "glClipPlanexOES preserves plane and four signed fixed-point values");
+        check(express_gpu_gl_enum_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  &decoded_plane, &values_offset, &required_bytes),
+              "glClipPlanexOES ignores descriptor tail bytes");
+
+        required_bytes = 99;
+        check(!express_gpu_gl_enum_vector_payload_layout(
+                  unaligned, prefix_bytes + vector_bytes - 1, sizeof(uint32_t),
+                  value_count, &decoded_plane, &values_offset, &required_bytes) &&
+                  decoded_plane == 0 && values_offset == 0 && required_bytes == 0,
+              "glClipPlanexOES rejects truncated equation and clears outputs");
+        check(!express_gpu_gl_enum_vector_payload_layout(
+                  NULL, prefix_bytes + vector_bytes, sizeof(uint32_t),
+                  value_count, &decoded_plane, &values_offset, &required_bytes),
+              "glClipPlanexOES rejects null equation payload");
+        check(!express_gpu_gl_enum_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), SIZE_MAX,
+                  &decoded_plane, &values_offset, &required_bytes),
+              "glClipPlanexOES rejects overflowing fixed-point vector count");
+        check(!express_gpu_gl_enum_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  NULL, &values_offset, &required_bytes),
+              "glClipPlanexOES rejects missing plane output");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
