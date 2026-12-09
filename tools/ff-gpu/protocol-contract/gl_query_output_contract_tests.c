@@ -637,6 +637,96 @@ int main(void) {
               "glTexGenxvOES rejects overflowing vector byte counts");
     }
 
+    /* glTexEnvxvOES uses the packed target/pname/fixed-point vector record. */
+    {
+        const size_t header_bytes = 2 * sizeof(uint32_t);
+        uint8_t payload[24] = {0};
+        uint8_t unaligned_storage[25] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_target = UINT32_C(0x2300); /* GL_TEXTURE_ENV */
+        const uint32_t expected_pname = UINT32_C(0x2201); /* GL_TEXTURE_ENV_COLOR */
+        const int32_t expected_values[4] = {
+            INT32_C(-65536), INT32_MIN + 29, INT32_MAX - 37, INT32_C(-11)
+        };
+        int32_t decoded_values[4] = {0, 0, 0, 0};
+        uint32_t decoded_target = 0;
+        uint32_t decoded_pname = 0;
+        size_t values_offset = 0;
+        size_t required_bytes = 0;
+        const size_t value_count = 4;
+        const size_t vector_bytes = sizeof(expected_values);
+
+        memcpy(payload, &expected_target, sizeof(expected_target));
+        memcpy(payload + sizeof(expected_target), &expected_pname,
+            sizeof(expected_pname));
+        memcpy(payload + header_bytes, expected_values, vector_bytes);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_texture_parameter_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  &decoded_target, &decoded_pname, &values_offset,
+                  &required_bytes),
+              "glTexEnvxvOES accepts complete unaligned four-value payload");
+        memcpy(decoded_values, unaligned + values_offset, vector_bytes);
+        check(decoded_target == expected_target &&
+                  decoded_pname == expected_pname &&
+                  required_bytes == sizeof(payload) &&
+                  memcmp(decoded_values, expected_values, vector_bytes) == 0,
+              "glTexEnvxvOES preserves target/pname order and signed fixed-point vector bits");
+        check(express_gpu_gl_texture_parameter_payload_layout(
+                  unaligned, sizeof(payload) + 1, sizeof(uint32_t), value_count,
+                  &decoded_target, &decoded_pname, &values_offset,
+                  &required_bytes),
+              "glTexEnvxvOES ignores descriptor tail after the complete vector");
+
+        required_bytes = 99;
+        check(!express_gpu_gl_texture_parameter_payload_layout(
+                  unaligned, sizeof(payload) - 1, sizeof(uint32_t), value_count,
+                  &decoded_target, &decoded_pname, &values_offset,
+                  &required_bytes) && required_bytes == 0,
+              "glTexEnvxvOES rejects a truncated four-value vector");
+        check(!express_gpu_gl_texture_parameter_payload_layout(
+                  NULL, sizeof(payload), sizeof(uint32_t), value_count,
+                  &decoded_target, &decoded_pname, &values_offset,
+                  &required_bytes) && required_bytes == 0,
+              "glTexEnvxvOES rejects a null vector payload");
+        check(!express_gpu_gl_texture_parameter_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), SIZE_MAX,
+                  &decoded_target, &decoded_pname, &values_offset,
+                  &required_bytes) && required_bytes == 0,
+              "glTexEnvxvOES rejects overflowing vector byte counts");
+    }
+
+    /* Scalar texture-environment pnames retain a one-value record. */
+    {
+        uint8_t payload[12] = {0};
+        uint8_t unaligned_storage[13] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_target = UINT32_C(0x2300);
+        const uint32_t expected_pname = UINT32_C(0x2200); /* GL_TEXTURE_ENV_MODE */
+        const int32_t expected_mode = INT32_C(0x2100); /* GL_MODULATE */
+        uint32_t decoded_target = 0;
+        uint32_t decoded_pname = 0;
+        size_t values_offset = 0;
+        size_t required_bytes = 0;
+
+        memcpy(payload, &expected_target, sizeof(expected_target));
+        memcpy(payload + sizeof(expected_target), &expected_pname,
+            sizeof(expected_pname));
+        memcpy(payload + 2 * sizeof(uint32_t), &expected_mode,
+            sizeof(expected_mode));
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_texture_parameter_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), 1,
+                  &decoded_target, &decoded_pname, &values_offset,
+                  &required_bytes) &&
+                  decoded_target == expected_target &&
+                  decoded_pname == expected_pname &&
+                  required_bytes == sizeof(payload),
+              "glTexEnvxvOES scalar pname accepts exact 12-byte payload");
+    }
+
     /* glBindProgramPipeline shares this bounded single-GLuint contract. */
     {
         uint8_t payload[8] = {0};
