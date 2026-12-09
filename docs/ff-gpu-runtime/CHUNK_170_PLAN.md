@@ -31,7 +31,7 @@ truncation, null input, zero element count and overflowing counts.
 - [x] MergeGuard [48399587951](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48399587951).
 - [x] Full Windows Trinity/QEMU build, smoke tests and runtime preflight [48399587638](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48399587638).
 - [x] Post-merge Express host-contract [48401591656](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48401591656).
-- [ ] Post-merge Windows Trinity/QEMU [48401591757](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48401591757) was still running at the latest repository check.
+- [x] Post-merge Windows Trinity/QEMU [48401591757](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48401591757) passed.
 
 PR [#124](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/124) merged at
 `ebf3e9205d6aabd187c3c799022ea39dd1ebe71f`.
