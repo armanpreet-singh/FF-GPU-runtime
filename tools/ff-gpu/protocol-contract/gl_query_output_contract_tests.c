@@ -4455,23 +4455,26 @@ int main(void) {
         }
 
         {
-            const uint32_t vector_pname = UINT32_C(0x1603); /* GL_COLOR_INDEXES */
-            const int32_t indexes[3] = {
+            /* This shared pname-table entry is three components, but is not
+             * asserted to be a valid glMaterialxvOES pname. */
+            const uint32_t sizing_pname = UINT32_C(0x1204); /* GL_SPOT_DIRECTION */
+            const int32_t direction_values[3] = {
                 INT32_C(65536), INT32_C(-32768), INT32_C(16384)
             };
-            uint8_t indexes_payload[20] = {0};
-            memcpy(indexes_payload, &expected_face, sizeof(expected_face));
-            memcpy(indexes_payload + sizeof(expected_face), &vector_pname,
-                sizeof(vector_pname));
-            memcpy(indexes_payload + prefix_bytes, indexes, sizeof(indexes));
+            uint8_t direction_payload[20] = {0};
+            memcpy(direction_payload, &expected_face, sizeof(expected_face));
+            memcpy(direction_payload + sizeof(expected_face), &sizing_pname,
+                sizeof(sizing_pname));
+            memcpy(direction_payload + prefix_bytes, direction_values,
+                sizeof(direction_values));
             check(express_gpu_gl_enum_enum_vector_payload_layout(
-                      indexes_payload, sizeof(indexes_payload), sizeof(uint32_t),
-                      3, &decoded_face, &decoded_pname, &values_offset,
-                      &required_bytes) &&
+                      direction_payload, sizeof(direction_payload),
+                      sizeof(uint32_t), 3, &decoded_face, &decoded_pname,
+                      &values_offset, &required_bytes) &&
                       decoded_face == expected_face &&
-                      decoded_pname == vector_pname &&
-                      required_bytes == sizeof(indexes_payload),
-                  "glMaterialxvOES accepts three-value GL_COLOR_INDEXES payload");
+                      decoded_pname == sizing_pname &&
+                      required_bytes == sizeof(direction_payload),
+                  "glMaterialxvOES layout preserves shared three-value pname extent");
         }
     }
 
