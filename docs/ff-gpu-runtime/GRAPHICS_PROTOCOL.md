@@ -805,3 +805,23 @@ C99 coverage checks pname sizing, unaligned input, signed value preservation,
 descriptor-tail capacity, truncation, null input and overflow. These
 host-side tests do not establish compatibility with the proprietary guest
 producer ABI.
+
+
+## 47. Bounded fixed-point texture-environment vector input (Chunk 151)
+
+The `FUNID_glTexEnvxvOES` handler (function ID 334) now validates and
+materializes its packed `GLenum target + GLenum pname + GLfixed[]` input
+through the existing bounded texture-parameter payload helper. The original
+`gl_pname_size(pname)` rule is retained: `GL_TEXTURE_ENV_COLOR` carries
+four fixed-point values, while scalar texture-environment pnames carry one.
+
+The handler copies the complete validated vector into aligned host storage
+before calling the existing `glTexEnvxvOES` dispatch. This avoids direct
+unaligned guest-pointer reads and whole-descriptor fallback allocations.
+Function ID, field order, parameter-count guard, dispatch and transport
+layout remain unchanged.
+
+C99 coverage checks an unaligned four-value color vector, signed
+fixed-point preservation, descriptor-tail capacity, truncation, null input,
+overflow and scalar pname payloads. These host-side tests do not prove
+compatibility with the proprietary guest producer ABI.
