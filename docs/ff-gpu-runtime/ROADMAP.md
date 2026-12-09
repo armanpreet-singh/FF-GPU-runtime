@@ -2138,7 +2138,7 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Pass branch-push Express host-contract [48315676212](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48315676212) and [48315689237](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48315689237).
 - [x] Pass exact-head PR Express host-contract [48315842862](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48315842862), MergeGuard [48315842992](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48315842992) and full Windows Trinity/QEMU [48315842851](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48315842851).
 - [x] Pass merge-push Express host-contract [48318372268](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48318372268).
-- [ ] Pass merge-push full Windows Trinity/QEMU [48318372267](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48318372267) (running at this checkpoint).
+- [x] Pass merge-push full Windows Trinity/QEMU [48318372267](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48318372267).
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 
