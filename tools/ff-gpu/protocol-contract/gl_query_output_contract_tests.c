@@ -108,6 +108,60 @@ int main(void) {
               "glAlphaFuncxOES rejects null fixed header");
     }
 
+    /* glLightModelxOES packs GLenum pname followed by signed GLfixed param. */
+    {
+        uint8_t payload[12] = {0};
+        uint8_t unaligned_storage[13] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_pname = UINT32_C(0x0B51); /* GL_LIGHT_MODEL_LOCAL_VIEWER */
+        const int32_t expected_param = INT32_MIN + INT32_C(0x13579);
+        uint32_t expected_param_bits = 0;
+        uint32_t decoded_pname = 0;
+        uint32_t decoded_param_bits = 0;
+        int32_t decoded_param = 0;
+
+        memcpy(&expected_param_bits, &expected_param, sizeof(expected_param_bits));
+        memcpy(payload, &expected_pname, sizeof(expected_pname));
+        memcpy(payload + sizeof(expected_pname), &expected_param_bits,
+            sizeof(expected_param_bits));
+        payload[8] = UINT8_C(0x91);
+        payload[9] = UINT8_C(0x82);
+        payload[10] = UINT8_C(0x73);
+        payload[11] = UINT8_C(0x64);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_two_uint_header_decode(
+                  unaligned, 2 * sizeof(uint32_t),
+                  &decoded_pname, &decoded_param_bits),
+              "glLightModelxOES accepts unaligned 8-byte input");
+        memcpy(&decoded_param, &decoded_param_bits, sizeof(decoded_param));
+        check(decoded_pname == expected_pname &&
+                  decoded_param == expected_param,
+              "glLightModelxOES preserves pname/param order and signed GLfixed bits");
+        check(express_gpu_gl_two_uint_header_decode(
+                  unaligned, sizeof(payload),
+                  &decoded_pname, &decoded_param_bits) &&
+                  decoded_pname == expected_pname &&
+                  decoded_param_bits == expected_param_bits,
+              "glLightModelxOES ignores unused descriptor tail capacity");
+
+        decoded_pname = UINT32_C(0xFFFFFFFF);
+        decoded_param_bits = UINT32_C(0xFFFFFFFF);
+        check(!express_gpu_gl_two_uint_header_decode(
+                  unaligned, 2 * sizeof(uint32_t) - 1,
+                  &decoded_pname, &decoded_param_bits),
+              "glLightModelxOES rejects truncated fixed header");
+        check(decoded_pname == 0 && decoded_param_bits == 0,
+              "glLightModelxOES clears decoded outputs after truncation");
+
+        decoded_pname = UINT32_C(0xFFFFFFFF);
+        decoded_param_bits = UINT32_C(0xFFFFFFFF);
+        check(!express_gpu_gl_two_uint_header_decode(
+                  NULL, 2 * sizeof(uint32_t),
+                  &decoded_pname, &decoded_param_bits),
+              "glLightModelxOES rejects null fixed header");
+    }
+
     /* glFogxOES packs GLenum pname followed by signed GLfixed param. */
     {
         uint8_t payload[12] = {0};
