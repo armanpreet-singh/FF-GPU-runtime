@@ -4950,6 +4950,64 @@ int main(void) {
               "glClipPlanexOES rejects missing plane output");
     }
 
+    /* glNormal3xOES carries three unprefixed GLfixed components. */
+    {
+        const size_t value_count = 3;
+        const size_t normal_bytes = value_count * sizeof(uint32_t);
+        uint8_t payload[3 * sizeof(uint32_t) + 4] = {0};
+        uint8_t unaligned_storage[3 * sizeof(uint32_t) + 5] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const int32_t expected_normal[3] = {
+            INT32_MIN + INT32_C(0x1357),
+            INT32_MAX - INT32_C(0x2468),
+            INT32_C(-65536)
+        };
+        int32_t decoded_normal[3] = {0};
+        size_t required_bytes = 99;
+
+        memcpy(payload, expected_normal, normal_bytes);
+        payload[normal_bytes] = UINT8_C(0xA5);
+        payload[normal_bytes + 1] = UINT8_C(0xB6);
+        payload[normal_bytes + 2] = UINT8_C(0xC7);
+        payload[normal_bytes + 3] = UINT8_C(0xD8);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, normal_bytes, sizeof(uint32_t), value_count,
+                  &required_bytes),
+              "glNormal3xOES accepts exact unaligned three-component input");
+        memcpy(decoded_normal, unaligned, normal_bytes);
+        check(required_bytes == normal_bytes &&
+                  memcmp(decoded_normal, expected_normal, normal_bytes) == 0,
+              "glNormal3xOES preserves nx/ny/nz order and signed GLfixed bits");
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == normal_bytes,
+              "glNormal3xOES ignores unused descriptor tail capacity");
+
+        required_bytes = 99;
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, normal_bytes - 1, sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == 0,
+              "glNormal3xOES rejects a truncated normal vector and clears output");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  NULL, normal_bytes, sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == 0,
+              "glNormal3xOES rejects null normal payload");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), 0,
+                  &required_bytes) && required_bytes == 0,
+              "glNormal3xOES rejects an empty normal vector");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), SIZE_MAX,
+                  &required_bytes) && required_bytes == 0,
+              "glNormal3xOES rejects overflowing normal element counts");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), 0, value_count,
+                  &required_bytes) && required_bytes == 0,
+              "glNormal3xOES rejects non-32-bit fixed element widths");
+    }
+
     /* Matrix setters carry sixteen unprefixed GLfixed values. */
     {
         const size_t value_count = 16;
