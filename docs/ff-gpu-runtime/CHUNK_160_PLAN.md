@@ -2,7 +2,7 @@
 
 ## Baseline
 
-- Base main commit: `975d48de4292e947119e7ebaca2122a7d5af975d`.
+- Base main commit: `975d48de4292e947119e7ebaca2122a7d5af975d`; merged main commit: `3204f9388bb812d9987a1fd1d22eb719f3b9f3f9`.
 - Chunk 159 merged through PR #113 at the same commit.
 - Chunk 159 exact-head Express, MergeGuard, full Windows Trinity/QEMU,
   merge-push Express and merge-push Windows workflows all passed.
@@ -33,13 +33,12 @@ ordering, signed fixed-point value preservation, descriptor tail capacity,
 truncation and null input. Existing generic validator tests continue to
 cover overflow, invalid element width and missing output size.
 
-## Validation
+## Merge and validation
 
-- Branch-push Express host-contract CI: pending.
-- Exact-head PR Express host-contract and 12-target CTest: pending.
-- MergeGuard: pending.
-- Full Windows Trinity/QEMU PR CI: pending.
-- Merge-push Express host-contract and full Windows Trinity/QEMU: pending.
+- PR [#114](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/114) merged at `3204f9388bb812d9987a1fd1d22eb719f3b9f3f9`.
+- Branch-push Express host-contract runs [48338562856](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48338562856), [48338575283](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48338575283) and [48338582862](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48338582862) passed.
+- Exact-head PR Express host-contract [48338714917](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48338714917), MergeGuard [48338714924](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48338714924) and full Windows Trinity/QEMU [48338714690](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48338714690) passed.
+- Merge-push Express host-contract [48340930345](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48340930345) passed. Merge-push full Windows Trinity/QEMU [48340930237](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48340930237) was still compiling at the latest check.
 
 ## Compatibility boundary
 

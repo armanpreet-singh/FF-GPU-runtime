@@ -4761,6 +4761,50 @@ int main(void) {
               "glClearColorxOES rejects null RGBA input");
     }
 
+    /* glClearDepthxOES carries one unprefixed GLfixed depth value. */
+    {
+        const size_t depth_bytes = sizeof(uint32_t);
+        uint8_t payload[sizeof(uint32_t) + 4] = {0};
+        uint8_t unaligned_storage[sizeof(uint32_t) + 5] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const int32_t expected_depth = INT32_MIN + 53;
+        int32_t decoded_depth = 0;
+        size_t required_bytes = 99;
+
+        memcpy(payload, &expected_depth, depth_bytes);
+        payload[depth_bytes] = UINT8_C(0x15);
+        payload[depth_bytes + 1] = UINT8_C(0x26);
+        payload[depth_bytes + 2] = UINT8_C(0x37);
+        payload[depth_bytes + 3] = UINT8_C(0x48);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, depth_bytes, sizeof(uint32_t), 1,
+                  &required_bytes),
+              "glClearDepthxOES accepts unaligned scalar depth input");
+        memcpy(&decoded_depth, unaligned, depth_bytes);
+        check(required_bytes == depth_bytes &&
+                  memcmp(&decoded_depth, &expected_depth, depth_bytes) == 0,
+              "glClearDepthxOES preserves the signed GLfixed bit pattern");
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), 1,
+                  &required_bytes) && required_bytes == depth_bytes,
+              "glClearDepthxOES ignores descriptor tail capacity");
+
+        required_bytes = 99;
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, depth_bytes - 1, sizeof(uint32_t), 1,
+                  &required_bytes) && required_bytes == 0,
+              "glClearDepthxOES rejects truncated scalar input");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  NULL, depth_bytes, sizeof(uint32_t), 1, &required_bytes),
+              "glClearDepthxOES rejects null scalar input");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), SIZE_MAX,
+                  &required_bytes),
+              "fixed-point scalar layout rejects overflowing value counts");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;

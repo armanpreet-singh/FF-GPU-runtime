@@ -991,3 +991,20 @@ dispatch and transport layout remain unchanged. C99 coverage exercises
 unaligned input, signed component preservation, descriptor tails,
 truncation and null input. Host-side tests do not prove compatibility with
 the proprietary Android guest producer ABI.
+
+
+## 57. Bounded fixed-point clear-depth scalar input (Chunk 161)
+
+The `FUNID_glClearDepthxOES` handler (function ID 249) now reads its
+unprefixed 32-bit `GLfixed depth` payload through the shared bounded
+fixed-vector materializer with an explicit one-element count. The value is
+copied into aligned host storage before the existing `glClearDepthxOES`
+dispatch.
+
+The previous direct guest-pointer cast, descriptor-sized fallback allocation
+and guest copy into that allocation are removed. Function ID, parameter-count
+guard, scalar payload width, dispatch and transport layout remain unchanged.
+Portable C99 coverage checks unaligned input, signed fixed-point bit
+preservation, descriptor tails, truncation, null input and overflowing
+element counts. Host-side tests do not prove compatibility with the
+proprietary Android guest producer ABI.

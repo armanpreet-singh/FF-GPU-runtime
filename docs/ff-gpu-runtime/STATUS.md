@@ -4,34 +4,38 @@
 
 **Status date:** 2026-12-09
 
-**Latest main:** Chunk 159, merge commit
-`975d48de4292e947119e7ebaca2122a7d5af975d`, merged through
-[PR #113](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/113).
+**Latest main:** Chunk 160, merge commit
+`3204f9388bb812d9987a1fd1d22eb719f3b9f3f9`, merged through
+[PR #114](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/114).
 Exact-head Express host-contract
-[48332687347](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48332687347),
-MergeGuard [48332687454](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48332687454)
+[48338714917](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48338714917),
+MergeGuard [48338714924](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48338714924)
 and full Windows Trinity/QEMU
-[48332687836](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48332687836)
+[48338714690](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48338714690)
 passed. Merge-push Express host-contract
-[48334910430](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48334910430)
-and full Windows Trinity/QEMU
-[48334910402](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48334910402)
-both passed.
+[48340930345](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48340930345)
+passed; merge-push full Windows Trinity/QEMU
+[48340930237](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48340930237)
+is still running through the Trinity/QEMU build. All three branch-push
+Express host-contract runs also passed.
 
-**Latest completed chunk:** Chunk 159 hardened
-`FUNID_glAlphaFuncxOES` (function ID 247) using bounded two-value
-payload decoding and aligned signed fixed-point preservation. All exact-head
-and merge-push workflows passed.
+**Latest completed chunk:** Chunk 160 hardened
+`FUNID_glClearColorxOES` (function ID 248) by reusing the generalized
+bounded fixed-vector materializer for the four RGBA components. The
+16-element matrix path remains on the same helper. Raw guest-pointer casts
+and whole-descriptor fallback allocation were removed from the clear-color
+handler. PR #114 exact-head CI and merge-push Express validation passed.
 
-**Current checkpoint:** Chunk 160 is in progress on
-`chunk-160-bounded-clear-colorx`, based on main commit
-`975d48de4292e947119e7ebaca2122a7d5af975d`. It hardens
-`FUNID_glClearColorxOES` (function ID 248) by generalizing the bounded
-fixed-vector materializer to support caller-specified element counts and
-using it for the four-component RGBA payload. Raw pointer casts and
-whole-descriptor fallback allocation are removed from this handler.
-C99 coverage checks unaligned input, signed components, RGBA order,
-descriptor tails, truncation and null input. CI is pending.
+**Current checkpoint:** Chunk 161 is in progress on
+`chunk-161-bounded-clear-depthx`, based on main commit
+`3204f9388bb812d9987a1fd1d22eb719f3b9f3f9`. It hardens
+`FUNID_glClearDepthxOES` (function ID 249), replacing its raw guest-pointer
+cast and descriptor-sized fallback allocation with the shared bounded
+fixed-vector materializer for one aligned `GLfixed` value. The original
+parameter-count guard, scalar width, dispatch and transport layout are
+preserved. C99 coverage checks unaligned input, signed bit preservation,
+descriptor tails, truncation, null input and count overflow. Chunk 161 CI
+is pending.
 
 The proprietary Android guest producer ABI, Android runtime, physical GPU
 rendering, display-route validation and target-application compatibility
