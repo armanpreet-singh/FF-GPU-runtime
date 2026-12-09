@@ -1,14 +1,14 @@
-## 0. Current checkpoint: Chunk 161 in progress (2026-12-09)
+## 0. Current checkpoint: Chunk 162 in progress (2026-12-09)
 
-- Verified main baseline: `3204f9388bb812d9987a1fd1d22eb719f3b9f3f9`, Chunk 160 merged through [PR #114](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/114).
-- Chunk 160 branch-push Express host-contract runs [48338562856](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48338562856), [48338575283](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48338575283) and [48338582862](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48338582862) passed.
-- Chunk 160 exact-head PR Express host-contract [48338714917](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48338714917), MergeGuard [48338714924](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48338714924) and full Windows Trinity/QEMU [48338714690](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48338714690) passed.
-- Chunk 160 merge-push Express host-contract [48340930345](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48340930345) passed. Merge-push full Windows Trinity/QEMU [48340930237](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48340930237) remains in progress; the build job has completed setup, dependency verification and configure, and is compiling Trinity/QEMU.
-- Chunk 161 branch: `chunk-161-bounded-clear-depthx`, created from the verified main merge commit above.
-- Scope: harden `FUNID_glClearDepthxOES` (function ID 249), a one-value unprefixed `GLfixed` input currently read through a raw guest-pointer cast with a descriptor-sized fallback allocation.
-- Replace the old path with `glv3_copy_fixed_vector_payload(&all_para[0], &depth, 1)`, copying into aligned stack storage before the unchanged `glClearDepthxOES` dispatch.
-- Preserve function ID, payload width, parameter-count guard, dispatch and transport layout. Add C99 coverage for unaligned input, signed fixed-point bit preservation, descriptor tails, truncation, null input and overflow.
-- Chunk 161 branch-push, exact-head PR, MergeGuard, full Windows Trinity/QEMU and merge-push validation are pending.
+- Verified main baseline: `e4fbd87475011f32dec76d5226e754f968108bcb`, Chunk 161 merged through [PR #115](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/115).
+- Chunk 161 exact-head PR Express host-contract [48342901019](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48342901019), MergeGuard [48342900895](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48342900895) and full Windows Trinity/QEMU [48342900981](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48342900981) passed.
+- Chunk 161 merge-push Express host-contract [48345749875](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48345749875) passed. Merge-push Windows Trinity/QEMU [48345749606](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48345749606) was still in Windows QEMU configure at the latest check.
+- Chunk 160 merge-push Windows Trinity/QEMU [48340930237](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48340930237) eventually passed; its other required PR and merge-push checks passed.
+- Chunk 162 branch: `chunk-162-bounded-color4x`, created from the verified main merge commit above.
+- Scope: harden `FUNID_glColor4xOES` (function ID 250), whose four-value unprefixed fixed-point payload currently uses raw guest-pointer casts and descriptor-sized fallback allocation.
+- Replace the old path with `glv3_copy_fixed_vector_payload(&all_para[0], color, 4)`, copying exactly four values into aligned stack storage before unchanged `glColor4xOES` dispatch.
+- Preserve function ID, parameter-count guard, payload width, RGBA ordering, dispatch and transport layout. Add C99 coverage for unaligned input, signed component preservation, descriptor tails, truncation and null input.
+- Chunk 162 branch-push, exact-head PR, MergeGuard, full Windows Trinity/QEMU and merge-push validation are pending.
 - Proprietary Android guest producer ABI, Android runtime, physical GPU rendering, display-route validation and target-application compatibility remain unverified.
 
 ## Historical checkpoint — Chunk 160 (2026-12-09)

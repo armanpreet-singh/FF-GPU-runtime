@@ -1008,3 +1008,19 @@ Portable C99 coverage checks unaligned input, signed fixed-point bit
 preservation, descriptor tails, truncation, null input and overflowing
 element counts. Host-side tests do not prove compatibility with the
 proprietary Android guest producer ABI.
+
+
+## 58. Bounded fixed-point current-color input (Chunk 162)
+
+The `FUNID_glColor4xOES` handler (function ID 250) now materializes its
+unprefixed four-component `GLfixed` payload through the shared bounded
+fixed-vector helper. It validates exactly four 32-bit values and copies them
+into aligned host storage before the unchanged `glColor4xOES` dispatch.
+
+The previous direct guest-pointer casts, descriptor-sized fallback
+allocation and guest copy into that allocation are removed. Function ID,
+parameter-count guard, RGBA order, payload width, dispatch and transport
+layout remain unchanged. Portable C99 coverage checks unaligned input,
+signed component preservation, descriptor tails, truncation and null input.
+Host-side tests do not prove compatibility with the proprietary Android
+guest producer ABI.

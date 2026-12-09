@@ -13517,63 +13517,15 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     case FUNID_glColor4xOES:
 
     {
-
-        GLfixed red;
-        GLfixed green;
-        GLfixed blue;
-        GLfixed alpha;
-
+        GLfixed color[4];
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glColor4xOES)
-        {
+
+        if (para_num < PARA_NUM_MIN_glColor4xOES ||
+            !glv3_copy_fixed_vector_payload(&all_para[0], color, 4)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 16 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        red = *(GLfixed *)(temp + temp_loc);
-        temp_loc += 4;
-
-        green = *(GLfixed *)(temp + temp_loc);
-        temp_loc += 4;
-
-        blue = *(GLfixed *)(temp + temp_loc);
-        temp_loc += 4;
-
-        alpha = *(GLfixed *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-
-        glColor4xOES(red, green, blue, alpha);
+        glColor4xOES(color[0], color[1], color[2], color[3]);
     }
     break;
 
