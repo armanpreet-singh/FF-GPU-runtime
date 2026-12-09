@@ -2046,10 +2046,10 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   fixed-point values, descriptor tails, truncation, null input, overflow
   and scalar pname payloads.
 - [x] Update the graphics protocol map and host-contract coverage inventory.
-- [ ] Pass branch-push Express host-contract CI.
-- [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
-  Windows Trinity/QEMU CI.
-- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+- [x] Pass branch-push Express host-contract [48269055907](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48269055907).
+- [x] Pass exact-head PR Express host-contract [48269191045](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48269191045), MergeGuard [48269190916](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48269190916) and full Windows Trinity/QEMU [48269190912](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48269190912).
+- [x] Pass merge-push Express host-contract [48270988064](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48270988064).
+- [x] Pass merge-push full Windows Trinity/QEMU [48270988084](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48270988084).
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 
@@ -2067,6 +2067,30 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Add C99 checks for unaligned four-value ambient input, signed fixed-point
   bits, descriptor tails, truncation, null input, overflow and scalar pnames.
 - [x] Update the graphics protocol map and host-contract coverage inventory.
+- [ ] Pass branch-push Express host-contract CI.
+- [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
+  Windows Trinity/QEMU CI.
+- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded fixed-point light vector payload (Chunk 154)
+
+- [x] Replace raw guest-pointer casts and whole-descriptor fallback allocation
+  in `FUNID_glLightxvOES` (function ID 329).
+- [x] Add a generic bounded two-enum vector layout validator while retaining
+  the existing texture-parameter decoder as a backward-compatible wrapper.
+- [x] Reuse the generalized two-enum vector materializer for the packed
+  `GLenum light + GLenum pname + GLfixed[]` record.
+- [x] Derive the value count from the existing `gl_pname_size(pname)` table
+  and copy values into aligned host storage before the existing dispatch.
+- [x] Preserve function ID, light/pname/value order, parameter guard,
+  dispatch and transport layout.
+- [x] Add C99 coverage for unaligned `GL_POSITION`, signed values,
+  descriptor tails, truncation, null input, overflow, missing outputs,
+  scalar `GL_SPOT_EXPONENT` and three-value `GL_SPOT_DIRECTION`.
+- [x] Update the graphics protocol map and host-contract inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
   Windows Trinity/QEMU CI.

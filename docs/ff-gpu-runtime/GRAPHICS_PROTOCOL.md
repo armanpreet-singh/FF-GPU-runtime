@@ -862,3 +862,22 @@ transport layout are unchanged. C99 tests cover unaligned four-value ambient
 input, signed fixed-point preservation, descriptor tails, truncation, null
 input, multiplication overflow and a scalar pname. Host-only checks do not
 prove compatibility with the proprietary Android guest producer.
+
+
+## 50. Bounded fixed-point light vector input (Chunk 154)
+
+The `FUNID_glLightxvOES` handler (function ID 329) now validates its packed
+`GLenum light + GLenum pname + GLfixed[]` payload through a generic bounded
+two-enum vector materializer. It derives the vector size from the existing
+`gl_pname_size(pname)` table, verifies descriptor and scatter capacity, and
+copies the fixed-point values into aligned host storage before the existing
+`glLightxvOES` dispatch.
+
+The old raw guest-pointer casts and whole-descriptor fallback allocation are
+removed. Function ID, light/pname/value ordering, parameter guard, dispatch
+and transport layout are unchanged. C99 coverage checks an unaligned
+four-value `GL_POSITION` vector, signed fixed-point preservation, descriptor
+tails, truncation, null input, overflow, missing outputs, scalar
+`GL_SPOT_EXPONENT` and three-value `GL_SPOT_DIRECTION` records.
+These host-side checks do not prove compatibility with the proprietary
+Android guest producer.

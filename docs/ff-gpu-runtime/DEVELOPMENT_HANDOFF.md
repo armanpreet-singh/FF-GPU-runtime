@@ -1,13 +1,13 @@
-## 0. Current checkpoint: Chunk 153 in progress (2026-12-09)
+## 0. Current checkpoint: Chunk 154 in progress (2026-12-09)
 
-- Verified main baseline: `4b3c42f74bdfb58fe97c60cce6f20063a7c4486a`, Chunk 152 merged through [PR #106](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/106).
-- Chunk 152 merge-push Express host-contract [48265333427](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48265333427) passed. Full Windows Trinity/QEMU [48265333501](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48265333501) completed configure, full build, binary smoke tests and runtime preflight; diagnostic artifact upload was still in progress at the latest check.
-- Chunk 153 branch: `chunk-153-bounded-lightmodelxv-payload`, created from the verified Chunk 152 merge commit above.
-- Scope: harden `FUNID_glLightModelxvOES` (function ID 328), whose packed `GLenum pname + GLfixed[]` payload still uses raw guest-pointer casts and whole-descriptor fallback allocation.
-- Reuse `glv3_get_enum_vector_payload`, derive the vector length from the existing `gl_pname_size(pname)` table, and copy signed fixed-point values into aligned host storage before the existing `glLightModelxvOES` dispatch.
-- Preserve function ID 328, pname/value ordering, parameter-count guard, dispatch and transport layout. C99 regression coverage includes unaligned four-value `GL_LIGHT_MODEL_AMBIENT`, signed fixed-point preservation, descriptor tails, truncation, null input, overflow and scalar `GL_LIGHT_MODEL_TWO_SIDE`.
-- Implementation commits: handler `141f92c77ca0642de4d087eabab4e3689bf0e0ae`; contract tests `97eb2cb80816d068a49fdfaefd59c3f41cb98f2d`; protocol/coverage documentation `860ea30b04508d95df80a975ae4df6bfe87904fa`. The current branch also contains the plan and all prior commits.
-- Branch-push host-contract and full Windows Trinity/QEMU validation are pending.
+- Verified main baseline: `1f463a1a1443c56212a7c509354bf3e213f2c318`, Chunk 153 merged through [PR #107](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/107).
+- Chunk 153 branch-push Express host-contract [48269055907](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48269055907), exact-head PR Express host-contract [48269191045](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48269191045), MergeGuard [48269190916](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48269190916), full Windows Trinity/QEMU PR [48269190912](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48269190912) and merge-push Express host-contract [48270988064](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48270988064) passed. Merge-push full Windows Trinity/QEMU [48270988084](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48270988084) passed.
+- Chunk 154 branch: `chunk-154-bounded-lightxv-payload`, created from the verified Chunk 153 merge commit above.
+- Scope: harden `FUNID_glLightxvOES` (function ID 329), whose packed `GLenum light + GLenum pname + GLfixed[]` record still uses raw guest-pointer casts and whole-descriptor fallback allocation.
+- Generalize the existing two-enum vector materializer and C99 layout validator, while preserving the texture-parameter layout function as a backward-compatible wrapper for existing callers.
+- Derive vector length from the existing `gl_pname_size(pname)` table, validate full descriptor/scatter capacity, and copy the values into aligned host storage before the existing `glLightxvOES` dispatch.
+- Preserve function ID 329, light/pname/value ordering, parameter-count guard, dispatch and transport layout. C99 coverage includes unaligned four-value `GL_POSITION`, signed fixed-point preservation, descriptor tails, truncation, null input, overflow, missing output pointers, scalar `GL_SPOT_EXPONENT` and three-value `GL_SPOT_DIRECTION`.
+- Source, contract tests and protocol documentation are committed on the feature branch. Branch-push and PR CI remain pending.
 - The public host source does not include the proprietary guest producer. Host-side contract tests do not prove Android guest ABI compatibility.
 - Android runtime, physical Intel/AMD/NVIDIA rendering, display-route validation and target-application compatibility remain unverified.
 

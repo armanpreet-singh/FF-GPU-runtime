@@ -1283,21 +1283,21 @@ int express_gpu_gl_three_uint_header_decode(const void *payload,
     return 1;
 }
 
-/* Validate the packed target/pname header and its pname-sized value array. */
-int express_gpu_gl_texture_parameter_payload_layout(const void *payload,
+/* Validate two packed GLenum fields and a typed pname-sized value array. */
+int express_gpu_gl_enum_enum_vector_payload_layout(const void *payload,
     size_t payload_bytes, size_t element_size, size_t value_count,
-    uint32_t *target, uint32_t *pname, size_t *values_offset,
+    uint32_t *first_enum, uint32_t *pname, size_t *values_offset,
     size_t *required_bytes)
 {
     const size_t prefix_bytes = 2 * sizeof(uint32_t);
     const unsigned char *bytes = (const unsigned char *)payload;
-    uint32_t target_value;
+    uint32_t first_enum_value;
     uint32_t pname_value;
     size_t total_bytes;
 
-    if (target == NULL || pname == NULL || values_offset == NULL ||
+    if (first_enum == NULL || pname == NULL || values_offset == NULL ||
         required_bytes == NULL) return 0;
-    *target = 0;
+    *first_enum = 0;
     *pname = 0;
     *values_offset = 0;
     *required_bytes = 0;
@@ -1309,13 +1309,24 @@ int express_gpu_gl_texture_parameter_payload_layout(const void *payload,
     total_bytes = prefix_bytes + value_count * element_size;
     if (total_bytes > payload_bytes) return 0;
 
-    memcpy(&target_value, bytes, sizeof(target_value));
-    memcpy(&pname_value, bytes + sizeof(target_value), sizeof(pname_value));
-    *target = target_value;
+    memcpy(&first_enum_value, bytes, sizeof(first_enum_value));
+    memcpy(&pname_value, bytes + sizeof(first_enum_value), sizeof(pname_value));
+    *first_enum = first_enum_value;
     *pname = pname_value;
     *values_offset = prefix_bytes;
     *required_bytes = total_bytes;
     return 1;
+}
+
+/* Backward-compatible texture-parameter name for existing host contracts. */
+int express_gpu_gl_texture_parameter_payload_layout(const void *payload,
+    size_t payload_bytes, size_t element_size, size_t value_count,
+    uint32_t *target, uint32_t *pname, size_t *values_offset,
+    size_t *required_bytes)
+{
+    return express_gpu_gl_enum_enum_vector_payload_layout(payload,
+        payload_bytes, element_size, value_count, target, pname,
+        values_offset, required_bytes);
 }
 
 /* Validate a packed GLenum pname followed by a fixed-size value array. */

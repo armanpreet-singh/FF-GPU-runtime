@@ -4248,6 +4248,120 @@ int main(void) {
         }
     }
 
+    /* glLightxvOES carries light, pname and a pname-sized GLfixed vector. */
+    {
+        const size_t prefix_bytes = 2 * sizeof(uint32_t);
+        uint8_t payload[28] = {0};
+        uint8_t unaligned_storage[29] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_light = UINT32_C(0x4000); /* GL_LIGHT0 */
+        const uint32_t expected_pname = UINT32_C(0x1203); /* GL_POSITION */
+        const int32_t expected_values[4] = {
+            INT32_C(-65536), INT32_MIN + 23, INT32_MAX - 37, INT32_C(-9)
+        };
+        int32_t decoded_values[4] = {0, 0, 0, 0};
+        uint32_t decoded_light = UINT32_C(0xFFFFFFFF);
+        uint32_t decoded_pname = UINT32_C(0xFFFFFFFF);
+        size_t values_offset = 99;
+        size_t required_bytes = 99;
+        const size_t value_count = 4;
+        const size_t vector_bytes = sizeof(expected_values);
+
+        memcpy(payload, &expected_light, sizeof(expected_light));
+        memcpy(payload + sizeof(expected_light), &expected_pname,
+            sizeof(expected_pname));
+        memcpy(payload + prefix_bytes, expected_values, vector_bytes);
+        payload[24] = UINT8_C(0x51);
+        payload[25] = UINT8_C(0x62);
+        payload[26] = UINT8_C(0x73);
+        payload[27] = UINT8_C(0x84);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_enum_enum_vector_payload_layout(
+                  unaligned, prefix_bytes + vector_bytes, sizeof(uint32_t),
+                  value_count, &decoded_light, &decoded_pname, &values_offset,
+                  &required_bytes),
+              "glLightxvOES accepts exact unaligned light/pname/vector payload");
+        memcpy(decoded_values, unaligned + values_offset, vector_bytes);
+        check(decoded_light == expected_light && decoded_pname == expected_pname &&
+                  values_offset == prefix_bytes &&
+                  required_bytes == prefix_bytes + vector_bytes &&
+                  memcmp(decoded_values, expected_values, vector_bytes) == 0,
+              "glLightxvOES preserves light, pname order and signed fixed-point values");
+        check(express_gpu_gl_enum_enum_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  &decoded_light, &decoded_pname, &values_offset,
+                  &required_bytes),
+              "glLightxvOES ignores descriptor tail bytes");
+
+        required_bytes = 99;
+        check(!express_gpu_gl_enum_enum_vector_payload_layout(
+                  unaligned, prefix_bytes + vector_bytes - 1, sizeof(uint32_t),
+                  value_count, &decoded_light, &decoded_pname, &values_offset,
+                  &required_bytes) &&
+                  decoded_light == 0 && decoded_pname == 0 &&
+                  values_offset == 0 && required_bytes == 0,
+              "glLightxvOES rejects truncated vector and clears outputs");
+        check(!express_gpu_gl_enum_enum_vector_payload_layout(
+                  NULL, prefix_bytes + vector_bytes, sizeof(uint32_t),
+                  value_count, &decoded_light, &decoded_pname, &values_offset,
+                  &required_bytes),
+              "glLightxvOES rejects null vector payload");
+        check(!express_gpu_gl_enum_enum_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), SIZE_MAX,
+                  &decoded_light, &decoded_pname, &values_offset,
+                  &required_bytes),
+              "glLightxvOES rejects overflowing vector byte count");
+        check(!express_gpu_gl_enum_enum_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  NULL, &decoded_pname, &values_offset, &required_bytes),
+              "glLightxvOES rejects missing first-enum output");
+        check(!express_gpu_gl_enum_enum_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  &decoded_light, NULL, &values_offset, &required_bytes),
+              "glLightxvOES rejects missing pname output");
+
+        {
+            const uint32_t scalar_pname = UINT32_C(0x1205); /* GL_SPOT_EXPONENT */
+            const int32_t scalar_value = INT32_C(65536);
+            uint8_t scalar_payload[12] = {0};
+            memcpy(scalar_payload, &expected_light, sizeof(expected_light));
+            memcpy(scalar_payload + sizeof(expected_light), &scalar_pname,
+                sizeof(scalar_pname));
+            memcpy(scalar_payload + prefix_bytes, &scalar_value,
+                sizeof(scalar_value));
+            check(express_gpu_gl_enum_enum_vector_payload_layout(
+                      scalar_payload, sizeof(scalar_payload), sizeof(uint32_t),
+                      1, &decoded_light, &decoded_pname, &values_offset,
+                      &required_bytes) &&
+                      decoded_light == expected_light &&
+                      decoded_pname == scalar_pname &&
+                      required_bytes == sizeof(scalar_payload),
+                  "glLightxvOES accepts scalar GL_SPOT_EXPONENT payload");
+        }
+
+        {
+            const uint32_t vector_pname = UINT32_C(0x1204); /* GL_SPOT_DIRECTION */
+            const int32_t direction[3] = {
+                INT32_C(65536), INT32_C(-32768), INT32_C(16384)
+            };
+            uint8_t direction_payload[20] = {0};
+            memcpy(direction_payload, &expected_light, sizeof(expected_light));
+            memcpy(direction_payload + sizeof(expected_light), &vector_pname,
+                sizeof(vector_pname));
+            memcpy(direction_payload + prefix_bytes, direction,
+                sizeof(direction));
+            check(express_gpu_gl_enum_enum_vector_payload_layout(
+                      direction_payload, sizeof(direction_payload),
+                      sizeof(uint32_t), 3, &decoded_light, &decoded_pname,
+                      &values_offset, &required_bytes) &&
+                      decoded_light == expected_light &&
+                      decoded_pname == vector_pname &&
+                      required_bytes == sizeof(direction_payload),
+                  "glLightxvOES accepts three-value GL_SPOT_DIRECTION payload");
+        }
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
