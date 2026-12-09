@@ -305,4 +305,12 @@ int express_gpu_gl_enum_vector_payload_layout(const void *payload,
     size_t payload_bytes, size_t element_size, size_t value_count,
     uint32_t *pname, size_t *values_offset, size_t *required_bytes);
 
+/* Validate an unprefixed fixed-width vector. The payload may be unaligned;
+ * only the required bytes are included, and unused descriptor tail bytes
+ * are ignored. Current callers use this for sixteen-element GLfixed matrices.
+ */
+int express_gpu_gl_fixed_vector_payload_layout(const void *payload,
+    size_t payload_bytes, size_t element_size, size_t value_count,
+    size_t *required_bytes);
+
 #endif /* EXPRESS_GPU_GL_QUERY_OUTPUT_H */

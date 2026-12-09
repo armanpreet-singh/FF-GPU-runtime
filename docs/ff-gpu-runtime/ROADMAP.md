@@ -2157,9 +2157,43 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Add C99 coverage for unaligned input, signed fixed-point values,
   descriptor tails, truncation, null input, overflow and missing outputs.
 - [x] Update the protocol map and host-contract coverage inventory.
+- [x] Pass branch-push Express host-contract
+  [48319885285](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48319885285)
+  and [48319896217](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48319896217).
+- [x] Pass exact-head PR Express host-contract
+  [48320183790](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48320183790),
+  MergeGuard
+  [48320183891](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48320183891)
+  and full Windows Trinity/QEMU
+  [48320183643](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48320183643).
+- [x] Pass merge-push Express host-contract
+  [48322791265](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48322791265).
+- [ ] Pass merge-push full Windows Trinity/QEMU
+  [48322790747](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48322790747) (running at this checkpoint).
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded fixed-point matrix inputs (Chunk 158)
+
+- [x] Replace raw guest-pointer casts and whole-descriptor fallback
+  allocation in `FUNID_glLoadMatrixxOES` (function ID 330) and
+  `FUNID_glMultMatrixxOES` (function ID 332).
+- [x] Add a C99 validator for an unprefixed fixed-width vector with
+  overflow-safe sizing and explicit rejection of non-32-bit elements.
+- [x] Materialize exactly sixteen `GLfixed` values through the bounded
+  guest-payload helper and copy them into aligned host stack storage before
+  the unchanged `glLoadMatrixxOES` or `glMultMatrixxOES` dispatch.
+- [x] Preserve function IDs, parameter guards, matrix element order,
+  dispatch and transport layout.
+- [x] Add C99 coverage for unaligned matrices, all sixteen signed values,
+  descriptor tails, truncation, null input, overflow, invalid width and
+  missing output.
+- [x] Update the protocol map and host-contract coverage inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
   Windows Trinity/QEMU CI.
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
 
-No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+No guest function IDs, parameter ordering, transport layout or asserted
+guest ABI are changed.

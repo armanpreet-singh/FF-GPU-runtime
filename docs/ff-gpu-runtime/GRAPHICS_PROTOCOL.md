@@ -938,3 +938,22 @@ coverage checks unaligned input, signed value preservation, descriptor
 tails, truncation, null input, overflow and missing outputs. These host-side
 checks do not prove compatibility with the proprietary Android guest
 producer.
+
+
+## 54. Bounded fixed-point matrix inputs (Chunk 158)
+
+The `FUNID_glLoadMatrixxOES` (function ID 330) and
+`FUNID_glMultMatrixxOES` (function ID 332) handlers now validate their
+unprefixed 4x4 matrix payloads as exactly sixteen 32-bit `GLfixed` values.
+A shared host helper checks the fixed-width payload extent through the
+bounded guest-payload materializer, ignores unused descriptor tail bytes,
+and copies all sixteen values into an aligned stack matrix before the
+existing OpenGL dispatch.
+
+The old direct guest-pointer casts and whole-descriptor fallback allocations
+are removed. Function IDs, parameter guards, payload ordering, dispatch
+functions and transport layout remain unchanged. The portable C99 contract
+checks unaligned input, all sixteen signed fixed-point values, descriptor
+tails, truncation, null input, overflow, invalid element width and missing
+size output. These host-side tests do not prove compatibility with the
+proprietary Android guest producer ABI.

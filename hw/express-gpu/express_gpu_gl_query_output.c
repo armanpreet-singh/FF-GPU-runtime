@@ -1329,6 +1329,29 @@ int express_gpu_gl_texture_parameter_payload_layout(const void *payload,
         values_offset, required_bytes);
 }
 
+/* Validate an unprefixed fixed-width vector, ignoring descriptor tail bytes. */
+int express_gpu_gl_fixed_vector_payload_layout(const void *payload,
+    size_t payload_bytes, size_t element_size, size_t value_count,
+    size_t *required_bytes)
+{
+    const unsigned char *bytes = (const unsigned char *)payload;
+    size_t total_bytes;
+
+    if (required_bytes == NULL) return 0;
+    *required_bytes = 0;
+
+    if (bytes == NULL || element_size != sizeof(uint32_t) ||
+        value_count == 0 || value_count > SIZE_MAX / element_size) {
+        return 0;
+    }
+
+    total_bytes = value_count * element_size;
+    if (total_bytes > payload_bytes) return 0;
+
+    *required_bytes = total_bytes;
+    return 1;
+}
+
 /* Validate a packed GLenum pname followed by a fixed-size value array. */
 int express_gpu_gl_enum_vector_payload_layout(const void *payload,
     size_t payload_bytes, size_t element_size, size_t value_count,

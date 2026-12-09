@@ -4,12 +4,38 @@
 
 **Status date:** 2026-12-09
 
-**Latest merged main:** Chunk 156, merge commit `d14d6d83d1c55a6445663e2bda1dbed02894554c`, merged through [PR #110](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/110). Exact-head Express host-contract [48315842862](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48315842862), MergeGuard [48315842992](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48315842992), and full Windows Trinity/QEMU [48315842851](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48315842851) passed. Merge-push Express host-contract [48318372268](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48318372268) passed; merge-push Windows Trinity/QEMU [48318372267](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48318372267) passed.
+**Latest merged main:** Chunk 157, merge commit
+`945857e822816a10a85c85d7466f671c2b239a99`, merged through
+[PR #111](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/111).
+Exact-head Express host-contract
+[48320183790](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48320183790),
+MergeGuard
+[48320183891](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48320183891)
+and full Windows Trinity/QEMU
+[48320183643](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48320183643)
+passed. Merge-push Express host-contract
+[48322791265](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48322791265)
+passed; merge-push Windows Trinity/QEMU
+[48322790747](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48322790747)
+is still running at this checkpoint.
 
-**Latest completed chunk:** Chunk 156 hardened `FUNID_glPointParameterxvOES` (function ID 333) using the bounded single-enum vector materializer and aligned fixed-point copies. PR #110 is merged; its exact-head Express, MergeGuard and full Windows Trinity/QEMU workflows passed.
+**Latest completed chunk:** Chunk 157 hardened
+`FUNID_glClipPlanexOES` (function ID 326) with a fixed 20-byte bounded
+plane-plus-equation decode and aligned four-element `GLfixed` copy.
+PR #111 is merged; all exact-head PR workflows passed.
 
-**Current checkpoint:** Chunk 157 is active on `chunk-157-bounded-clipplanex-payload`, based on merge commit `d14d6d83d1c55a6445663e2bda1dbed02894554c`. It hardens `FUNID_glClipPlanexOES` (function ID 326), replacing direct guest-pointer casts and whole-descriptor fallback allocation with a fixed 20-byte bounded enum-plus-vector decode and an aligned four-element `GLfixed` copy before the existing dispatch. C99 coverage covers unaligned plane/equation input, signed fixed-point preservation, descriptor tails, truncation, null input, overflow and missing outputs. CI is pending.
-
+**Current checkpoint:** Chunk 158 is active on
+`chunk-158-bounded-fixed-matrix-payload`, based on merge commit
+`945857e822816a10a85c85d7466f671c2b239a99`. It hardens
+`FUNID_glLoadMatrixxOES` (function ID 330) and
+`FUNID_glMultMatrixxOES` (function ID 332), replacing raw guest-pointer
+casts and whole-descriptor fallback allocations with exact 64-byte bounded
+payload materialization. A new C99 fixed-vector layout validator checks
+sixteen 32-bit values; both handlers copy all matrix values into aligned
+stack storage before their existing dispatch. Contract tests cover
+unaligned input, signed values, descriptor tails, truncation, null input,
+overflow, invalid element width and missing size output. Branch CI is
+pending.
 The proprietary guest producer ABI, Android runtime, physical GPU rendering, display-route validation and target-application compatibility remain unverified.
 
 Chunk 144 hardened `glTexParameterf`, `glTexParameteri`, `glTexParameterfv` and `glTexParameteriv`. PR #98 merged as `1e2b11ca97c49ed9b61c064aeb8e7153f6364af9`. Exact-head PR Express host-contract [48237261790](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48237261790), full Windows Trinity/QEMU [48237262291](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48237262291) and MergeGuard [48237261700](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48237261700) passed. Merge-push Express host-contract [48238582267](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48238582267) and full Windows Trinity/QEMU [48238582067](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48238582067) passed.

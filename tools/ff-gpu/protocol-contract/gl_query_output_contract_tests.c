@@ -4613,6 +4613,65 @@ int main(void) {
               "glClipPlanexOES rejects missing plane output");
     }
 
+    /* Matrix setters carry sixteen unprefixed GLfixed values. */
+    {
+        const size_t value_count = 16;
+        const size_t matrix_bytes = 16 * sizeof(uint32_t);
+        uint8_t payload[16 * sizeof(uint32_t) + 4] = {0};
+        uint8_t unaligned_storage[16 * sizeof(uint32_t) + 5] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const int32_t expected_matrix[16] = {
+            -65536, INT32_MIN + 19, INT32_MAX - 23, -17,
+            0, 1, 65536, -65536,
+            65537, -123456789, 123456789, INT32_MIN,
+            INT32_MAX, -42, 42, INT32_C(0x7F123456)
+        };
+        int32_t decoded_matrix[16] = {0};
+        size_t required_bytes = 99;
+
+        memcpy(payload, expected_matrix, matrix_bytes);
+        payload[matrix_bytes] = UINT8_C(0x15);
+        payload[matrix_bytes + 1] = UINT8_C(0x26);
+        payload[matrix_bytes + 2] = UINT8_C(0x37);
+        payload[matrix_bytes + 3] = UINT8_C(0x48);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, matrix_bytes, sizeof(uint32_t), value_count,
+                  &required_bytes),
+              "glLoadMatrixxOES and glMultMatrixxOES accept unaligned 4x4 matrices");
+        memcpy(decoded_matrix, unaligned, matrix_bytes);
+        check(required_bytes == matrix_bytes &&
+                  memcmp(decoded_matrix, expected_matrix, matrix_bytes) == 0,
+              "fixed-point matrix payload preserves all sixteen signed values");
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == matrix_bytes,
+              "fixed-point matrix payload ignores descriptor tail bytes");
+
+        required_bytes = 99;
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, matrix_bytes - 1, sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == 0,
+              "fixed-point matrix payload rejects truncation and clears output");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  NULL, matrix_bytes, sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == 0,
+              "fixed-point matrix payload rejects null input");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), SIZE_MAX,
+                  &required_bytes) && required_bytes == 0,
+              "fixed-point matrix payload rejects overflowing value count");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), 0, value_count,
+                  &required_bytes) && required_bytes == 0,
+              "fixed-point matrix payload rejects non-32-bit element width");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  NULL),
+              "fixed-point matrix payload rejects missing size output");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;

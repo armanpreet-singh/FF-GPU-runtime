@@ -65,6 +65,40 @@ static void *glv3_get_guest_payload(const Call_Para *para, size_t required_size,
     return payload;
 }
 
+/* Copy a packed 4x4 GLfixed matrix into aligned host storage. */
+static int glv3_copy_fixed_matrix_payload(const Call_Para *para,
+                                          GLfixed matrix[16])
+{
+    const size_t value_count = 16;
+    size_t required_bytes;
+    size_t validated_bytes = 0;
+    int payload_allocated = 0;
+    unsigned char *payload;
+
+    if (para == NULL || matrix == NULL ||
+        sizeof(GLfixed) != sizeof(uint32_t) ||
+        value_count > SIZE_MAX / sizeof(GLfixed)) {
+        return 0;
+    }
+
+    required_bytes = value_count * sizeof(GLfixed);
+    payload = glv3_get_guest_payload(para, required_bytes, &payload_allocated);
+    if (payload == NULL) {
+        return 0;
+    }
+
+    if (!express_gpu_gl_fixed_vector_payload_layout(payload, required_bytes,
+            sizeof(GLfixed), value_count, &validated_bytes) ||
+        validated_bytes != required_bytes) {
+        if (payload_allocated) g_free(payload);
+        return 0;
+    }
+
+    memcpy(matrix, payload, validated_bytes);
+    if (payload_allocated) g_free(payload);
+    return 1;
+}
+
 /* Decode a single GLuint header from bounded guest payload memory. */
 static int glv3_get_uint_param(const Call_Para *input, GLuint *value)
 {
@@ -18321,51 +18355,16 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glLoadMatrixxOES:
-
     {
-
+        GLfixed matrix[16];
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glLoadMatrixxOES)
-        {
+
+        if (para_num < PARA_NUM_MIN_glLoadMatrixxOES ||
+            !glv3_copy_fixed_matrix_payload(&all_para[0], matrix)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 0 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        const GLfixed *m = (const GLfixed *)(temp + temp_loc);
-        temp_loc += 16 * sizeof(GLfixed);
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-
-        glLoadMatrixxOES(m);
+        glLoadMatrixxOES(matrix);
     }
     break;
 
@@ -18413,51 +18412,16 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glMultMatrixxOES:
-
     {
-
+        GLfixed matrix[16];
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glMultMatrixxOES)
-        {
+
+        if (para_num < PARA_NUM_MIN_glMultMatrixxOES ||
+            !glv3_copy_fixed_matrix_payload(&all_para[0], matrix)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 0 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        const GLfixed *m = (const GLfixed *)(temp + temp_loc);
-        temp_loc += 16 * sizeof(GLfixed);
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-
-        glMultMatrixxOES(m);
+        glMultMatrixxOES(matrix);
     }
     break;
 
