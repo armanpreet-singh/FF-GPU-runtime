@@ -3584,6 +3584,98 @@ int main(void) {
     }
 
 
+
+    /* glTexParameterf/i are packed 12-byte target/pname/value records. */
+    {
+        uint8_t payload[12] = {0};
+        uint8_t unaligned_storage[13] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_target = UINT32_C(0x0DE1);
+        const uint32_t expected_pname = UINT32_C(0x2801);
+        const uint32_t expected_bits = UINT32_C(0x3F400000);
+        uint32_t target = 99, pname = 99;
+        size_t offset = 99, bytes = 99;
+        memcpy(payload, &expected_target, 4);
+        memcpy(payload + 4, &expected_pname, 4);
+        memcpy(payload + 8, &expected_bits, 4);
+        memcpy(unaligned, payload, sizeof(payload));
+        check(express_gpu_gl_texture_parameter_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), 1,
+                  &target, &pname, &offset, &bytes),
+              "glTexParameter scalar payload accepts exact unaligned record");
+        check(target == expected_target && pname == expected_pname &&
+                  offset == 8 && bytes == 12,
+              "glTexParameter scalar payload preserves prefix and exact extent");
+        check(express_gpu_gl_texture_parameter_payload_layout(
+                  unaligned, sizeof(payload) + 1, sizeof(uint32_t), 1,
+                  &target, &pname, &offset, &bytes),
+              "glTexParameter scalar payload ignores descriptor tail");
+        check(!express_gpu_gl_texture_parameter_payload_layout(
+                  unaligned, sizeof(payload) - 1, sizeof(uint32_t), 1,
+                  &target, &pname, &offset, &bytes) &&
+                  target == 0 && pname == 0 && offset == 0 && bytes == 0,
+              "glTexParameter scalar payload rejects truncation and clears outputs");
+        check(!express_gpu_gl_texture_parameter_payload_layout(
+                  NULL, sizeof(payload), sizeof(uint32_t), 1,
+                  &target, &pname, &offset, &bytes),
+              "glTexParameter scalar payload rejects null input");
+        check(!express_gpu_gl_texture_parameter_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint64_t), 1,
+                  &target, &pname, &offset, &bytes),
+              "glTexParameter scalar payload rejects unsupported element width");
+        check(!express_gpu_gl_texture_parameter_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), 1,
+                  NULL, &pname, &offset, &bytes),
+              "glTexParameter scalar payload rejects missing target output");
+        check(!express_gpu_gl_texture_parameter_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), 1,
+                  &target, NULL, &offset, &bytes),
+              "glTexParameter scalar payload rejects missing pname output");
+    }
+
+    /* glTexParameterfv/iv carry a pname-sized typed array after the prefix. */
+    {
+        uint8_t payload[24] = {0};
+        uint8_t unaligned_storage[25] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_target = UINT32_C(0x0DE1);
+        const uint32_t expected_pname = UINT32_C(0x1004); /* BORDER_COLOR */
+        uint32_t target = 0, pname = 0;
+        size_t offset = 0, bytes = 0;
+        uint32_t values[4] = {1, 2, 3, 4};
+        memcpy(payload, &expected_target, 4);
+        memcpy(payload + 4, &expected_pname, 4);
+        memcpy(payload + 8, values, sizeof(values));
+        memcpy(unaligned, payload, sizeof(payload));
+        check(express_gpu_gl_texture_parameter_payload_layout(
+                  unaligned, sizeof(payload), sizeof(float), 4,
+                  &target, &pname, &offset, &bytes),
+              "glTexParameterfv accepts four-component exact unaligned payload");
+        check(target == expected_target && pname == expected_pname &&
+                  offset == 8 && bytes == sizeof(payload),
+              "glTexParameter vector payload preserves prefix and array extent");
+        check(express_gpu_gl_texture_parameter_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), 4,
+                  &target, &pname, &offset, &bytes),
+              "glTexParameteriv accepts four-component integer payload");
+        check(!express_gpu_gl_texture_parameter_payload_layout(
+                  unaligned, sizeof(payload) - 1, sizeof(float), 4,
+                  &target, &pname, &offset, &bytes) && bytes == 0,
+              "glTexParameter vector payload rejects truncated arrays");
+        check(!express_gpu_gl_texture_parameter_payload_layout(
+                  unaligned, sizeof(payload), sizeof(float), SIZE_MAX,
+                  &target, &pname, &offset, &bytes),
+              "glTexParameter vector payload rejects size overflow");
+        check(express_gpu_gl_texture_parameter_payload_layout(
+                  unaligned, sizeof(payload), sizeof(float), 1,
+                  &target, &pname, &offset, &bytes) && bytes == 12,
+              "glTexParameter scalar pname uses a one-element vector payload");
+        check(!express_gpu_gl_texture_parameter_payload_layout(
+                  unaligned, sizeof(payload), sizeof(float), 4,
+                  &target, &pname, NULL, &bytes),
+              "glTexParameter vector payload rejects missing offset output");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
