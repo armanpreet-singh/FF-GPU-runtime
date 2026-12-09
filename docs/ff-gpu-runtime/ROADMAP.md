@@ -2002,10 +2002,7 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   fixed-point preservation, descriptor tails, truncation, null input and
   multiplication overflow.
 - [x] Update the graphics protocol map and host-contract coverage inventory.
-- [ ] Pass branch-push Express host-contract CI.
-- [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
-  Windows Trinity/QEMU CI.
-- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+## Bounded fixed-point texture-generation vector payload (Chunk 150)
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 
@@ -2024,6 +2021,26 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   transport layout.
 - [x] Add C99 checks for unaligned input, signed fixed-point values,
   descriptor tails, truncation, null payload, overflow and scalar pnames.
+- [x] Update the graphics protocol map and host-contract coverage inventory.
+## Bounded fixed-point texture-environment vector payload (Chunk 151)
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded fixed-point fog vector payload (Chunk 152)
+
+- [x] Replace raw guest-pointer casts and whole-descriptor fallback allocation
+  in `FUNID_glFogxvOES` (function ID 327).
+- [x] Add a bounded single-`GLenum` vector layout validator for the packed
+  `GLenum pname + GLfixed[]` payload.
+- [x] Resolve vector length with the existing `gl_pname_size(pname)` rule.
+- [x] Copy the complete fixed-point vector into aligned host storage before
+  the existing `glFogxvOES` dispatch.
+- [x] Preserve function ID, pname/value ordering, parameter guard and
+  transport layout.
+- [x] Add C99 coverage for unaligned four-value fog color input, signed
+  fixed-point values, descriptor tails, truncation, null input, overflow
+  and scalar pname payloads.
 - [x] Update the graphics protocol map and host-contract coverage inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
