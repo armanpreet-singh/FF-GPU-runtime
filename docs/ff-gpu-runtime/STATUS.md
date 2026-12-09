@@ -4,39 +4,41 @@
 
 **Status date:** 2026-12-09
 
-**Latest main:** Chunk 164, merge commit
-`163ab6fc2dfb5f271f50ceb8fa32e6fae85acc4c`, merged through
-[PR #118](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/118).
-Exact-head Express host-contract
-[48353929684](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48353929684),
-MergeGuard [48353929352](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48353929352)
+**Latest main:** Chunk 165, merge commit
+`98428d888a8db8ccaba736ac939b519e512f24d3`, merged through
+[PR #119](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/119).
+Branch-push Express host-contract
+[48359671991](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48359671991),
+exact-head PR Express
+[48359728286](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48359728286),
+MergeGuard [48359728442](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48359728442)
 and full Windows Trinity/QEMU
-[48353929382](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48353929382)
+[48359728356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48359728356)
 passed. Post-merge Express host-contract
-[48356102077](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48356102077)
-and full Windows Trinity/QEMU
-[48356102279](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48356102279)
-also passed.
+[48361914179](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48361914179)
+passed. Post-merge full Windows Trinity/QEMU
+[48361914292](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48361914292)
+is still in progress.
 
-**Latest completed chunk:** Chunk 164 hardened
-`FUNID_glFogxOES` (function ID 252), replacing raw guest-pointer reads
-and descriptor-sized fallback allocation with bounded decoding of the
-packed 8-byte `GLenum pname + GLfixed param` record. The signed fixed-point
-bit pattern is copied into aligned host storage before the unchanged
-dispatch. C99 coverage checks unaligned input, field ordering, signed-bit
-preservation, descriptor tails, truncation and null input. PR #118 exact-head
-Express, MergeGuard, full Windows Trinity/QEMU and post-merge workflows
-passed.
+**Latest completed chunk:** Chunk 165 hardened
+`FUNID_glFrustumxOES` (function ID 253), replacing raw guest-pointer reads
+and descriptor-sized fallback allocation with the bounded fixed-vector
+materializer for six 32-bit `GLfixed` values. The original
+left/right/bottom/top/near/far order, parameter-count guard, payload width
+and dispatch remain unchanged. C99 tests cover unaligned input, all six
+signed values and their order, descriptor tails, truncation, null input
+and overflow. PR #119 branch-push, exact-head Express, MergeGuard and
+Windows Trinity/QEMU checks passed.
 
-**Current checkpoint:** Chunk 165 is in progress on
-`chunk-165-bounded-frustumx`, based on main commit `163ab6fc2dfb5f271f50ceb8fa32e6fae85acc4c`. It hardens
-`FUNID_glFrustumxOES` (function ID 253), replacing raw guest-pointer
-casts and descriptor-sized fallback allocation for the unprefixed
-24-byte six-`GLfixed` payload. The bounded fixed-vector helper materializes
-left/right/bottom/top/near/far into aligned stack storage before the
-unchanged dispatch. C99 coverage checks unaligned input, six-value order
-and signed bits, descriptor tails, truncation, null input and overflow.
-Chunk 165 CI is pending.
+**Current checkpoint:** Chunk 166 is in progress on
+`chunk-166-bounded-lightmodelx`, based on main commit `98428d888a8db8ccaba736ac939b519e512f24d3`. It hardens
+`FUNID_glLightModelxOES` (function ID 254), replacing raw guest-pointer
+casts and descriptor-sized fallback allocation for the packed 8-byte
+`GLenum pname + GLfixed param` input. The bounded two-word decoder
+preserves the fixed-point bit pattern through aligned `memcpy` storage
+before the unchanged dispatch. C99 coverage checks unaligned input,
+field ordering, signed-bit preservation, descriptor tails, truncation,
+null input and output clearing. Chunk 166 CI is pending.
 
 The proprietary Android guest producer ABI, Android runtime, physical GPU
 rendering, display-route validation and target-application compatibility

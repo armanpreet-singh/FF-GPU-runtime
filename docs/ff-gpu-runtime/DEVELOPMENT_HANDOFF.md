@@ -1,14 +1,22 @@
-## 0. Current checkpoint: Chunk 165 in progress (2026-12-09)
+## 0. Current checkpoint: Chunk 166 in progress (2026-12-09)
 
-- Verified main baseline: `163ab6fc2dfb5f271f50ceb8fa32e6fae85acc4c`, Chunk 164 merged through [PR #118](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/118).
-- Chunk 164 exact-head Express host-contract [48353929684](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48353929684), MergeGuard [48353929352](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48353929352) and full Windows Trinity/QEMU [48353929382](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48353929382) passed.
-- Chunk 164 post-merge Express host-contract [48356102077](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48356102077) and full Windows Trinity/QEMU [48356102279](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48356102279) passed.
-- Chunk 165 branch: `chunk-165-bounded-frustumx`, created from the verified Chunk 164 merge commit above.
-- Target: harden `FUNID_glFrustumxOES` (function ID 253), whose unprefixed 24-byte payload contains six 32-bit `GLfixed` values in left/right/bottom/top/near/far order.
-- Replace raw guest-pointer casts and whole-descriptor fallback allocation with `glv3_copy_fixed_vector_payload(&all_para[0], frustum, 6)`, materializing the values into aligned stack storage before the unchanged dispatch.
-- Preserve function ID, parameter-count guard, 24-byte payload width, argument order, dispatch and transport layout. Add C99 checks for unaligned input, six signed values/order, descriptor tails, truncation, null input and overflow.
-- Chunk 165 branch-push, exact-head PR Express host-contract, MergeGuard, full Windows Trinity/QEMU and post-merge validation are pending.
+- Verified main baseline: `98428d888a8db8ccaba736ac939b519e512f24d3`, Chunk 165 merged through [PR #119](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/119).
+- Chunk 165 branch-push Express host-contract [48359671991](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48359671991), exact-head PR Express [48359728286](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48359728286), MergeGuard [48359728442](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48359728442) and full Windows Trinity/QEMU [48359728356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48359728356) passed.
+- Chunk 165 post-merge Express host-contract [48361914179](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48361914179) passed. Post-merge Windows Trinity/QEMU [48361914292](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48361914292) remains in progress at this checkpoint.
+- Chunk 166 branch: `chunk-166-bounded-lightmodelx`, created from the merged Chunk 165 main commit above.
+- Target: harden `FUNID_glLightModelxOES` (function ID 254), whose packed 8-byte payload contains a 32-bit `GLenum pname` followed by a signed 32-bit `GLfixed param`.
+- Replace raw guest-pointer casts and descriptor-sized fallback allocation with bounded `glv3_get_uint_uint_params` decoding. Copy the fixed-point bits into aligned host storage using `memcpy` before the unchanged dispatch.
+- Preserve function ID, parameter-count guard, field ordering, payload width, dispatch and transport layout. Add C99 checks for unaligned input, pname/parameter ordering, signed fixed-point preservation, descriptor tails, truncation, null input and output clearing after truncation.
+- Chunk 166 branch-push, exact-head PR Express host-contract, MergeGuard, full Windows Trinity/QEMU and post-merge validation are pending.
 - Proprietary Android guest producer ABI, Android runtime, physical GPU rendering, display-route validation and target-application compatibility remain unverified.
+
+## Historical checkpoint — Chunk 165 (2026-12-09)
+
+- PR [#119](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/119) merged at `98428d888a8db8ccaba736ac939b519e512f24d3`.
+- It hardened `FUNID_glFrustumxOES` (function ID 253), replacing raw guest-pointer casts and fallback allocation with bounded six-element fixed-vector materialization into aligned stack storage, preserving left/right/bottom/top/near/far order.
+- Branch-push Express host-contract [48359671991](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48359671991), exact-head PR Express [48359728286](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48359728286), MergeGuard [48359728442](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48359728442) and full Windows Trinity/QEMU [48359728356](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48359728356) passed.
+- Post-merge Express host-contract [48361914179](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48361914179) passed; post-merge Windows Trinity/QEMU [48361914292](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48361914292) remained in progress at the latest check.
+- Host-side tests do not prove proprietary Android guest ABI compatibility, Android runtime behavior, physical GPU rendering or target-application compatibility.
 
 ## Historical checkpoint — Chunk 164 (2026-12-09)
 

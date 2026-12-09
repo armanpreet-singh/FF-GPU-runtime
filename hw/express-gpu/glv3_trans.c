@@ -13582,57 +13582,23 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glLightModelxOES:
-
     {
-
-        GLenum pname;
+        GLuint pname_value;
+        GLuint param_bits;
         GLfixed param;
-
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glLightModelxOES)
-        {
+
+        if (para_num < PARA_NUM_MIN_glLightModelxOES ||
+            sizeof(GLenum) != sizeof(pname_value) ||
+            sizeof(GLfixed) != sizeof(param_bits) ||
+            !glv3_get_uint_uint_params(&all_para[0], &pname_value,
+                &param_bits)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 8 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        pname = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        param = *(GLfixed *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-
-        glLightModelxOES(pname, param);
+        /* Preserve the signed GLfixed bit pattern without an unaligned read. */
+        memcpy(&param, &param_bits, sizeof(param));
+        glLightModelxOES((GLenum)pname_value, param);
     }
     break;
 
