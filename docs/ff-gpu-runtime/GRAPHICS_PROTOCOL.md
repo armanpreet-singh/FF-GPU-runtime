@@ -1127,3 +1127,20 @@ checks unaligned input, signed fixed-point preservation, descriptor-tail
 capacity, truncation, null input and overflowing element counts. Host-side
 tests do not prove compatibility with the proprietary Android guest
 producer ABI.
+
+
+## 65. Bounded fixed-point material scalar input (Chunk 169)
+
+The `FUNID_glMaterialxOES` handler (function ID 257) now decodes its
+packed 12-byte input as a 32-bit `GLenum face`, a 32-bit `GLenum pname`
+and a signed 32-bit `GLfixed param` through the bounded three-word
+guest-payload decoder. The fixed-point value is copied into aligned host
+storage with `memcpy` before the unchanged `glMaterialxOES` dispatch.
+
+The previous raw guest-pointer casts and descriptor-sized fallback
+allocation are removed. Function ID, parameter-count guard, field order,
+payload width, dispatch and transport layout remain unchanged. Portable
+C99 coverage checks unaligned input, face/pname ordering, signed
+fixed-point preservation, descriptor-tail capacity, truncation, null
+input and output clearing on truncation. Host-side tests do not prove
+compatibility with the proprietary Android guest producer ABI.
