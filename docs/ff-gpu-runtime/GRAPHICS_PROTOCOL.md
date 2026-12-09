@@ -845,3 +845,20 @@ signed fixed-point preservation, descriptor-tail capacity, truncation,
 null input, multiplication overflow and scalar `GL_FOG_DENSITY` input.
 These host-side tests do not prove compatibility with the proprietary
 guest producer ABI.
+
+
+## 49. Bounded fixed-point light-model vector input (Chunk 153)
+
+The `FUNID_glLightModelxvOES` handler (function ID 328) now uses the
+bounded single-`GLenum` vector materializer and existing
+`gl_pname_size(pname)` sizing rule. It validates the complete packed
+`GLenum pname + GLfixed[]` payload against descriptor and scatter capacity,
+then copies the vector into aligned host storage before the existing
+`glLightModelxvOES` dispatch.
+
+The raw guest-pointer casts and whole-descriptor fallback allocation are
+removed. Function ID, pname/value order, parameter guard, dispatch and
+transport layout are unchanged. C99 tests cover unaligned four-value ambient
+input, signed fixed-point preservation, descriptor tails, truncation, null
+input, multiplication overflow and a scalar pname. Host-only checks do not
+prove compatibility with the proprietary Android guest producer.
