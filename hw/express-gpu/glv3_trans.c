@@ -66,18 +66,18 @@ static void *glv3_get_guest_payload(const Call_Para *para, size_t required_size,
 }
 
 /* Copy a packed 4x4 GLfixed matrix into aligned host storage. */
-static int glv3_copy_fixed_matrix_payload(const Call_Para *para,
-                                          GLfixed matrix[16])
+static int glv3_copy_fixed_vector_payload(const Call_Para *para,
+                                          GLfixed *values,
+                                          size_t value_count)
 {
-    const size_t value_count = 16;
     size_t required_bytes;
     size_t validated_bytes = 0;
     int payload_allocated = 0;
     unsigned char *payload;
 
-    if (para == NULL || matrix == NULL ||
+    if (para == NULL || values == NULL ||
         sizeof(GLfixed) != sizeof(uint32_t) ||
-        value_count > SIZE_MAX / sizeof(GLfixed)) {
+        value_count == 0 || value_count > SIZE_MAX / sizeof(GLfixed)) {
         return 0;
     }
 
@@ -94,7 +94,7 @@ static int glv3_copy_fixed_matrix_payload(const Call_Para *para,
         return 0;
     }
 
-    memcpy(matrix, payload, validated_bytes);
+    memcpy(values, payload, validated_bytes);
     if (payload_allocated) g_free(payload);
     return 1;
 }
@@ -13486,65 +13486,16 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glClearColorxOES:
-
     {
-
-        GLfixed red;
-        GLfixed green;
-        GLfixed blue;
-        GLfixed alpha;
-
+        GLfixed color[4];
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glClearColorxOES)
-        {
+
+        if (para_num < PARA_NUM_MIN_glClearColorxOES ||
+            !glv3_copy_fixed_vector_payload(&all_para[0], color, 4)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 16 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        red = *(GLfixed *)(temp + temp_loc);
-        temp_loc += 4;
-
-        green = *(GLfixed *)(temp + temp_loc);
-        temp_loc += 4;
-
-        blue = *(GLfixed *)(temp + temp_loc);
-        temp_loc += 4;
-
-        alpha = *(GLfixed *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-
-        glClearColorxOES(red, green, blue, alpha);
+        glClearColorxOES(color[0], color[1], color[2], color[3]);
     }
     break;
 
@@ -18325,7 +18276,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
 
         if (para_num < PARA_NUM_MIN_glLoadMatrixxOES ||
-            !glv3_copy_fixed_matrix_payload(&all_para[0], matrix)) {
+            !glv3_copy_fixed_vector_payload(&all_para[0], matrix, 16)) {
             break;
         }
 
@@ -18382,7 +18333,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
 
         if (para_num < PARA_NUM_MIN_glMultMatrixxOES ||
-            !glv3_copy_fixed_matrix_payload(&all_para[0], matrix)) {
+            !glv3_copy_fixed_vector_payload(&all_para[0], matrix, 16)) {
             break;
         }
 
