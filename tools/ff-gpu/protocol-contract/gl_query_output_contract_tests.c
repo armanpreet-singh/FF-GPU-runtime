@@ -4233,7 +4233,7 @@ int main(void) {
               "glLightModelxvOES rejects missing pname output");
 
         {
-            const uint32_t scalar_pname = UINT32_C(0x0B51); /* GL_LIGHT_MODEL_TWO_SIDE */
+            const uint32_t scalar_pname = UINT32_C(0x0B52); /* GL_LIGHT_MODEL_TWO_SIDE */
             const int32_t scalar_value = INT32_C(65536);
             uint8_t scalar_payload[8] = {0};
             memcpy(scalar_payload, &scalar_pname, sizeof(scalar_pname));
