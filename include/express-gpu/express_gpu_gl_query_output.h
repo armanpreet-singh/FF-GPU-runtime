@@ -289,4 +289,9 @@ int express_gpu_gl_texture_parameter_payload_layout(const void *payload,
  */
 int express_gpu_gl_tex_gen_value_count(uint32_t pname, size_t *value_count);
 
+/* Validate a packed GLenum pname followed by a fixed-size value array. */
+int express_gpu_gl_enum_vector_payload_layout(const void *payload,
+    size_t payload_bytes, size_t element_size, size_t value_count,
+    uint32_t *pname, size_t *values_offset, size_t *required_bytes);
+
 #endif /* EXPRESS_GPU_GL_QUERY_OUTPUT_H */
