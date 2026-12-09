@@ -957,3 +957,19 @@ checks unaligned input, all sixteen signed fixed-point values, descriptor
 tails, truncation, null input, overflow, invalid element width and missing
 size output. These host-side tests do not prove compatibility with the
 proprietary Android guest producer ABI.
+
+
+## 55. Bounded alpha-test fixed-point scalar input (Chunk 159)
+
+The `FUNID_glAlphaFuncxOES` handler (function ID 247) now decodes its
+packed 8-byte `GLenum func + GLfixed ref` input using the existing bounded
+two-32-bit-value guest-payload path. The fixed-point reference is copied from
+its unsigned wire bits into aligned `GLfixed` storage with `memcpy`, so
+negative values and all other bit patterns are preserved without an unaligned
+host access.
+
+The handler retains its parameter-count guard, function ID, field order,
+`glAlphaFuncxOES` dispatch and transport layout. C99 contract coverage
+checks unaligned input, field ordering, signed fixed-point bit preservation,
+descriptor tails, truncation and null input. These host-side tests do not
+prove compatibility with the proprietary Android guest producer ABI.

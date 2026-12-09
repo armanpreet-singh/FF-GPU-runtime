@@ -13466,57 +13466,22 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glAlphaFuncxOES:
-
     {
-
-        GLenum func;
+        GLuint func_value;
+        GLuint ref_bits;
         GLfixed ref;
-
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glAlphaFuncxOES)
-        {
+
+        if (para_num < PARA_NUM_MIN_glAlphaFuncxOES ||
+            sizeof(GLenum) != sizeof(func_value) ||
+            sizeof(GLfixed) != sizeof(ref_bits) ||
+            !glv3_get_uint_uint_params(&all_para[0], &func_value, &ref_bits)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 8 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        func = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        ref = *(GLfixed *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-
-        glAlphaFuncxOES(func, ref);
+        /* Preserve the signed GLfixed bit pattern without an unaligned read. */
+        memcpy(&ref, &ref_bits, sizeof(ref));
+        glAlphaFuncxOES((GLenum)func_value, ref);
     }
     break;
 

@@ -2196,3 +2196,25 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 
 No guest function IDs, parameter ordering, transport layout or asserted
 guest ABI are changed.
+
+
+## Bounded alpha-test fixed-point scalar payload (Chunk 159)
+
+- [x] Replace raw guest-pointer casts and whole-descriptor fallback
+  allocation in `FUNID_glAlphaFuncxOES` (function ID 247).
+- [x] Reuse the bounded two-32-bit-value payload materializer and
+  alignment-safe decoder for the exact 8-byte
+  `GLenum func + GLfixed ref` record.
+- [x] Preserve the reference's signed fixed-point bit pattern with
+  `memcpy` and retain the existing function ID, parameter guard,
+  field ordering, dispatch and transport layout.
+- [x] Add C99 coverage for unaligned input, field order, signed value
+  preservation, descriptor tails, truncation and null input.
+- [x] Update the graphics protocol map and host-contract coverage inventory.
+- [ ] Pass branch-push Express host-contract CI.
+- [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
+  Windows Trinity/QEMU CI.
+- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+
+No guest function IDs, parameter ordering, transport layout or asserted
+guest ABI are changed.
