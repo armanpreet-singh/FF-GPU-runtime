@@ -1058,3 +1058,21 @@ C99 coverage checks unaligned input, signed fixed-point preservation,
 pname/parameter ordering, descriptor tails, truncation and null input.
 Host-side tests do not prove compatibility with the proprietary Android
 guest producer ABI.
+
+
+
+## 61. Bounded fixed-point frustum input (Chunk 165)
+
+The `FUNID_glFrustumxOES` handler (function ID 253) now validates and
+materializes its unprefixed six-value payload through the shared bounded
+fixed-vector helper. It copies exactly six 32-bit `GLfixed` values into
+aligned stack storage before calling the existing `glFrustumxOES`
+dispatch, preserving the left, right, bottom, top, near and far ordering.
+
+The previous raw guest-pointer casts and descriptor-sized fallback
+allocation are removed. Function ID, parameter-count guard, 24-byte
+payload width, argument ordering, dispatch and transport layout remain
+unchanged. Portable C99 coverage checks unaligned input, all six signed
+fixed-point values and their order, unused descriptor tail capacity,
+truncation, null input and overflowing element counts. Host-side checks do
+not prove compatibility with the proprietary Android guest producer ABI.

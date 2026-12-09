@@ -2353,6 +2353,31 @@ guest ABI are changed.
 - [x] Add C99 checks for unaligned input, signed fixed-point preservation,
   pname/parameter ordering, descriptor tails, truncation and null input.
 - [x] Update the graphics protocol map, plan and host-contract inventory.
+- [x] Pass exact-head PR Express host-contract
+  [48353929684](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48353929684),
+  MergeGuard [48353929352](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48353929352)
+  and full Windows Trinity/QEMU
+  [48353929382](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48353929382).
+- [x] Pass merge-push Express host-contract
+  [48356102077](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48356102077)
+  and full Windows Trinity/QEMU
+  [48356102279](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48356102279).
+
+No guest function IDs, parameter ordering, transport layout or asserted
+guest ABI are changed.
+
+
+## Bounded fixed-point frustum input (Chunk 165)
+
+- [x] Replace raw guest-pointer casts and descriptor-sized fallback
+  allocation in `FUNID_glFrustumxOES` (function ID 253).
+- [x] Materialize exactly six 32-bit `GLfixed` values through the shared
+  bounded fixed-vector helper into aligned stack storage.
+- [x] Preserve the parameter-count guard, left/right/bottom/top/near/far
+  ordering, 24-byte payload width, dispatch and transport layout.
+- [x] Add C99 checks for unaligned input, all six signed values and ordering,
+  descriptor tails, truncation, null input and overflowing element counts.
+- [x] Update the graphics protocol map, plan and host-contract inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
   Windows Trinity/QEMU CI.
