@@ -1880,3 +1880,23 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded fixed-point texture parameter setter payload (Chunk 145)
+
+- [x] Replace raw guest-pointer casts and legacy fallback allocation in
+  `FUNID_glTexParameterx` (function ID 362) with the bounded texture-parameter
+  payload materializer used by Chunk 144.
+- [x] Validate the fixed 12-byte `GLenum target + GLenum pname + GLint param`
+  record and extract the signed fixed-point value using aligned `memcpy`.
+- [x] Preserve `d_glTexParameterx_special`, function ID, field ordering,
+  signed parameter bits and transport layout.
+- [x] Add C99 regression coverage for unaligned input, negative value
+  preservation, exact extent, descriptor tail and truncated input.
+- [x] Update the graphics protocol map and host-contract coverage inventory.
+- [ ] Pass branch-push Express host-contract CI.
+- [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
+  Windows Trinity/QEMU CI.
+- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
