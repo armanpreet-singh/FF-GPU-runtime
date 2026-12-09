@@ -32,3 +32,11 @@ Branch-push Express host-contract, exact-head PR Express host-contract,
 MergeGuard, full Windows Trinity/QEMU and post-merge workflows must be
 reported separately. Do not mark any workflow complete before its result is
 observed.
+
+
+## Final validation
+
+- PR [#115](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/115) merged at `e4fbd87475011f32dec76d5226e754f968108bcb`.
+- Exact-head Express host-contract [48342901019](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48342901019), MergeGuard [48342900895](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48342900895) and full Windows Trinity/QEMU [48342900981](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48342900981) passed.
+- Merge-push Express host-contract [48345749875](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48345749875) passed.
+- Merge-push Windows Trinity/QEMU [48345749606](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48345749606) remained in progress at the latest check, still configuring the Windows build.
