@@ -4939,6 +4939,55 @@ int main(void) {
               "glDepthRangexOES rejects null near/far input");
     }
 
+    /* glFrustumxOES carries six unprefixed GLfixed values. */
+    {
+        const size_t value_count = 6;
+        const size_t frustum_bytes = value_count * sizeof(uint32_t);
+        uint8_t payload[6 * sizeof(uint32_t) + 4] = {0};
+        uint8_t unaligned_storage[6 * sizeof(uint32_t) + 5] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const int32_t expected_frustum[6] = {
+            INT32_MIN + 11, INT32_MAX - 17, INT32_C(-65536),
+            INT32_C(32768), INT32_MIN + 29, INT32_MAX - 31
+        };
+        int32_t decoded_frustum[6] = {0};
+        size_t required_bytes = 99;
+
+        memcpy(payload, expected_frustum, frustum_bytes);
+        payload[frustum_bytes] = UINT8_C(0xA1);
+        payload[frustum_bytes + 1] = UINT8_C(0xB2);
+        payload[frustum_bytes + 2] = UINT8_C(0xC3);
+        payload[frustum_bytes + 3] = UINT8_C(0xD4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, frustum_bytes, sizeof(uint32_t), value_count,
+                  &required_bytes),
+              "glFrustumxOES accepts unaligned six-value input");
+        memcpy(decoded_frustum, unaligned, frustum_bytes);
+        check(required_bytes == frustum_bytes &&
+                  memcmp(decoded_frustum, expected_frustum, frustum_bytes) == 0,
+              "glFrustumxOES preserves left/right/bottom/top/near/far order and signed bits");
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == frustum_bytes,
+              "glFrustumxOES ignores unused descriptor tail capacity");
+
+        required_bytes = 99;
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, frustum_bytes - 1, sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == 0,
+              "glFrustumxOES rejects truncated six-value input");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  NULL, frustum_bytes, sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == 0,
+              "glFrustumxOES rejects null fixed-vector input");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), SIZE_MAX,
+                  &required_bytes) && required_bytes == 0,
+              "glFrustumxOES rejects overflowing value count");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;

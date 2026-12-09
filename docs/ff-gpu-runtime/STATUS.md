@@ -4,39 +4,39 @@
 
 **Status date:** 2026-12-09
 
-**Latest main:** Chunk 163, merge commit
-`2ec5f1f18a7cc4e11caa03dbd7a62e8a00929081`, merged through
-[PR #117](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/117).
+**Latest main:** Chunk 164, merge commit
+`163ab6fc2dfb5f271f50ceb8fa32e6fae85acc4c`, merged through
+[PR #118](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/118).
 Exact-head Express host-contract
-[48350062549](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48350062549),
-MergeGuard [48350062448](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48350062448)
+[48353929684](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48353929684),
+MergeGuard [48353929352](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48353929352)
 and full Windows Trinity/QEMU
-[48350062487](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48350062487)
+[48353929382](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48353929382)
 passed. Post-merge Express host-contract
-[48352098276](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48352098276)
-passed. Post-merge full Windows Trinity/QEMU
-[48352098208](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48352098208)
-is still building Trinity/QEMU and has not yet completed.
+[48356102077](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48356102077)
+and full Windows Trinity/QEMU
+[48356102279](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48356102279)
+also passed.
 
-**Latest completed chunk:** Chunk 163 hardened
-`FUNID_glDepthRangexOES` (function ID 251), replacing raw guest-pointer
-casts and descriptor-sized fallback allocation with the bounded
-fixed-vector payload helper for exactly two 32-bit `GLfixed` values.
-The parameter-count guard, near/far ordering, payload width, dispatch and
-transport layout remain unchanged. C99 coverage checks unaligned input,
-signed values, ordering, descriptor tails, truncation and null input.
-PR #117 exact-head Express, MergeGuard and Windows Trinity/QEMU checks
+**Latest completed chunk:** Chunk 164 hardened
+`FUNID_glFogxOES` (function ID 252), replacing raw guest-pointer reads
+and descriptor-sized fallback allocation with bounded decoding of the
+packed 8-byte `GLenum pname + GLfixed param` record. The signed fixed-point
+bit pattern is copied into aligned host storage before the unchanged
+dispatch. C99 coverage checks unaligned input, field ordering, signed-bit
+preservation, descriptor tails, truncation and null input. PR #118 exact-head
+Express, MergeGuard, full Windows Trinity/QEMU and post-merge workflows
 passed.
 
-**Current checkpoint:** Chunk 164 is in progress on
-`chunk-164-bounded-fogx`, based on main commit `2ec5f1f18a7cc4e11caa03dbd7a62e8a00929081`.
-It hardens `FUNID_glFogxOES` (function ID 252), replacing raw guest-pointer
-casts and descriptor-sized fallback allocation for the packed 8-byte
-`GLenum pname` plus signed `GLfixed param` record. The handler reuses
-the bounded two-word decoder and copies fixed-point bits into aligned
-storage before the unchanged dispatch. C99 coverage exercises unaligned
-input, pname/parameter order, signed fixed-point preservation, descriptor
-tails, truncation and null input. Chunk 164 CI is pending.
+**Current checkpoint:** Chunk 165 is in progress on
+`chunk-165-bounded-frustumx`, based on main commit `163ab6fc2dfb5f271f50ceb8fa32e6fae85acc4c`. It hardens
+`FUNID_glFrustumxOES` (function ID 253), replacing raw guest-pointer
+casts and descriptor-sized fallback allocation for the unprefixed
+24-byte six-`GLfixed` payload. The bounded fixed-vector helper materializes
+left/right/bottom/top/near/far into aligned stack storage before the
+unchanged dispatch. C99 coverage checks unaligned input, six-value order
+and signed bits, descriptor tails, truncation, null input and overflow.
+Chunk 165 CI is pending.
 
 The proprietary Android guest producer ABI, Android runtime, physical GPU
 rendering, display-route validation and target-application compatibility

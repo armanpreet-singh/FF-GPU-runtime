@@ -13566,73 +13566,18 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glFrustumxOES:
-
     {
-
-        GLfixed l;
-        GLfixed r;
-        GLfixed b;
-        GLfixed t;
-        GLfixed n;
-        GLfixed f;
-
+        GLfixed frustum[6];
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glFrustumxOES)
-        {
+
+        if (para_num < PARA_NUM_MIN_glFrustumxOES ||
+            !glv3_copy_fixed_vector_payload(&all_para[0], frustum, 6)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 24 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        l = *(GLfixed *)(temp + temp_loc);
-        temp_loc += 4;
-
-        r = *(GLfixed *)(temp + temp_loc);
-        temp_loc += 4;
-
-        b = *(GLfixed *)(temp + temp_loc);
-        temp_loc += 4;
-
-        t = *(GLfixed *)(temp + temp_loc);
-        temp_loc += 4;
-
-        n = *(GLfixed *)(temp + temp_loc);
-        temp_loc += 4;
-
-        f = *(GLfixed *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-
-        glFrustumxOES(l, r, b, t, n, f);
+        /* Keep the wire order: left, right, bottom, top, near, far. */
+        glFrustumxOES(frustum[0], frustum[1], frustum[2],
+            frustum[3], frustum[4], frustum[5]);
     }
     break;
 
