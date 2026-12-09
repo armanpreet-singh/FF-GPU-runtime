@@ -2190,10 +2190,9 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   descriptor tails, truncation, null input, overflow, invalid width and
   missing output.
 - [x] Update the protocol map and host-contract coverage inventory.
-- [ ] Pass branch-push Express host-contract CI.
-- [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
-  Windows Trinity/QEMU CI.
-- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+- [x] Pass branch-push Express host-contract [48325227938](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48325227938).
+- [x] Pass exact-head PR Express host-contract [48325244636](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48325244636), MergeGuard [48325245005](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48325245005) and full Windows Trinity/QEMU [48325244697](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48325244697).
+- [x] Pass merge-push Express host-contract [48326988120](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48326988120) and full Windows Trinity/QEMU [48326988089](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48326988089).
 
 No guest function IDs, parameter ordering, transport layout or asserted
 guest ABI are changed.
