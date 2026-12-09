@@ -1909,8 +1909,8 @@ generic bounded two-enum vector materializer already introduced for
 Chunk 154. The handler will preserve `face + pname + GLfixed[]`
 ordering and the existing dispatch, while copying the complete pname-sized
 vector into aligned host storage. C99 tests cover unaligned four-value
-`GL_AMBIENT_AND_DIFFUSE`, scalar `GL_SHININESS`, three-value
-`GL_COLOR_INDEXES`, signed fixed-point bits, descriptor tails, truncation,
+`GL_AMBIENT_AND_DIFFUSE`, scalar `GL_SHININESS`, the shared three-value
+`GL_SPOT_DIRECTION` sizing entry (generic extent check only), signed fixed-point bits, descriptor tails, truncation,
 null input, overflow and missing output pointers.
 
 The proprietary guest producer ABI, Android runtime, physical GPU rendering,
