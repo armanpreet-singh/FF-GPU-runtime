@@ -1024,3 +1024,20 @@ layout remain unchanged. Portable C99 coverage checks unaligned input,
 signed component preservation, descriptor tails, truncation and null input.
 Host-side tests do not prove compatibility with the proprietary Android
 guest producer ABI.
+
+
+## 59. Bounded fixed-point depth-range input (Chunk 163)
+
+The `FUNID_glDepthRangexOES` handler (function ID 251) now materializes
+its unprefixed two-value `GLfixed` payload through the shared bounded
+fixed-vector helper with an explicit element count of two. The near and far
+values are copied into aligned host storage before the existing
+`glDepthRangexOES` dispatch.
+
+The previous direct guest-pointer casts, descriptor-sized fallback
+allocation and guest copy into that allocation are removed. Function ID,
+parameter-count guard, near/far order, payload width, dispatch and transport
+layout remain unchanged. Portable C99 coverage checks unaligned input,
+signed fixed-point preservation, near/far ordering, descriptor tails,
+truncation and null input. Host-side tests do not prove compatibility with
+the proprietary Android guest producer ABI.
