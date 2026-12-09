@@ -551,6 +551,92 @@ int main(void) {
               "glTexGenxOES rejects null payload");
     }
 
+    /* glTexGenxvOES uses one mode value and four plane coefficients. */
+    {
+        size_t value_count = 0;
+
+        check(express_gpu_gl_tex_gen_value_count(UINT32_C(0x2500),
+                  &value_count) && value_count == 1,
+              "glTexGenxvOES mode pname requires one fixed value");
+        value_count = 0;
+        check(express_gpu_gl_tex_gen_value_count(UINT32_C(0x2501),
+                  &value_count) && value_count == 4,
+              "glTexGenxvOES object-plane pname requires four fixed values");
+        value_count = 0;
+        check(express_gpu_gl_tex_gen_value_count(UINT32_C(0x2502),
+                  &value_count) && value_count == 4,
+              "glTexGenxvOES eye-plane pname requires four fixed values");
+        value_count = 0;
+        check(express_gpu_gl_tex_gen_value_count(UINT32_C(0xDEADBEEF),
+                  &value_count) && value_count == 1,
+              "glTexGenxvOES preserves the one-value invalid-pname fallback");
+        check(!express_gpu_gl_tex_gen_value_count(UINT32_C(0x2501), NULL),
+              "glTexGenxvOES pname-count helper rejects a missing output");
+    }
+
+    /* Validate and copy the complete fixed-point object-plane vector. */
+    {
+        uint8_t payload[25] = {0};
+        uint8_t unaligned_storage[26] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_coord = UINT32_C(0x2000); /* GL_S */
+        const uint32_t expected_pname = UINT32_C(0x2501); /* GL_OBJECT_PLANE */
+        const int32_t expected_values[4] = {
+            INT32_C(-65536), INT32_MIN + 17, INT32_MAX - 23, INT32_C(-7)
+        };
+        int32_t decoded_values[4] = {0, 0, 0, 0};
+        uint32_t decoded_coord = 0;
+        uint32_t decoded_pname = 0;
+        size_t value_count = 0;
+        size_t values_offset = 0;
+        size_t required_bytes = 0;
+        const size_t header_bytes = 2 * sizeof(uint32_t);
+        const size_t vector_bytes = sizeof(expected_values);
+
+        memcpy(payload, &expected_coord, sizeof(expected_coord));
+        memcpy(payload + sizeof(expected_coord), &expected_pname,
+            sizeof(expected_pname));
+        memcpy(payload + header_bytes, expected_values, vector_bytes);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_tex_gen_value_count(expected_pname, &value_count) &&
+                  value_count == 4,
+              "glTexGenxvOES selects four values for object-plane pname");
+        check(express_gpu_gl_texture_parameter_payload_layout(
+                  unaligned, header_bytes + vector_bytes, sizeof(uint32_t),
+                  value_count, &decoded_coord, &decoded_pname, &values_offset,
+                  &required_bytes),
+              "glTexGenxvOES accepts complete unaligned object-plane payload");
+        memcpy(decoded_values, unaligned + values_offset, vector_bytes);
+        check(decoded_coord == expected_coord &&
+                  decoded_pname == expected_pname &&
+                  required_bytes == header_bytes + vector_bytes &&
+                  memcmp(decoded_values, expected_values, vector_bytes) == 0,
+              "glTexGenxvOES preserves coord/pname order and all signed fixed-point values");
+        check(express_gpu_gl_texture_parameter_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  &decoded_coord, &decoded_pname, &values_offset,
+                  &required_bytes),
+              "glTexGenxvOES ignores descriptor tail after the full vector");
+
+        required_bytes = 99;
+        check(!express_gpu_gl_texture_parameter_payload_layout(
+                  unaligned, header_bytes + vector_bytes - 1,
+                  sizeof(uint32_t), value_count, &decoded_coord, &decoded_pname,
+                  &values_offset, &required_bytes) && required_bytes == 0,
+              "glTexGenxvOES rejects a truncated plane vector");
+        check(!express_gpu_gl_texture_parameter_payload_layout(
+                  NULL, header_bytes + vector_bytes, sizeof(uint32_t),
+                  value_count, &decoded_coord, &decoded_pname, &values_offset,
+                  &required_bytes) && required_bytes == 0,
+              "glTexGenxvOES rejects a null vector payload");
+        check(!express_gpu_gl_texture_parameter_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), SIZE_MAX,
+                  &decoded_coord, &decoded_pname, &values_offset,
+                  &required_bytes) && required_bytes == 0,
+              "glTexGenxvOES rejects overflowing vector byte counts");
+    }
+
     /* glBindProgramPipeline shares this bounded single-GLuint contract. */
     {
         uint8_t payload[8] = {0};
