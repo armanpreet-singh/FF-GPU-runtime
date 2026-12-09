@@ -1,15 +1,13 @@
-## 0. Current checkpoint: Chunk 154 in progress (2026-12-09)
+## 0. Current checkpoint: Chunk 158 in progress (2026-12-09)
 
-- Verified main baseline: `1f463a1a1443c56212a7c509354bf3e213f2c318`, Chunk 153 merged through [PR #107](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/107).
-- Chunk 153 branch-push Express host-contract [48269055907](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48269055907), exact-head PR Express host-contract [48269191045](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48269191045), MergeGuard [48269190916](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48269190916), full Windows Trinity/QEMU PR [48269190912](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48269190912) and merge-push Express host-contract [48270988064](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48270988064) passed. Merge-push full Windows Trinity/QEMU [48270988084](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48270988084) passed.
-- Chunk 154 branch: `chunk-154-bounded-lightxv-payload`, created from the verified Chunk 153 merge commit above.
-- Scope: harden `FUNID_glLightxvOES` (function ID 329), whose packed `GLenum light + GLenum pname + GLfixed[]` record still uses raw guest-pointer casts and whole-descriptor fallback allocation.
-- Generalize the existing two-enum vector materializer and C99 layout validator, while preserving the texture-parameter layout function as a backward-compatible wrapper for existing callers.
-- Derive vector length from the existing `gl_pname_size(pname)` table, validate full descriptor/scatter capacity, and copy the values into aligned host storage before the existing `glLightxvOES` dispatch.
-- Preserve function ID 329, light/pname/value ordering, parameter-count guard, dispatch and transport layout. C99 coverage includes unaligned four-value `GL_POSITION`, signed fixed-point preservation, descriptor tails, truncation, null input, overflow, missing output pointers, scalar `GL_SPOT_EXPONENT` and three-value `GL_SPOT_DIRECTION`.
-- Source, contract tests and protocol documentation are committed on the feature branch. Branch-push and PR CI remain pending.
-- The public host source does not include the proprietary guest producer. Host-side contract tests do not prove Android guest ABI compatibility.
-- Android runtime, physical Intel/AMD/NVIDIA rendering, display-route validation and target-application compatibility remain unverified.
+- Verified main baseline: `945857e822816a10a85c85d7466f671c2b239a99`, Chunk 157 merged through [PR #111](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/111).
+- Chunk 157 exact-head Express host-contract [48320183790](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48320183790), MergeGuard [48320183891](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48320183891) and full Windows Trinity/QEMU [48320183643](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48320183643) passed. Merge-push Express [48322791265](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48322791265) passed; merge-push Windows [48322790747](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48322790747) was still running when this checkpoint was written.
+- Chunk 158 branch: `chunk-158-bounded-fixed-matrix-payload`, created from the verified Chunk 157 merge commit above.
+- Scope: harden `FUNID_glLoadMatrixxOES` (function ID 330) and `FUNID_glMultMatrixxOES` (function ID 332). Both old handlers read a fixed 16-value `GLfixed` matrix through an unaligned raw pointer cast and use a whole-descriptor fallback copy when a direct pointer is unavailable.
+- The change introduces a C99 validator for an unprefixed fixed-width vector, uses `glv3_get_guest_payload` to materialize exactly 64 bytes, and copies all sixteen values into aligned stack storage before the existing dispatch.
+- C99 coverage checks unaligned input, all sixteen signed fixed-point values, descriptor tails, truncation, null input, overflow, invalid element width and missing size output.
+- Preserve function IDs 330 and 332, argument order, parameter-count guards, matrix element order, dispatch and transport layout. Do not infer guest-side ABI compatibility from host-only tests.
+- Physical GPU rendering, Android guest runtime and target-application compatibility remain unverified.
 
 ## Historical checkpoint — Chunk 133 (2026-12-08)
 
