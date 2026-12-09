@@ -825,3 +825,23 @@ C99 coverage checks an unaligned four-value color vector, signed
 fixed-point preservation, descriptor-tail capacity, truncation, null input,
 overflow and scalar pname payloads. These host-side tests do not prove
 compatibility with the proprietary guest producer ABI.
+
+
+## 48. Bounded fixed-point fog vector input (Chunk 152)
+
+The `FUNID_glFogxvOES` handler (function ID 327) now validates its packed
+`GLenum pname + GLfixed[]` payload through a bounded single-enum vector
+layout helper. It obtains the value count from the existing
+`gl_pname_size(pname)` table, validates the complete vector extent against
+descriptor and scatter capacity, then copies the fixed-point values into
+aligned host storage before calling the existing `glFogxvOES` dispatch.
+
+The previous direct guest-pointer casts and whole-descriptor fallback
+allocation have been removed. Function ID, pname/value ordering, parameter
+guard, dispatch and transport layout remain unchanged.
+
+C99 coverage checks an unaligned four-value `GL_FOG_COLOR` record,
+signed fixed-point preservation, descriptor-tail capacity, truncation,
+null input, multiplication overflow and scalar `GL_FOG_DENSITY` input.
+These host-side tests do not prove compatibility with the proprietary
+guest producer ABI.
