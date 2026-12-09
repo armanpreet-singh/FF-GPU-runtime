@@ -5099,6 +5099,51 @@ int main(void) {
               "glFrustumxOES rejects overflowing value count");
     }
 
+    /* glLineWidthxOES carries one unprefixed signed GLfixed value. */
+    {
+        const size_t width_bytes = sizeof(uint32_t);
+        uint8_t payload[2 * sizeof(uint32_t)] = {0};
+        uint8_t unaligned_storage[2 * sizeof(uint32_t) + 1] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const int32_t expected_width = INT32_MIN + INT32_C(0x13579);
+        int32_t decoded_width = 0;
+        size_t required_bytes = 99;
+
+        memcpy(payload, &expected_width, sizeof(expected_width));
+        payload[width_bytes] = UINT8_C(0xA1);
+        payload[width_bytes + 1] = UINT8_C(0xB2);
+        payload[width_bytes + 2] = UINT8_C(0xC3);
+        payload[width_bytes + 3] = UINT8_C(0xD4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, width_bytes, sizeof(uint32_t), 1,
+                  &required_bytes),
+              "glLineWidthxOES accepts exact unaligned scalar input");
+        memcpy(&decoded_width, unaligned, sizeof(decoded_width));
+        check(required_bytes == width_bytes &&
+                  decoded_width == expected_width,
+              "glLineWidthxOES preserves signed GLfixed width bits");
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), 1,
+                  &required_bytes) && required_bytes == width_bytes,
+              "glLineWidthxOES ignores unused descriptor tail capacity");
+
+        required_bytes = 99;
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, width_bytes - 1, sizeof(uint32_t), 1,
+                  &required_bytes) && required_bytes == 0,
+              "glLineWidthxOES rejects truncated scalar input");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  NULL, width_bytes, sizeof(uint32_t), 1,
+                  &required_bytes) && required_bytes == 0,
+              "glLineWidthxOES rejects null scalar input");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), SIZE_MAX,
+                  &required_bytes) && required_bytes == 0,
+              "glLineWidthxOES rejects overflowing value count");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;

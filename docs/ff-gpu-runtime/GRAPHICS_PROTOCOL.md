@@ -1110,3 +1110,20 @@ C99 coverage checks unaligned input, light/pname ordering, signed
 fixed-point preservation, descriptor-tail capacity, truncation, null
 input and output clearing on truncation. Host-side tests do not prove
 compatibility with the proprietary Android guest producer ABI.
+
+
+## 64. Bounded fixed-point line-width input (Chunk 168)
+
+The `FUNID_glLineWidthxOES` handler (function ID 256) now validates and
+materializes its unprefixed 4-byte `GLfixed width` payload through the
+shared bounded fixed-vector helper with an explicit element count of one.
+The value is copied into aligned host storage before the unchanged
+`glLineWidthxOES` dispatch.
+
+The previous raw guest-pointer cast and descriptor-sized fallback
+allocation are removed. Function ID, parameter-count guard, payload width,
+dispatch and transport layout remain unchanged. Portable C99 coverage
+checks unaligned input, signed fixed-point preservation, descriptor-tail
+capacity, truncation, null input and overflowing element counts. Host-side
+tests do not prove compatibility with the proprietary Android guest
+producer ABI.
