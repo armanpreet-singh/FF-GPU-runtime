@@ -231,6 +231,8 @@ static unsigned char *glv3_get_texture_parameter_payload(
         payload_allocated == NULL ||
         sizeof(*target) != sizeof(uint32_t) ||
         sizeof(*pname) != sizeof(uint32_t) ||
+        sizeof(GLint) != sizeof(uint32_t) ||
+        sizeof(GLfloat) != sizeof(float) ||
         (element_size != sizeof(uint32_t) && element_size != sizeof(float))) {
         return NULL;
     }
