@@ -1,15 +1,14 @@
-## 0. Current checkpoint — Chunk 147 in progress (2026-12-09)
+## 0. Current checkpoint: Chunk 148 in progress (2026-12-09)
 
-- Verified main baseline: `4fe92de46f7e7585e30c3128cc7bb4451e6b3af5`, the merge commit for Chunk 146 through [PR #100](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/100).
-- Chunk 146 exact-head PR Express host-contract [48242072411], full Windows Trinity/QEMU [48242072337] and MergeGuard [48242072309] passed. Post-merge Express host-contract [48243754959] passed; post-merge full Windows Trinity/QEMU [48243754844] was still running at this checkpoint.
-- Chunk 146 hardened `FUNID_glShadeModel` (function ID 363), replacing the raw one-GLenum pointer read and whole-descriptor fallback allocation with `glv3_get_uint_param`. The decoded enum bit pattern and `d_glShadeModel_special` dispatch remain unchanged.
-- PR [#100](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/100) merged at `4fe92de46f7e7585e30c3128cc7bb4451e6b3af5`. Exact-head Express, full Windows Trinity/QEMU and MergeGuard passed.
-- Chunk 147 branch: `chunk-147-bounded-tex-envx-payload`, created from the verified main baseline.
-- Scope: harden `FUNID_glTexEnvx` (function ID 361), whose fixed 12-byte `GLenum target + GLenum pname + GLfixed param` record still uses raw guest-pointer casts and whole-descriptor fallback allocation.
-- Reuse the bounded guest-payload materializer and existing three-uint C99 decoder via the generalized `glv3_get_enum_enum_glint_params` helper, preserving the signed fixed-point bits with `memcpy`.
-- Preserve `d_glTexEnvx_special`, the function ID, parameter ordering, wire width and transport layout. The related `glTexEnvf` and `glTexEnvi` operations are not changed in this chunk.
-- Add C99 tests for unaligned input, target/pname ordering, negative fixed-point preservation, descriptor tail capacity, truncation and null input. Update the host-contract coverage inventory, graphics protocol map, roadmap, status and this handoff.
-- Branch-push Express host-contract runs [48245159193], [48245169520] and [48245176256] have started. Exact final-head PR Express host-contract, MergeGuard and full Windows Trinity/QEMU validation remain pending.
+- Verified main baseline: `d94915170bba0e08655490c5a309f0a7e2a77b60`, the merge commit for Chunk 147 through [PR #101](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/101).
+- Chunk 147 branch-push Express host-contract runs [48245159193], [48245169520] and [48245176256] passed. Exact-head PR Express host-contract [48245378531], MergeGuard [48245378642] and full Windows Trinity/QEMU [48245378577] passed. Post-merge Express host-contract [48247173288] and full Windows Trinity/QEMU [48247173331] also passed.
+- Chunk 147 hardened `FUNID_glTexEnvx` (function ID 361), with bounded decoding of the fixed 12-byte `GLenum target + GLenum pname + GLfixed param` record. PR #101 merged at `d94915170bba0e08655490c5a309f0a7e2a77b60`.
+- Chunk 148 branch: `chunk-148-bounded-tex-env-payloads`, created from the verified Chunk 147 main commit above.
+- Scope: harden `FUNID_glTexEnvf` (function ID 359) and `FUNID_glTexEnvi` (function ID 360), both of which still decoded their fixed 12-byte `GLenum target + GLenum pname + 32-bit value` records through raw guest-pointer casts and whole-descriptor fallback allocation.
+- Reuse `glv3_get_enum_enum_glint_params` and the bounded guest-payload materializer. Decode the float wire bits into a fixed-width `GLint` container and transfer them into `GLfloat` with `memcpy`; decode the integer operation as a signed `GLint`.
+- Preserve `d_glTexEnvf_special` and `d_glTexEnvi_special`, operation IDs, target/pname/value order, 12-byte wire width and transport layout. No guest producer ABI claim is introduced.
+- Add C99 checks for unaligned records, target/pname ordering, exact float bit preservation, negative signed integer values, descriptor tails, truncation and null payloads. Update the protocol map, roadmap, status, handoff and host-contract inventory.
+- Source and regression-test commits are present on the Chunk 148 branch. Branch-push and PR-head Express host-contract, MergeGuard, full Windows Trinity/QEMU and post-merge validation are pending.
 - The public host source does not include the proprietary guest producer. Host-only contract tests do not prove Android guest compatibility.
 - Android runtime, physical Intel/AMD/NVIDIA rendering, display-route validation and target-application compatibility remain unverified.
 

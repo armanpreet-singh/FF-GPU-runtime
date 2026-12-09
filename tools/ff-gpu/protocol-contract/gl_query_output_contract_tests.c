@@ -430,6 +430,75 @@ int main(void) {
               "glTexEnvx rejects null payload");
     }
 
+    /* glTexEnvf/glTexEnvi share the bounded target/pname/32-bit value header. */
+    {
+        const size_t header_bytes = 3 * sizeof(uint32_t);
+        uint8_t payload[16] = {0};
+        uint8_t unaligned_storage[17] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_target = UINT32_C(0x2300);
+        const uint32_t expected_pname = UINT32_C(0x2201);
+        const uint32_t expected_float_bits = UINT32_C(0x7FC12345);
+        uint32_t decoded_target = 0;
+        uint32_t decoded_pname = 0;
+        uint32_t decoded_value_bits = 0;
+        float decoded_float = 0.0f;
+        uint32_t roundtrip_float_bits = 0;
+        const int32_t expected_integer = INT32_C(-17);
+        int32_t decoded_integer = 0;
+
+        check(sizeof(float) == sizeof(uint32_t),
+              "glTexEnvf host float matches the 32-bit wire width");
+
+        memcpy(payload, &expected_target, sizeof(expected_target));
+        memcpy(payload + sizeof(expected_target), &expected_pname,
+            sizeof(expected_pname));
+        memcpy(payload + 2 * sizeof(uint32_t), &expected_float_bits,
+            sizeof(expected_float_bits));
+        payload[12] = UINT8_C(0xA1);
+        payload[13] = UINT8_C(0xB2);
+        payload[14] = UINT8_C(0xC3);
+        payload[15] = UINT8_C(0xD4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_three_uint_header_decode(unaligned,
+                  header_bytes, &decoded_target, &decoded_pname,
+                  &decoded_value_bits),
+              "glTexEnvf accepts exact unaligned 12-byte input");
+        memcpy(&decoded_float, &decoded_value_bits, sizeof(decoded_float));
+        memcpy(&roundtrip_float_bits, &decoded_float,
+            sizeof(roundtrip_float_bits));
+        check(decoded_target == expected_target &&
+                  decoded_pname == expected_pname &&
+                  roundtrip_float_bits == expected_float_bits,
+              "glTexEnvf preserves target/pname order and exact float bits");
+        check(express_gpu_gl_three_uint_header_decode(unaligned,
+                  sizeof(payload), &decoded_target, &decoded_pname,
+                  &decoded_value_bits),
+              "glTexEnvf ignores descriptor tail capacity");
+
+        memcpy(payload + 2 * sizeof(uint32_t), &expected_integer,
+            sizeof(expected_integer));
+        memcpy(unaligned, payload, sizeof(payload));
+        check(express_gpu_gl_three_uint_header_decode(unaligned,
+                  header_bytes, &decoded_target, &decoded_pname,
+                  &decoded_value_bits),
+              "glTexEnvi accepts exact unaligned 12-byte input");
+        memcpy(&decoded_integer, &decoded_value_bits, sizeof(decoded_integer));
+        check(decoded_target == expected_target &&
+                  decoded_pname == expected_pname &&
+                  decoded_integer == expected_integer,
+              "glTexEnvi preserves target/pname order and signed integer value");
+
+        check(!express_gpu_gl_three_uint_header_decode(unaligned,
+                  header_bytes - 1, &decoded_target, &decoded_pname,
+                  &decoded_value_bits),
+              "glTexEnvf/glTexEnvi reject truncated fixed-size payloads");
+        check(!express_gpu_gl_three_uint_header_decode(NULL, header_bytes,
+                  &decoded_target, &decoded_pname, &decoded_value_bits),
+              "glTexEnvf/glTexEnvi reject null payloads");
+    }
+
     /* glBindProgramPipeline shares this bounded single-GLuint contract. */
     {
         uint8_t payload[8] = {0};

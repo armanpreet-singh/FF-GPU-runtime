@@ -743,3 +743,27 @@ target/pname ordering, negative fixed-point preservation, descriptor tail
 capacity, truncation and null input. The related `glTexEnvf` and
 `glTexEnvi` handlers remain outside this chunk. Host-side contract tests do
 not prove compatibility with the proprietary guest producer ABI.
+
+
+## 44. Bounded texture environment setter inputs (Chunk 148)
+
+The `FUNID_glTexEnvf` (function ID 359) and `FUNID_glTexEnvi`
+(function ID 360) handlers now validate and materialize their fixed
+12-byte `GLenum target + GLenum pname + 32-bit value` records through
+the bounded guest-payload path and the generalized
+`glv3_get_enum_enum_glint_params` decoder.
+
+The float operation first decodes the final 32-bit wire field into a
+fixed-width `GLint` bit container, checks that `GLfloat` has the same
+width, and uses `memcpy` to preserve the exact floating-point
+representation. The integer operation decodes that field as a signed
+`GLint`. Both paths avoid unaligned guest-pointer dereferences and
+whole-descriptor fallback allocations.
+
+The existing `d_glTexEnvf_special` and `d_glTexEnvi_special`
+dispatches, operation IDs, parameter order, payload width and transport
+layout remain unchanged. C99 coverage checks unaligned input,
+target/pname ordering, exact float-bit preservation, negative signed
+integer values, descriptor-tail capacity, truncation and null input.
+Host-side contract tests do not prove compatibility with the
+proprietary guest producer ABI.

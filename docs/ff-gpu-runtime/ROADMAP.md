@@ -1936,6 +1936,28 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   fixed-point values, descriptor tails, truncation and null input.
 - [x] Add `glTexEnvx` to the host-contract coverage inventory and update the
   graphics protocol map.
+- [x] Pass branch-push Express host-contract CI [48245159193](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48245159193), [48245169520](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48245169520) and [48245176256](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48245176256).
+- [x] Pass exact-head PR Express host-contract [48245378531](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48245378531), MergeGuard [48245378642](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48245378642) and full Windows Trinity/QEMU [48245378577](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48245378577).
+- [x] Pass merge-push Express host-contract [48247173288](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48247173288) and full Windows Trinity/QEMU [48247173331](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48247173331).
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded texture environment setter payloads (Chunk 148)
+
+- [x] Replace raw guest-pointer reads and whole-descriptor fallback allocation
+  in `FUNID_glTexEnvf` (function ID 359) and `FUNID_glTexEnvi`
+  (function ID 360).
+- [x] Reuse `glv3_get_enum_enum_glint_params` to validate/materialize the
+  fixed 12-byte `GLenum target + GLenum pname + 32-bit value` record.
+- [x] Preserve float payload bits with a fixed-width `GLint` container and
+  `memcpy` into `GLfloat`; preserve the integer operation's signed `GLint`.
+- [x] Preserve both existing special dispatches, function IDs, field order,
+  parameter guards, payload width and transport layout.
+- [x] Add C99 coverage for unaligned input, target/pname order, exact float
+  bit preservation, negative integer values, descriptor tails, truncation
+  and null payloads.
+- [x] Update the graphics protocol map and host-contract coverage inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
   Windows Trinity/QEMU CI.
