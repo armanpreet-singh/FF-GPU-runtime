@@ -2243,7 +2243,37 @@ guest ABI are changed.
   `glClearColorxOES` dispatch and transport layout.
 - [x] Add C99 coverage for unaligned four-component input, signed value
   preservation, descriptor tails, truncation and null input.
-- [x] Update the graphics protocol map and host-contract coverage inventory.
+- [x] Update the graphics protocol map, plan and host-contract inventory.
+- [x] Pass branch-push Express host-contract runs
+  [48338562856](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48338562856),
+  [48338575283](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48338575283)
+  and [48338582862](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48338582862).
+- [x] Pass exact-head PR Express host-contract
+  [48338714917](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48338714917),
+  MergeGuard [48338714924](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48338714924)
+  and full Windows Trinity/QEMU
+  [48338714690](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48338714690).
+- [x] Pass merge-push Express host-contract
+  [48340930345](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48340930345).
+- [ ] Pass merge-push full Windows Trinity/QEMU
+  [48340930237](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48340930237)
+  (still compiling at the latest check).
+
+No guest function IDs, parameter ordering, transport layout or asserted
+guest ABI are changed.
+
+
+## Bounded fixed-point clear-depth scalar input (Chunk 161)
+
+- [x] Replace the raw guest-pointer cast and descriptor-sized fallback
+  allocation in `FUNID_glClearDepthxOES` (function ID 249).
+- [x] Materialize exactly one 32-bit `GLfixed` through the shared bounded
+  fixed-vector helper and copy it into aligned stack storage.
+- [x] Preserve the parameter-count guard, scalar payload width,
+  `glClearDepthxOES` dispatch and transport layout.
+- [x] Add C99 checks for unaligned input, signed bit preservation,
+  descriptor tails, truncation, null input and overflowing element counts.
+- [x] Update the graphics protocol map, plan and host-contract inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
   Windows Trinity/QEMU CI.
