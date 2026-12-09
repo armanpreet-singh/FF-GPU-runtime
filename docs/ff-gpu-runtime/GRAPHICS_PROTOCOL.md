@@ -710,3 +710,19 @@ contract tests cover an unaligned record, negative fixed-point value
 preservation, exact record length, descriptor tail and truncation. The tests
 validate only the host-side layout and do not establish proprietary guest ABI
 compatibility.
+
+
+## 42. Bounded shade-model enum input (Chunk 146)
+
+The `FUNID_glShadeModel` handler (function ID 363) now reads its single
+32-bit `GLenum mode` through the existing bounded single-`GLuint` payload
+decoder. The helper validates the descriptor/scatter capacity, materializes
+only the required value when direct guest memory is unavailable, and decodes
+through the alignment-safe uint32 header helper. The result is converted to
+`GLenum` and passed to the unchanged `d_glShadeModel_special` dispatch.
+
+The operation's function ID, one-value payload width, parameter-count guard
+and transport layout are unchanged. C99 checks cover unaligned input,
+enum-bit preservation, descriptor tail, truncation and null input. As with
+the other host-side contract tests, this does not prove compatibility with
+the proprietary guest producer ABI.

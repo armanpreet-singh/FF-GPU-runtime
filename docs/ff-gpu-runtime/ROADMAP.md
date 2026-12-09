@@ -1894,6 +1894,26 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Add C99 regression coverage for unaligned input, negative value
   preservation, exact extent, descriptor tail and truncated input.
 - [x] Update the graphics protocol map and host-contract coverage inventory.
+- [x] Pass branch-push Express host-contract CI [48239311088](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48239311088), [48239317118](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48239317118) and [48239323446](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48239323446).
+- [x] Pass exact-head PR Express host-contract [48239478479](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48239478479), MergeGuard [48239478555](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48239478555) and full Windows Trinity/QEMU [48239478500](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48239478500).
+- [x] Pass merge-push Express host-contract [48241211506](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48241211506).
+- [ ] Pass merge-push full Windows Trinity/QEMU [48241211499](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48241211499) (running at this checkpoint).
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+
+## Bounded shade-model GLenum payload (Chunk 146)
+
+- [x] Replace raw guest-pointer casts and legacy fallback allocation in
+  `FUNID_glShadeModel` (function ID 363) with the existing bounded
+  single-32-bit payload decoder.
+- [x] Preserve the enum bit pattern and existing
+  `d_glShadeModel_special` dispatch, function ID and transport layout.
+- [x] Add C99 regression checks for unaligned input, enum preservation,
+  descriptor tail, truncation and null input.
+- [x] Add `glShadeModel` to the host-contract coverage inventory and update
+  the graphics protocol map.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
   Windows Trinity/QEMU CI.

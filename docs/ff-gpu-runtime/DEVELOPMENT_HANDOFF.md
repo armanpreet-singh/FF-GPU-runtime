@@ -1,13 +1,14 @@
-## 0. Current checkpoint — Chunk 145 in progress (2026-12-09)
+## 0. Current checkpoint — Chunk 146 in progress (2026-12-09)
 
-- Verified main baseline: `1e2b11ca97c49ed9b61c064aeb8e7153f6364af9`, the merge commit for Chunk 144 through [PR #98](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/98).
-- Chunk 144 exact-head PR Express host-contract [48237261790], full Windows Trinity/QEMU [48237262291] and MergeGuard [48237261700] passed. Post-merge Express host-contract [48238582267] passed. Post-merge Windows Trinity/QEMU [48238582067] was still running at the latest check.
-- Chunk 145 branch: `chunk-145-bounded-tex-parameterx-payload`, created from the verified main baseline.
-- Scope: harden `FUNID_glTexParameterx` (function ID 362), the remaining fixed-point scalar texture setter adjacent to Chunk 144's float/integer scalar and vector setters.
-- Reuse `glv3_get_texture_parameter_payload` to validate and materialize the 12-byte `GLenum target + GLenum pname + GLint param` record. Extract the signed fixed-point value using `memcpy`.
-- Preserve `d_glTexParameterx_special`, function ID, field order, signed parameter bits and transport layout.
-- Add C99 contract coverage for unaligned input, negative fixed-point value preservation, exact extent, descriptor tail and truncation. Update the graphics protocol map, roadmap, status and contract inventory.
-- Branch-push, exact-head PR, MergeGuard and full Windows Trinity/QEMU validation are pending. Do not call the chunk complete until checks reference the exact final branch head.
+- Verified main baseline: `ea7ef77ad511d9c7ae5c4e57569044038bb80b4c`, the merge commit for Chunk 145 through [PR #99](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/99).
+- Chunk 145 exact-head PR Express host-contract [48239478479], full Windows Trinity/QEMU [48239478500] and MergeGuard [48239478555] passed. Post-merge Express host-contract [48241211506] passed; post-merge full Windows Trinity/QEMU [48241211499] was still running at this checkpoint.
+- Chunk 145 hardened `FUNID_glTexParameterx` (function ID 362) using the bounded texture-parameter payload materializer to validate the 12-byte target/pname/signed-GLint record. Its regression tests and protocol/roadmap/coverage updates were merged in PR #99.
+- Chunk 146 branch: `chunk-146-bounded-shade-model-enum`, created from the verified main baseline.
+- Scope: harden `FUNID_glShadeModel` (function ID 363), whose fixed one-`GLenum` record was still decoded using raw guest-pointer access and whole-descriptor fallback allocation.
+- Reuse `glv3_get_uint_param` to validate/materialize the single 32-bit value and decode it alignment-safely. Convert the decoded `GLuint` bit pattern to `GLenum` and preserve the existing `d_glShadeModel_special` dispatch.
+- Preserve the function ID, one-value field order, wire width, parameter-count guard and transport layout.
+- Add C99 contract coverage for unaligned input, enum-bit preservation, exact field extent, descriptor tail, truncation and null input. Add the operation to the host-contract coverage inventory and update the protocol map and roadmap.
+- Branch-push Express host-contract runs [48241909133], [48241916489] and [48241921905] have started. Exact final-head PR Express host-contract, MergeGuard and full Windows Trinity/QEMU validation remain pending.
 - The public host source does not include the proprietary guest producer. Host-only contract tests do not prove Android guest compatibility.
 - Android runtime, physical Intel/AMD/NVIDIA rendering, display-route validation and target-application compatibility remain unverified.
 

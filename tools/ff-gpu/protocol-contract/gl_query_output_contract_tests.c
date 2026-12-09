@@ -341,6 +341,42 @@ int main(void) {
               "glBeginTransformFeedback clears its decoded mode after truncation");
     }
 
+
+    /* glShadeModel uses the bounded single-32-bit GLenum payload contract. */
+    {
+        uint8_t payload[8] = {0};
+        uint8_t unaligned_storage[9] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_mode = UINT32_C(0x00001D00); /* GL_FLAT */
+        uint32_t decoded_mode = UINT32_C(0xFFFFFFFF);
+
+        memcpy(payload, &expected_mode, sizeof(expected_mode));
+        payload[4] = 0xA1;
+        payload[5] = 0xB2;
+        payload[6] = 0xC3;
+        payload[7] = 0xD4;
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_uint_header_decode(
+                  unaligned, sizeof(expected_mode), &decoded_mode),
+              "glShadeModel accepts its exact unaligned GLenum payload");
+        check(decoded_mode == expected_mode,
+              "glShadeModel preserves the complete shading-mode enum");
+        check(express_gpu_gl_uint_header_decode(
+                  unaligned, sizeof(payload), &decoded_mode),
+              "glShadeModel ignores descriptor tail capacity");
+
+        decoded_mode = UINT32_C(0xFFFFFFFF);
+        check(!express_gpu_gl_uint_header_decode(
+                  unaligned, sizeof(expected_mode) - 1, &decoded_mode),
+              "glShadeModel rejects a truncated GLenum payload");
+        check(decoded_mode == 0,
+              "glShadeModel clears the decoded enum after truncation");
+        check(!express_gpu_gl_uint_header_decode(
+                  NULL, sizeof(expected_mode), &decoded_mode),
+              "glShadeModel rejects a null payload");
+    }
+
     /* glBindProgramPipeline shares this bounded single-GLuint contract. */
     {
         uint8_t payload[8] = {0};
