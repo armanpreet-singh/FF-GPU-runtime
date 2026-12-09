@@ -726,3 +726,20 @@ and transport layout are unchanged. C99 checks cover unaligned input,
 enum-bit preservation, descriptor tail, truncation and null input. As with
 the other host-side contract tests, this does not prove compatibility with
 the proprietary guest producer ABI.
+
+
+## 43. Bounded fixed-point texture environment setter (Chunk 147)
+
+The `FUNID_glTexEnvx` handler (function ID 361) now validates and
+materializes its fixed 12-byte `GLenum target + GLenum pname + GLfixed param`
+record through the bounded guest-payload path. It reuses the alignment-safe
+three-uint header decoder through the generalized
+`glv3_get_enum_enum_glint_params` helper, with a width check and
+`memcpy` preservation of the signed fixed-point bits.
+
+The existing `d_glTexEnvx_special` dispatch, function ID, parameter ordering
+and transport layout remain unchanged. C99 coverage checks unaligned input,
+target/pname ordering, negative fixed-point preservation, descriptor tail
+capacity, truncation and null input. The related `glTexEnvf` and
+`glTexEnvi` handlers remain outside this chunk. Host-side contract tests do
+not prove compatibility with the proprietary guest producer ABI.
