@@ -1041,3 +1041,20 @@ layout remain unchanged. Portable C99 coverage checks unaligned input,
 signed fixed-point preservation, near/far ordering, descriptor tails,
 truncation and null input. Host-side tests do not prove compatibility with
 the proprietary Android guest producer ABI.
+
+
+## 60. Bounded fixed-point fog parameter input (Chunk 164)
+
+The `FUNID_glFogxOES` handler (function ID 252) now decodes its packed
+8-byte input as a 32-bit `GLenum pname` followed by a signed 32-bit
+`GLfixed param` through the shared bounded two-word header decoder. The
+fixed-point word is copied into aligned `GLfixed` storage with `memcpy`
+before the existing `glFogxOES` dispatch.
+
+The previous raw guest-pointer casts and descriptor-sized fallback
+allocation are removed. Function ID, parameter-count guard, field order,
+payload width, dispatch and transport layout remain unchanged. Portable
+C99 coverage checks unaligned input, signed fixed-point preservation,
+pname/parameter ordering, descriptor tails, truncation and null input.
+Host-side tests do not prove compatibility with the proprietary Android
+guest producer ABI.
