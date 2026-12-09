@@ -1914,6 +1914,28 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   descriptor tail, truncation and null input.
 - [x] Add `glShadeModel` to the host-contract coverage inventory and update
   the graphics protocol map.
+- [x] Pass branch-push Express host-contract CI [48241909133](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48241909133), [48241916489](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48241916489) and [48241921905](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48241921905).
+- [x] Pass exact-head PR Express host-contract [48242072411](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48242072411), MergeGuard [48242072309](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48242072309) and full Windows Trinity/QEMU [48242072337](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48242072337).
+- [x] Pass merge-push Express host-contract [48243754959](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48243754959).
+- [ ] Pass merge-push full Windows Trinity/QEMU [48243754844](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48243754844) (running at this checkpoint).
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded fixed-point texture environment setter payload (Chunk 147)
+
+- [x] Replace raw guest-pointer reads and whole-descriptor fallback allocation
+  in `FUNID_glTexEnvx` (function ID 361).
+- [x] Reuse the bounded guest-payload materializer and generalized
+  `glv3_get_enum_enum_glint_params` decoder for the fixed 12-byte
+  `GLenum target + GLenum pname + GLfixed param` record.
+- [x] Preserve the signed fixed-point bit pattern using `memcpy`, plus the
+  existing `d_glTexEnvx_special` dispatch, function ID, parameter ordering
+  and transport layout.
+- [x] Add C99 coverage for unaligned input, target/pname ordering, negative
+  fixed-point values, descriptor tails, truncation and null input.
+- [x] Add `glTexEnvx` to the host-contract coverage inventory and update the
+  graphics protocol map.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
   Windows Trinity/QEMU CI.
