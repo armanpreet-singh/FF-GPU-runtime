@@ -3588,7 +3588,7 @@ int main(void) {
     /* glTexParameterf/i are packed 12-byte target/pname/value records. */
     {
         uint8_t payload[12] = {0};
-        uint8_t unaligned_storage[13] = {0};
+        uint8_t unaligned_storage[14] = {0};
         uint8_t *unaligned = unaligned_storage + 1;
         const uint32_t expected_target = UINT32_C(0x0DE1);
         const uint32_t expected_pname = UINT32_C(0x2801);
