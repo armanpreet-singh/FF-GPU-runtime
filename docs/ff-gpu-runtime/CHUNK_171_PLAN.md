@@ -24,21 +24,22 @@ ordering, dispatch and transport layout.
 
 ## Contract coverage
 
-Add portable C99 checks for unaligned three-value input, `nx/ny/nz`
+Portable C99 checks cover unaligned three-value input, `nx/ny/nz`
 ordering, signed fixed-point bit preservation, unused descriptor-tail
 capacity, truncation, null input, zero element count, invalid element
-width and overflowing element counts. Register `glNormal3xOES` in the
-host-contract coverage inventory and graphics protocol map.
+width and overflowing element counts. The handler is registered in the
+host-contract inventory and graphics protocol map.
 
-## Validation
+## Validation outcome
 
-- Branch-push Express host-contract CI.
-- Exact-head PR Express host-contract CI and MergeGuard.
-- Full Windows Trinity/QEMU build, smoke tests and runtime preflight.
-- Post-merge Express host-contract and full Windows Trinity/QEMU workflows.
+- [x] Exact-head PR Express host-contract [48402936725](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48402936725).
+- [x] MergeGuard [48402936839](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48402936839).
+- [x] Full Windows Trinity/QEMU PR build [48402936600](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48402936600).
+- [x] Post-merge Express host-contract [48405374975](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48405374975).
+- [ ] Post-merge Windows Trinity/QEMU [48405375220](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48405375220) was still running at the latest check.
 
-Record only workflow results actually observed. Do not mark the chunk
-complete while required validation is pending.
+PR [#125](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/125) merged at
+`08e95270dc1d42c294f553270c968c89e0e4b6af`.
 
 ## Compatibility boundary
 
