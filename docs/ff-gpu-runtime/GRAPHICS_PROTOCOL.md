@@ -1198,3 +1198,20 @@ signed fixed-point preservation, descriptor-tail capacity, truncation,
 null input, zero count, invalid element width and overflowing element
 counts. Host-side tests do not prove compatibility with the proprietary
 Android guest producer ABI.
+
+
+## 69. Bounded fixed-point point-size input (Chunk 173)
+
+The `FUNID_glPointSizexOES` handler (function ID 261) now validates and
+materializes its unprefixed 4-byte payload through the shared bounded
+fixed-vector materializer. It copies one signed 32-bit `GLfixed size`
+value into aligned host storage before the unchanged
+`glPointSizexOES` dispatch.
+
+The previous raw guest-pointer cast and descriptor-sized fallback
+allocation are removed. Function ID, parameter-count guard, payload
+width, dispatch and transport layout remain unchanged. Portable C99
+coverage checks unaligned input, signed-value preservation,
+descriptor-tail capacity, truncation, null input, zero element count,
+invalid element width and overflowing element counts. Host-side tests do
+not prove compatibility with the proprietary Android guest producer ABI.

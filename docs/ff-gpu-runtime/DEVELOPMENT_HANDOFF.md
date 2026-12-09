@@ -1,14 +1,61 @@
-## 0. Current checkpoint: Chunk 172 in progress (2026-12-10)
+## 0. Current checkpoint: Chunk 173 in progress (2026-12-10)
 
-- Verified main baseline: `08e95270dc1d42c294f553270c968c89e0e4b6af`, Chunk 171 merged through [PR #125](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/125).
-- Chunk 171 exact-head PR Express host-contract [48402936725](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48402936725), MergeGuard [48402936839](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48402936839) and full Windows Trinity/QEMU [48402936600](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48402936600) passed.
-- Chunk 171 post-merge Express host-contract [48405374975](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48405374975) passed. Post-merge Windows Trinity/QEMU [48405375220](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48405375220) was still running at the latest check.
-- Chunk 172 branch: `chunk-172-bounded-orthox`, based on the verified main commit `08e95270dc1d42c294f553270c968c89e0e4b6af`.
-- Target: harden `FUNID_glOrthoxOES` (function ID 260), whose unprefixed 24-byte payload contains six signed 32-bit `GLfixed` values in `left/right/bottom/top/near/far` order.
-- Replace raw guest-pointer casts and descriptor-sized fallback allocation with `glv3_copy_fixed_vector_payload(&all_para[0], ortho, 6)`, validating and copying the full vector into aligned storage before unchanged GL dispatch.
-- Preserve parameter-count guard, function ID, payload width, field order, dispatch and transport layout. Add C99 coverage for unaligned input, signed values, descriptor tails, truncation, null input, zero count, invalid element width and overflow.
-- Chunk 172 branch-push, exact-head PR Express host-contract, MergeGuard, full Windows Trinity/QEMU and post-merge validation are pending.
-- The proprietary Android guest producer ABI, Android runtime, physical GPU rendering, display-route validation and target-application compatibility remain unverified.
+- Verified main baseline: `7d114824055aa305af2c719f525f33735bee08a7`,
+  Chunk 172 merged through
+  [PR #126](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/126).
+- Chunk 172 exact-head PR Express host-contract
+  [48406487034](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48406487034),
+  MergeGuard
+  [48406487158](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48406487158)
+  and full Windows Trinity/QEMU
+  [48406487131](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48406487131)
+  passed. Post-merge Express
+  [48408803005](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48408803005)
+  passed; post-merge Windows
+  [48408803260](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48408803260)
+  is still in progress.
+- Chunk 173 branch: `chunk-173-bounded-point-size`, based on
+  `7d114824055aa305af2c719f525f33735bee08a7`.
+- Target: harden `FUNID_glPointSizexOES` (function ID 261), whose
+  unprefixed 4-byte payload contains one signed 32-bit `GLfixed size`.
+- Replace the raw guest-pointer cast and descriptor-sized fallback
+  allocation with
+  `glv3_copy_fixed_vector_payload(&all_para[0], &size, 1)`, validating
+  and copying into aligned host storage before the unchanged dispatch.
+- Preserve the parameter-count guard, function ID, payload width,
+  dispatch and transport layout. Add C99 coverage for unaligned input,
+  signed-value preservation, descriptor tails, truncation, null input,
+  zero count, invalid element width and overflow.
+- Chunk 173 branch-push, exact-head PR Express host-contract, MergeGuard,
+  full Windows Trinity/QEMU and post-merge validation are pending.
+- The proprietary Android guest producer ABI, Android runtime, physical
+  GPU rendering, display-route validation and target-application
+  compatibility remain unverified.
+
+## Historical checkpoint — Chunk 172 (2026-12-10)
+
+## Historical checkpoint — Chunk 172 (2026-12-10)
+
+- PR [#126](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/126)
+  merged at `7d114824055aa305af2c719f525f33735bee08a7`.
+- It hardened `FUNID_glOrthoxOES` (function ID 260), replacing raw
+  guest-pointer casts and descriptor-sized fallback allocation for the
+  unprefixed 24-byte six-`GLfixed` `left/right/bottom/top/near/far`
+  payload with the bounded fixed-vector materializer.
+- Exact-head Express host-contract
+  [48406487034](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48406487034),
+  MergeGuard
+  [48406487158](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48406487158)
+  and full Windows Trinity/QEMU
+  [48406487131](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48406487131)
+  passed. Post-merge Express
+  [48408803005](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48408803005)
+  passed; post-merge Windows
+  [48408803260](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48408803260)
+  is still in progress at this checkpoint.
+- Host-side tests do not prove proprietary Android guest ABI compatibility,
+  Android runtime behavior, physical GPU rendering or application
+  compatibility.
 
 ## Historical checkpoint — Chunk 171 (2026-12-10)
 

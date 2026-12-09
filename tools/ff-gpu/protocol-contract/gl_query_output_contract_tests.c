@@ -5398,6 +5398,60 @@ int main(void) {
               "glLineWidthxOES rejects overflowing value count");
     }
 
+
+    /* glPointSizexOES carries one unprefixed signed GLfixed point size. */
+    {
+        const size_t point_size_bytes = sizeof(uint32_t);
+        uint8_t payload[2 * sizeof(uint32_t)] = {0};
+        uint8_t unaligned_storage[2 * sizeof(uint32_t) + 1] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const int32_t expected_size = INT32_MIN + INT32_C(0x2468A);
+        int32_t decoded_size = 0;
+        size_t required_bytes = 99;
+
+        memcpy(payload, &expected_size, point_size_bytes);
+        payload[point_size_bytes] = UINT8_C(0xA1);
+        payload[point_size_bytes + 1] = UINT8_C(0xB2);
+        payload[point_size_bytes + 2] = UINT8_C(0xC3);
+        payload[point_size_bytes + 3] = UINT8_C(0xD4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, point_size_bytes, sizeof(uint32_t), 1,
+                  &required_bytes),
+              "glPointSizexOES accepts exact unaligned scalar input");
+        memcpy(&decoded_size, unaligned, point_size_bytes);
+        check(required_bytes == point_size_bytes &&
+                  decoded_size == expected_size,
+              "glPointSizexOES preserves the signed GLfixed point-size value");
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), 1,
+                  &required_bytes) && required_bytes == point_size_bytes,
+              "glPointSizexOES ignores unused descriptor tail capacity");
+
+        required_bytes = 99;
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, point_size_bytes - 1, sizeof(uint32_t), 1,
+                  &required_bytes) && required_bytes == 0,
+              "glPointSizexOES rejects truncated scalar input and clears output");
+        required_bytes = 99;
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  NULL, point_size_bytes, sizeof(uint32_t), 1,
+                  &required_bytes) && required_bytes == 0,
+              "glPointSizexOES rejects null scalar input and clears output");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), 0,
+                  &required_bytes),
+              "glPointSizexOES rejects an empty fixed-point vector");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), 0, 1, &required_bytes),
+              "glPointSizexOES rejects an invalid fixed-point element width");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), SIZE_MAX,
+                  &required_bytes),
+              "glPointSizexOES rejects overflowing element counts");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
