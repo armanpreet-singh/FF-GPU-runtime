@@ -1,13 +1,20 @@
-## 0. Current checkpoint: Chunk 159 in progress (2026-12-09)
+## 0. Current checkpoint: Chunk 160 in progress (2026-12-09)
 
-- Verified source baseline: `401598937937ca5ca14587bb9207cc1db69ab9db`, the current main head after the Chunk 158 documentation synchronization commits. Latest merged feature is Chunk 158 through [PR #112](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/112) at `07da029b42342e8aadb46e368c87f4b9a7a1639c`.
-- Chunk 158 exact-head Express host-contract [48325244636](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48325244636), MergeGuard [48325245005](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48325245005) and full Windows Trinity/QEMU [48325244697](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48325244697) passed. Merge-push Express host-contract [48326988120](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48326988120) and full Windows Trinity/QEMU [48326988089](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48326988089) both passed.
-- Chunk 159 branch: `chunk-159-bounded-alpha-funcx`, created from the verified main head above.
-- Scope: harden `FUNID_glAlphaFuncxOES` (function ID 247), whose fixed 8-byte `GLenum func + GLfixed ref` record still used raw guest-pointer casts and whole-descriptor fallback allocation.
-- Reuse the existing bounded two-32-bit-value materializer; preserve the signed fixed-point reference bits using `memcpy` into aligned host storage before the existing dispatch.
-- Preserve function ID 247, parameter-count guard, field order, `glAlphaFuncxOES` dispatch and transport layout. C99 coverage checks unaligned input, field order, signed bit preservation, descriptor tails, truncation and null input.
-- Required branch-push, exact-head PR, MergeGuard, full Windows Trinity/QEMU and merge-push validation remain pending.
-- The proprietary guest producer ABI, Android runtime, physical GPU rendering and target-application compatibility remain unverified.
+- Verified main baseline: `975d48de4292e947119e7ebaca2122a7d5af975d`, Chunk 159 merged through [PR #113](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/113).
+- Chunk 159 exact-head Express host-contract [48332687347](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48332687347), MergeGuard [48332687454](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48332687454) and full Windows Trinity/QEMU [48332687836](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48332687836) passed. Merge-push Express host-contract [48334910430](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48334910430) and full Windows Trinity/QEMU [48334910402](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48334910402) both passed.
+- Chunk 160 branch: `chunk-160-bounded-clear-colorx`, created from the verified main merge commit above.
+- Scope: harden `FUNID_glClearColorxOES` (function ID 248), whose fixed 16-byte payload still used raw guest-pointer casts and whole-descriptor fallback allocation.
+- Generalize the Chunk 158 bounded fixed-vector materializer to accept a caller-specified element count, retaining the 16-element matrix path and using four aligned `GLfixed` values for RGBA.
+- Preserve function ID, parameter-count guard, RGBA ordering, `glClearColorxOES` dispatch and transport layout. Add C99 coverage for unaligned input, signed fixed-point values, descriptor tails, truncation and null input.
+- Branch-push, exact-head PR, MergeGuard, full Windows Trinity/QEMU and merge-push validation are pending.
+- Proprietary Android guest producer ABI, Android runtime, physical GPU rendering and target-application compatibility remain unverified.
+
+## Historical checkpoint — Chunk 159 (2026-12-09)
+
+- PR [#113](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/113) merged at `975d48de4292e947119e7ebaca2122a7d5af975d`.
+- It hardened `FUNID_glAlphaFuncxOES` (function ID 247), replacing raw unaligned reads and whole-descriptor fallback allocation with bounded two-value decoding and aligned fixed-point bit preservation.
+- Branch-push Express workflows [48332513380](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48332513380), [48332522857](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48332522857) and [48332530926](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48332530926), exact-head PR Express [48332687347](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48332687347), MergeGuard [48332687454](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48332687454), full Windows Trinity/QEMU [48332687836](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48332687836), merge-push Express [48334910430](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48334910430) and Windows Trinity/QEMU [48334910402](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48334910402) all passed.
+- Host-side tests validate the imported host decoder only; guest producer ABI, Android runtime, physical GPU rendering and application compatibility remain unverified.
 
 ## Historical checkpoint — Chunk 158 (2026-12-09)
 
