@@ -1,14 +1,14 @@
-## 0. Current checkpoint: Chunk 162 in progress (2026-12-09)
+## 0. Current checkpoint: Chunk 163 in progress (2026-12-09)
 
-- Verified main baseline: `e4fbd87475011f32dec76d5226e754f968108bcb`, Chunk 161 merged through [PR #115](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/115).
-- Chunk 161 exact-head PR Express host-contract [48342901019](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48342901019), MergeGuard [48342900895](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48342900895) and full Windows Trinity/QEMU [48342900981](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48342900981) passed.
-- Chunk 161 merge-push Express host-contract [48345749875](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48345749875) passed. Merge-push Windows Trinity/QEMU [48345749606](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48345749606) was still in Windows QEMU configure at the latest check.
-- Chunk 160 merge-push Windows Trinity/QEMU [48340930237](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48340930237) eventually passed; its other required PR and merge-push checks passed.
-- Chunk 162 branch: `chunk-162-bounded-color4x`, created from the verified main merge commit above.
-- Scope: harden `FUNID_glColor4xOES` (function ID 250), whose four-value unprefixed fixed-point payload currently uses raw guest-pointer casts and descriptor-sized fallback allocation.
-- Replace the old path with `glv3_copy_fixed_vector_payload(&all_para[0], color, 4)`, copying exactly four values into aligned stack storage before unchanged `glColor4xOES` dispatch.
-- Preserve function ID, parameter-count guard, payload width, RGBA ordering, dispatch and transport layout. Add C99 coverage for unaligned input, signed component preservation, descriptor tails, truncation and null input.
-- Chunk 162 branch-push, exact-head PR, MergeGuard, full Windows Trinity/QEMU and merge-push validation are pending.
+- Verified main baseline: `ceab94f156e61e7e95c99c5cfb7fa1b2e935177c`, Chunk 162 merged through [PR #116](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/116).
+- Chunk 162 exact-head PR Express host-contract [48346468230](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48346468230), MergeGuard [48346468125](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48346468125) and full Windows Trinity/QEMU [48346468217](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48346468217) passed.
+- Chunk 162 merge-push Express host-contract [48348729145](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48348729145) passed. Merge-push Windows Trinity/QEMU [48348729251](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48348729251) was still running at the latest check.
+- Chunk 161 merge-push Windows Trinity/QEMU [48345749606](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48345749606) eventually passed; its exact-head PR and merge-push Express checks passed.
+- Chunk 163 branch: `chunk-163-bounded-depth-range-x`, created from the verified main merge commit above.
+- Scope: harden `FUNID_glDepthRangexOES` (function ID 251), a packed 8-byte input containing two 32-bit `GLfixed` values currently read through raw guest-pointer casts with descriptor-sized fallback allocation.
+- Replace the old path with `glv3_copy_fixed_vector_payload(&all_para[0], range, 2)`, copy both values into aligned stack storage, then dispatch with the original near/far order.
+- Preserve function ID, payload width, parameter-count guard, near/far order, dispatch and transport layout. Add C99 coverage for unaligned input, signed component preservation, ordering, descriptor tails, truncation and null input.
+- Chunk 163 branch-push, exact-head PR, MergeGuard, full Windows Trinity/QEMU and merge-push validation are pending.
 - Proprietary Android guest producer ABI, Android runtime, physical GPU rendering, display-route validation and target-application compatibility remain unverified.
 
 ## Historical checkpoint — Chunk 160 (2026-12-09)

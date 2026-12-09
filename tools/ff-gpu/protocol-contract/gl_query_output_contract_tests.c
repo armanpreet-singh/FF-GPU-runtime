@@ -4849,6 +4849,50 @@ int main(void) {
               "glColor4xOES rejects null color input");
     }
 
+    /* glDepthRangexOES carries near and far GLfixed values. */
+    {
+        const size_t value_count = 2;
+        const size_t range_bytes = value_count * sizeof(uint32_t);
+        uint8_t payload[2 * sizeof(uint32_t) + 4] = {0};
+        uint8_t unaligned_storage[2 * sizeof(uint32_t) + 5] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const int32_t expected_range[2] = {
+            INT32_MIN + 83, INT32_MAX - 97
+        };
+        int32_t decoded_range[2] = {0};
+        size_t required_bytes = 99;
+
+        memcpy(payload, expected_range, range_bytes);
+        payload[range_bytes] = UINT8_C(0x31);
+        payload[range_bytes + 1] = UINT8_C(0x42);
+        payload[range_bytes + 2] = UINT8_C(0x53);
+        payload[range_bytes + 3] = UINT8_C(0x64);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, range_bytes, sizeof(uint32_t), value_count,
+                  &required_bytes),
+              "glDepthRangexOES accepts unaligned near/far input");
+        memcpy(decoded_range, unaligned, range_bytes);
+        check(required_bytes == range_bytes &&
+                  memcmp(decoded_range, expected_range, range_bytes) == 0,
+              "glDepthRangexOES preserves near/far order and signed GLfixed bits");
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == range_bytes,
+              "glDepthRangexOES ignores descriptor tail capacity");
+
+        required_bytes = 99;
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, range_bytes - 1, sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == 0,
+              "glDepthRangexOES rejects truncated near/far input");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  NULL, range_bytes, sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == 0,
+              "glDepthRangexOES rejects null near/far input");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;

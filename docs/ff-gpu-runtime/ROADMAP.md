@@ -2300,6 +2300,32 @@ guest ABI are changed.
 - [x] Add C99 checks for unaligned input, signed component preservation,
   descriptor tails, truncation and null input.
 - [x] Update the graphics protocol map, plan and host-contract inventory.
+- [x] Pass exact-head PR Express host-contract
+  [48346468230](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48346468230),
+  MergeGuard [48346468125](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48346468125)
+  and full Windows Trinity/QEMU
+  [48346468217](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48346468217).
+- [x] Pass merge-push Express host-contract
+  [48348729145](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48348729145).
+- [ ] Pass merge-push full Windows Trinity/QEMU
+  [48348729251](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48348729251)
+  (still running at the latest check).
+
+No guest function IDs, parameter ordering, transport layout or asserted
+guest ABI are changed.
+
+
+## Bounded fixed-point depth-range input (Chunk 163)
+
+- [x] Replace raw guest-pointer casts and descriptor-sized fallback
+  allocation in `FUNID_glDepthRangexOES` (function ID 251).
+- [x] Materialize exactly two 32-bit `GLfixed` values through the shared
+  bounded fixed-vector helper and copy them into aligned stack storage.
+- [x] Preserve the parameter-count guard, near/far ordering, payload width,
+  `glDepthRangexOES` dispatch and transport layout.
+- [x] Add C99 checks for unaligned input, signed values, near/far ordering,
+  descriptor tails, truncation and null input.
+- [x] Update the graphics protocol map, plan and host-contract inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
   Windows Trinity/QEMU CI.
