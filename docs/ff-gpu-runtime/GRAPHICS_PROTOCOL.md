@@ -900,3 +900,22 @@ preservation, descriptor tails, truncation, null input, overflow, missing
 outputs, scalar `GL_SHININESS` and the shared three-value `GL_SPOT_DIRECTION` sizing entry. The latter checks generic payload extent only; it does not assert that `GL_SPOT_DIRECTION` is valid for the material API.
 These host-side checks do not prove compatibility with the proprietary
 Android guest producer.
+
+
+## 52. Bounded fixed-point point-parameter vector input (Chunk 156)
+
+The `FUNID_glPointParameterxvOES` handler (function ID 333) now validates
+its packed `GLenum pname + GLfixed[]` payload through the existing bounded
+single-enum vector materializer. It retains the existing
+`gl_pname_size(pname)` rule, validates the complete vector extent against
+descriptor and scatter capacity, and copies the fixed-point values into
+aligned host storage before the existing `glPointParameterxvOES` dispatch.
+
+The previous unaligned guest-pointer casts and whole-descriptor fallback
+allocation are removed. Function ID, pname/value ordering, parameter guard,
+dispatch and transport layout remain unchanged. C99 coverage checks an
+unaligned three-value `GL_POINT_DISTANCE_ATTENUATION` vector, signed
+fixed-point preservation, descriptor tails, truncation, null input,
+overflow, missing outputs and scalar `GL_POINT_SIZE_MIN`. These host-side
+checks do not prove compatibility with the proprietary Android guest
+producer.
