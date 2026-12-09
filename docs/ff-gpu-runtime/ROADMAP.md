@@ -2067,10 +2067,9 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Add C99 checks for unaligned four-value ambient input, signed fixed-point
   bits, descriptor tails, truncation, null input, overflow and scalar pnames.
 - [x] Update the graphics protocol map and host-contract coverage inventory.
-- [ ] Pass branch-push Express host-contract CI.
-- [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
-  Windows Trinity/QEMU CI.
-- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+- [x] Pass branch-push Express host-contract CI [48269055907](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48269055907).
+- [x] Pass exact-head PR Express host-contract [48269191045](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48269191045), MergeGuard [48269190916](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48269190916) and full Windows Trinity/QEMU [48269190912](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48269190912).
+- [x] Pass merge-push Express host-contract [48270988064](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48270988064) and full Windows Trinity/QEMU [48270988084](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48270988084).
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 
@@ -2091,6 +2090,29 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   descriptor tails, truncation, null input, overflow, missing outputs,
   scalar `GL_SPOT_EXPONENT` and three-value `GL_SPOT_DIRECTION`.
 - [x] Update the graphics protocol map and host-contract inventory.
+- [x] Pass branch-push Express host-contract [48272872044](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48272872044).
+- [x] Pass exact-head PR Express host-contract [48272923789](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48272923789), MergeGuard [48272923650](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48272923650) and full Windows Trinity/QEMU [48272923822](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48272923822).
+- [x] Pass merge-push Express host-contract [48274726935](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48274726935) and full Windows Trinity/QEMU [48274726843](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48274726843).
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded fixed-point material vector payload (Chunk 155)
+
+- [x] Replace raw guest-pointer casts and whole-descriptor fallback allocation
+  in `FUNID_glMaterialxvOES` (function ID 331).
+- [x] Reuse the generic bounded two-enum vector materializer for the packed
+  `GLenum face + GLenum pname + GLfixed[]` payload.
+- [x] Preserve the existing `gl_pname_size(pname)` count rule and copy the
+  complete fixed-point vector into aligned host storage before dispatch.
+- [x] Preserve function ID, face/pname/value order, parameter guard,
+  `glMaterialxvOES` dispatch and transport layout.
+- [x] Add C99 coverage for unaligned four-value `GL_AMBIENT_AND_DIFFUSE`,
+  scalar `GL_SHININESS`, the shared three-value `GL_SPOT_DIRECTION` sizing entry, signed values,
+  descriptor tails, truncation, null input, overflow and missing outputs.
+  The three-value case exercises the shared pname-size table entry only; it
+  does not assert that `GL_SPOT_DIRECTION` is valid for the material API.
+- [x] Update the graphics protocol map and host-contract coverage inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
   Windows Trinity/QEMU CI.

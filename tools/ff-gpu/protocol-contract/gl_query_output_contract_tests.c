@@ -4362,6 +4362,122 @@ int main(void) {
         }
     }
 
+    /* glMaterialxvOES carries face, pname and a pname-sized GLfixed vector. */
+    {
+        const size_t prefix_bytes = 2 * sizeof(uint32_t);
+        uint8_t payload[28] = {0};
+        uint8_t unaligned_storage[29] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_face = UINT32_C(0x0408); /* GL_FRONT_AND_BACK */
+        const uint32_t expected_pname = UINT32_C(0x1602); /* GL_AMBIENT_AND_DIFFUSE */
+        const int32_t expected_values[4] = {
+            INT32_C(-65536), INT32_MIN + 31, INT32_MAX - 47, INT32_C(-13)
+        };
+        int32_t decoded_values[4] = {0, 0, 0, 0};
+        uint32_t decoded_face = UINT32_C(0xFFFFFFFF);
+        uint32_t decoded_pname = UINT32_C(0xFFFFFFFF);
+        size_t values_offset = 99;
+        size_t required_bytes = 99;
+        const size_t value_count = 4;
+        const size_t vector_bytes = sizeof(expected_values);
+
+        memcpy(payload, &expected_face, sizeof(expected_face));
+        memcpy(payload + sizeof(expected_face), &expected_pname,
+            sizeof(expected_pname));
+        memcpy(payload + prefix_bytes, expected_values, vector_bytes);
+        payload[24] = UINT8_C(0x51);
+        payload[25] = UINT8_C(0x62);
+        payload[26] = UINT8_C(0x73);
+        payload[27] = UINT8_C(0x84);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_enum_enum_vector_payload_layout(
+                  unaligned, prefix_bytes + vector_bytes, sizeof(uint32_t),
+                  value_count, &decoded_face, &decoded_pname, &values_offset,
+                  &required_bytes),
+              "glMaterialxvOES accepts exact unaligned face/pname/vector payload");
+        memcpy(decoded_values, unaligned + values_offset, vector_bytes);
+        check(decoded_face == expected_face && decoded_pname == expected_pname &&
+                  values_offset == prefix_bytes &&
+                  required_bytes == prefix_bytes + vector_bytes &&
+                  memcmp(decoded_values, expected_values, vector_bytes) == 0,
+              "glMaterialxvOES preserves face, pname order and signed fixed-point values");
+        check(express_gpu_gl_enum_enum_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  &decoded_face, &decoded_pname, &values_offset,
+                  &required_bytes),
+              "glMaterialxvOES ignores descriptor tail bytes");
+
+        required_bytes = 99;
+        check(!express_gpu_gl_enum_enum_vector_payload_layout(
+                  unaligned, prefix_bytes + vector_bytes - 1, sizeof(uint32_t),
+                  value_count, &decoded_face, &decoded_pname, &values_offset,
+                  &required_bytes) &&
+                  decoded_face == 0 && decoded_pname == 0 &&
+                  values_offset == 0 && required_bytes == 0,
+              "glMaterialxvOES rejects truncated vector and clears outputs");
+        check(!express_gpu_gl_enum_enum_vector_payload_layout(
+                  NULL, prefix_bytes + vector_bytes, sizeof(uint32_t),
+                  value_count, &decoded_face, &decoded_pname, &values_offset,
+                  &required_bytes),
+              "glMaterialxvOES rejects null vector payload");
+        check(!express_gpu_gl_enum_enum_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), SIZE_MAX,
+                  &decoded_face, &decoded_pname, &values_offset,
+                  &required_bytes),
+              "glMaterialxvOES rejects overflowing vector byte count");
+        check(!express_gpu_gl_enum_enum_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  NULL, &decoded_pname, &values_offset, &required_bytes),
+              "glMaterialxvOES rejects missing face output");
+        check(!express_gpu_gl_enum_enum_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  &decoded_face, NULL, &values_offset, &required_bytes),
+              "glMaterialxvOES rejects missing pname output");
+
+        {
+            const uint32_t scalar_pname = UINT32_C(0x1601); /* GL_SHININESS */
+            const int32_t scalar_value = INT32_C(32768);
+            uint8_t scalar_payload[12] = {0};
+            memcpy(scalar_payload, &expected_face, sizeof(expected_face));
+            memcpy(scalar_payload + sizeof(expected_face), &scalar_pname,
+                sizeof(scalar_pname));
+            memcpy(scalar_payload + prefix_bytes, &scalar_value,
+                sizeof(scalar_value));
+            check(express_gpu_gl_enum_enum_vector_payload_layout(
+                      scalar_payload, sizeof(scalar_payload), sizeof(uint32_t),
+                      1, &decoded_face, &decoded_pname, &values_offset,
+                      &required_bytes) &&
+                      decoded_face == expected_face &&
+                      decoded_pname == scalar_pname &&
+                      required_bytes == sizeof(scalar_payload),
+                  "glMaterialxvOES accepts scalar GL_SHININESS payload");
+        }
+
+        {
+            /* This shared pname-table entry is three components, but is not
+             * asserted to be a valid glMaterialxvOES pname. */
+            const uint32_t sizing_pname = UINT32_C(0x1204); /* GL_SPOT_DIRECTION */
+            const int32_t direction_values[3] = {
+                INT32_C(65536), INT32_C(-32768), INT32_C(16384)
+            };
+            uint8_t direction_payload[20] = {0};
+            memcpy(direction_payload, &expected_face, sizeof(expected_face));
+            memcpy(direction_payload + sizeof(expected_face), &sizing_pname,
+                sizeof(sizing_pname));
+            memcpy(direction_payload + prefix_bytes, direction_values,
+                sizeof(direction_values));
+            check(express_gpu_gl_enum_enum_vector_payload_layout(
+                      direction_payload, sizeof(direction_payload),
+                      sizeof(uint32_t), 3, &decoded_face, &decoded_pname,
+                      &values_offset, &required_bytes) &&
+                      decoded_face == expected_face &&
+                      decoded_pname == sizing_pname &&
+                      required_bytes == sizeof(direction_payload),
+                  "glMaterialxvOES layout preserves shared three-value pname extent");
+        }
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
