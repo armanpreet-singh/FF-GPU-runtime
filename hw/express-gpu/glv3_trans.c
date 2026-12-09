@@ -207,6 +207,83 @@ static int glv3_get_tex_storage_2d_multisample_params(
     return 1;
 }
 
+/* Materialize a bounded texture-parameter setter record.
+ * A zero fixed_value_count means use the legacy gl_pname_size(pname) rule.
+ */
+static unsigned char *glv3_get_texture_parameter_payload(
+    const Call_Para *input, size_t element_size, size_t fixed_value_count,
+    GLenum *target, GLenum *pname, size_t *value_count,
+    size_t *values_offset, int *payload_allocated)
+{
+    const size_t prefix_bytes = 2 * sizeof(uint32_t);
+    unsigned char *header;
+    unsigned char *payload;
+    int header_allocated = 0;
+    size_t required_bytes = 0;
+    size_t count;
+    size_t offset = 0;
+    uint32_t target_value;
+    uint32_t pname_value;
+    int decoded;
+
+    if (input == NULL || target == NULL || pname == NULL ||
+        value_count == NULL || values_offset == NULL ||
+        payload_allocated == NULL ||
+        sizeof(*target) != sizeof(uint32_t) ||
+        sizeof(*pname) != sizeof(uint32_t) ||
+        sizeof(GLint) != sizeof(uint32_t) ||
+        sizeof(GLfloat) != sizeof(float) ||
+        (element_size != sizeof(uint32_t) && element_size != sizeof(float))) {
+        return NULL;
+    }
+    *target = 0;
+    *pname = 0;
+    *value_count = 0;
+    *values_offset = 0;
+    *payload_allocated = 0;
+
+    if (input->data_len < prefix_bytes) return NULL;
+    header = glv3_get_guest_payload(input, prefix_bytes, &header_allocated);
+    if (header == NULL) return NULL;
+
+    decoded = express_gpu_gl_texture_parameter_payload_layout(
+        header, prefix_bytes, element_size, 0, &target_value, &pname_value,
+        &offset, &required_bytes);
+    if (header_allocated) g_free(header);
+    if (!decoded) return NULL;
+
+    count = fixed_value_count != 0 ? fixed_value_count :
+        gl_pname_size((GLenum)pname_value);
+    if (count > (SIZE_MAX - prefix_bytes) / element_size) return NULL;
+    required_bytes = prefix_bytes + count * element_size;
+    if (!glv3_guest_payload_capacity(input, required_bytes)) return NULL;
+
+    payload = glv3_get_guest_payload(input, required_bytes, payload_allocated);
+    if (payload == NULL) return NULL;
+
+    {
+        uint32_t checked_target;
+        uint32_t checked_pname;
+        size_t checked_offset = 0;
+        size_t checked_bytes = 0;
+        decoded = express_gpu_gl_texture_parameter_payload_layout(
+            payload, required_bytes, element_size, count, &checked_target,
+            &checked_pname, &checked_offset, &checked_bytes);
+        if (!decoded || checked_bytes != required_bytes ||
+            checked_target != target_value || checked_pname != pname_value) {
+            if (*payload_allocated) g_free(payload);
+            *payload_allocated = 0;
+            return NULL;
+        }
+        *target = (GLenum)checked_target;
+        *pname = (GLenum)checked_pname;
+        *value_count = count;
+        *values_offset = checked_offset;
+    }
+
+    return payload;
+}
+
 /* Decode and own a bounded glDiscardFramebufferEXT target/count/attachment list. */
 static int glv3_get_discard_framebuffer_params(const Call_Para *input,
                                                 GLenum *target,
@@ -11385,84 +11462,46 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glTexParameterf:
-
     {
-
         GLenum target;
         GLenum pname;
         GLfloat param;
-
+        size_t value_count;
+        size_t values_offset;
+        int payload_allocated = 0;
+        unsigned char *payload;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glTexParameterf)
-        {
+
+        if (para_num < PARA_NUM_MIN_glTexParameterf) break;
+        payload = glv3_get_texture_parameter_payload(
+            &all_para[0], sizeof(param), 1, &target, &pname, &value_count,
+            &values_offset, &payload_allocated);
+        if (payload == NULL) break;
+        if (value_count != 1) {
+            if (payload_allocated) g_free(payload);
             break;
         }
+        memcpy(&param, payload + values_offset, sizeof(param));
+        if (payload_allocated) g_free(payload);
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 12 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        pname = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        param = *(GLfloat *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-
-        if (DSA_enable != 0)
-        {
+        if (DSA_enable != 0) {
             GLuint bind_texture = get_guest_binding_texture(opengl_context, target);
             glTextureParameterf(bind_texture, pname, param);
-        }
-        else
-        {
-            if (target == GL_TEXTURE_EXTERNAL_OES)
-            {
-                Texture_Binding_Status *texture_status = &(opengl_context->texture_binding_status);
+        } else {
+            if (target == GL_TEXTURE_EXTERNAL_OES) {
+                Texture_Binding_Status *texture_status =
+                    &(opengl_context->texture_binding_status);
                 if (texture_status->host_current_active_texture != 0)
-                {
                     glActiveTexture(GL_TEXTURE0);
-                }
-                glBindTexture(GL_TEXTURE_2D, texture_status->current_texture_external);
+                glBindTexture(GL_TEXTURE_2D,
+                    texture_status->current_texture_external);
                 glTexParameterf(GL_TEXTURE_2D, pname, param);
-                glBindTexture(GL_TEXTURE_2D, texture_status->host_current_texture_2D[0]);
+                glBindTexture(GL_TEXTURE_2D,
+                    texture_status->host_current_texture_2D[0]);
                 if (texture_status->host_current_active_texture != 0)
-                {
-                    glActiveTexture(texture_status->host_current_active_texture + GL_TEXTURE0);
-                }
-            }
-            else
-            {
+                    glActiveTexture(
+                        texture_status->host_current_active_texture + GL_TEXTURE0);
+            } else {
                 glTexParameterf(target, pname, param);
             }
         }
@@ -11470,84 +11509,46 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glTexParameteri:
-
     {
-
         GLenum target;
         GLenum pname;
         GLint param;
-
+        size_t value_count;
+        size_t values_offset;
+        int payload_allocated = 0;
+        unsigned char *payload;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glTexParameteri)
-        {
+
+        if (para_num < PARA_NUM_MIN_glTexParameteri) break;
+        payload = glv3_get_texture_parameter_payload(
+            &all_para[0], sizeof(param), 1, &target, &pname, &value_count,
+            &values_offset, &payload_allocated);
+        if (payload == NULL) break;
+        if (value_count != 1) {
+            if (payload_allocated) g_free(payload);
             break;
         }
+        memcpy(&param, payload + values_offset, sizeof(param));
+        if (payload_allocated) g_free(payload);
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 12 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        pname = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        param = *(GLint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-
-        if (DSA_enable != 0)
-        {
+        if (DSA_enable != 0) {
             GLuint bind_texture = get_guest_binding_texture(opengl_context, target);
             glTextureParameteri(bind_texture, pname, param);
-        }
-        else
-        {
-            if (target == GL_TEXTURE_EXTERNAL_OES)
-            {
-                Texture_Binding_Status *texture_status = &(opengl_context->texture_binding_status);
+        } else {
+            if (target == GL_TEXTURE_EXTERNAL_OES) {
+                Texture_Binding_Status *texture_status =
+                    &(opengl_context->texture_binding_status);
                 if (texture_status->host_current_active_texture != 0)
-                {
                     glActiveTexture(GL_TEXTURE0);
-                }
-                glBindTexture(GL_TEXTURE_2D, texture_status->current_texture_external);
+                glBindTexture(GL_TEXTURE_2D,
+                    texture_status->current_texture_external);
                 glTexParameteri(GL_TEXTURE_2D, pname, param);
-                glBindTexture(GL_TEXTURE_2D, texture_status->host_current_texture_2D[0]);
+                glBindTexture(GL_TEXTURE_2D,
+                    texture_status->host_current_texture_2D[0]);
                 if (texture_status->host_current_active_texture != 0)
-                {
-                    glActiveTexture(texture_status->host_current_active_texture + GL_TEXTURE0);
-                }
-            }
-            else
-            {
+                    glActiveTexture(
+                        texture_status->host_current_active_texture + GL_TEXTURE0);
+            } else {
                 glTexParameteri(target, pname, param);
             }
         }
@@ -15993,171 +15994,102 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glTexParameterfv:
-
     {
-
         GLenum target;
         GLenum pname;
-
+        GLfloat *params;
+        size_t value_count;
+        size_t values_offset;
+        int payload_allocated = 0;
+        unsigned char *payload;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glTexParameterfv)
-        {
+
+        if (para_num < PARA_NUM_MIN_glTexParameterfv) break;
+        payload = glv3_get_texture_parameter_payload(
+            &all_para[0], sizeof(*params), 0, &target, &pname, &value_count,
+            &values_offset, &payload_allocated);
+        if (payload == NULL) break;
+
+        params = g_try_malloc(value_count * sizeof(*params));
+        if (params == NULL) {
+            if (payload_allocated) g_free(payload);
             break;
         }
+        memcpy(params, payload + values_offset, value_count * sizeof(*params));
+        if (payload_allocated) g_free(payload);
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 8 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        pname = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        const GLfloat *params = (const GLfloat *)(temp + temp_loc);
-        temp_loc += gl_pname_size(pname) * sizeof(GLfloat);
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-
-        if (DSA_enable != 0)
-        {
+        if (DSA_enable != 0) {
             GLuint bind_texture = get_guest_binding_texture(opengl_context, target);
             glTextureParameterfv(bind_texture, pname, params);
-        }
-        else
-        {
-            if (target == GL_TEXTURE_EXTERNAL_OES)
-            {
-                Texture_Binding_Status *texture_status = &(opengl_context->texture_binding_status);
+        } else {
+            if (target == GL_TEXTURE_EXTERNAL_OES) {
+                Texture_Binding_Status *texture_status =
+                    &(opengl_context->texture_binding_status);
                 if (texture_status->host_current_active_texture != 0)
-                {
                     glActiveTexture(GL_TEXTURE0);
-                }
-                glBindTexture(GL_TEXTURE_2D, texture_status->current_texture_external);
+                glBindTexture(GL_TEXTURE_2D,
+                    texture_status->current_texture_external);
                 glTexParameterfv(GL_TEXTURE_2D, pname, params);
-                glBindTexture(GL_TEXTURE_2D, texture_status->host_current_texture_2D[0]);
+                glBindTexture(GL_TEXTURE_2D,
+                    texture_status->host_current_texture_2D[0]);
                 if (texture_status->host_current_active_texture != 0)
-                {
-                    glActiveTexture(texture_status->host_current_active_texture + GL_TEXTURE0);
-                }
-            }
-            else
-            {
+                    glActiveTexture(
+                        texture_status->host_current_active_texture + GL_TEXTURE0);
+            } else {
                 glTexParameterfv(target, pname, params);
             }
         }
+        g_free(params);
     }
     break;
 
     case FUNID_glTexParameteriv:
-
     {
-
         GLenum target;
         GLenum pname;
-
+        GLint *params;
+        size_t value_count;
+        size_t values_offset;
+        int payload_allocated = 0;
+        unsigned char *payload;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glTexParameteriv)
-        {
+
+        if (para_num < PARA_NUM_MIN_glTexParameteriv) break;
+        payload = glv3_get_texture_parameter_payload(
+            &all_para[0], sizeof(*params), 0, &target, &pname, &value_count,
+            &values_offset, &payload_allocated);
+        if (payload == NULL) break;
+
+        params = g_try_malloc(value_count * sizeof(*params));
+        if (params == NULL) {
+            if (payload_allocated) g_free(payload);
             break;
         }
+        memcpy(params, payload + values_offset, value_count * sizeof(*params));
+        if (payload_allocated) g_free(payload);
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 8 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        pname = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        const GLint *params = (const GLint *)(temp + temp_loc);
-        temp_loc += gl_pname_size(pname) * sizeof(GLint);
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-
-        if (DSA_enable != 0)
-        {
+        if (DSA_enable != 0) {
             GLuint bind_texture = get_guest_binding_texture(opengl_context, target);
             glTextureParameteriv(bind_texture, pname, params);
-        }
-        else
-        {
-            if (target == GL_TEXTURE_EXTERNAL_OES)
-            {
-
-                Texture_Binding_Status *texture_status = &(opengl_context->texture_binding_status);
+        } else {
+            if (target == GL_TEXTURE_EXTERNAL_OES) {
+                Texture_Binding_Status *texture_status =
+                    &(opengl_context->texture_binding_status);
                 if (texture_status->host_current_active_texture != 0)
-                {
                     glActiveTexture(GL_TEXTURE0);
-                }
-                glBindTexture(GL_TEXTURE_2D, texture_status->current_texture_external);
+                glBindTexture(GL_TEXTURE_2D,
+                    texture_status->current_texture_external);
                 glTexParameteriv(GL_TEXTURE_2D, pname, params);
-                glBindTexture(GL_TEXTURE_2D, texture_status->host_current_texture_2D[0]);
+                glBindTexture(GL_TEXTURE_2D,
+                    texture_status->host_current_texture_2D[0]);
                 if (texture_status->host_current_active_texture != 0)
-                {
-                    glActiveTexture(texture_status->host_current_active_texture + GL_TEXTURE0);
-                }
-            }
-            else
-            {
+                    glActiveTexture(
+                        texture_status->host_current_active_texture + GL_TEXTURE0);
+            } else {
                 glTexParameteriv(target, pname, params);
             }
         }
+        g_free(params);
     }
     break;
 

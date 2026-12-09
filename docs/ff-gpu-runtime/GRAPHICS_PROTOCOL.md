@@ -670,3 +670,26 @@ unused descriptor tails. Portable C99 tests cover exact and truncated
 capacities, empty names, negative capacities, result-size overflow and
 excess tails. The guest function ID, parameter ordering, transport layout
 and unverified guest producer ABI remain unchanged.
+
+
+## 40. Bounded texture parameter setter payloads (Chunk 144)
+
+The `glTexParameterf` and `glTexParameteri` handlers now obtain their
+packed `GLenum target + GLenum pname + scalar value` records through the
+bounded guest-payload materializer. The fixed record is validated as 12 bytes,
+and its fields are extracted without unaligned pointer casts.
+
+The `glTexParameterfv` and `glTexParameteriv` handlers validate the same
+8-byte target/pname prefix, then use the existing host `gl_pname_size(pname)`
+rule to calculate the complete typed value-array extent with overflow checks.
+Only the required record bytes are materialized. Vector values are copied into
+aligned host storage before GL dispatch, so a guest-provided unaligned pointer
+is never passed directly to the driver.
+
+The DSA and bind-to-edit paths are preserved, including the existing
+`GL_TEXTURE_EXTERNAL_OES` binding and active-texture restore sequence. Function
+IDs 216, 217, 290 and 291, parameter order and transport layout are unchanged.
+The C99 query-payload contract tests cover unaligned input, scalar and
+four-component arrays, exact extents, descriptor tails, truncation, invalid
+widths, missing outputs and overflow. Host-only tests do not prove compatibility
+with the proprietary guest producer ABI.

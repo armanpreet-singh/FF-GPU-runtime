@@ -278,4 +278,10 @@ int express_gpu_gl_vertex_attrib_iformat_header_decode(
     const void *payload, size_t payload_bytes, uint32_t *attribindex,
     int32_t *size, uint32_t *type, uint32_t *relativeoffset);
 
+/* Validate a packed GLenum target + GLenum pname + typed pname-sized values. */
+int express_gpu_gl_texture_parameter_payload_layout(const void *payload,
+    size_t payload_bytes, size_t element_size, size_t value_count,
+    uint32_t *target, uint32_t *pname, size_t *values_offset,
+    size_t *required_bytes);
+
 #endif /* EXPRESS_GPU_GL_QUERY_OUTPUT_H */
