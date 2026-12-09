@@ -284,4 +284,9 @@ int express_gpu_gl_texture_parameter_payload_layout(const void *payload,
     uint32_t *target, uint32_t *pname, size_t *values_offset,
     size_t *required_bytes);
 
+/* Resolve glTexGenxvOES value count: mode is one fixed value, object/eye
+ * planes are four; unknown pnames retain the one-value GL-error fallback.
+ */
+int express_gpu_gl_tex_gen_value_count(uint32_t pname, size_t *value_count);
+
 #endif /* EXPRESS_GPU_GL_QUERY_OUTPUT_H */
