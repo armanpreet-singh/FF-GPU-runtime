@@ -973,3 +973,21 @@ The handler retains its parameter-count guard, function ID, field order,
 checks unaligned input, field ordering, signed fixed-point bit preservation,
 descriptor tails, truncation and null input. These host-side tests do not
 prove compatibility with the proprietary Android guest producer ABI.
+
+
+## 56. Bounded fixed-point clear-color input (Chunk 160)
+
+The `FUNID_glClearColorxOES` handler (function ID 248) now materializes
+its unprefixed four-component RGBA payload through the shared bounded
+fixed-vector helper. The helper validates the exact number of 32-bit
+`GLfixed` elements, checks guest descriptor/scatter capacity and copies
+the values into aligned host storage before the existing OpenGL dispatch.
+
+The same helper now serves the 16-element fixed-point matrix handlers from
+Chunk 158 and this four-element color operation. Raw guest-pointer casts
+and whole-descriptor fallback allocation have been removed from the
+clear-color handler. Function ID, parameter-count guard, RGBA order,
+dispatch and transport layout remain unchanged. C99 coverage exercises
+unaligned input, signed component preservation, descriptor tails,
+truncation and null input. Host-side tests do not prove compatibility with
+the proprietary Android guest producer ABI.
