@@ -2438,6 +2438,34 @@ guest ABI are changed.
   signed-bit preservation, descriptor tails, truncation, null input and
   decoded-output clearing after truncation.
 - [x] Update the graphics protocol map, plan and host-contract inventory.
+- [x] Pass branch-push Express host-contract
+  [48387783992](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48387783992).
+- [x] Pass exact-head PR Express host-contract
+  [48387813239](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48387813239),
+  MergeGuard [48387813303](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48387813303)
+  and full Windows Trinity/QEMU
+  [48387813171](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48387813171).
+- [x] Pass merge-push Express host-contract
+  [48390393674](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48390393674).
+- [ ] Pass merge-push full Windows Trinity/QEMU
+  [48390393573](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48390393573)
+  (still running at the latest check).
+
+No guest function IDs, parameter ordering, transport layout or asserted
+guest ABI are changed.
+
+
+## Bounded fixed-point line-width input (Chunk 168)
+
+- [x] Replace the raw guest-pointer cast and descriptor-sized fallback
+  allocation in `FUNID_glLineWidthxOES` (function ID 256).
+- [x] Validate and materialize exactly one unprefixed 32-bit `GLfixed`
+  value with the shared bounded fixed-vector helper.
+- [x] Preserve the parameter-count guard, 4-byte payload width,
+  `glLineWidthxOES` dispatch and transport layout.
+- [x] Add C99 checks for unaligned input, signed fixed-point preservation,
+  descriptor tails, truncation, null input and overflowing element counts.
+- [x] Update the graphics protocol map, plan and host-contract inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
   Windows Trinity/QEMU CI.

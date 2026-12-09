@@ -4,42 +4,41 @@
 
 **Status date:** 2026-12-10
 
-**Latest main:** Chunk 166, merge commit
-`f8c50e314fd2bca0e940344cab04709432343d6b`, merged through
-[PR #120](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/120).
+**Latest main:** Chunk 167, merge commit
+`e5728b44251ae98c90d3683fa8a99707d278bdff`, merged through
+[PR #121](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/121).
 Branch-push Express host-contract
-[48362937119](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48362937119),
+[48387783992](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48387783992),
 exact-head PR Express
-[48363026334](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48363026334),
-MergeGuard [48363026379](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48363026379)
+[48387813239](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48387813239),
+MergeGuard [48387813303](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48387813303)
 and full Windows Trinity/QEMU
-[48363026401](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48363026401)
+[48387813171](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48387813171)
 passed. Post-merge Express host-contract
-[48365943162](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48365943162)
-and full Windows Trinity/QEMU
-[48365942954](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48365942954)
-also passed.
+[48390393674](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48390393674)
+passed; post-merge full Windows Trinity/QEMU
+[48390393573](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48390393573)
+is still running.
 
-**Latest completed chunk:** Chunk 166 hardened
-`FUNID_glLightModelxOES` (function ID 254), replacing raw guest-pointer
-casts and descriptor-sized fallback allocation for the packed 8-byte
-`GLenum pname + GLfixed param` input. The bounded two-word decoder
-preserves the fixed-point bit pattern through aligned `memcpy` storage
-before the unchanged dispatch. C99 coverage checks unaligned input,
-field ordering, signed-bit preservation, descriptor tails, truncation,
-null input and output clearing.
-
-**Current checkpoint:** Chunk 167 is in progress on
-`chunk-167-bounded-lightx`, based on main commit
-`f8c50e314fd2bca0e940344cab04709432343d6b`. It hardens
-`FUNID_glLightxOES` (function ID 255), replacing raw guest-pointer casts
-and descriptor-sized fallback allocation for the packed 12-byte
+**Latest completed chunk:** Chunk 167 hardened
+`FUNID_glLightxOES` (function ID 255), replacing raw guest-pointer
+casts and descriptor-sized fallback allocation for the packed 12-byte
 `GLenum light + GLenum pname + GLfixed param` input. The bounded
-three-word decoder validates the complete header; the signed fixed-point
-word is copied into aligned `GLfixed` storage with `memcpy` before the
+three-word decoder validates the record and preserves the signed
+fixed-point bit pattern through aligned `memcpy` storage before the
 unchanged dispatch. C99 coverage checks unaligned input, field ordering,
 signed-bit preservation, descriptor tails, truncation, null input and
-output clearing. Branch and PR validation are pending.
+output clearing.
+
+**Current checkpoint:** Chunk 168 is in progress on
+`chunk-168-bounded-linewidthx`, based on main commit
+`e5728b44251ae98c90d3683fa8a99707d278bdff`. It hardens
+`FUNID_glLineWidthxOES` (function ID 256), replacing the raw guest
+pointer cast and descriptor-sized fallback allocation for the unprefixed
+4-byte `GLfixed width` payload with the bounded fixed-vector materializer
+for exactly one value. C99 coverage checks unaligned input, signed
+fixed-point preservation, descriptor tails, truncation, null input and
+overflow. Branch and PR validation are pending.
 
 The proprietary Android guest producer ABI, Android runtime, physical GPU
 rendering, display-route validation and target-application compatibility
