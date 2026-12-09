@@ -4478,6 +4478,81 @@ int main(void) {
         }
     }
 
+    /* glPointParameterxvOES carries one pname and a pname-sized GLfixed vector. */
+    {
+        const size_t prefix_bytes = sizeof(uint32_t);
+        uint8_t payload[20] = {0};
+        uint8_t unaligned_storage[21] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_pname = UINT32_C(0x8129); /* GL_POINT_DISTANCE_ATTENUATION */
+        const int32_t expected_values[3] = {
+            INT32_C(-65536), INT32_MIN + 17, INT32_MAX - 23
+        };
+        int32_t decoded_values[3] = {0, 0, 0};
+        uint32_t decoded_pname = UINT32_C(0xFFFFFFFF);
+        size_t values_offset = 99;
+        size_t required_bytes = 99;
+        const size_t value_count = 3;
+        const size_t vector_bytes = sizeof(expected_values);
+
+        memcpy(payload, &expected_pname, sizeof(expected_pname));
+        memcpy(payload + prefix_bytes, expected_values, vector_bytes);
+        payload[16] = UINT8_C(0x31);
+        payload[17] = UINT8_C(0x42);
+        payload[18] = UINT8_C(0x53);
+        payload[19] = UINT8_C(0x64);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_enum_vector_payload_layout(
+                  unaligned, prefix_bytes + vector_bytes, sizeof(uint32_t),
+                  value_count, &decoded_pname, &values_offset, &required_bytes),
+              "glPointParameterxvOES accepts exact unaligned three-value payload");
+        memcpy(decoded_values, unaligned + values_offset, vector_bytes);
+        check(decoded_pname == expected_pname &&
+                  values_offset == prefix_bytes &&
+                  required_bytes == prefix_bytes + vector_bytes &&
+                  memcmp(decoded_values, expected_values, vector_bytes) == 0,
+              "glPointParameterxvOES preserves pname and signed fixed-point values");
+        check(express_gpu_gl_enum_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  &decoded_pname, &values_offset, &required_bytes),
+              "glPointParameterxvOES ignores descriptor tail bytes");
+
+        required_bytes = 99;
+        check(!express_gpu_gl_enum_vector_payload_layout(
+                  unaligned, prefix_bytes + vector_bytes - 1, sizeof(uint32_t),
+                  value_count, &decoded_pname, &values_offset, &required_bytes) &&
+                  decoded_pname == 0 && values_offset == 0 && required_bytes == 0,
+              "glPointParameterxvOES rejects truncated vector and clears outputs");
+        check(!express_gpu_gl_enum_vector_payload_layout(
+                  NULL, prefix_bytes + vector_bytes, sizeof(uint32_t),
+                  value_count, &decoded_pname, &values_offset, &required_bytes),
+              "glPointParameterxvOES rejects null vector payload");
+        check(!express_gpu_gl_enum_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), SIZE_MAX,
+                  &decoded_pname, &values_offset, &required_bytes),
+              "glPointParameterxvOES rejects overflowing vector byte count");
+        check(!express_gpu_gl_enum_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  NULL, &values_offset, &required_bytes),
+              "glPointParameterxvOES rejects missing pname output");
+
+        {
+            const uint32_t scalar_pname = UINT32_C(0x8126); /* GL_POINT_SIZE_MIN */
+            const int32_t scalar_value = INT32_C(32768);
+            uint8_t scalar_payload[8] = {0};
+            memcpy(scalar_payload, &scalar_pname, sizeof(scalar_pname));
+            memcpy(scalar_payload + prefix_bytes, &scalar_value,
+                sizeof(scalar_value));
+            check(express_gpu_gl_enum_vector_payload_layout(
+                      scalar_payload, sizeof(scalar_payload), sizeof(uint32_t),
+                      1, &decoded_pname, &values_offset, &required_bytes) &&
+                      decoded_pname == scalar_pname &&
+                      required_bytes == sizeof(scalar_payload),
+                  "glPointParameterxvOES accepts scalar GL_POINT_SIZE_MIN payload");
+        }
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
