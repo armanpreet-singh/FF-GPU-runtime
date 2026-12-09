@@ -2337,7 +2337,6 @@ guest ABI are changed.
   (building Trinity/QEMU at the latest check).
 
 No guest function IDs, parameter ordering, transport layout or asserted
-guest ABI are changed.No guest function IDs, parameter ordering, transport layout or asserted
 guest ABI are changed.
 
 
