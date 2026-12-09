@@ -2544,6 +2544,32 @@ guest ABI are changed.
 - [x] Add C99 checks for unaligned input, signed values, descriptor tails,
   truncation, null input, zero count, invalid element width and overflow.
 - [x] Update the graphics protocol map, plan and host-contract inventory.
+- [x] Pass exact-head PR Express host-contract
+  [48402936725](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48402936725),
+  MergeGuard [48402936839](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48402936839)
+  and full Windows Trinity/QEMU [48402936600](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48402936600).
+- [x] Pass post-merge Express host-contract
+  [48405374975](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48405374975).
+- [ ] Pass post-merge full Windows Trinity/QEMU
+  [48405375220](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48405375220)
+  (still running at the latest check).
+
+No guest function IDs, parameter ordering, transport layout or asserted
+guest ABI are changed.
+
+
+## Bounded fixed-point orthographic projection input (Chunk 172)
+
+- [x] Replace raw guest-pointer casts and descriptor-sized fallback
+  allocation in `FUNID_glOrthoxOES` (function ID 260).
+- [x] Reuse `glv3_copy_fixed_vector_payload` for the unprefixed
+  six-element `GLfixed left/right/bottom/top/near/far` record.
+- [x] Preserve parameter-count guard, function ID, 24-byte payload width,
+  field order, dispatch and transport layout.
+- [x] Add C99 checks for unaligned input, six-value ordering, signed values,
+  descriptor tails, truncation, null input, zero count, invalid width and
+  overflow.
+- [x] Update the graphics protocol map, plan and host-contract inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
   Windows Trinity/QEMU CI.
