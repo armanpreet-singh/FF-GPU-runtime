@@ -1,20 +1,27 @@
-## 0. Current checkpoint: Chunk 171 in progress (2026-12-10)
+## 0. Current checkpoint: Chunk 172 in progress (2026-12-10)
 
-- Verified main baseline: `ebf3e9205d6aabd187c3c799022ea39dd1ebe71f`, Chunk 170 merged through [PR #124](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/124).
-- Chunk 170 exact-head PR Express host-contract [48399587655](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48399587655), MergeGuard [48399587951](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48399587951) and full Windows Trinity/QEMU [48399587638](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48399587638) passed.
-- Chunk 170 post-merge Express host-contract [48401591656](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48401591656) passed. Post-merge Windows Trinity/QEMU [48401591757](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48401591757) was still running at the latest check.
-- Chunk 171 branch: `chunk-171-bounded-normal3x`, based on the verified Chunk 170 merge commit `ebf3e9205d6aabd187c3c799022ea39dd1ebe71f`.
-- Target: harden `FUNID_glNormal3xOES` (function ID 259), whose unprefixed 12-byte payload contains three signed 32-bit `GLfixed` values in `nx/ny/nz` order.
-- Replace unaligned guest-pointer casts and descriptor-sized fallback allocation with `glv3_copy_fixed_vector_payload(&all_para[0], normal, 3)`, preserving aligned storage and the existing GL dispatch.
-- Preserve the parameter-count guard, function ID, component ordering, payload width, dispatch and transport layout. Add C99 coverage for unaligned input, signed values, descriptor tails, truncation, null input, zero count, invalid width and overflow.
-- Chunk 171 branch-push, exact-head PR Express host-contract, MergeGuard, full Windows Trinity/QEMU and post-merge validation are pending.
+- Verified main baseline: `08e95270dc1d42c294f553270c968c89e0e4b6af`, Chunk 171 merged through [PR #125](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/125).
+- Chunk 171 exact-head PR Express host-contract [48402936725](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48402936725), MergeGuard [48402936839](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48402936839) and full Windows Trinity/QEMU [48402936600](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48402936600) passed.
+- Chunk 171 post-merge Express host-contract [48405374975](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48405374975) passed. Post-merge Windows Trinity/QEMU [48405375220](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48405375220) was still running at the latest check.
+- Chunk 172 branch: `chunk-172-bounded-orthox`, based on the verified main commit `08e95270dc1d42c294f553270c968c89e0e4b6af`.
+- Target: harden `FUNID_glOrthoxOES` (function ID 260), whose unprefixed 24-byte payload contains six signed 32-bit `GLfixed` values in `left/right/bottom/top/near/far` order.
+- Replace raw guest-pointer casts and descriptor-sized fallback allocation with `glv3_copy_fixed_vector_payload(&all_para[0], ortho, 6)`, validating and copying the full vector into aligned storage before unchanged GL dispatch.
+- Preserve parameter-count guard, function ID, payload width, field order, dispatch and transport layout. Add C99 coverage for unaligned input, signed values, descriptor tails, truncation, null input, zero count, invalid element width and overflow.
+- Chunk 172 branch-push, exact-head PR Express host-contract, MergeGuard, full Windows Trinity/QEMU and post-merge validation are pending.
 - The proprietary Android guest producer ABI, Android runtime, physical GPU rendering, display-route validation and target-application compatibility remain unverified.
+
+## Historical checkpoint — Chunk 171 (2026-12-10)
+
+- PR [#125](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/125) merged at `08e95270dc1d42c294f553270c968c89e0e4b6af`.
+- It hardened `FUNID_glNormal3xOES` (function ID 259), replacing raw unaligned reads and descriptor-sized fallback allocation with the bounded three-element fixed-vector materializer for the unprefixed 12-byte `GLfixed nx/ny/nz` record.
+- Exact-head Express contracts [48402936725](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48402936725), MergeGuard [48402936839](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48402936839) and Windows Trinity/QEMU [48402936600](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48402936600) passed. Post-merge Express contracts [48405374975](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48405374975) passed; post-merge Windows [48405375220](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48405375220) was still running at the latest check.
+- Host-side tests do not prove proprietary Android guest ABI compatibility, Android runtime behavior, physical GPU rendering or application compatibility.
 
 ## Historical checkpoint — Chunk 170 (2026-12-10)
 
 - PR [#124](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/124) merged at `ebf3e9205d6aabd187c3c799022ea39dd1ebe71f`.
 - It hardened `FUNID_glMultiTexCoord4xOES` (function ID 258), replacing raw unaligned reads and fallback allocation with an enum-prefixed fixed-vector decoder for one `GLenum texture` plus four signed `GLfixed` values in `s/t/r/q` order.
-- Exact-head Express contracts [48399587655](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48399587655), MergeGuard [48399587951](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48399587951) and full Windows Trinity/QEMU [48399587638](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48399587638) passed. Post-merge Express contracts [48401591656](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48401591656) passed; post-merge Windows run [48401591757](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48401591757) was still running at the latest check.
+- Exact-head Express contracts [48399587655](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48399587655), MergeGuard [48399587951](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48399587951) and full Windows Trinity/QEMU [48399587638](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48399587638) passed. Post-merge Express contracts [48401591656](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48401591656) and Windows Trinity/QEMU [48401591757](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48401591757) passed.
 - Host-side tests do not prove proprietary Android guest ABI compatibility, Android runtime behavior, physical GPU rendering or application compatibility.
 
 ## Historical checkpoint — Chunk 169 (2026-12-10)

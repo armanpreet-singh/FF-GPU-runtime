@@ -5008,6 +5008,67 @@ int main(void) {
               "glNormal3xOES rejects non-32-bit fixed element widths");
     }
 
+    /* glOrthoxOES carries left/right/bottom/top/near/far GLfixed values. */
+    {
+        const size_t value_count = 6;
+        const size_t ortho_bytes = value_count * sizeof(uint32_t);
+        uint8_t payload[6 * sizeof(uint32_t) + 4] = {0};
+        uint8_t unaligned_storage[6 * sizeof(uint32_t) + 5] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const int32_t expected_ortho[6] = {
+            INT32_MIN + INT32_C(0x1122),
+            INT32_MAX - INT32_C(0x2233),
+            INT32_C(-65536),
+            INT32_C(32768),
+            INT32_C(-16384),
+            INT32_C(262144)
+        };
+        int32_t decoded_ortho[6] = {0};
+        size_t required_bytes = 99;
+
+        memcpy(payload, expected_ortho, ortho_bytes);
+        payload[ortho_bytes] = UINT8_C(0xA1);
+        payload[ortho_bytes + 1] = UINT8_C(0xB2);
+        payload[ortho_bytes + 2] = UINT8_C(0xC3);
+        payload[ortho_bytes + 3] = UINT8_C(0xD4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, ortho_bytes, sizeof(uint32_t), value_count,
+                  &required_bytes),
+              "glOrthoxOES accepts exact unaligned six-value input");
+        memcpy(decoded_ortho, unaligned, ortho_bytes);
+        check(required_bytes == ortho_bytes &&
+                  memcmp(decoded_ortho, expected_ortho, ortho_bytes) == 0,
+              "glOrthoxOES preserves left/right/bottom/top/near/far order and signed GLfixed bits");
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == ortho_bytes,
+              "glOrthoxOES ignores unused descriptor tail capacity");
+
+        required_bytes = 99;
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, ortho_bytes - 1, sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == 0,
+              "glOrthoxOES rejects truncated orthographic input and clears output");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  NULL, ortho_bytes, sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == 0,
+              "glOrthoxOES rejects null orthographic payload");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), 0,
+                  &required_bytes) && required_bytes == 0,
+              "glOrthoxOES rejects an empty fixed-point vector");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), SIZE_MAX,
+                  &required_bytes) && required_bytes == 0,
+              "glOrthoxOES rejects overflowing element counts");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), 0, value_count,
+                  &required_bytes) && required_bytes == 0,
+              "glOrthoxOES rejects non-32-bit fixed element widths");
+    }
+
     /* Matrix setters carry sixteen unprefixed GLfixed values. */
     {
         const size_t value_count = 16;
