@@ -2446,10 +2446,9 @@ guest ABI are changed.
   and full Windows Trinity/QEMU
   [48387813171](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48387813171).
 - [x] Pass merge-push Express host-contract
-  [48390393674](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48390393674).
-- [ ] Pass merge-push full Windows Trinity/QEMU
-  [48390393573](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48390393573)
-  (still running at the latest check).
+  [48390393674](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48390393674)
+  and full Windows Trinity/QEMU
+  [48390393573](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48390393573).
 
 No guest function IDs, parameter ordering, transport layout or asserted
 guest ABI are changed.
@@ -2465,6 +2464,37 @@ guest ABI are changed.
   `glLineWidthxOES` dispatch and transport layout.
 - [x] Add C99 checks for unaligned input, signed fixed-point preservation,
   descriptor tails, truncation, null input and overflowing element counts.
+- [x] Update the graphics protocol map, plan and host-contract inventory.
+- [x] Pass branch-push Express host-contract
+  [48391485153](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48391485153).
+- [x] Pass exact-head PR Express host-contract
+  [48391514581](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48391514581),
+  MergeGuard [48391514678](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48391514678)
+  and full Windows Trinity/QEMU
+  [48391514530](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48391514530).
+- [x] Pass merge-push Express host-contract
+  [48393159178](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48393159178).
+- [ ] Pass merge-push full Windows Trinity/QEMU
+  [48393159369](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48393159369)
+  (still running at the latest check).
+
+No guest function IDs, parameter ordering, transport layout or asserted
+guest ABI are changed.
+
+
+## Bounded fixed-point material scalar input (Chunk 169)
+
+- [x] Replace raw guest-pointer casts and descriptor-sized fallback
+  allocation in `FUNID_glMaterialxOES` (function ID 257).
+- [x] Decode the packed 12-byte `GLenum face + GLenum pname + GLfixed param`
+  record through the bounded three-word decoder.
+- [x] Preserve the signed fixed-point bit pattern with `memcpy` into
+  aligned host storage after checking the destination width.
+- [x] Preserve the parameter-count guard, field order, payload width,
+  `glMaterialxOES` dispatch and transport layout.
+- [x] Add C99 checks for unaligned input, face/pname ordering,
+  signed-bit preservation, descriptor tails, truncation, null input and
+  decoded-output clearing after truncation.
 - [x] Update the graphics protocol map, plan and host-contract inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full

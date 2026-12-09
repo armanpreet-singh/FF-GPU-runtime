@@ -219,6 +219,63 @@ int main(void) {
               "glLightxOES rejects null payload");
     }
 
+    /* glMaterialxOES packs GLenum face, GLenum pname and signed GLfixed param. */
+    {
+        const size_t header_bytes = 3 * sizeof(uint32_t);
+        uint8_t payload[16] = {0};
+        uint8_t unaligned_storage[17] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_face = UINT32_C(0x0408); /* GL_FRONT_AND_BACK */
+        const uint32_t expected_pname = UINT32_C(0x1200); /* GL_AMBIENT */
+        const int32_t expected_param = INT32_MIN + INT32_C(0x3579);
+        uint32_t decoded_face = 0;
+        uint32_t decoded_pname = 0;
+        uint32_t expected_param_bits = 0;
+        uint32_t decoded_param_bits = 0;
+        int32_t decoded_param = 0;
+
+        memcpy(&expected_param_bits, &expected_param, sizeof(expected_param_bits));
+        memcpy(payload, &expected_face, sizeof(expected_face));
+        memcpy(payload + sizeof(expected_face), &expected_pname,
+            sizeof(expected_pname));
+        memcpy(payload + 2 * sizeof(uint32_t), &expected_param_bits,
+            sizeof(expected_param_bits));
+        payload[12] = UINT8_C(0xD1);
+        payload[13] = UINT8_C(0xC2);
+        payload[14] = UINT8_C(0xB3);
+        payload[15] = UINT8_C(0xA4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_three_uint_header_decode(unaligned, header_bytes,
+                  &decoded_face, &decoded_pname, &decoded_param_bits),
+              "glMaterialxOES accepts exact unaligned 12-byte input");
+        memcpy(&decoded_param, &decoded_param_bits, sizeof(decoded_param));
+        check(decoded_face == expected_face &&
+                  decoded_pname == expected_pname &&
+                  decoded_param == expected_param,
+              "glMaterialxOES preserves face/pname order and signed GLfixed bits");
+        check(express_gpu_gl_three_uint_header_decode(unaligned, sizeof(payload),
+                  &decoded_face, &decoded_pname, &decoded_param_bits) &&
+                  decoded_face == expected_face &&
+                  decoded_pname == expected_pname &&
+                  decoded_param_bits == expected_param_bits,
+              "glMaterialxOES ignores unused descriptor tail capacity");
+
+        decoded_face = decoded_pname = decoded_param_bits = UINT32_C(0xFFFFFFFF);
+        check(!express_gpu_gl_three_uint_header_decode(unaligned,
+                  header_bytes - 1, &decoded_face, &decoded_pname,
+                  &decoded_param_bits),
+              "glMaterialxOES rejects truncated fixed-point payload");
+        check(decoded_face == 0 && decoded_pname == 0 &&
+                  decoded_param_bits == 0,
+              "glMaterialxOES clears decoded fields after truncation");
+
+        decoded_face = decoded_pname = decoded_param_bits = UINT32_C(0xFFFFFFFF);
+        check(!express_gpu_gl_three_uint_header_decode(NULL, header_bytes,
+                  &decoded_face, &decoded_pname, &decoded_param_bits),
+              "glMaterialxOES rejects null payload");
+    }
+
     /* glFogxOES packs GLenum pname followed by signed GLfixed param. */
     {
         uint8_t payload[12] = {0};
