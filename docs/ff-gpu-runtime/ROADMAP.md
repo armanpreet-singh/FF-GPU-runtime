@@ -2113,6 +2113,28 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   The three-value case exercises the shared pname-size table entry only; it
   does not assert that `GL_SPOT_DIRECTION` is valid for the material API.
 - [x] Update the graphics protocol map and host-contract coverage inventory.
+- [x] Pass branch-push Express host-contract [48312054678](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48312054678) and [48312063970](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48312063970).
+- [x] Pass exact-head PR Express host-contract [48312726287](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48312726287), MergeGuard [48312726828](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48312726828) and full Windows Trinity/QEMU [48312726293](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48312726293).
+- [x] Pass merge-push Express host-contract [48314370678](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48314370678).
+- [ ] Pass merge-push full Windows Trinity/QEMU [48314370561](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48314370561) (running at this checkpoint).
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+  
+## Bounded fixed-point point-parameter vector payload (Chunk 156)
+
+- [x] Replace raw guest-pointer casts and whole-descriptor fallback allocation
+  in `FUNID_glPointParameterxvOES` (function ID 333).
+- [x] Reuse the bounded single-enum vector materializer for the packed
+  `GLenum pname + GLfixed[]` payload.
+- [x] Preserve the existing `gl_pname_size(pname)` count rule and copy the
+  complete fixed-point vector into aligned host storage before dispatch.
+- [x] Preserve function ID, pname/value order, parameter guard,
+  `glPointParameterxvOES` dispatch and transport layout.
+- [x] Add C99 coverage for unaligned three-value `GL_POINT_DISTANCE_ATTENUATION`,
+  scalar `GL_POINT_SIZE_MIN`, signed values, descriptor tails, truncation,
+  null input, overflow and missing outputs.
+- [x] Update the protocol map and host-contract coverage inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
   Windows Trinity/QEMU CI.
