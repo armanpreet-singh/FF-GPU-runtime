@@ -4174,6 +4174,80 @@ int main(void) {
         }
     }
 
+    /* glLightModelxvOES uses a single pname followed by a fixed-point vector. */
+    {
+        const size_t prefix_bytes = sizeof(uint32_t);
+        uint8_t payload[24] = {0};
+        uint8_t unaligned_storage[25] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_pname = UINT32_C(0x0B53); /* GL_LIGHT_MODEL_AMBIENT */
+        const int32_t expected_values[4] = {
+            INT32_C(-65536), INT32_MIN + 19, INT32_MAX - 29, INT32_C(-7)
+        };
+        int32_t decoded_values[4] = {0, 0, 0, 0};
+        uint32_t decoded_pname = UINT32_C(0xFFFFFFFF);
+        size_t values_offset = 99;
+        size_t required_bytes = 99;
+        const size_t vector_bytes = sizeof(expected_values);
+        const size_t value_count = 4;
+
+        memcpy(payload, &expected_pname, sizeof(expected_pname));
+        memcpy(payload + prefix_bytes, expected_values, vector_bytes);
+        payload[20] = UINT8_C(0x11);
+        payload[21] = UINT8_C(0x22);
+        payload[22] = UINT8_C(0x33);
+        payload[23] = UINT8_C(0x44);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_enum_vector_payload_layout(
+                  unaligned, prefix_bytes + vector_bytes, sizeof(uint32_t),
+                  value_count, &decoded_pname, &values_offset, &required_bytes),
+              "glLightModelxvOES accepts exact unaligned four-value payload");
+        memcpy(decoded_values, unaligned + values_offset, vector_bytes);
+        check(decoded_pname == expected_pname &&
+                  values_offset == prefix_bytes &&
+                  required_bytes == prefix_bytes + vector_bytes &&
+                  memcmp(decoded_values, expected_values, vector_bytes) == 0,
+              "glLightModelxvOES preserves pname and signed fixed-point values");
+        check(express_gpu_gl_enum_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  &decoded_pname, &values_offset, &required_bytes),
+              "glLightModelxvOES ignores descriptor tail bytes");
+        check(!express_gpu_gl_enum_vector_payload_layout(
+                  unaligned, prefix_bytes + vector_bytes - 1,
+                  sizeof(uint32_t), value_count, &decoded_pname,
+                  &values_offset, &required_bytes) &&
+                  decoded_pname == 0 && values_offset == 0 && required_bytes == 0,
+              "glLightModelxvOES rejects truncated vector");
+        check(!express_gpu_gl_enum_vector_payload_layout(
+                  NULL, prefix_bytes + vector_bytes, sizeof(uint32_t),
+                  value_count, &decoded_pname, &values_offset, &required_bytes),
+              "glLightModelxvOES rejects null vector payload");
+        check(!express_gpu_gl_enum_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), SIZE_MAX,
+                  &decoded_pname, &values_offset, &required_bytes),
+              "glLightModelxvOES rejects overflowing vector byte count");
+        check(!express_gpu_gl_enum_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  NULL, &values_offset, &required_bytes),
+              "glLightModelxvOES rejects missing pname output");
+
+        {
+            const uint32_t scalar_pname = UINT32_C(0x0B51); /* GL_LIGHT_MODEL_TWO_SIDE */
+            const int32_t scalar_value = INT32_C(65536);
+            uint8_t scalar_payload[8] = {0};
+            memcpy(scalar_payload, &scalar_pname, sizeof(scalar_pname));
+            memcpy(scalar_payload + prefix_bytes, &scalar_value,
+                sizeof(scalar_value));
+            check(express_gpu_gl_enum_vector_payload_layout(
+                      scalar_payload, sizeof(scalar_payload), sizeof(uint32_t),
+                      1, &decoded_pname, &values_offset, &required_bytes) &&
+                      decoded_pname == scalar_pname &&
+                      required_bytes == sizeof(scalar_payload),
+                  "glLightModelxvOES accepts scalar pname with one fixed-point value");
+        }
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
