@@ -4,6 +4,12 @@
 
 **Status date:** 2026-12-09
 
+**Latest merged main:** Chunk 152, merge commit `4b3c42f74bdfb58fe97c60cce6f20063a7c4486a`, merged through [PR #106](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/106). Merge-push Express host-contract [48265333427](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48265333427) passed. Full Windows Trinity/QEMU run [48265333501](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48265333501) completed configure, full build, binary smoke tests and runtime preflight; diagnostic artifact upload was still in progress at the last check.
+
+**Latest completed chunk:** Chunk 152 hardens `FUNID_glFogxvOES` (function ID 327) with bounded pname-sized fixed-point vector decoding and aligned host copies. PR #106 is merged.
+
+**Current checkpoint:** Chunk 153 is active on `chunk-153-bounded-lightmodelxv-payload`, based on the Chunk 152 merge commit. It hardens `FUNID_glLightModelxvOES` (function ID 328), removes raw guest-pointer casts and whole-descriptor fallback allocation, reuses the bounded enum-vector materializer and existing `gl_pname_size(pname)` rule, and copies the signed fixed-point vector into aligned host storage before dispatch. C99 coverage now includes unaligned four-value `GL_LIGHT_MODEL_AMBIENT`, signed bit preservation, descriptor tail, truncation, null input, overflow and scalar pname. Source, tests and protocol map updates are committed on the feature branch; branch/PR CI remains pending.
+
 **Latest merged main:** `0e285794eff0b6e0c50df5f21f0cc33e3f37f82d`, Chunk 151 merged through [PR #105](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/105). Exact-head PR Express host-contract [48259458195](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48259458195), MergeGuard [48259458270](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48259458270) and full Windows Trinity/QEMU [48259458316](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48259458316) passed. Post-merge Express host-contract [48261073695](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48261073695) and full Windows Trinity/QEMU [48261073703](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48261073703) passed.
 
 **Latest completed chunk:** Chunk 151 hardened `FUNID_glTexEnvxvOES` (function ID 334), using bounded validation of pname-sized fixed-point vectors and aligned host copies. PR #105 merged at `0e285794eff0b6e0c50df5f21f0cc33e3f37f82d`; branch-push, exact-head PR and post-merge CI passed.
