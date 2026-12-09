@@ -1,15 +1,17 @@
-## 0. Current checkpoint — Chunk 143 in progress (2026-12-08)
+## 0. Current checkpoint — Chunk 144 in progress (2026-12-09)
 
-- Main baseline: `e1353b0fa1fa910ef5f461f7fbc93adfd324b9be`, Chunk 142 merge commit from PR #96.
-- Chunk 142 hardened `FUNID_glTexStorage2DMultisample` with a packed 21-byte decoder. Branch-push Express host-contract [48126129299], exact-head Express host-contract [48126190885], MergeGuard [48126190545], full Windows Trinity/QEMU [48126190864] and post-merge Express host-contract [48128247369] passed. Post-merge full Windows Trinity/QEMU [48128246986] was still running at the latest check.
-- Chunk 143 branch: `chunk-143-bounded-discard-framebuffer`, based directly on the merged main commit.
-- Scope: replace the raw guest-pointer reads and fallback allocation in `FUNID_glDiscardFramebufferEXT` (function ID 406) with bounded decoding of the target/count prefix and variable-length GLenum attachment array.
-- Add a C99 decoder using overflow-safe prefix-plus-array sizing. Preserve negative `GLsizei` counts for OpenGL error handling; require complete payload and output capacity for positive counts; permit zero count with only the fixed prefix.
-- Copy decoded attachments to aligned host storage before applying the existing GL_COLOR/GL_DEPTH/GL_STENCIL mapping. Preserve function ID, parameter-count guard and `glInvalidateFramebuffer` dispatch.
-- Add C99 coverage for unaligned input, exact field order, counted values, descriptor tail, truncation, insufficient output capacity, null/missing outputs, zero count and negative-count passthrough. Update protocol inventory, roadmap, status and this handoff.
-- Branch-push/PR validation for Chunk 143 is pending. Do not claim success until runs reference the exact final branch head.
-- The proprietary guest producer ABI is not present in the public host source and no versioned guest ABI specification has been identified. Host-only tests do not prove guest compatibility.
-- Physical GPU rendering, Android runtime validation and target-application compatibility remain unverified.
+- Verified main baseline: `dcd84f2a2dbb46668867465d7de3d23d1a0e9676`, the merge commit for Chunk 143 through [PR #97](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/97).
+- Chunk 143 post-merge Express host-contract [48132750517] and full Windows Trinity/QEMU [48132750352] passed.
+- Chunk 144 branch: `chunk-144-bounded-tex-parameter-payload`, created from the verified main baseline.
+- Scope: harden `FUNID_glTexParameterf` (216), `FUNID_glTexParameteri` (217), `FUNID_glTexParameterfv` (290) and `FUNID_glTexParameteriv` (291).
+- Scalar setters now obtain the packed 12-byte target/pname/value record through bounded guest-payload materialization and decode the scalar with `memcpy`.
+- Vector setters validate the target/pname prefix and complete typed value array using the existing host `gl_pname_size(pname)` rule. Only the required bytes are materialized; values are copied into aligned host storage before GL dispatch.
+- Preserve DSA and bind-to-edit branches, including the `GL_TEXTURE_EXTERNAL_OES` binding/active-texture restoration sequence. Do not change function IDs, parameter order or transport layout.
+- Add C99 coverage for unaligned scalar/vector records, exact extents, descriptor tails, truncation, invalid widths, missing outputs and overflow. Update the graphics protocol map, roadmap, status and host-contract inventory.
+- Branch-push, exact-head PR, MergeGuard and full Windows Trinity/QEMU validation are pending. Do not call the chunk complete until the checks refer to the exact final branch head.
+- Chunk 143 is merged through PR #97 at main commit `dcd84f2a2dbb46668867465d7de3d23d1a0e9676`. Its post-merge host-contract and full Windows workflows passed.
+- The public host source does not include the proprietary guest producer. The guest ABI remains unverified; host-only contract tests do not prove Android guest compatibility.
+- Android runtime, physical Intel/AMD/NVIDIA rendering, display-route validation and target-application compatibility remain unverified.
 
 ## Historical checkpoint — Chunk 133 (2026-12-08)
 
