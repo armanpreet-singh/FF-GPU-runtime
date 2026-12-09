@@ -1282,3 +1282,38 @@ int express_gpu_gl_three_uint_header_decode(const void *payload,
     *third = third_value;
     return 1;
 }
+
+/* Validate the packed target/pname header and its pname-sized value array. */
+int express_gpu_gl_texture_parameter_payload_layout(const void *payload,
+    size_t payload_bytes, size_t element_size, size_t value_count,
+    uint32_t *target, uint32_t *pname, size_t *values_offset,
+    size_t *required_bytes)
+{
+    const size_t prefix_bytes = 2 * sizeof(uint32_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    uint32_t target_value;
+    uint32_t pname_value;
+    size_t total_bytes;
+
+    if (target == NULL || pname == NULL || values_offset == NULL ||
+        required_bytes == NULL) return 0;
+    *target = 0;
+    *pname = 0;
+    *values_offset = 0;
+    *required_bytes = 0;
+
+    if (bytes == NULL || payload_bytes < prefix_bytes ||
+        (element_size != sizeof(uint32_t) && element_size != sizeof(float)) ||
+        value_count > (SIZE_MAX - prefix_bytes) / element_size) return 0;
+
+    total_bytes = prefix_bytes + value_count * element_size;
+    if (total_bytes > payload_bytes) return 0;
+
+    memcpy(&target_value, bytes, sizeof(target_value));
+    memcpy(&pname_value, bytes + sizeof(target_value), sizeof(pname_value));
+    *target = target_value;
+    *pname = pname_value;
+    *values_offset = prefix_bytes;
+    *required_bytes = total_bytes;
+    return 1;
+}
