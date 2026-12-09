@@ -1318,6 +1318,39 @@ int express_gpu_gl_texture_parameter_payload_layout(const void *payload,
     return 1;
 }
 
+/* Validate a packed GLenum pname followed by a fixed-size value array. */
+int express_gpu_gl_enum_vector_payload_layout(const void *payload,
+    size_t payload_bytes, size_t element_size, size_t value_count,
+    uint32_t *pname, size_t *values_offset, size_t *required_bytes)
+{
+    const size_t prefix_bytes = sizeof(uint32_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    uint32_t pname_value;
+    size_t total_bytes;
+
+    if (pname == NULL || values_offset == NULL || required_bytes == NULL) {
+        return 0;
+    }
+    *pname = 0;
+    *values_offset = 0;
+    *required_bytes = 0;
+
+    if (bytes == NULL || payload_bytes < prefix_bytes ||
+        (element_size != sizeof(uint32_t) && element_size != sizeof(float)) ||
+        value_count > (SIZE_MAX - prefix_bytes) / element_size) {
+        return 0;
+    }
+
+    total_bytes = prefix_bytes + value_count * element_size;
+    if (total_bytes > payload_bytes) return 0;
+
+    memcpy(&pname_value, bytes, sizeof(pname_value));
+    *pname = pname_value;
+    *values_offset = prefix_bytes;
+    *required_bytes = total_bytes;
+    return 1;
+}
+
 /* Return the pname-sized value count used by glTexGenxvOES. The mode pname
  * carries one fixed value; object-plane and eye-plane pnames carry four.
  * Keep the host's historical one-value fallback for unknown pnames so the GL
