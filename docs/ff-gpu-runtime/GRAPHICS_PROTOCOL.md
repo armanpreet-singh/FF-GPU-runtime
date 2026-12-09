@@ -1093,3 +1093,20 @@ C99 coverage checks unaligned input, pname/parameter order, signed
 fixed-point preservation, descriptor-tail capacity, truncation, null
 input and output clearing on truncation. Host-side tests do not prove
 compatibility with the proprietary Android guest producer ABI.
+
+
+## 63. Bounded fixed-point light scalar input (Chunk 167)
+
+The `FUNID_glLightxOES` handler (function ID 255) now decodes its packed
+12-byte input as a 32-bit `GLenum light`, a 32-bit `GLenum pname` and a
+signed 32-bit `GLfixed param` through the bounded three-word guest-payload
+decoder. The fixed-point value is copied into aligned host storage with
+`memcpy` before the unchanged `glLightxOES` dispatch.
+
+The previous raw guest-pointer casts and descriptor-sized fallback
+allocation are removed. Function ID, parameter-count guard, field order,
+payload width, dispatch and transport layout remain unchanged. Portable
+C99 coverage checks unaligned input, light/pname ordering, signed
+fixed-point preservation, descriptor-tail capacity, truncation, null
+input and output clearing on truncation. Host-side tests do not prove
+compatibility with the proprietary Android guest producer ABI.
