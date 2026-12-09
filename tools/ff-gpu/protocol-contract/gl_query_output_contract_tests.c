@@ -4100,6 +4100,80 @@ int main(void) {
               "glTexParameterx rejects truncated scalar record");
     }
 
+    /* glFogxvOES uses a single pname followed by a bounded GLfixed vector. */
+    {
+        const size_t prefix_bytes = sizeof(uint32_t);
+        uint8_t payload[24] = {0};
+        uint8_t unaligned_storage[25] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_pname = UINT32_C(0x0B66); /* GL_FOG_COLOR */
+        const int32_t expected_values[4] = {
+            INT32_C(-65536), INT32_MIN + 31, INT32_MAX - 41, INT32_C(-13)
+        };
+        int32_t decoded_values[4] = {0, 0, 0, 0};
+        uint32_t decoded_pname = UINT32_C(0xFFFFFFFF);
+        size_t values_offset = 99;
+        size_t required_bytes = 99;
+        const size_t value_count = 4;
+        const size_t vector_bytes = sizeof(expected_values);
+
+        memcpy(payload, &expected_pname, sizeof(expected_pname));
+        memcpy(payload + prefix_bytes, expected_values, vector_bytes);
+        payload[20] = UINT8_C(0xA1);
+        payload[21] = UINT8_C(0xB2);
+        payload[22] = UINT8_C(0xC3);
+        payload[23] = UINT8_C(0xD4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_enum_vector_payload_layout(
+                  unaligned, prefix_bytes + vector_bytes, sizeof(uint32_t),
+                  value_count, &decoded_pname, &values_offset, &required_bytes),
+              "glFogxvOES accepts exact unaligned four-value vector payload");
+        memcpy(decoded_values, unaligned + values_offset, vector_bytes);
+        check(decoded_pname == expected_pname && values_offset == prefix_bytes &&
+                  required_bytes == prefix_bytes + vector_bytes &&
+                  memcmp(decoded_values, expected_values, vector_bytes) == 0,
+              "glFogxvOES preserves pname and signed fixed-point vector bits");
+        check(express_gpu_gl_enum_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  &decoded_pname, &values_offset, &required_bytes),
+              "glFogxvOES ignores descriptor tail after the complete vector");
+
+        required_bytes = 99;
+        check(!express_gpu_gl_enum_vector_payload_layout(
+                  unaligned, prefix_bytes + vector_bytes - 1, sizeof(uint32_t),
+                  value_count, &decoded_pname, &values_offset, &required_bytes) &&
+                  decoded_pname == 0 && values_offset == 0 && required_bytes == 0,
+              "glFogxvOES rejects a truncated vector and clears outputs");
+        check(!express_gpu_gl_enum_vector_payload_layout(
+                  NULL, prefix_bytes + vector_bytes, sizeof(uint32_t),
+                  value_count, &decoded_pname, &values_offset, &required_bytes),
+              "glFogxvOES rejects a null vector payload");
+        check(!express_gpu_gl_enum_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), SIZE_MAX,
+                  &decoded_pname, &values_offset, &required_bytes),
+              "glFogxvOES rejects overflowing vector byte counts");
+        check(!express_gpu_gl_enum_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  NULL, &values_offset, &required_bytes),
+              "glFogxvOES rejects a missing pname output");
+
+        {
+            const uint32_t scalar_pname = UINT32_C(0x0B62); /* GL_FOG_DENSITY */
+            const int32_t scalar_value = INT32_C(65536);
+            uint8_t scalar_payload[8] = {0};
+            memcpy(scalar_payload, &scalar_pname, sizeof(scalar_pname));
+            memcpy(scalar_payload + prefix_bytes, &scalar_value,
+                sizeof(scalar_value));
+            check(express_gpu_gl_enum_vector_payload_layout(
+                      scalar_payload, sizeof(scalar_payload), sizeof(uint32_t),
+                      1, &decoded_pname, &values_offset, &required_bytes) &&
+                      decoded_pname == scalar_pname &&
+                      required_bytes == sizeof(scalar_payload),
+                  "glFogxvOES accepts scalar pname with one fixed-point value");
+        }
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
