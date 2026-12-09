@@ -284,6 +284,69 @@ static unsigned char *glv3_get_texture_parameter_payload(
     return payload;
 }
 
+/* Materialize a bounded GLenum prefix followed by a pname-sized value vector. */
+static unsigned char *glv3_get_enum_vector_payload(
+    const Call_Para *input, size_t element_size, GLenum *pname,
+    size_t *value_count, size_t *values_offset, int *payload_allocated)
+{
+    const size_t prefix_bytes = sizeof(uint32_t);
+    unsigned char *header;
+    unsigned char *payload;
+    int header_allocated = 0;
+    size_t count;
+    size_t required_bytes;
+    uint32_t pname_value;
+    uint32_t checked_pname;
+    size_t checked_offset = 0;
+    size_t checked_bytes = 0;
+    int decoded;
+
+    if (input == NULL || pname == NULL || value_count == NULL ||
+        values_offset == NULL || payload_allocated == NULL ||
+        sizeof(*pname) != sizeof(uint32_t) ||
+        (element_size != sizeof(uint32_t) && element_size != sizeof(float))) {
+        return NULL;
+    }
+    *pname = 0;
+    *value_count = 0;
+    *values_offset = 0;
+    *payload_allocated = 0;
+
+    if (input->data_len < prefix_bytes) return NULL;
+    header = glv3_get_guest_payload(input, prefix_bytes, &header_allocated);
+    if (header == NULL) return NULL;
+
+    decoded = express_gpu_gl_uint_header_decode(header, prefix_bytes,
+        &pname_value);
+    if (header_allocated) g_free(header);
+    if (!decoded) return NULL;
+
+    count = gl_pname_size((GLenum)pname_value);
+    if (count == 0 || count > (SIZE_MAX - prefix_bytes) / element_size) {
+        return NULL;
+    }
+    required_bytes = prefix_bytes + count * element_size;
+    if (!glv3_guest_payload_capacity(input, required_bytes)) return NULL;
+
+    payload = glv3_get_guest_payload(input, required_bytes, payload_allocated);
+    if (payload == NULL) return NULL;
+
+    decoded = express_gpu_gl_enum_vector_payload_layout(payload,
+        required_bytes, element_size, count, &checked_pname,
+        &checked_offset, &checked_bytes);
+    if (!decoded || checked_bytes != required_bytes ||
+        checked_pname != pname_value) {
+        if (*payload_allocated) g_free(payload);
+        *payload_allocated = 0;
+        return NULL;
+    }
+
+    *pname = (GLenum)checked_pname;
+    *value_count = count;
+    *values_offset = checked_offset;
+    return payload;
+}
+
 /* Decode and own a bounded glDiscardFramebufferEXT target/count/attachment list. */
 static int glv3_get_discard_framebuffer_params(const Call_Para *input,
                                                 GLenum *target,
@@ -18125,56 +18188,44 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glFogxvOES:
-
     {
-
         GLenum pname;
-
+        size_t value_count = 0;
+        size_t values_offset = 0;
+        int payload_allocated = 0;
+        unsigned char *payload;
+        GLfixed *params;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glFogxvOES)
-        {
+
+        if (para_num < PARA_NUM_MIN_glFogxvOES ||
+            sizeof(GLfixed) != sizeof(uint32_t)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 4 * 1)
-        {
+        payload = glv3_get_enum_vector_payload(&all_para[0],
+            sizeof(GLfixed), &pname, &value_count, &values_offset,
+            &payload_allocated);
+        if (payload == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        pname = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        const GLfixed *param = (const GLfixed *)(temp + temp_loc);
-        temp_loc += gl_pname_size(pname) * sizeof(GLfixed);
-
-        if (temp_len < temp_loc)
-        {
+        if (value_count == 0 || value_count > SIZE_MAX / sizeof(*params)) {
+            if (payload_allocated) g_free(payload);
             break;
         }
 
-        glFogxvOES(pname, param);
+        params = g_try_malloc(value_count * sizeof(*params));
+        if (params == NULL) {
+            if (payload_allocated) g_free(payload);
+            break;
+        }
+
+        memcpy(params, payload + values_offset,
+            value_count * sizeof(*params));
+        if (payload_allocated) g_free(payload);
+
+        glFogxvOES(pname, params);
+        g_free(params);
     }
     break;
 

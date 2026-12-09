@@ -2002,10 +2002,9 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   fixed-point preservation, descriptor tails, truncation, null input and
   multiplication overflow.
 - [x] Update the graphics protocol map and host-contract coverage inventory.
-- [ ] Pass branch-push Express host-contract CI.
-- [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
-  Windows Trinity/QEMU CI.
-- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+- [x] Pass branch-push Express host-contract CI [48254522376](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48254522376), [48254535775](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48254535775), [48254544428](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48254544428) and final-head [48254719274](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48254719274).
+- [x] Pass exact-head PR Express host-contract [48254837422](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48254837422), MergeGuard [48254837499](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48254837499) and full Windows Trinity/QEMU [48254837376](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48254837376).
+- [x] Pass merge-push Express host-contract [48256717457](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48256717457) and full Windows Trinity/QEMU [48256717689](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48256717689).
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 
@@ -2024,6 +2023,28 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   transport layout.
 - [x] Add C99 checks for unaligned input, signed fixed-point values,
   descriptor tails, truncation, null payload, overflow and scalar pnames.
+- [x] Update the graphics protocol map and host-contract coverage inventory.
+- [x] Pass branch-push Express host-contract CI [48259097899](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48259097899), [48259105916](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48259105916) and final-head [48259233062](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48259233062).
+- [x] Pass exact-head PR Express host-contract [48259458195](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48259458195), MergeGuard [48259458270](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48259458270) and full Windows Trinity/QEMU [48259458316](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48259458316).
+- [x] Pass merge-push Express host-contract [48261073695](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48261073695) and full Windows Trinity/QEMU [48261073703](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48261073703).
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded fixed-point fog vector payload (Chunk 152)
+
+- [x] Replace raw guest-pointer casts and whole-descriptor fallback allocation
+  in `FUNID_glFogxvOES` (function ID 327).
+- [x] Add a bounded single-`GLenum` vector layout validator for the packed
+  `GLenum pname + GLfixed[]` payload.
+- [x] Resolve vector length with the existing `gl_pname_size(pname)` rule.
+- [x] Copy the complete fixed-point vector into aligned host storage before
+  the existing `glFogxvOES` dispatch.
+- [x] Preserve function ID, pname/value ordering, parameter guard and
+  transport layout.
+- [x] Add C99 coverage for unaligned four-value fog color input, signed
+  fixed-point values, descriptor tails, truncation, null input, overflow
+  and scalar pname payloads.
 - [x] Update the graphics protocol map and host-contract coverage inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
