@@ -207,11 +207,9 @@ static int glv3_get_tex_storage_2d_multisample_params(
     return 1;
 }
 
-/* Materialize a bounded texture-parameter setter record.
- * A zero fixed_value_count means use the legacy gl_pname_size(pname) rule.
- */
-/* Materialize a bounded two-enum prefix followed by a pname-sized value vector.
- * The first enum is operation-specific (target, coord, light, face, etc.).
+/* Materialize a bounded two-enum prefix and pname-sized value vector.
+ * A zero fixed_value_count selects gl_pname_size(pname). The first enum is
+ * operation-specific (target, coord, light, face, etc.).
  */
 static unsigned char *glv3_get_enum_enum_vector_payload(
     const Call_Para *input, size_t element_size, size_t fixed_value_count,
