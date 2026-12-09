@@ -2307,9 +2307,8 @@ guest ABI are changed.
   [48346468217](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48346468217).
 - [x] Pass merge-push Express host-contract
   [48348729145](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48348729145).
-- [ ] Pass merge-push full Windows Trinity/QEMU
-  [48348729251](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48348729251)
-  (still running at the latest check).
+- [x] Pass merge-push full Windows Trinity/QEMU
+  [48348729251](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48348729251).
 
 No guest function IDs, parameter ordering, transport layout or asserted
 guest ABI are changed.
@@ -2325,6 +2324,35 @@ guest ABI are changed.
   `glDepthRangexOES` dispatch and transport layout.
 - [x] Add C99 checks for unaligned input, signed values, near/far ordering,
   descriptor tails, truncation and null input.
+- [x] Update the graphics protocol map, plan and host-contract inventory.
+- [x] Pass exact-head PR Express host-contract
+  [48350062549](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48350062549),
+  MergeGuard [48350062448](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48350062448)
+  and full Windows Trinity/QEMU
+  [48350062487](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48350062487).
+- [x] Pass merge-push Express host-contract
+  [48352098276](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48352098276).
+- [ ] Pass merge-push full Windows Trinity/QEMU
+  [48352098208](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48352098208)
+  (building Trinity/QEMU at the latest check).
+
+No guest function IDs, parameter ordering, transport layout or asserted
+guest ABI are changed.No guest function IDs, parameter ordering, transport layout or asserted
+guest ABI are changed.
+
+
+## Bounded fixed-point fog parameter input (Chunk 164)
+
+- [x] Replace raw guest-pointer casts and descriptor-sized fallback
+  allocation in `FUNID_glFogxOES` (function ID 252).
+- [x] Decode the packed 8-byte record through the bounded two-word helper,
+  preserving the 32-bit `GLenum pname` followed by signed `GLfixed param`.
+- [x] Copy the fixed-point bit pattern into aligned host storage without an
+  unaligned access.
+- [x] Preserve the parameter-count guard, field order, payload width,
+  `glFogxOES` dispatch and transport layout.
+- [x] Add C99 checks for unaligned input, signed fixed-point preservation,
+  pname/parameter ordering, descriptor tails, truncation and null input.
 - [x] Update the graphics protocol map, plan and host-contract inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
