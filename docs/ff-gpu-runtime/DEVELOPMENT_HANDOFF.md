@@ -1,13 +1,13 @@
-## 0. Current checkpoint: Chunk 152 in progress (2026-12-09)
+## 0. Current checkpoint: Chunk 153 in progress (2026-12-09)
 
-- Verified main baseline: `0e285794eff0b6e0c50df5f21f0cc33e3f37f82d`, the merge commit for Chunk 151 through [PR #105](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/105).
-- Chunk 151 branch-push Express host-contract runs [48259097899](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48259097899), [48259105916](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48259105916) and final-head [48259233062](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48259233062) passed. Exact-head PR Express host-contract [48259458195](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48259458195), MergeGuard [48259458270](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48259458270) and full Windows Trinity/QEMU [48259458316](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48259458316) passed. PR #105 merged at `0e285794eff0b6e0c50df5f21f0cc33e3f37f82d`. Post-merge Express host-contract [48261073695](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48261073695) and full Windows Trinity/QEMU [48261073703](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48261073703) passed.
-- Chunk 151 hardened `FUNID_glTexEnvxvOES` (function ID 334), reusing the bounded texture-parameter payload materializer for a pname-sized fixed-point vector and copying it into aligned host storage.
-- Chunk 152 branch: `chunk-152-bounded-fogxv-payload`, created from the verified Chunk 151 merge commit above.
-- Scope: harden `FUNID_glFogxvOES` (function ID 327), whose packed `GLenum pname + GLfixed[]` record still uses raw guest-pointer casts and whole-descriptor fallback allocation.
-- Reuse a bounded single-enum vector materializer, derive the value count with the existing `gl_pname_size(pname)` rule, and copy the complete vector into aligned host storage before the existing `glFogxvOES` dispatch.
-- Preserve function ID 327, pname/value ordering, parameter-count guard and transport layout. C99 regression tests cover an unaligned four-value `GL_FOG_COLOR` vector, signed fixed-point preservation, descriptor tails, truncation, null input, overflow and a scalar pname.
-- Source, regression tests and documentation are committed on this branch. Branch-push and PR checks are pending.
+- Verified main baseline: `4b3c42f74bdfb58fe97c60cce6f20063a7c4486a`, Chunk 152 merged through [PR #106](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/106).
+- Chunk 152 merge-push Express host-contract [48265333427](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48265333427) passed. Full Windows Trinity/QEMU [48265333501](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48265333501) completed configure, full build, binary smoke tests and runtime preflight; diagnostic artifact upload was still in progress at the latest check.
+- Chunk 153 branch: `chunk-153-bounded-lightmodelxv-payload`, created from the verified Chunk 152 merge commit above.
+- Scope: harden `FUNID_glLightModelxvOES` (function ID 328), whose packed `GLenum pname + GLfixed[]` payload still uses raw guest-pointer casts and whole-descriptor fallback allocation.
+- Reuse `glv3_get_enum_vector_payload`, derive the vector length from the existing `gl_pname_size(pname)` table, and copy signed fixed-point values into aligned host storage before the existing `glLightModelxvOES` dispatch.
+- Preserve function ID 328, pname/value ordering, parameter-count guard, dispatch and transport layout. C99 regression coverage includes unaligned four-value `GL_LIGHT_MODEL_AMBIENT`, signed fixed-point preservation, descriptor tails, truncation, null input, overflow and scalar `GL_LIGHT_MODEL_TWO_SIDE`.
+- Implementation commits: handler `141f92c77ca0642de4d087eabab4e3689bf0e0ae`; contract tests `97eb2cb80816d068a49fdfaefd59c3f41cb98f2d`; protocol/coverage documentation `860ea30b04508d95df80a975ae4df6bfe87904fa`. The current branch also contains the plan and all prior commits.
+- Branch-push host-contract and full Windows Trinity/QEMU validation are pending.
 - The public host source does not include the proprietary guest producer. Host-side contract tests do not prove Android guest ABI compatibility.
 - Android runtime, physical Intel/AMD/NVIDIA rendering, display-route validation and target-application compatibility remain unverified.
 
