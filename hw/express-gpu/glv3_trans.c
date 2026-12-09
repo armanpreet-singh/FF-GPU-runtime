@@ -99,6 +99,47 @@ static int glv3_copy_fixed_vector_payload(const Call_Para *para,
     return 1;
 }
 
+/* Materialize a packed GLenum prefix and a fixed-count GLfixed vector. */
+static int glv3_get_enum_fixed_vector_payload(const Call_Para *input,
+                                              GLenum *enum_value,
+                                              GLfixed *values,
+                                              size_t value_count)
+{
+    unsigned char *payload;
+    int payload_allocated = 0;
+    uint32_t decoded_enum;
+    size_t values_offset = 0;
+    size_t required_bytes = 0;
+    size_t validated_bytes = 0;
+    size_t vector_bytes;
+
+    if (input == NULL || enum_value == NULL || values == NULL ||
+        sizeof(*enum_value) != sizeof(uint32_t) ||
+        sizeof(GLfixed) != sizeof(uint32_t) || value_count == 0 ||
+        value_count > (SIZE_MAX - sizeof(uint32_t)) / sizeof(GLfixed)) {
+        return 0;
+    }
+
+    vector_bytes = value_count * sizeof(GLfixed);
+    required_bytes = sizeof(uint32_t) + vector_bytes;
+    payload = glv3_get_guest_payload(input, required_bytes, &payload_allocated);
+    if (payload == NULL) return 0;
+
+    if (!express_gpu_gl_enum_fixed_vector_payload_layout(payload,
+            required_bytes, value_count, &decoded_enum, &values_offset,
+            &validated_bytes) ||
+        values_offset != sizeof(uint32_t) ||
+        validated_bytes != required_bytes) {
+        if (payload_allocated) g_free(payload);
+        return 0;
+    }
+
+    memcpy(values, payload + values_offset, vector_bytes);
+    if (payload_allocated) g_free(payload);
+    *enum_value = (GLenum)decoded_enum;
+    return 1;
+}
+
 /* Decode a single GLuint header from bounded guest payload memory. */
 static int glv3_get_uint_param(const Call_Para *input, GLuint *value)
 {
@@ -13659,69 +13700,19 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glMultiTexCoord4xOES:
-
     {
-
         GLenum texture;
-        GLfixed s;
-        GLfixed t;
-        GLfixed r;
-        GLfixed q;
-
+        GLfixed coords[4] = {0};
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glMultiTexCoord4xOES)
-        {
+
+        if (para_num < PARA_NUM_MIN_glMultiTexCoord4xOES ||
+            !glv3_get_enum_fixed_vector_payload(&all_para[0], &texture,
+                coords, 4)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 20 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        texture = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        s = *(GLfixed *)(temp + temp_loc);
-        temp_loc += 4;
-
-        t = *(GLfixed *)(temp + temp_loc);
-        temp_loc += 4;
-
-        r = *(GLfixed *)(temp + temp_loc);
-        temp_loc += 4;
-
-        q = *(GLfixed *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-
-        glMultiTexCoord4xOES(texture, s, t, r, q);
+        glMultiTexCoord4xOES(texture, coords[0], coords[1], coords[2],
+            coords[3]);
     }
     break;
 

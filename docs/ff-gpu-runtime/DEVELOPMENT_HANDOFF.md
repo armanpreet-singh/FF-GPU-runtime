@@ -1,15 +1,24 @@
-## 0. Current checkpoint: Chunk 169 in progress (2026-12-10)
+## 0. Current checkpoint: Chunk 170 in progress (2026-12-10)
 
-- Verified main baseline: `af7c9b59b1c83d7230a47ed39900b337528835ce`, Chunk 168 merged through [PR #122](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/122).
-- Chunk 168 branch-push Express host-contract [48391485153](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48391485153), exact-head PR Express [48391514581](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48391514581), MergeGuard [48391514678](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48391514678) and full Windows Trinity/QEMU [48391514530](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48391514530) passed.
-- Chunk 168 post-merge Express host-contract [48393159178](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48393159178) passed. Post-merge Windows Trinity/QEMU [48393159369](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48393159369) is still in progress at this checkpoint.
-- Chunk 167 post-merge Windows Trinity/QEMU [48390393573](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48390393573) subsequently completed successfully; post-merge Express host-contract [48390393674](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48390393674) also passed.
-- Chunk 169 branch: `chunk-169-bounded-materialx`, created from verified main merge commit `af7c9b59b1c83d7230a47ed39900b337528835ce`.
-- Target: harden `FUNID_glMaterialxOES` (function ID 257), whose packed 12-byte payload contains `GLenum face`, `GLenum pname` and signed `GLfixed param`.
-- Replace raw guest-pointer casts and descriptor-sized fallback allocation with bounded `glv3_get_enum_enum_glint_params` decoding. Preserve the fixed-point word with `memcpy` into aligned `GLfixed` storage after checking the destination width.
-- Preserve the parameter-count guard, function ID, three-field order, payload width, dispatch and transport layout. Add C99 checks for unaligned input, face/pname ordering, signed fixed-point preservation, descriptor tails, truncation, null input and output clearing after truncation.
-- Chunk 169 branch-push, exact-head PR Express host-contract, MergeGuard, full Windows Trinity/QEMU and post-merge validation are pending.
+- Verified main baseline: `f17bccb3a4e91d55b3cac61c175e608580159b07`, Chunk 169 merged through [PR #123](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/123).
+- Chunk 169 branch-push Express host-contract [48394278120](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48394278120), exact-head PR Express [48394309398](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48394309398), MergeGuard [48394309519](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48394309519) and full Windows Trinity/QEMU [48394309384](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48394309384) passed.
+- Chunk 169 post-merge Express host-contract [48395984550](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48395984550) passed. Post-merge Windows Trinity/QEMU [48395984530](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48395984530) passed.
+- Chunk 168 post-merge Express host-contract [48393159178](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48393159178) and Windows Trinity/QEMU [48393159369](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48393159369) both passed.
+- Chunk 167 post-merge Express host-contract [48390393674](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48390393674) and Windows Trinity/QEMU [48390393573](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48390393573) both passed.
+- Chunk 170 branch: `chunk-170-bounded-multitexcoord4x`, created from verified main merge commit `f17bccb3a4e91d55b3cac61c175e608580159b07`.
+- Target: harden `FUNID_glMultiTexCoord4xOES` (function ID 258), whose packed 20-byte payload contains one `GLenum texture` followed by four signed `GLfixed` values in `s/t/r/q` order.
+- Add a pure C99 layout validator for the enum-prefixed fixed-vector record and a scatter-aware runtime materializer that validates the complete record and copies the four coordinates into aligned storage.
+- Preserve the parameter-count guard, function ID, field order, payload width, dispatch and transport layout. Add C99 checks for unaligned input, texture/coordinate ordering, signed fixed-point preservation, descriptor tails, truncation, null input, zero elements and overflowing counts.
+- Chunk 170 branch-push, exact-head PR Express host-contract, MergeGuard, full Windows Trinity/QEMU and post-merge validation are pending.
 - Proprietary Android guest producer ABI, Android runtime, physical GPU rendering, display-route validation and target-application compatibility remain unverified.
+
+## Historical checkpoint — Chunk 169 (2026-12-10)
+
+- PR [#123](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/123) merged at `f17bccb3a4e91d55b3cac61c175e608580159b07`.
+- It hardened `FUNID_glMaterialxOES` (function ID 257), replacing raw guest-pointer casts and fallback allocation with bounded decoding of the packed 12-byte `GLenum face + GLenum pname + GLfixed param` record. The signed fixed-point word is copied into aligned storage with `memcpy`.
+- Branch-push Express host-contract [48394278120](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48394278120), exact-head PR Express [48394309398](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48394309398), MergeGuard [48394309519](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48394309519) and full Windows Trinity/QEMU [48394309384](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48394309384) passed.
+- Post-merge Express host-contract [48395984550](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48395984550) passed. Post-merge Windows Trinity/QEMU [48395984530](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48395984530) subsequently passed.
+- Host-side tests do not prove proprietary Android guest ABI compatibility, Android runtime behavior, physical GPU rendering or target-application compatibility.
 
 ## Historical checkpoint — Chunk 167 (2026-12-10)
 

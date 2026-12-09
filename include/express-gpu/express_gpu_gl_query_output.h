@@ -297,6 +297,14 @@ int express_gpu_gl_texture_parameter_payload_layout(const void *payload,
  */
 int express_gpu_gl_tex_gen_value_count(uint32_t pname, size_t *value_count);
 
+/* Validate a packed GLenum prefix followed by a fixed-width GLfixed vector.
+ * The payload may be unaligned; descriptor tail bytes are ignored. The
+ * returned values_offset points to the first fixed-point element.
+ */
+int express_gpu_gl_enum_fixed_vector_payload_layout(const void *payload,
+    size_t payload_bytes, size_t value_count, uint32_t *enum_value,
+    size_t *values_offset, size_t *required_bytes);
+
 /* Validate a packed GLenum pname followed by a fixed-size value array.
  * The payload may be unaligned; pname is copied with memcpy and the checked
  * value extent excludes any unused descriptor tail.

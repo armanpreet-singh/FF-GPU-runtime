@@ -2476,7 +2476,7 @@ guest ABI are changed.
   [48393159178](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48393159178).
 - [ ] Pass merge-push full Windows Trinity/QEMU
   [48393159369](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48393159369)
-  (still running at the latest check).
+  and passed.
 
 No guest function IDs, parameter ordering, transport layout or asserted
 guest ABI are changed.
@@ -2495,6 +2495,37 @@ guest ABI are changed.
 - [x] Add C99 checks for unaligned input, face/pname ordering,
   signed-bit preservation, descriptor tails, truncation, null input and
   decoded-output clearing after truncation.
+- [x] Update the graphics protocol map, plan and host-contract inventory.
+- [x] Pass branch-push Express host-contract
+  [48394278120](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48394278120).
+- [x] Pass exact-head PR Express host-contract
+  [48394309398](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48394309398),
+  MergeGuard [48394309519](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48394309519)
+  and full Windows Trinity/QEMU
+  [48394309384](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48394309384).
+- [x] Pass merge-push Express host-contract
+  [48395984550](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48395984550).
+- [ ] Pass merge-push full Windows Trinity/QEMU
+  [48395984530](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48395984530)
+  (still running at the latest check).
+
+No guest function IDs, parameter ordering, transport layout or asserted
+guest ABI are changed.
+
+
+## Bounded fixed-point multi-texture coordinate input (Chunk 170)
+
+- [x] Replace raw guest-pointer casts and descriptor-sized fallback
+  allocation in `FUNID_glMultiTexCoord4xOES` (function ID 258).
+- [x] Validate the one-enum/four-fixed payload through the new bounded
+  enum-prefixed fixed-vector layout validator.
+- [x] Materialize the four coordinate values into aligned host storage and
+  preserve the `s/t/r/q` dispatch ordering.
+- [x] Preserve the parameter-count guard, function ID, 20-byte payload
+  width, dispatch and transport layout.
+- [x] Add C99 checks for unaligned input, texture/coordinate order, signed
+  fixed-point values, descriptor tails, truncation, null input, zero count
+  and overflowing element counts.
 - [x] Update the graphics protocol map, plan and host-contract inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
