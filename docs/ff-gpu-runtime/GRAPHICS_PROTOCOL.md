@@ -897,6 +897,6 @@ allocation are removed. Function ID, face/pname/value ordering, parameter
 guard, dispatch and transport layout remain unchanged. C99 coverage checks
 an unaligned four-value `GL_AMBIENT_AND_DIFFUSE` vector, signed fixed-point
 preservation, descriptor tails, truncation, null input, overflow, missing
-outputs, scalar `GL_SHININESS` and three-value `GL_COLOR_INDEXES` records.
+outputs, scalar `GL_SHININESS` and the shared three-value `GL_SPOT_DIRECTION` sizing entry. The latter checks generic payload extent only; it does not assert that `GL_SPOT_DIRECTION` is valid for the material API.
 These host-side checks do not prove compatibility with the proprietary
 Android guest producer.
