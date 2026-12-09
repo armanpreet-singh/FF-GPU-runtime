@@ -210,9 +210,12 @@ static int glv3_get_tex_storage_2d_multisample_params(
 /* Materialize a bounded texture-parameter setter record.
  * A zero fixed_value_count means use the legacy gl_pname_size(pname) rule.
  */
-static unsigned char *glv3_get_texture_parameter_payload(
+/* Materialize a bounded two-enum prefix followed by a pname-sized value vector.
+ * The first enum is operation-specific (target, coord, light, face, etc.).
+ */
+static unsigned char *glv3_get_enum_enum_vector_payload(
     const Call_Para *input, size_t element_size, size_t fixed_value_count,
-    GLenum *target, GLenum *pname, size_t *value_count,
+    GLenum *first_enum, GLenum *pname, size_t *value_count,
     size_t *values_offset, int *payload_allocated)
 {
     const size_t prefix_bytes = 2 * sizeof(uint32_t);
@@ -222,21 +225,21 @@ static unsigned char *glv3_get_texture_parameter_payload(
     size_t required_bytes = 0;
     size_t count;
     size_t offset = 0;
-    uint32_t target_value;
+    uint32_t first_enum_value;
     uint32_t pname_value;
     int decoded;
 
-    if (input == NULL || target == NULL || pname == NULL ||
+    if (input == NULL || first_enum == NULL || pname == NULL ||
         value_count == NULL || values_offset == NULL ||
         payload_allocated == NULL ||
-        sizeof(*target) != sizeof(uint32_t) ||
+        sizeof(*first_enum) != sizeof(uint32_t) ||
         sizeof(*pname) != sizeof(uint32_t) ||
         sizeof(GLint) != sizeof(uint32_t) ||
         sizeof(GLfloat) != sizeof(float) ||
         (element_size != sizeof(uint32_t) && element_size != sizeof(float))) {
         return NULL;
     }
-    *target = 0;
+    *first_enum = 0;
     *pname = 0;
     *value_count = 0;
     *values_offset = 0;
@@ -246,15 +249,17 @@ static unsigned char *glv3_get_texture_parameter_payload(
     header = glv3_get_guest_payload(input, prefix_bytes, &header_allocated);
     if (header == NULL) return NULL;
 
-    decoded = express_gpu_gl_texture_parameter_payload_layout(
-        header, prefix_bytes, element_size, 0, &target_value, &pname_value,
+    decoded = express_gpu_gl_enum_enum_vector_payload_layout(
+        header, prefix_bytes, element_size, 0, &first_enum_value, &pname_value,
         &offset, &required_bytes);
     if (header_allocated) g_free(header);
     if (!decoded) return NULL;
 
     count = fixed_value_count != 0 ? fixed_value_count :
         gl_pname_size((GLenum)pname_value);
-    if (count > (SIZE_MAX - prefix_bytes) / element_size) return NULL;
+    if (count == 0 || count > (SIZE_MAX - prefix_bytes) / element_size) {
+        return NULL;
+    }
     required_bytes = prefix_bytes + count * element_size;
     if (!glv3_guest_payload_capacity(input, required_bytes)) return NULL;
 
@@ -262,20 +267,21 @@ static unsigned char *glv3_get_texture_parameter_payload(
     if (payload == NULL) return NULL;
 
     {
-        uint32_t checked_target;
+        uint32_t checked_first_enum;
         uint32_t checked_pname;
         size_t checked_offset = 0;
         size_t checked_bytes = 0;
-        decoded = express_gpu_gl_texture_parameter_payload_layout(
-            payload, required_bytes, element_size, count, &checked_target,
+        decoded = express_gpu_gl_enum_enum_vector_payload_layout(
+            payload, required_bytes, element_size, count, &checked_first_enum,
             &checked_pname, &checked_offset, &checked_bytes);
         if (!decoded || checked_bytes != required_bytes ||
-            checked_target != target_value || checked_pname != pname_value) {
+            checked_first_enum != first_enum_value ||
+            checked_pname != pname_value) {
             if (*payload_allocated) g_free(payload);
             *payload_allocated = 0;
             return NULL;
         }
-        *target = (GLenum)checked_target;
+        *first_enum = (GLenum)checked_first_enum;
         *pname = (GLenum)checked_pname;
         *value_count = count;
         *values_offset = checked_offset;
@@ -11536,7 +11542,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
 
         if (para_num < PARA_NUM_MIN_glTexParameterf) break;
-        payload = glv3_get_texture_parameter_payload(
+        payload = glv3_get_enum_enum_vector_payload(
             &all_para[0], sizeof(param), 1, &target, &pname, &value_count,
             &values_offset, &payload_allocated);
         if (payload == NULL) break;
@@ -11583,7 +11589,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
 
         if (para_num < PARA_NUM_MIN_glTexParameteri) break;
-        payload = glv3_get_texture_parameter_payload(
+        payload = glv3_get_enum_enum_vector_payload(
             &all_para[0], sizeof(param), 1, &target, &pname, &value_count,
             &values_offset, &payload_allocated);
         if (payload == NULL) break;
@@ -16029,7 +16035,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
 
         if (para_num < PARA_NUM_MIN_glTexParameterfv) break;
-        payload = glv3_get_texture_parameter_payload(
+        payload = glv3_get_enum_enum_vector_payload(
             &all_para[0], sizeof(*params), 0, &target, &pname, &value_count,
             &values_offset, &payload_allocated);
         if (payload == NULL) break;
@@ -16079,7 +16085,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
 
         if (para_num < PARA_NUM_MIN_glTexParameteriv) break;
-        payload = glv3_get_texture_parameter_payload(
+        payload = glv3_get_enum_enum_vector_payload(
             &all_para[0], sizeof(*params), 0, &target, &pname, &value_count,
             &values_offset, &payload_allocated);
         if (payload == NULL) break;
@@ -18272,60 +18278,45 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glLightxvOES:
-
     {
-
         GLenum light;
         GLenum pname;
-
+        size_t value_count = 0;
+        size_t values_offset = 0;
+        int payload_allocated = 0;
+        unsigned char *payload;
+        GLfixed *params;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glLightxvOES)
-        {
+
+        if (para_num < PARA_NUM_MIN_glLightxvOES ||
+            sizeof(GLfixed) != sizeof(uint32_t)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 8 * 1)
-        {
+        payload = glv3_get_enum_enum_vector_payload(&all_para[0],
+            sizeof(GLfixed), 0, &light, &pname, &value_count,
+            &values_offset, &payload_allocated);
+        if (payload == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        light = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        pname = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        const GLfixed *params = (const GLfixed *)(temp + temp_loc);
-        temp_loc += gl_pname_size(pname) * sizeof(GLfixed);
-
-        if (temp_len < temp_loc)
-        {
+        if (value_count == 0 || value_count > SIZE_MAX / sizeof(*params)) {
+            if (payload_allocated) g_free(payload);
             break;
         }
+
+        params = g_try_malloc(value_count * sizeof(*params));
+        if (params == NULL) {
+            if (payload_allocated) g_free(payload);
+            break;
+        }
+
+        memcpy(params, payload + values_offset,
+            value_count * sizeof(*params));
+        if (payload_allocated) g_free(payload);
 
         glLightxvOES(light, pname, params);
+        g_free(params);
     }
     break;
 
@@ -18555,7 +18546,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        payload = glv3_get_texture_parameter_payload(&all_para[0],
+        payload = glv3_get_enum_enum_vector_payload(&all_para[0],
             sizeof(GLfixed), 0, &target, &pname, &value_count,
             &values_offset, &payload_allocated);
         if (payload == NULL) {
@@ -18672,7 +18663,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
-        payload = glv3_get_texture_parameter_payload(&all_para[0],
+        payload = glv3_get_enum_enum_vector_payload(&all_para[0],
             sizeof(GLfixed), value_count, &coord, &pname,
             &decoded_value_count, &values_offset, &payload_allocated);
         if (payload == NULL) {
@@ -20160,7 +20151,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
 
         if (para_num < PARA_NUM_MIN_glTexParameterx) break;
-        payload = glv3_get_texture_parameter_payload(
+        payload = glv3_get_enum_enum_vector_payload(
             &all_para[0], sizeof(param), 1, &target, &pname, &value_count,
             &values_offset, &payload_allocated);
         if (payload == NULL) break;
