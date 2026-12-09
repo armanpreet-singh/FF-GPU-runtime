@@ -18501,60 +18501,45 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glTexEnvxvOES:
-
     {
-
         GLenum target;
         GLenum pname;
-
+        size_t value_count = 0;
+        size_t values_offset = 0;
+        int payload_allocated = 0;
+        unsigned char *payload;
+        GLfixed *params;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glTexEnvxvOES)
-        {
+
+        if (para_num < PARA_NUM_MIN_glTexEnvxvOES ||
+            sizeof(GLfixed) != sizeof(uint32_t)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 8 * 1)
-        {
+        payload = glv3_get_texture_parameter_payload(&all_para[0],
+            sizeof(GLfixed), 0, &target, &pname, &value_count,
+            &values_offset, &payload_allocated);
+        if (payload == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        pname = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        const GLfixed *params = (const GLfixed *)(temp + temp_loc);
-        temp_loc += gl_pname_size(pname) * sizeof(GLfixed);
-
-        if (temp_len < temp_loc)
-        {
+        if (value_count == 0 || value_count > SIZE_MAX / sizeof(*params)) {
+            if (payload_allocated) g_free(payload);
             break;
         }
+
+        params = g_try_malloc(value_count * sizeof(*params));
+        if (params == NULL) {
+            if (payload_allocated) g_free(payload);
+            break;
+        }
+
+        memcpy(params, payload + values_offset,
+            value_count * sizeof(*params));
+        if (payload_allocated) g_free(payload);
 
         glTexEnvxvOES(target, pname, params);
+        g_free(params);
     }
     break;
 
