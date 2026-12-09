@@ -20102,14 +20102,14 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     {
         GLenum target;
         GLenum pname;
+        GLint param_bits;
         GLfloat param;
-        uint32_t param_bits;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
 
         if (para_num < PARA_NUM_MIN_glTexEnvf ||
             sizeof(GLfloat) != sizeof(param_bits) ||
             !glv3_get_enum_enum_glint_params(&all_para[0], &target, &pname,
-                (GLint *)&param_bits)) {
+                &param_bits)) {
             break;
         }
 
