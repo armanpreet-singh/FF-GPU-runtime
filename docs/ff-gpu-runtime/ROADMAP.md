@@ -2517,15 +2517,32 @@ guest ABI are changed.
 
 - [x] Replace raw guest-pointer casts and descriptor-sized fallback
   allocation in `FUNID_glMultiTexCoord4xOES` (function ID 258).
-- [x] Validate the one-enum/four-fixed payload through the new bounded
-  enum-prefixed fixed-vector layout validator.
-- [x] Materialize the four coordinate values into aligned host storage and
-  preserve the `s/t/r/q` dispatch ordering.
-- [x] Preserve the parameter-count guard, function ID, 20-byte payload
+- [x] Validate the one-enum/four-fixed payload and copy the four values
+  into aligned storage in `s/t/r/q` order.
+- [x] Preserve function ID, parameter-count guard, field order, 20-byte
   width, dispatch and transport layout.
-- [x] Add C99 checks for unaligned input, texture/coordinate order, signed
-  fixed-point values, descriptor tails, truncation, null input, zero count
-  and overflowing element counts.
+- [x] Add C99 checks for unaligned input, coordinate order, signed values,
+  descriptor tails, truncation, null input, zero count and overflow.
+- [x] Exact-head PR Express contracts [48399587655](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48399587655),
+  MergeGuard [48399587951](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48399587951)
+  and Windows Trinity/QEMU [48399587638](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48399587638) passed.
+- [x] Post-merge Express host-contract [48401591656](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48401591656) passed.
+- [ ] Post-merge Windows Trinity/QEMU [48401591757](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48401591757) was still running at the latest check.
+
+No guest function IDs, parameter ordering, transport layout or asserted
+guest ABI are changed.
+
+
+## Bounded fixed-point normal-vector input (Chunk 171)
+
+- [x] Replace raw guest-pointer casts and descriptor-sized fallback
+  allocation in `FUNID_glNormal3xOES` (function ID 259).
+- [x] Reuse `glv3_copy_fixed_vector_payload` for the unprefixed
+  three-element `GLfixed nx/ny/nz` record.
+- [x] Preserve parameter-count guard, function ID, 12-byte payload width,
+  component order, dispatch and transport layout.
+- [x] Add C99 checks for unaligned input, signed values, descriptor tails,
+  truncation, null input, zero count, invalid element width and overflow.
 - [x] Update the graphics protocol map, plan and host-contract inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full

@@ -2,52 +2,44 @@
 
 ## Baseline
 
-- Main commit: `f17bccb3a4e91d55b3cac61c175e608580159b07`.
-- Prior chunk: Chunk 169, merged through PR #123 at
-  `f17bccb3a4e91d55b3cac61c175e608580159b07`.
+- Main baseline: `f17bccb3a4e91d55b3cac61c175e608580159b07`.
+- Prior chunk: Chunk 169, merged through PR #123.
 - Target handler: `FUNID_glMultiTexCoord4xOES`, function ID 258.
 - Branch: `chunk-170-bounded-multitexcoord4x`.
 
 ## Wire layout and scope
 
-The existing host handler consumes one packed 20-byte record:
+The existing host handler consumes one packed 20-byte record: a 32-bit
+`GLenum texture` followed by four signed 32-bit `GLfixed` values in
+`s/t/r/q` order. Chunk 170 introduced an enum-prefixed fixed-vector
+layout validator and a scatter-aware runtime materializer, then copied
+the coordinate values into aligned host storage before the unchanged GL
+dispatch.
 
-1. 32-bit `GLenum texture`.
-2. Signed 32-bit `GLfixed s`.
-3. Signed 32-bit `GLfixed t`.
-4. Signed 32-bit `GLfixed r`.
-5. Signed 32-bit `GLfixed q`.
-
-Introduce a reusable C99 layout validator for one packed GLenum prefix
-followed by a fixed-count 32-bit fixed-point vector. Add a scatter-aware
-runtime materializer using the bounded guest-payload accessor, validate the
-complete record and copy the four values into aligned stack storage before
-the unchanged `glMultiTexCoord4xOES` dispatch.
-
-Preserve the parameter-count guard, function ID, wire width, field order,
-dispatch and transport layout.
+Function ID, parameter-count guard, field order, payload width, dispatch
+and transport layout were preserved.
 
 ## Contract coverage
 
-Add portable C99 checks for unaligned input, texture/coordinate order,
+Portable C99 checks cover unaligned input, texture/coordinate order,
 signed fixed-point bit preservation, unused descriptor-tail capacity,
-truncated input, null input, zero element count and overflowing counts.
-Register the handler in the host-contract test inventory and graphics
-protocol map.
+truncation, null input, zero element count and overflowing counts.
 
-## Validation
+## Validation outcome
 
-- Branch-push Express host-contract CI.
-- Exact-head PR Express host-contract CI and MergeGuard.
-- Full Windows Trinity/QEMU build, smoke tests and runtime preflight.
-- Post-merge Express host-contract and full Windows Trinity/QEMU workflows.
+- [x] Exact-head PR Express host-contract [48399587655](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48399587655).
+- [x] MergeGuard [48399587951](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48399587951).
+- [x] Full Windows Trinity/QEMU build, smoke tests and runtime preflight [48399587638](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48399587638).
+- [x] Post-merge Express host-contract [48401591656](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48401591656).
+- [ ] Post-merge Windows Trinity/QEMU [48401591757](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48401591757) was still running at the latest repository check.
 
-Record only workflow results actually observed. Do not mark the chunk
-complete while required validation is pending.
+PR [#124](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/124) merged at
+`ebf3e9205d6aabd187c3c799022ea39dd1ebe71f`.
 
 ## Compatibility boundary
 
-These checks validate the imported host-side payload contract only. They do
-not establish the proprietary Android guest producer ABI, Android runtime
-behavior, physical GPU rendering or target-application compatibility.
-No function IDs, field order, transport layout or guest ABI are changed.
+These checks validate the imported host-side payload contract only. They
+do not establish the proprietary Android guest producer ABI, Android
+runtime behavior, physical GPU rendering or target-application
+compatibility. No function IDs, field order, transport layout or guest
+ABI were changed.

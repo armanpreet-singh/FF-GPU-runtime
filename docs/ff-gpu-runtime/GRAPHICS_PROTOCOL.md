@@ -1162,3 +1162,21 @@ C99 coverage checks unaligned input, texture/coordinate ordering, signed
 fixed-point preservation, descriptor-tail capacity, truncation, null
 input, zero elements and overflowing element counts. Host-side tests do
 not prove compatibility with the proprietary Android guest producer ABI.
+
+
+## 67. Bounded fixed-point normal-vector input (Chunk 171)
+
+The `FUNID_glNormal3xOES` handler (function ID 259) now validates and
+materializes its unprefixed 12-byte payload through the shared bounded
+fixed-vector materializer. It copies three signed 32-bit `GLfixed`
+components into aligned host storage in `nx`, `ny`, `nz` order before
+the unchanged `glNormal3xOES` dispatch.
+
+The previous raw guest-pointer casts and descriptor-sized fallback
+allocation are removed. Function ID, parameter-count guard, component
+order, payload width, dispatch and transport layout remain unchanged.
+Portable C99 coverage checks unaligned input, signed fixed-point
+preservation, descriptor-tail capacity, truncation, null input, zero
+count, invalid element width and overflowing element counts. Host-side
+tests do not prove compatibility with the proprietary Android guest
+producer ABI.

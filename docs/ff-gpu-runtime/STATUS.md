@@ -4,42 +4,40 @@
 
 **Status date:** 2026-12-10
 
-**Latest main:** Chunk 169, merge commit
-`f17bccb3a4e91d55b3cac61c175e608580159b07`, merged through
-[PR #123](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/123).
-Branch-push Express host-contract
-[48394278120](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48394278120),
-exact-head PR Express
-[48394309398](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48394309398),
-MergeGuard [48394309519](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48394309519)
+**Latest main:** Chunk 170, merge commit
+`ebf3e9205d6aabd187c3c799022ea39dd1ebe71f`, merged through
+[PR #124](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/124).
+Exact-head PR Express host-contract
+[48399587655](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48399587655),
+MergeGuard [48399587951](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48399587951)
 and full Windows Trinity/QEMU
-[48394309384](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48394309384)
+[48399587638](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48399587638)
 passed. Post-merge Express host-contract
-[48395984550](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48395984550)
+[48401591656](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48401591656)
 passed; post-merge full Windows Trinity/QEMU
-[48395984530](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48395984530)
-passed.
+[48401591757](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48401591757)
+was still running at the latest check.
 
-**Latest completed chunk:** Chunk 169 hardened
-`FUNID_glMaterialxOES` (function ID 257), replacing raw guest-pointer
-casts and descriptor-sized fallback allocation for the packed 12-byte
-`GLenum face + GLenum pname + GLfixed param` input. The bounded
-three-word decoder validates the record and preserves the signed
-fixed-point bit pattern through aligned `memcpy` storage before the
-unchanged dispatch. C99 coverage checks unaligned input, field ordering,
-signed-bit preservation, descriptor tails, truncation, null input and
-output clearing.
-
-**Current checkpoint:** Chunk 170 is in progress on
-`chunk-170-bounded-multitexcoord4x`, based on main commit
-`f17bccb3a4e91d55b3cac61c175e608580159b07`. It hardens
-`FUNID_glMultiTexCoord4xOES` (function ID 258), replacing raw guest-pointer
-casts and descriptor-sized fallback allocation for the packed 20-byte
-`GLenum texture + four GLfixed coordinates` record with a bounded
+**Latest completed chunk:** Chunk 170 hardened
+`FUNID_glMultiTexCoord4xOES` (function ID 258), replacing the raw guest
+pointer casts and descriptor-sized fallback allocation for the packed
+20-byte `GLenum texture + four GLfixed coordinates` record with a bounded
 enum-prefixed fixed-vector decoder. The four coordinates are copied into
 aligned storage and dispatched in `s/t/r/q` order. C99 coverage checks
-unaligned input, order, signed values, descriptor tails, truncation, null
-input, zero count and overflow. Branch and PR validation are pending.
+unaligned input, coordinate order, signed values, descriptor tails,
+truncation, null input, zero count and overflow.
+
+**Current checkpoint:** Chunk 171 is in progress on
+`chunk-171-bounded-normal3x`, based on main commit
+`ebf3e9205d6aabd187c3c799022ea39dd1ebe71f`. It hardens
+`FUNID_glNormal3xOES` (function ID 259), replacing raw guest-pointer
+casts and descriptor-sized fallback allocation for the unprefixed
+12-byte three-`GLfixed` `nx/ny/nz` payload with the bounded fixed-vector
+materializer. It copies values into aligned host storage before the
+unchanged dispatch. C99 coverage checks unaligned input, component order,
+signed-bit preservation, descriptor tails, truncation, null input, zero
+count, invalid element width and overflow. Branch and PR validation are
+pending.
 
 The proprietary Android guest producer ABI, Android runtime, physical GPU
 rendering, display-route validation and target-application compatibility
