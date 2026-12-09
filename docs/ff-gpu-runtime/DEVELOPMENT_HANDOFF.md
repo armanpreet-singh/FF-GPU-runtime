@@ -1930,7 +1930,7 @@ and full Windows Trinity/QEMU [48312726293](https://github.com/armanpreet-singh/
 passed. Merge-push Express host-contract [48314370678](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48314370678)
 passed; merge-push Windows Trinity/QEMU
 [48314370561](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48314370561)
-remains in progress at this checkpoint.
+passed after the merge.
 
 Chunk 156 is active on `chunk-156-bounded-point-parameterxv-payload`.
 It hardens `FUNID_glPointParameterxvOES` (function ID 333), replacing
