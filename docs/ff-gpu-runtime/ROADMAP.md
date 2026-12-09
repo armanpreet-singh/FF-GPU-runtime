@@ -2052,3 +2052,24 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded fixed-point light-model vector payload (Chunk 153)
+
+- [x] Replace raw guest-pointer casts and whole-descriptor fallback allocation
+  in `FUNID_glLightModelxvOES` (function ID 328).
+- [x] Reuse the bounded single-`GLenum` vector materializer and existing
+  `gl_pname_size(pname)` value-count rule.
+- [x] Copy the complete signed `GLfixed` vector into aligned host storage
+  before the existing `glLightModelxvOES` dispatch.
+- [x] Preserve function ID, pname/value ordering, parameter guard and
+  transport layout.
+- [x] Add C99 checks for unaligned four-value ambient input, signed fixed-point
+  bits, descriptor tails, truncation, null input, overflow and scalar pnames.
+- [x] Update the graphics protocol map and host-contract coverage inventory.
+- [ ] Pass branch-push Express host-contract CI.
+- [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
+  Windows Trinity/QEMU CI.
+- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
