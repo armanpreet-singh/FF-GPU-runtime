@@ -4805,6 +4805,50 @@ int main(void) {
               "fixed-point scalar layout rejects overflowing value counts");
     }
 
+    /* glColor4xOES carries four unprefixed GLfixed color components. */
+    {
+        const size_t value_count = 4;
+        const size_t color_bytes = value_count * sizeof(uint32_t);
+        uint8_t payload[4 * sizeof(uint32_t) + 4] = {0};
+        uint8_t unaligned_storage[4 * sizeof(uint32_t) + 5] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const int32_t expected_color[4] = {
+            INT32_MIN + 67, -131072, 196608, INT32_MAX - 79
+        };
+        int32_t decoded_color[4] = {0};
+        size_t required_bytes = 99;
+
+        memcpy(payload, expected_color, color_bytes);
+        payload[color_bytes] = UINT8_C(0x25);
+        payload[color_bytes + 1] = UINT8_C(0x36);
+        payload[color_bytes + 2] = UINT8_C(0x47);
+        payload[color_bytes + 3] = UINT8_C(0x58);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, color_bytes, sizeof(uint32_t), value_count,
+                  &required_bytes),
+              "glColor4xOES accepts unaligned four-component color input");
+        memcpy(decoded_color, unaligned, color_bytes);
+        check(required_bytes == color_bytes &&
+                  memcmp(decoded_color, expected_color, color_bytes) == 0,
+              "glColor4xOES preserves RGBA order and signed GLfixed bits");
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == color_bytes,
+              "glColor4xOES ignores descriptor tail capacity");
+
+        required_bytes = 99;
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, color_bytes - 1, sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == 0,
+              "glColor4xOES rejects truncated four-component input");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  NULL, color_bytes, sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == 0,
+              "glColor4xOES rejects null color input");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
