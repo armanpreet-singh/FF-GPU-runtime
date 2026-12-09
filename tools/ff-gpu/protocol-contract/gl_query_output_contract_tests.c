@@ -63,6 +63,51 @@ int main(void) {
               "two-GLuint header rejects missing second output");
     }
 
+    /* glAlphaFuncxOES packs GLenum func followed by signed GLfixed ref. */
+    {
+        uint8_t payload[12] = {0};
+        uint8_t unaligned_storage[13] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_func = UINT32_C(0x0204); /* GL_GREATER */
+        const int32_t expected_ref = INT32_MIN + INT32_C(0x12345);
+        uint32_t expected_ref_bits = 0;
+        uint32_t decoded_func = 0;
+        uint32_t decoded_ref_bits = 0;
+        int32_t decoded_ref = 0;
+
+        memcpy(&expected_ref_bits, &expected_ref, sizeof(expected_ref_bits));
+        memcpy(payload, &expected_func, sizeof(expected_func));
+        memcpy(payload + sizeof(expected_func), &expected_ref_bits,
+            sizeof(expected_ref_bits));
+        payload[8] = UINT8_C(0xA5);
+        payload[9] = UINT8_C(0xB6);
+        payload[10] = UINT8_C(0xC7);
+        payload[11] = UINT8_C(0xD8);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_two_uint_header_decode(
+                  unaligned, 2 * sizeof(uint32_t),
+                  &decoded_func, &decoded_ref_bits),
+              "glAlphaFuncxOES accepts unaligned 8-byte input");
+        memcpy(&decoded_ref, &decoded_ref_bits, sizeof(decoded_ref));
+        check(decoded_func == expected_func && decoded_ref == expected_ref,
+              "glAlphaFuncxOES preserves func/ref order and signed GLfixed bits");
+        check(express_gpu_gl_two_uint_header_decode(
+                  unaligned, sizeof(payload),
+                  &decoded_func, &decoded_ref_bits) &&
+                  decoded_func == expected_func &&
+                  decoded_ref_bits == expected_ref_bits,
+              "glAlphaFuncxOES ignores unused descriptor tail capacity");
+        check(!express_gpu_gl_two_uint_header_decode(
+                  unaligned, 2 * sizeof(uint32_t) - 1,
+                  &decoded_func, &decoded_ref_bits),
+              "glAlphaFuncxOES rejects truncated fixed header");
+        check(!express_gpu_gl_two_uint_header_decode(
+                  NULL, 2 * sizeof(uint32_t),
+                  &decoded_func, &decoded_ref_bits),
+              "glAlphaFuncxOES rejects null fixed header");
+    }
+
     {
         uint8_t payload[12] = {0};
         uint8_t unaligned_payload[13] = {0};
