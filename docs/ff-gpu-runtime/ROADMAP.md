@@ -1874,10 +1874,9 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
   exact lengths, descriptor tails, truncation, invalid widths, missing outputs
   and size overflow.
 - [x] Update the graphics protocol map and host-contract coverage inventory.
-- [ ] Pass branch-push Express host-contract CI.
-- [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
-  Windows Trinity/QEMU CI.
-- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+- [x] Pass branch-push Express host-contract CI [48251959138](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48251959138) and [48251986625](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48251986625).
+- [x] Pass exact-head PR Express host-contract [48252133847](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48252133847), MergeGuard [48252133700](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48252133700) and full Windows Trinity/QEMU [48252133854](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48252133854).
+- [x] Pass merge-push Express host-contract [48253551367](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48253551367) and full Windows Trinity/QEMU [48253551464](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48253551464).
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 
@@ -1979,10 +1978,9 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Add C99 checks for unaligned input, coord/pname order, negative fixed-point
   preservation, descriptor tails, truncation and null input.
 - [x] Update the graphics protocol map and host-contract coverage inventory.
-- [ ] Pass branch-push Express host-contract CI.
-- [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
-  Windows Trinity/QEMU CI.
-- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+- [x] Pass branch-push Express host-contract CI [48254522376](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48254522376), [48254535775](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48254535775), [48254544428](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48254544428) and final-head [48254719274](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48254719274).
+- [x] Pass exact-head PR Express host-contract [48254837422](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48254837422), MergeGuard [48254837499](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48254837499) and full Windows Trinity/QEMU [48254837376](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48254837376).
+- [x] Pass merge-push Express host-contract [48256717457](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48256717457) and full Windows Trinity/QEMU [48256717689](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48256717689).
 
 No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
 
@@ -2003,6 +2001,29 @@ No guest function IDs, parameter ordering, transport layout or asserted guest AB
 - [x] Add C99 coverage for pname counts, unaligned vector input, signed
   fixed-point preservation, descriptor tails, truncation, null input and
   multiplication overflow.
+- [x] Update the graphics protocol map and host-contract coverage inventory.
+- [ ] Pass branch-push Express host-contract CI.
+- [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
+  Windows Trinity/QEMU CI.
+- [ ] Pass merge-push Express host-contract and full Windows Trinity/QEMU CI.
+
+No guest function IDs, parameter ordering, transport layout or asserted guest ABI are changed.
+
+
+## Bounded fixed-point texture-environment vector payload (Chunk 151)
+
+- [x] Replace raw guest-pointer casts and whole-descriptor fallback allocation
+  in `FUNID_glTexEnvxvOES` (function ID 334).
+- [x] Reuse `glv3_get_texture_parameter_payload` to validate/materialize the
+  packed `GLenum target + GLenum pname + GLfixed[]` record.
+- [x] Preserve the existing `gl_pname_size(pname)` count rule, including
+  four values for `GL_TEXTURE_ENV_COLOR` and one for scalar pnames.
+- [x] Copy the complete fixed-point vector into aligned host storage before
+  the existing `glTexEnvxvOES` dispatch.
+- [x] Preserve function ID, target/pname/value ordering, parameter guard and
+  transport layout.
+- [x] Add C99 checks for unaligned input, signed fixed-point values,
+  descriptor tails, truncation, null payload, overflow and scalar pnames.
 - [x] Update the graphics protocol map and host-contract coverage inventory.
 - [ ] Pass branch-push Express host-contract CI.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
