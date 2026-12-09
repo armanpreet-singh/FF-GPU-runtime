@@ -7,7 +7,7 @@
 - Scope: harden `FUNID_glFogxvOES` (function ID 327), whose packed `GLenum pname + GLfixed[]` record still uses raw guest-pointer casts and whole-descriptor fallback allocation.
 - Reuse a bounded single-enum vector materializer, derive the value count with the existing `gl_pname_size(pname)` rule, and copy the complete vector into aligned host storage before the existing `glFogxvOES` dispatch.
 - Preserve function ID 327, pname/value ordering, parameter-count guard and transport layout. C99 regression tests cover an unaligned four-value `GL_FOG_COLOR` vector, signed fixed-point preservation, descriptor tails, truncation, null input, overflow and a scalar pname.
-- Source and test changes are committed on this branch. Documentation is being synchronized; branch-push and PR checks are pending.
+- Source, regression tests and documentation are committed on this branch. Branch-push and PR checks are pending.
 - The public host source does not include the proprietary guest producer. Host-side contract tests do not prove Android guest ABI compatibility.
 - Android runtime, physical Intel/AMD/NVIDIA rendering, display-route validation and target-application compatibility remain unverified.
 
