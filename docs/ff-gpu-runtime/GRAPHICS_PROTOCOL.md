@@ -1469,3 +1469,21 @@ unchanged. Portable C99 coverage checks exact unaligned input, both full
 32-bit values and order, descriptor-tail ignoring, truncation, null input,
 output clearing and missing output pointers. These host-side checks do not
 prove compatibility with the proprietary Android guest producer ABI.
+
+
+## 84. Bounded glProgramUniform1i input (Chunk 188)
+
+The `FUNID_glProgramUniform1i` handler (function ID 277) now validates
+and materializes its unprefixed 12-byte record through the bounded
+guest-payload path and a dedicated C99 decoder. The fields remain
+`GLuint program`, signed `GLint location`, and signed `GLint value`,
+in that order. The existing guest-to-host program-name translation and
+OpenGL dispatch are preserved.
+
+The previous unaligned typed-pointer reads and descriptor-sized fallback
+allocation are removed. Function ID, parameter-count guard, field order,
+payload width, program-ID translation, GL dispatch and transport layout
+remain unchanged. Portable C99 tests cover exact unaligned input, signed
+field preservation, descriptor-tail ignoring, truncation, null input,
+output clearing and missing outputs. These host-side checks do not prove
+compatibility with the proprietary Android guest producer ABI.
