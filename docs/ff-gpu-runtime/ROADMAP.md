@@ -2728,7 +2728,7 @@ remains unverified.
   [48545991889](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48545991889).
 - [x] Pass post-merge Express host-contract
   [48548352845](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48548352845).
-- [ ] Confirm post-merge full Windows Trinity/QEMU
+- [x] Confirm post-merge full Windows Trinity/QEMU
   [48548352802](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48548352802).
 
 No guest function IDs, parameter ordering, transport layout or asserted
@@ -2753,7 +2753,7 @@ remains unverified.
   [48549381615](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48549381615).
 - [x] Pass post-merge Express host-contract
   [48551309076](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48551309076).
-- [ ] Confirm post-merge full Windows Trinity/QEMU
+- [x] Confirm post-merge full Windows Trinity/QEMU
   [48551309253](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48551309253).
 
 The proprietary Android guest producer ABI remains unverified. No guest
@@ -2762,19 +2762,44 @@ function IDs, argument order or transport layout are changed.
 
 ## Bounded fixed-point sample-coverage input (Chunk 180)
 
-- [ ] Replace raw guest-pointer casts and descriptor-sized fallback
+- [x] Replace raw guest-pointer casts and descriptor-sized fallback
   allocation in `FUNID_glSampleCoveragexOES` (function ID 268).
-- [ ] Add a bounded fixed-8-byte decoder that copies signed `GLclampx`
+- [x] Add a bounded fixed-8-byte decoder that copies signed `GLclampx`
   at byte offset 0 and the `GLboolean` byte at offset 4, while ignoring
   the remaining padded-slot bytes.
-- [ ] Preserve parameter-count guard, function ID, field offsets, payload
+- [x] Preserve parameter-count guard, function ID, field offsets, payload
   width, dispatch and transport layout.
-- [ ] Add C99 coverage for unaligned input, signed fixed-point bits,
+- [x] Add C99 coverage for unaligned input, signed fixed-point bits,
   boolean-byte offset, padding/tail ignoring, truncation, null input and
   missing outputs.
+- [x] Pass exact-head PR Express host-contract
+  [48552309743](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48552309743),
+  MergeGuard [48552309755](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48552309755)
+  and full Windows Trinity/QEMU
+  [48552309920](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48552309920).
+- [x] Pass post-merge Express host-contract
+  [48554783954](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48554783954).
+- [ ] Confirm post-merge full Windows Trinity/QEMU
+  [48554784542](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48554784542).
+
+The proprietary Android guest producer ABI remains unverified. No guest
+function IDs, field offsets or transport layout are changed.
+
+## Bounded floating-point clear-depth input (Chunk 181)
+
+- [x] Replace the raw guest-pointer cast and descriptor-sized fallback
+  allocation in `FUNID_glClearDepthfOES` (function ID 270).
+- [x] Reuse the bounded single-GLuint payload decoder to read exactly
+  four bytes, then transfer the bit pattern into aligned `GLclampf`
+  storage with `memcpy`.
+- [x] Preserve the parameter-count guard, function ID, scalar width,
+  dispatch and transport layout.
+- [x] Add C99 coverage for unaligned input, exact float-bit preservation,
+  descriptor-tail ignoring, truncation, null input, output clearing and
+  missing output pointer.
 - [ ] Pass exact-head PR Express host-contract, MergeGuard and full
   Windows Trinity/QEMU CI.
 - [ ] Pass post-merge Express host-contract and full Windows Trinity/QEMU CI.
 
 The proprietary Android guest producer ABI remains unverified. No guest
-function IDs, field offsets or transport layout are changed.
+function IDs, argument order, payload width or transport layout are changed.
