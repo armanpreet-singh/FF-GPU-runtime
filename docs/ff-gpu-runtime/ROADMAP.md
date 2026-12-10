@@ -2696,6 +2696,31 @@ guest ABI are changed.
 - [x] Add C99 checks for an unaligned exact record, field ordering,
   signed-value preservation, descriptor tails, truncation, null input,
   output clearing and missing output pointers.
+- [x] Pass exact-head PR Express host-contract
+  [48505186453](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48505186453),
+  MergeGuard [48505186443](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48505186443)
+  and full Windows Trinity/QEMU
+  [48505186400](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48505186400).
+- [x] Pass post-merge Express host-contract
+  [48506876141](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48506876141)
+  and full Windows Trinity/QEMU
+  [48506876219](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48506876219).
+
+No guest function IDs, parameter ordering, transport layout or asserted
+guest ABI are changed. The corresponding proprietary guest producer ABI
+remains unverified.
+
+## Bounded fixed-point translation input (Chunk 178)
+
+- [x] Replace raw guest-pointer casts and descriptor-sized fallback
+  allocation in `FUNID_glTranslatexOES` (function ID 266).
+- [x] Reuse `glv3_copy_fixed_vector_payload` for the unprefixed
+  three-element signed `GLfixed x/y/z` payload.
+- [x] Preserve parameter-count guard, function ID, 12-byte payload width,
+  x/y/z order, dispatch and transport layout.
+- [x] Add C99 checks for unaligned input, three-value ordering,
+  signed-value preservation, descriptor tails, truncation, null input,
+  zero count, invalid width and overflowing element counts.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
   Windows Trinity/QEMU CI.
 - [ ] Pass post-merge Express host-contract and full Windows Trinity/QEMU CI.
