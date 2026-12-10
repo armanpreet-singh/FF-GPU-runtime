@@ -4,41 +4,42 @@
 
 **Status date:** 2026-12-10
 
-**Latest main:** Chunk 179, merge commit
-`c85a94667d78fdd5758c72778eeb0686b27360e6`, merged through
-[PR #133](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/133).
+**Latest main:** Chunk 180, merge commit
+`90f1a796da66c37da477f2ee39f525a4a16e8aa7`, merged through
+[PR #134](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/134).
 Exact-head Express host-contract
-[48549381690](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48549381690),
+[48552309743](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48552309743),
 MergeGuard
-[48549381610](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48549381610)
+[48552309755](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48552309755)
 and full Windows Trinity/QEMU
-[48549381615](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48549381615)
+[48552309920](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48552309920)
 passed. Post-merge Express host-contract
-[48551309076](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48551309076)
+[48554783954](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48554783954)
 passed. Post-merge full Windows Trinity/QEMU
-[48551309253](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48551309253)
+[48554784542](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48554784542)
 was still running at the latest check.
 
-**Latest completed chunk:** Chunk 179 hardened
-`FUNID_glPointParameterxOES` (function ID 267), replacing raw
-guest-pointer casts and descriptor-sized fallback allocation for the
-unprefixed 8-byte `GLenum pname + GLfixed param` payload with the
-bounded enum-plus-fixed-vector materializer. Exact-head PR Express
-host-contract, MergeGuard and Windows Trinity/QEMU workflows passed.
-Post-merge Express validation passed; post-merge Windows validation
-remains in progress.
-
-**Current checkpoint:** Chunk 180 is in progress on
-`chunk-180-bounded-sample-coveragex`, based on main commit
-`c85a94667d78fdd5758c72778eeb0686b27360e6`. It hardens
+**Latest completed chunk:** Chunk 180 hardened
 `FUNID_glSampleCoveragexOES` (function ID 268), replacing raw
 guest-pointer casts and descriptor-sized fallback allocation for the
-8-byte record with a dedicated bounded decoder. The record remains
-signed 32-bit `GLclampx value` at byte offset 0 and `GLboolean invert`
-at byte offset 4, with the rest of the second word ignored. C99 coverage
-checks unaligned input, signed fixed-point preservation, the exact
-boolean offset, ignored padding/tail bytes, truncation, null input and
-missing outputs. Exact-head PR and post-merge validation are pending.
+8-byte `GLclampx + GLboolean` record with bounded guest-payload
+materialization and a dedicated alignment-safe decoder. Exact-head
+Express host-contract, MergeGuard and full Windows Trinity/QEMU checks
+passed. Post-merge Express passed; post-merge Windows validation remains
+in progress.
+
+**Current checkpoint:** Chunk 181 is in progress on
+`chunk-181-bounded-clear-depthf`, based on main commit
+`90f1a796da66c37da477f2ee39f525a4a16e8aa7`. It hardens
+`FUNID_glClearDepthfOES` (function ID 270), replacing the unaligned
+`GLclampf` guest-pointer dereference and descriptor-sized fallback
+allocation for the unprefixed 4-byte scalar with the existing bounded
+single-GLuint decoder. The 32-bit float bit pattern is copied into aligned
+host storage with `memcpy`; the function ID, parameter-count guard,
+payload width, dispatch and transport layout are unchanged. C99 coverage
+checks unaligned input, exact float-bit preservation, descriptor-tail
+ignoring, truncation, null input and output clearing. Exact-head PR and
+post-merge validation are pending.
 
 The proprietary Android guest producer ABI, Android runtime, physical GPU
 rendering, display-route validation and target-application compatibility
