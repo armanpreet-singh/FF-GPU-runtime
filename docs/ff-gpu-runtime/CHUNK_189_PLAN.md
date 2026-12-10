@@ -40,9 +40,18 @@ translation, function ID, field order, payload width and GL call are preserved.
 
 ## Validation
 
-Exact-head FF-GPU Express host-contract, MergeGuard and full Windows
-Trinity/QEMU CI must pass before merge. Post-merge Express host-contract
-and full Windows Trinity/QEMU validation are also required.
+Exact-head PR validation passed:
+- Express host-contract: [48652659494](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48652659494)
+- MergeGuard: [48652659374](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48652659374)
+- Full Windows Trinity/QEMU: [48652659333](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48652659333)
+
+Merged through [PR #143](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/143)
+at `cf4c4f89155e8c30c4cd1a88b41708226537afd2`.
+Post-merge Express host-contract
+[48654380789](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48654380789)
+passed. Post-merge full Windows Trinity/QEMU
+[48654380960](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48654380960)
+was still running when Chunk 190 started.
 
 ## Compatibility boundary
 
