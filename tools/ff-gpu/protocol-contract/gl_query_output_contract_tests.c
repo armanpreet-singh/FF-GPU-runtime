@@ -134,6 +134,69 @@ int main(void) {
               "glDepthRangefOES rejects a missing far output pointer");
     }
 
+    /* glFrustumfOES carries six unprefixed 32-bit GLfloat values. */
+    {
+        const size_t value_count = 6;
+        const size_t payload_bytes = value_count * sizeof(uint32_t);
+        uint8_t payload[7 * sizeof(uint32_t)] = {0};
+        uint8_t unaligned_storage[sizeof(payload) + 1] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_bits[6] = {
+            UINT32_C(0xBF800000), UINT32_C(0x40200000),
+            UINT32_C(0xC0500000), UINT32_C(0x40980000),
+            UINT32_C(0x3E000000), UINT32_C(0xBF000000)
+        };
+        uint32_t round_trip_bits[6] = {0};
+        float decoded_values[6] = {0};
+        size_t required_bytes = 99;
+
+        memcpy(payload, expected_bits, sizeof(expected_bits));
+        memset(payload + payload_bytes, 0xA5, sizeof(uint32_t));
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(sizeof(float) == sizeof(uint32_t),
+              "glFrustumfOES host float matches the 32-bit wire width");
+        check(express_gpu_gl_fixed_vector_payload_layout(unaligned,
+                  payload_bytes, sizeof(float), value_count, &required_bytes) &&
+                  required_bytes == payload_bytes,
+              "glFrustumfOES accepts exact unaligned six-float input");
+        memcpy(decoded_values, unaligned, payload_bytes);
+        memcpy(round_trip_bits, decoded_values, payload_bytes);
+        check(memcmp(round_trip_bits, expected_bits, sizeof(expected_bits)) == 0,
+              "glFrustumfOES preserves left/right/bottom/top/near/far order and exact float bits");
+        check(express_gpu_gl_fixed_vector_payload_layout(unaligned,
+                  sizeof(payload), sizeof(float), value_count, &required_bytes) &&
+                  required_bytes == payload_bytes,
+              "glFrustumfOES ignores unused descriptor tail capacity");
+
+        required_bytes = 99;
+        check(!express_gpu_gl_fixed_vector_payload_layout(unaligned,
+                  payload_bytes - 1, sizeof(float), value_count, &required_bytes),
+              "glFrustumfOES rejects a truncated six-float payload");
+        check(required_bytes == 0,
+              "glFrustumfOES clears required bytes after truncation");
+
+        required_bytes = 99;
+        check(!express_gpu_gl_fixed_vector_payload_layout(NULL,
+                  payload_bytes, sizeof(float), value_count, &required_bytes),
+              "glFrustumfOES rejects a null payload");
+        check(required_bytes == 0,
+              "glFrustumfOES clears required bytes after null input");
+
+        check(!express_gpu_gl_fixed_vector_payload_layout(unaligned,
+                  payload_bytes, sizeof(uint64_t), value_count, &required_bytes),
+              "glFrustumfOES rejects a non-wire element width");
+        check(!express_gpu_gl_fixed_vector_payload_layout(unaligned,
+                  payload_bytes, sizeof(float), 0, &required_bytes),
+              "glFrustumfOES rejects an empty float vector");
+        check(!express_gpu_gl_fixed_vector_payload_layout(unaligned,
+                  sizeof(payload), sizeof(float), SIZE_MAX, &required_bytes),
+              "glFrustumfOES rejects an overflowing float-vector count");
+        check(!express_gpu_gl_fixed_vector_payload_layout(unaligned,
+                  payload_bytes, sizeof(float), value_count, NULL),
+              "glFrustumfOES rejects a missing required-size output");
+    }
+
     /* glClearDepthfOES carries one unprefixed 32-bit GLclampf value. */
     {
         const size_t payload_bytes = sizeof(uint32_t);
