@@ -767,6 +767,68 @@ int main(void) {
               "glTexEnvx rejects null payload");
     }
 
+    /* glTexEnvxOES shares the packed target/pname/signed-GLfixed record. */
+    {
+        const size_t header_bytes = 3 * sizeof(uint32_t);
+        uint8_t payload[16] = {0};
+        uint8_t unaligned_storage[17] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_target = UINT32_C(0x2300); /* GL_TEXTURE_ENV */
+        const uint32_t expected_pname = UINT32_C(0x2201);
+        const int32_t expected_fixed = INT32_MIN + INT32_C(0x468A);
+        uint32_t decoded_target = 0;
+        uint32_t decoded_pname = 0;
+        uint32_t decoded_fixed_bits = 0;
+        int32_t decoded_fixed = 0;
+
+        memcpy(payload, &expected_target, sizeof(expected_target));
+        memcpy(payload + sizeof(expected_target), &expected_pname,
+            sizeof(expected_pname));
+        memcpy(payload + 2 * sizeof(uint32_t), &expected_fixed,
+            sizeof(expected_fixed));
+        payload[12] = UINT8_C(0xE1);
+        payload[13] = UINT8_C(0xD2);
+        payload[14] = UINT8_C(0xC3);
+        payload[15] = UINT8_C(0xB4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_three_uint_header_decode(unaligned, header_bytes,
+                  &decoded_target, &decoded_pname, &decoded_fixed_bits),
+              "glTexEnvxOES accepts exact unaligned 12-byte input");
+        memcpy(&decoded_fixed, &decoded_fixed_bits, sizeof(decoded_fixed));
+        check(decoded_target == expected_target &&
+                  decoded_pname == expected_pname &&
+                  decoded_fixed == expected_fixed,
+              "glTexEnvxOES preserves target/pname order and signed GLfixed bits");
+        check(express_gpu_gl_three_uint_header_decode(unaligned, sizeof(payload),
+                  &decoded_target, &decoded_pname, &decoded_fixed_bits) &&
+                  decoded_target == expected_target &&
+                  decoded_pname == expected_pname &&
+                  decoded_fixed_bits == (uint32_t)expected_fixed,
+              "glTexEnvxOES ignores descriptor tail capacity");
+
+        decoded_target = decoded_pname = decoded_fixed_bits = UINT32_C(0xFFFFFFFF);
+        check(!express_gpu_gl_three_uint_header_decode(unaligned,
+                  header_bytes - 1, &decoded_target, &decoded_pname,
+                  &decoded_fixed_bits),
+              "glTexEnvxOES rejects truncated fixed-point payload");
+        check(decoded_target == 0 && decoded_pname == 0 &&
+                  decoded_fixed_bits == 0,
+              "glTexEnvxOES clears decoded fields after truncation");
+
+        decoded_target = decoded_pname = decoded_fixed_bits = UINT32_C(0xFFFFFFFF);
+        check(!express_gpu_gl_three_uint_header_decode(NULL, header_bytes,
+                  &decoded_target, &decoded_pname, &decoded_fixed_bits),
+              "glTexEnvxOES rejects null payload");
+        check(decoded_target == 0 && decoded_pname == 0 &&
+                  decoded_fixed_bits == 0,
+              "glTexEnvxOES clears decoded fields after null input");
+
+        check(!express_gpu_gl_three_uint_header_decode(unaligned, header_bytes,
+                  NULL, &decoded_pname, &decoded_fixed_bits),
+              "glTexEnvxOES rejects missing output pointers");
+    }
+
     /* glTexEnvf/glTexEnvi share the bounded target/pname/32-bit value header. */
     {
         const size_t header_bytes = 3 * sizeof(uint32_t);

@@ -2628,7 +2628,7 @@ guest ABI are changed.
   [48495690682](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48495690682).
 - [ ] Complete post-merge full Windows Trinity/QEMU
   [48495690635](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48495690635)
-  (was still running at the latest check).
+  passed after merge.
 
 No guest function IDs, parameter ordering, transport layout or asserted
 guest ABI are changed.
@@ -2652,9 +2652,8 @@ guest ABI are changed.
   [48496738431](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48496738431).
 - [x] Pass post-merge Express host-contract
   [48498737877](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48498737877).
-- [ ] Complete post-merge full Windows Trinity/QEMU
-  [48498738007](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48498738007)
-  (still in progress at the latest check).
+- [x] Pass post-merge full Windows Trinity/QEMU
+  [48498738007](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48498738007).
 
 No guest function IDs, parameter ordering, transport layout or asserted
 guest ABI are changed.
@@ -2671,9 +2670,36 @@ guest ABI are changed.
 - [x] Add C99 checks for unaligned input, three-value ordering,
   signed-value preservation, descriptor tails, truncation, null input,
   zero count, invalid width and overflowing element counts.
+- [x] Pass exact-head PR Express host-contract
+  [48499551173](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48499551173),
+  MergeGuard [48499551219](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48499551219)
+  and full Windows Trinity/QEMU
+  [48499551135](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48499551135).
+- [x] Pass post-merge Express host-contract
+  [48501542418](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48501542418)
+  and full Windows Trinity/QEMU
+  [48501542382](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48501542382).
+
+No guest function IDs, parameter ordering, transport layout or asserted
+guest ABI are changed.
+
+
+## Bounded fixed-point texture-environment scalar input (Chunk 177)
+
+- [x] Replace raw guest-pointer casts and descriptor-sized fallback
+  allocation in `FUNID_glTexEnvxOES` (function ID 265).
+- [x] Reuse `glv3_get_enum_enum_glint_params` for the fixed unprefixed
+  12-byte `GLenum target + GLenum pname + GLfixed param` record, copying
+  the signed fixed-point bits into aligned host storage before dispatch.
+- [x] Preserve parameter-count guard, function ID, 12-byte payload width,
+  target/pname/param ordering, dispatch and transport layout.
+- [x] Add C99 checks for an unaligned exact record, field ordering,
+  signed-value preservation, descriptor tails, truncation, null input,
+  output clearing and missing output pointers.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
   Windows Trinity/QEMU CI.
 - [ ] Pass post-merge Express host-contract and full Windows Trinity/QEMU CI.
 
 No guest function IDs, parameter ordering, transport layout or asserted
-guest ABI are changed.
+guest ABI are changed. The corresponding proprietary guest producer ABI
+remains unverified.
