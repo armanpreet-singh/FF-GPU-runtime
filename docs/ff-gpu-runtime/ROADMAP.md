@@ -2569,20 +2569,15 @@ guest ABI are changed.
 - [x] Add C99 checks for unaligned input, six-value ordering, signed values,
   descriptor tails, truncation, null input, zero count, invalid width and
   overflow.
-- [x] Pass branch-push Express host-contract runs
-  [48406230486](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48406230486),
-  [48406242253](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48406242253)
-  and [48406249712](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48406249712).
 - [x] Pass exact-head PR Express host-contract
   [48406487034](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48406487034),
   MergeGuard [48406487158](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48406487158)
   and full Windows Trinity/QEMU
   [48406487131](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48406487131).
 - [x] Pass post-merge Express host-contract
-  [48408803005](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48408803005).
-- [ ] Complete post-merge full Windows Trinity/QEMU
-  [48408803260](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48408803260)
-  (in progress at the latest check).
+  [48408803005](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48408803005)
+  and full Windows Trinity/QEMU
+  [48408803260](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48408803260).
 
 No guest function IDs, parameter ordering, transport layout or asserted
 guest ABI are changed.
@@ -2599,7 +2594,31 @@ guest ABI are changed.
 - [x] Add C99 checks for unaligned scalar input, signed-value preservation,
   descriptor tails, truncation, null input, zero count, invalid width and
   overflow.
-- [ ] Pass branch-push Express host-contract CI.
+- [x] Pass exact-head PR Express host-contract
+  [48409448969](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48409448969),
+  MergeGuard [48409448943](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48409448943)
+  and full Windows Trinity/QEMU
+  [48409449021](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48409449021).
+- [x] Pass post-merge Express host-contract
+  [48411474887](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48411474887)
+  and full Windows Trinity/QEMU
+  [48411474919](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48411474919).
+
+No guest function IDs, parameter ordering, transport layout or asserted
+guest ABI are changed.
+
+
+## Bounded fixed-point polygon-offset input (Chunk 174)
+
+- [x] Replace raw guest-pointer casts and descriptor-sized fallback
+  allocation in `FUNID_glPolygonOffsetxOES` (function ID 262).
+- [x] Reuse `glv3_copy_fixed_vector_payload` for the unprefixed
+  two-element signed `GLfixed factor/units` payload.
+- [x] Preserve parameter-count guard, function ID, 8-byte payload width,
+  factor/units order, dispatch and transport layout.
+- [x] Add C99 checks for unaligned input, signed-value preservation,
+  descriptor tails, truncation, null input, zero count, invalid width
+  and overflowing element counts.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full
   Windows Trinity/QEMU CI.
 - [ ] Pass post-merge Express host-contract and full Windows Trinity/QEMU CI.
