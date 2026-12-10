@@ -5693,6 +5693,65 @@ int main(void) {
               "glScalexOES rejects overflowing element counts");
     }
 
+    /* glTranslatexOES carries unprefixed x/y/z GLfixed translation values. */
+    {
+        const size_t value_count = 3;
+        const size_t translation_bytes = value_count * sizeof(uint32_t);
+        uint8_t payload[4 * sizeof(uint32_t)] = {0};
+        uint8_t unaligned_storage[sizeof(payload) + 1] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const int32_t expected_translation[3] = {
+            INT32_MIN + INT32_C(0x13579),
+            INT32_MAX - INT32_C(0x2468A),
+            INT32_MIN + INT32_C(0x369AC)
+        };
+        int32_t decoded_translation[3] = {0};
+        size_t required_bytes = 99;
+
+        memcpy(payload, expected_translation, translation_bytes);
+        payload[translation_bytes] = UINT8_C(0xA1);
+        payload[translation_bytes + 1] = UINT8_C(0xB2);
+        payload[translation_bytes + 2] = UINT8_C(0xC3);
+        payload[translation_bytes + 3] = UINT8_C(0xD4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, translation_bytes, sizeof(uint32_t), value_count,
+                  &required_bytes),
+              "glTranslatexOES accepts exact unaligned x/y/z input");
+        memcpy(decoded_translation, unaligned, translation_bytes);
+        check(required_bytes == translation_bytes &&
+                  memcmp(decoded_translation, expected_translation,
+                      sizeof(expected_translation)) == 0,
+              "glTranslatexOES preserves x/y/z order and signed GLfixed bits");
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == translation_bytes,
+              "glTranslatexOES ignores unused descriptor tail capacity");
+
+        required_bytes = 99;
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, translation_bytes - 1, sizeof(uint32_t),
+                  value_count, &required_bytes) && required_bytes == 0,
+              "glTranslatexOES rejects truncated input and clears output");
+        required_bytes = 99;
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  NULL, translation_bytes, sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == 0,
+              "glTranslatexOES rejects null input and clears output");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), 0,
+                  &required_bytes),
+              "glTranslatexOES rejects an empty fixed-point vector");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), 0, value_count, &required_bytes),
+              "glTranslatexOES rejects an invalid fixed-point element width");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), SIZE_MAX,
+                  &required_bytes),
+              "glTranslatexOES rejects overflowing element counts");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;

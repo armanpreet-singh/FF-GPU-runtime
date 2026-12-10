@@ -1287,3 +1287,20 @@ C99 coverage includes an unaligned exact record, target/pname ordering,
 signed fixed-point preservation, descriptor-tail capacity, truncation,
 null input and missing output pointers. Host-side tests do not prove
 compatibility with the proprietary Android guest producer ABI.
+
+## 74. Bounded fixed-point translation input (Chunk 178)
+
+The `FUNID_glTranslatexOES` handler (function ID 266) now validates and
+materializes its unprefixed 12-byte payload through the shared bounded
+fixed-vector materializer. It copies three signed 32-bit `GLfixed` values
+into aligned host storage in `x`, `y`, `z` order before the unchanged
+`glTranslatexOES` dispatch.
+
+The previous raw guest-pointer casts and descriptor-sized fallback
+allocation are removed. Function ID, parameter-count guard, field order,
+payload width, dispatch and transport layout remain unchanged. Portable
+C99 coverage checks unaligned input, all three values and their order,
+signed fixed-point preservation, descriptor-tail capacity, truncation,
+null input, zero count, invalid element width and overflowing element
+counts. Host-side tests do not prove compatibility with the proprietary
+Android guest producer ABI.
