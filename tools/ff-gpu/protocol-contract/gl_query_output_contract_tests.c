@@ -186,6 +186,64 @@ int main(void) {
               "glAlphaFuncxOES rejects null fixed header");
     }
 
+    /* glSampleCoveragexOES stores GLclampx plus GLboolean in an 8-byte record. */
+    {
+        const size_t payload_bytes = 2 * sizeof(uint32_t);
+        uint8_t payload[12] = {0};
+        uint8_t unaligned_storage[13] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const int32_t expected_value = INT32_MIN + INT32_C(0x2468A);
+        const uint8_t expected_invert = UINT8_C(0xA5);
+        int32_t decoded_value = 99;
+        uint8_t decoded_invert = UINT8_C(0xFF);
+
+        memcpy(payload, &expected_value, sizeof(expected_value));
+        payload[4] = expected_invert;
+        payload[5] = UINT8_C(0xB6);
+        payload[6] = UINT8_C(0xC7);
+        payload[7] = UINT8_C(0xD8);
+        payload[8] = UINT8_C(0xE1);
+        payload[9] = UINT8_C(0xF2);
+        payload[10] = UINT8_C(0xA3);
+        payload[11] = UINT8_C(0xB4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_fixed_boolean_header_decode(unaligned,
+                  payload_bytes, &decoded_value, &decoded_invert),
+              "glSampleCoveragexOES accepts exact unaligned 8-byte input");
+        check(decoded_value == expected_value &&
+                  decoded_invert == expected_invert,
+              "glSampleCoveragexOES preserves signed value and the boolean byte at offset four");
+        check(express_gpu_gl_fixed_boolean_header_decode(unaligned,
+                  sizeof(payload), &decoded_value, &decoded_invert) &&
+                  decoded_value == expected_value &&
+                  decoded_invert == expected_invert,
+              "glSampleCoveragexOES ignores both padded-slot and descriptor-tail bytes");
+
+        decoded_value = 99;
+        decoded_invert = UINT8_C(0xFF);
+        check(!express_gpu_gl_fixed_boolean_header_decode(unaligned,
+                  payload_bytes - 1, &decoded_value, &decoded_invert),
+              "glSampleCoveragexOES rejects a truncated 8-byte record");
+        check(decoded_value == 0 && decoded_invert == 0,
+              "glSampleCoveragexOES clears outputs after truncation");
+
+        decoded_value = 99;
+        decoded_invert = UINT8_C(0xFF);
+        check(!express_gpu_gl_fixed_boolean_header_decode(NULL,
+                  payload_bytes, &decoded_value, &decoded_invert),
+              "glSampleCoveragexOES rejects null input");
+        check(decoded_value == 0 && decoded_invert == 0,
+              "glSampleCoveragexOES clears outputs after null input");
+
+        check(!express_gpu_gl_fixed_boolean_header_decode(unaligned,
+                  payload_bytes, NULL, &decoded_invert),
+              "glSampleCoveragexOES rejects a missing fixed-value output");
+        check(!express_gpu_gl_fixed_boolean_header_decode(unaligned,
+                  payload_bytes, &decoded_value, NULL),
+              "glSampleCoveragexOES rejects a missing invert output");
+    }
+
     /* glPointParameterxOES packs GLenum pname followed by one signed GLfixed value. */
     {
         const size_t payload_bytes = 2 * sizeof(uint32_t);
