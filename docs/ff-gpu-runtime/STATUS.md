@@ -4,41 +4,40 @@
 
 **Status date:** 2026-12-10
 
-**Latest main:** Chunk 183, merge commit
-`841aaf1a400a085837447e24220c7bafa4270bdb`, merged through
-[PR #137](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/137).
+**Latest main:** Chunk 184, merge commit
+`99c4f2c0ddf3c5561d8eecf3a223e41248b9164f`, merged through
+[PR #138](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/138).
 Exact-head Express host-contract
-[48563607787](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48563607787),
+[48566984498](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48566984498),
 MergeGuard
-[48563607879](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48563607879)
+[48566984505](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48566984505)
 and full Windows Trinity/QEMU
-[48563607908](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48563607908)
+[48566984585](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48566984585)
 passed. Post-merge Express host-contract
-[48566180008](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48566180008)
-passed; post-merge full Windows Trinity/QEMU
-[48566180137](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48566180137)
-was still running at this checkpoint.
+[48568783865](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48568783865)
+and full Windows Trinity/QEMU
+[48568783953](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48568783953)
+both passed.
 
-**Latest merged chunk:** Chunk 183 hardened
-`FUNID_glFrustumfOES` (function ID 272), replacing six unaligned float
-pointer reads and descriptor-sized fallback allocation for the
-unprefixed 24-byte vector with bounded payload materialization and exact
-bit-preserving copies into aligned `GLfloat` storage. The six values
-remain in left/right/bottom/top/near/far order. Exact-head Express,
-MergeGuard and Windows CI passed, and post-merge Express passed.
+**Latest merged chunk:** Chunk 184 hardened
+`FUNID_glOrthofOES` (function ID 273), replacing unaligned typed reads
+and descriptor-sized fallback allocation for the unprefixed 24-byte
+six-float vector with the shared bounded float-vector materializer.
+Exact-head PR Express, MergeGuard, full Windows Trinity/QEMU and both
+post-merge workflows passed.
 
-**Current checkpoint:** Chunk 184 is in progress on
-`chunk-184-bounded-orthof-payload`, based on main commit
-`841aaf1a400a085837447e24220c7bafa4270bdb`. It hardens
-`FUNID_glOrthofOES` (function ID 273), replacing six unaligned
-`GLfloat` pointer reads and descriptor-sized fallback allocation
-for the unprefixed 24-byte vector with the shared bounded float-vector
-materializer. Values are copied into aligned storage in
-left/right/bottom/top/near/far order. Function ID, parameter-count guard,
-payload width, dispatch and transport layout remain unchanged. C99
-coverage checks unaligned input, exact float bits, field order,
-descriptor-tail ignoring, truncation, null input, invalid widths,
-zero count and overflow. PR validation is pending.
+**Current checkpoint:** Chunk 185 is in progress on
+`chunk-185-bounded-renderbuffer-storage-msaa`, based on main commit
+`99c4f2c0ddf3c5561d8eecf3a223e41248b9164f`. It hardens
+`FUNID_glRenderbufferStorageMultisampleEXT` (function ID 274), replacing
+the unaligned typed reads and descriptor-sized fallback allocation for
+the unprefixed 20-byte record with a dedicated bounded five-field decoder.
+The fields remain target, samples, internalformat, width and height;
+signed sample/extent values are preserved. Function ID, parameter-count
+guard, field order, payload width, dispatch and transport layout remain
+unchanged. C99 tests cover unaligned input, signed values, descriptor
+tails, truncation, null input, output clearing and missing outputs.
+PR validation is pending.
 
 The proprietary Android guest producer ABI, Android runtime, physical GPU
 rendering, display-route validation and target-application compatibility
