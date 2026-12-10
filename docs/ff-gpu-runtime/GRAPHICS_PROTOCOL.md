@@ -1322,3 +1322,21 @@ C99 coverage checks unaligned input, pname/param order, signed fixed-point
 preservation, descriptor-tail capacity, truncation, null input, zero
 value count and overflowing value counts. Host-side tests do not prove
 compatibility with the proprietary Android guest producer ABI.
+
+
+## 76. Bounded fixed-point sample-coverage input (Chunk 180)
+
+The `FUNID_glSampleCoveragexOES` handler (function ID 268) now validates
+and materializes its fixed 8-byte record through a dedicated bounded
+decoder. The record remains a signed 32-bit `GLclampx value` at byte
+offset 0 and a `GLboolean invert` byte at offset 4. The remaining three
+bytes in the second 32-bit slot are skipped, matching the existing host
+decoder's field access exactly.
+
+The previous raw guest-pointer casts and descriptor-sized fallback
+allocation are removed. Function ID, parameter-count guard, field offsets,
+payload width, dispatch and transport layout remain unchanged. Portable
+C99 coverage checks unaligned input, signed fixed-point preservation,
+the exact boolean-byte offset, ignored padding/descriptor-tail bytes,
+truncation, null input and missing output pointers. Host-side tests do not
+prove compatibility with the proprietary Android guest producer ABI.
