@@ -2993,6 +2993,35 @@ function IDs, argument order, payload width or transport layout are changed.
 - [x] Add regression cases for unaligned input, signed value preservation,
   descriptor tails, truncation, null input, output clearing and each
   missing output pointer.
+- [x] Pass exact-head PR Express host-contract
+  [48644421450](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48644421450),
+  MergeGuard [48644421231](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48644421231)
+  and full Windows Trinity/QEMU CI
+  [48644421347](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48644421347).
+- [x] Merge through [PR #142](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/142)
+  at `63123afb9da804a6427fb353172fa2f4c3f48b89`.
+- [x] Pass post-merge Express host-contract
+  [48646862733](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48646862733)
+  and full Windows Trinity/QEMU
+  [48646862747](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48646862747).
+
+The proprietary Android guest producer ABI remains unverified. No guest
+function IDs, argument order, payload width or transport layout are changed.
+
+
+## Bounded glProgramUniform2i input (Chunk 189)
+
+- [x] Identify function ID 278 and the unprefixed 16-byte record:
+  `GLuint program`, signed `GLint location`, and two signed `GLint`
+  values.
+- [x] Replace unaligned raw guest-pointer reads and descriptor-sized
+  fallback allocation with bounded guest-payload materialization.
+- [x] Decode all four fields using a dedicated C99 `memcpy` decoder and
+  a typed translator wrapper with explicit host-width checks.
+- [x] Preserve parameter-count guard, function ID, field order, payload
+  width, guest-to-host program-ID translation, GL dispatch and transport.
+- [x] Add regression tests for unaligned input, signed values, descriptor
+  tails, truncation, null input, output clearing and every missing output.
 - [ ] Pass exact-head PR Express host-contract, MergeGuard and full
   Windows Trinity/QEMU CI.
 - [ ] Merge the chunk into `main`.
