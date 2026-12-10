@@ -40,9 +40,18 @@ function ID, field order, payload width and GL call are preserved.
 
 ## Validation
 
-The pull request requires exact-head FF-GPU Express host-contract,
-MergeGuard and full Windows Trinity/QEMU CI. Post-merge Express and
-full Windows Trinity/QEMU validation are also required.
+Exact-head PR validation passed:
+- Express host-contract: [48644421450](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48644421450)
+- MergeGuard: [48644421231](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48644421231)
+- Full Windows Trinity/QEMU: [48644421347](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48644421347)
+
+Merged through [PR #142](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/142)
+at `63123afb9da804a6427fb353172fa2f4c3f48b89`.
+Post-merge Express host-contract
+[48646862733](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48646862733)
+and full Windows Trinity/QEMU
+[48646862747](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48646862747)
+both passed.
 
 ## Compatibility boundary
 
