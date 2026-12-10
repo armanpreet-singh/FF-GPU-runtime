@@ -1215,3 +1215,21 @@ coverage checks unaligned input, signed-value preservation,
 descriptor-tail capacity, truncation, null input, zero element count,
 invalid element width and overflowing element counts. Host-side tests do
 not prove compatibility with the proprietary Android guest producer ABI.
+
+
+## 70. Bounded fixed-point polygon-offset input (Chunk 174)
+
+The `FUNID_glPolygonOffsetxOES` handler (function ID 262) now validates
+and materializes its unprefixed 8-byte payload through the shared bounded
+fixed-vector materializer. It copies two signed 32-bit `GLfixed` values
+into aligned host storage in `factor`, `units` order before the
+unchanged `glPolygonOffsetxOES` dispatch.
+
+The previous raw guest-pointer casts and descriptor-sized fallback
+allocation are removed. Function ID, parameter-count guard, field order,
+payload width, dispatch and transport layout remain unchanged. Portable
+C99 coverage checks unaligned input, both values and their order, signed
+fixed-point preservation, descriptor-tail capacity, truncation, null
+input, zero count, invalid element width and overflowing element counts.
+Host-side tests do not prove compatibility with the proprietary Android
+guest producer ABI.

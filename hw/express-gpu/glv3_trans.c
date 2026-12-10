@@ -13760,57 +13760,16 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glPolygonOffsetxOES:
-
     {
-
-        GLfixed factor;
-        GLfixed units;
-
+        GLfixed polygon_offset[2] = {0};
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glPolygonOffsetxOES)
-        {
+
+        if (para_num < PARA_NUM_MIN_glPolygonOffsetxOES ||
+            !glv3_copy_fixed_vector_payload(&all_para[0], polygon_offset, 2)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 8 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        factor = *(GLfixed *)(temp + temp_loc);
-        temp_loc += 4;
-
-        units = *(GLfixed *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-
-        glPolygonOffsetxOES(factor, units);
+        glPolygonOffsetxOES(polygon_offset[0], polygon_offset[1]);
     }
     break;
 

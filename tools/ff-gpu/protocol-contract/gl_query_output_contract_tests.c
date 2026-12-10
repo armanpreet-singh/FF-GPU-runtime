@@ -5452,6 +5452,64 @@ int main(void) {
               "glPointSizexOES rejects overflowing element counts");
     }
 
+
+    /* glPolygonOffsetxOES carries unprefixed factor and units GLfixed values. */
+    {
+        const size_t value_count = 2;
+        const size_t offset_bytes = value_count * sizeof(uint32_t);
+        uint8_t payload[3 * sizeof(uint32_t)] = {0};
+        uint8_t unaligned_storage[sizeof(payload) + 1] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const int32_t expected_offsets[2] = {
+            INT32_MIN + INT32_C(0x13579), INT32_MAX - INT32_C(0x2468A)
+        };
+        int32_t decoded_offsets[2] = {0};
+        size_t required_bytes = 99;
+
+        memcpy(payload, expected_offsets, offset_bytes);
+        payload[offset_bytes] = UINT8_C(0xA1);
+        payload[offset_bytes + 1] = UINT8_C(0xB2);
+        payload[offset_bytes + 2] = UINT8_C(0xC3);
+        payload[offset_bytes + 3] = UINT8_C(0xD4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, offset_bytes, sizeof(uint32_t), value_count,
+                  &required_bytes),
+              "glPolygonOffsetxOES accepts exact unaligned factor/units input");
+        memcpy(decoded_offsets, unaligned, offset_bytes);
+        check(required_bytes == offset_bytes &&
+                  memcmp(decoded_offsets, expected_offsets,
+                      sizeof(expected_offsets)) == 0,
+              "glPolygonOffsetxOES preserves factor/units order and signed GLfixed bits");
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == offset_bytes,
+              "glPolygonOffsetxOES ignores unused descriptor tail capacity");
+
+        required_bytes = 99;
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, offset_bytes - 1, sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == 0,
+              "glPolygonOffsetxOES rejects truncated factor/units input and clears output");
+        required_bytes = 99;
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  NULL, offset_bytes, sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == 0,
+              "glPolygonOffsetxOES rejects null input and clears output");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), 0,
+                  &required_bytes),
+              "glPolygonOffsetxOES rejects an empty fixed-point vector");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), 0, value_count, &required_bytes),
+              "glPolygonOffsetxOES rejects an invalid fixed-point element width");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), SIZE_MAX,
+                  &required_bytes),
+              "glPolygonOffsetxOES rejects overflowing element counts");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
