@@ -1395,3 +1395,22 @@ order, descriptor-tail ignoring, truncation, null input, invalid widths,
 zero count, overflow and missing output-size pointers. These host-side
 checks do not prove compatibility with the proprietary Android guest
 producer ABI.
+
+
+## 80. Bounded floating-point orthographic projection input (Chunk 184)
+
+The `FUNID_glOrthofOES` handler (function ID 273) now validates and
+copies its unprefixed 24-byte vector through the shared bounded
+guest-payload materializer and fixed-width vector layout validator.
+The six 32-bit `GLfloat` values are copied into aligned host storage in
+`left`, `right`, `bottom`, `top`, `near`, `far` order before the
+existing `glOrthofOES` dispatch.
+
+The previous unaligned typed-pointer reads and descriptor-sized fallback
+allocation are removed. Function ID, parameter-count guard, payload width,
+field order, dispatch and transport layout remain unchanged. Portable C99
+coverage checks unaligned exact input, all six float bit patterns and
+their order, descriptor-tail ignoring, truncation, null input, invalid
+widths, zero count, overflow and missing required-size output. These
+host-side checks do not prove compatibility with the proprietary Android
+guest producer ABI.
