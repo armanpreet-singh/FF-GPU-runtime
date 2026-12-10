@@ -41,9 +41,18 @@ unchanged.
 
 ## Validation
 
-The pull request requires exact-head FF-GPU Express host-contract,
-MergeGuard and full Windows Trinity/QEMU CI. Post-merge Express and
-full Windows Trinity/QEMU validation are also required.
+Exact-head PR validation passed:
+- Express host-contract: [48640096771](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48640096771)
+- MergeGuard: [48640096813](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48640096813)
+- Full Windows Trinity/QEMU: [48640096808](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48640096808)
+
+Merged through [PR #141](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/141)
+at `8e5a327108175e3b0c13fd78ac677acc6c401b7d`.
+Post-merge Express host-contract passed in
+[48642649072](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48642649072).
+Post-merge full Windows Trinity/QEMU run
+[48642649205](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48642649205)
+was still running when Chunk 188 started.
 
 ## Compatibility boundary
 
