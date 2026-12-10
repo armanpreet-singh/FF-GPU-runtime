@@ -57,6 +57,29 @@
   Android runtime behavior, physical GPU rendering or application
   compatibility.
 
+## Historical checkpoint — Chunk 172 (2026-12-10)
+
+- PR [#126](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/126)
+  merged at `7d114824055aa305af2c719f525f33735bee08a7`.
+- It hardened `FUNID_glOrthoxOES` (function ID 260), replacing raw
+  guest-pointer casts and descriptor-sized fallback allocation for the
+  unprefixed 24-byte six-`GLfixed` `left/right/bottom/top/near/far`
+  payload with the bounded fixed-vector materializer.
+- Exact-head Express host-contract
+  [48406487034](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48406487034),
+  MergeGuard
+  [48406487158](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48406487158)
+  and full Windows Trinity/QEMU
+  [48406487131](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48406487131)
+  passed. Post-merge Express
+  [48408803005](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48408803005)
+  and Windows
+  [48408803260](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48408803260)
+  also passed.
+- Host-side tests do not prove proprietary Android guest ABI compatibility,
+  Android runtime behavior, physical GPU rendering or application
+  compatibility.
+
 ## Historical checkpoint — Chunk 171 (2026-12-10)
 
 - PR [#125](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/125) merged at `08e95270dc1d42c294f553270c968c89e0e4b6af`.
