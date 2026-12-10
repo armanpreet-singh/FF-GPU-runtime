@@ -1,35 +1,37 @@
-## 0. Current checkpoint: Chunk 186 in progress (2026-12-10)
+## 0. Current checkpoint: Chunk 187 in progress (2026-12-10)
 
-- Verified main baseline: `4829e0fc15588ab9e5fe9627a961da2a48a69080`,
-  with Chunk 185 merged through
-  [PR #139](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/139).
-- Chunk 185 exact-head MergeGuard
-  [48575280458](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48575280458),
+- Verified main baseline: `b43a6c704165d95e8e0994acfd7f7a01fad37cf9`,
+  with Chunk 186 merged through
+  [PR #140](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/140).
+- Chunk 186 exact-head MergeGuard
+  [48583421979](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48583421979),
   Express host-contract
-  [48575280627](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48575280627)
+  [48583421813](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48583421813)
   and full Windows Trinity/QEMU
-  [48575280421](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48575280421)
+  [48583421712](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48583421712)
   passed. Post-merge Express
-  [48578079972](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48578079972)
+  [48585522074](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48585522074)
   and Windows
-  [48578080073](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48578080073)
+  [48585521779](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48585521779)
   passed.
-- Chunk 186 branch: `chunk-186-bounded-use-program-stages`, based
-  on the verified main baseline above.
-- Target: harden `FUNID_glUseProgramStages` (function ID 275).
-  The existing host handler reads a packed 12-byte
-  pipeline/stages/program record using unaligned typed-pointer casts
-  and descriptor-sized fallback allocation.
-- The host record is three 32-bit fields in order:
-  `GLuint pipeline`, `GLbitfield stages`, `GLuint program`.
-  Reuse the bounded guest-payload materializer and the existing
-  three-word C99 decoder through a typed wrapper with explicit width
-  checks. Preserve guest-to-host pipeline/program ID translation and
-  pass the stage bitfield unchanged.
-- C99 regression coverage checks unaligned input, exact field order,
-  all stage bits, descriptor-tail ignoring, truncation, null input,
-  output clearing and missing output pointers.
-- Chunk 186 exact-head PR and post-merge validation are pending.
+- Chunk 186 hardened `FUNID_glUseProgramStages` (function ID 275)
+  with bounded 12-byte decoding of pipeline, stages and program.
+  Guest-to-host pipeline/program translation and the GL dispatch were
+  preserved. Regression tests cover unaligned input, field order,
+  bitfield preservation, descriptor-tail ignoring and malformed inputs.
+- Chunk 187 branch: `chunk-187-bounded-active-shader-program`,
+  based on the verified main baseline above.
+- Target: harden `FUNID_glActiveShaderProgram` (function ID 276).
+  The host handler reads an unprefixed 8-byte pipeline/program record
+  through unaligned typed-pointer casts and descriptor-sized fallback
+  allocation.
+- Reuse the bounded guest-payload materializer and the existing
+  two-word C99 decoder through a typed wrapper with explicit width
+  checks. Preserve field order and guest-to-host pipeline/program
+  translation. C99 regression coverage checks unaligned input, field
+  order, full values, descriptor tails, truncation, null input,
+  output clearing and missing outputs.
+- Chunk 187 exact-head PR and post-merge validation are pending.
 - The proprietary Android guest producer ABI, Android runtime, physical
   GPU rendering, display-route validation and target-application
   compatibility remain unverified.
