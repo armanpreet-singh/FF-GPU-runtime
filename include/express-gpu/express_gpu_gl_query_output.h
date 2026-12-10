@@ -38,7 +38,10 @@ int express_gpu_gl_bind_renderbuffer_header_decode(const void *payload,
  */
 int express_gpu_gl_bind_texture_header_decode(const void *payload,
     size_t payload_bytes, uint32_t *target, uint32_t *texture);
-/* Decode the fixed three-GLuint header; descriptor tail bytes are ignored. */
+/* Decode the fixed three-uint32 header used by glUseProgramStages:
+ * GLuint pipeline, GLbitfield stages and GLuint program. Also shared by
+ * other fixed three-word GL records. Descriptor tail bytes are ignored.
+ */
 int express_gpu_gl_three_uint_header_decode(const void *payload,
     size_t payload_bytes, uint32_t *first, uint32_t *second, uint32_t *third);
 /* Decode the packed 20-byte glRenderbufferStorageMultisampleEXT header:
