@@ -134,6 +134,107 @@ int main(void) {
               "glDepthRangefOES rejects a missing far output pointer");
     }
 
+    /* glRenderbufferStorageMultisampleEXT packs five 32-bit fields. */
+    {
+        const size_t payload_bytes = 5 * sizeof(uint32_t);
+        uint8_t payload[6 * sizeof(uint32_t)] = {0};
+        uint8_t unaligned_storage[sizeof(payload) + 1] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_target = UINT32_C(0x8D41);
+        const int32_t expected_samples = INT32_MIN + INT32_C(17);
+        const uint32_t expected_internalformat = UINT32_C(0x8058);
+        const int32_t expected_width = INT32_MAX - INT32_C(29);
+        const int32_t expected_height = -INT32_C(513);
+        uint32_t decoded_target = UINT32_C(0xFFFFFFFF);
+        int32_t decoded_samples = INT32_C(123);
+        uint32_t decoded_internalformat = UINT32_C(0xFFFFFFFF);
+        int32_t decoded_width = INT32_C(456);
+        int32_t decoded_height = INT32_C(789);
+
+        memcpy(payload, &expected_target, sizeof(expected_target));
+        memcpy(payload + sizeof(expected_target), &expected_samples,
+            sizeof(expected_samples));
+        memcpy(payload + 2 * sizeof(uint32_t), &expected_internalformat,
+            sizeof(expected_internalformat));
+        memcpy(payload + 3 * sizeof(uint32_t), &expected_width,
+            sizeof(expected_width));
+        memcpy(payload + 4 * sizeof(uint32_t), &expected_height,
+            sizeof(expected_height));
+        memset(payload + payload_bytes, 0xD7, sizeof(uint32_t));
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_renderbuffer_storage_multisample_header_decode(
+                  unaligned, payload_bytes, &decoded_target, &decoded_samples,
+                  &decoded_internalformat, &decoded_width, &decoded_height),
+              "glRenderbufferStorageMultisampleEXT accepts exact unaligned 20-byte input");
+        check(decoded_target == expected_target &&
+                  decoded_samples == expected_samples &&
+                  decoded_internalformat == expected_internalformat &&
+                  decoded_width == expected_width &&
+                  decoded_height == expected_height,
+              "glRenderbufferStorageMultisampleEXT preserves target/samples/format/width/height order and signed values");
+
+        check(express_gpu_gl_renderbuffer_storage_multisample_header_decode(
+                  unaligned, sizeof(payload), &decoded_target, &decoded_samples,
+                  &decoded_internalformat, &decoded_width, &decoded_height) &&
+                  decoded_target == expected_target &&
+                  decoded_samples == expected_samples &&
+                  decoded_internalformat == expected_internalformat &&
+                  decoded_width == expected_width &&
+                  decoded_height == expected_height,
+              "glRenderbufferStorageMultisampleEXT ignores unused descriptor tail capacity");
+
+        decoded_target = UINT32_C(0xFFFFFFFF);
+        decoded_samples = INT32_C(123);
+        decoded_internalformat = UINT32_C(0xFFFFFFFF);
+        decoded_width = INT32_C(456);
+        decoded_height = INT32_C(789);
+        check(!express_gpu_gl_renderbuffer_storage_multisample_header_decode(
+                  unaligned, payload_bytes - 1, &decoded_target,
+                  &decoded_samples, &decoded_internalformat,
+                  &decoded_width, &decoded_height),
+              "glRenderbufferStorageMultisampleEXT rejects a truncated record");
+        check(decoded_target == 0 && decoded_samples == 0 &&
+                  decoded_internalformat == 0 && decoded_width == 0 &&
+                  decoded_height == 0,
+              "glRenderbufferStorageMultisampleEXT clears all outputs after truncation");
+
+        decoded_target = UINT32_C(0xFFFFFFFF);
+        decoded_samples = INT32_C(123);
+        decoded_internalformat = UINT32_C(0xFFFFFFFF);
+        decoded_width = INT32_C(456);
+        decoded_height = INT32_C(789);
+        check(!express_gpu_gl_renderbuffer_storage_multisample_header_decode(
+                  NULL, payload_bytes, &decoded_target, &decoded_samples,
+                  &decoded_internalformat, &decoded_width, &decoded_height),
+              "glRenderbufferStorageMultisampleEXT rejects a null payload");
+        check(decoded_target == 0 && decoded_samples == 0 &&
+                  decoded_internalformat == 0 && decoded_width == 0 &&
+                  decoded_height == 0,
+              "glRenderbufferStorageMultisampleEXT clears all outputs after null input");
+
+        check(!express_gpu_gl_renderbuffer_storage_multisample_header_decode(
+                  unaligned, payload_bytes, NULL, &decoded_samples,
+                  &decoded_internalformat, &decoded_width, &decoded_height),
+              "glRenderbufferStorageMultisampleEXT rejects a missing target output");
+        check(!express_gpu_gl_renderbuffer_storage_multisample_header_decode(
+                  unaligned, payload_bytes, &decoded_target, NULL,
+                  &decoded_internalformat, &decoded_width, &decoded_height),
+              "glRenderbufferStorageMultisampleEXT rejects a missing samples output");
+        check(!express_gpu_gl_renderbuffer_storage_multisample_header_decode(
+                  unaligned, payload_bytes, &decoded_target, &decoded_samples,
+                  NULL, &decoded_width, &decoded_height),
+              "glRenderbufferStorageMultisampleEXT rejects a missing format output");
+        check(!express_gpu_gl_renderbuffer_storage_multisample_header_decode(
+                  unaligned, payload_bytes, &decoded_target, &decoded_samples,
+                  &decoded_internalformat, NULL, &decoded_height),
+              "glRenderbufferStorageMultisampleEXT rejects a missing width output");
+        check(!express_gpu_gl_renderbuffer_storage_multisample_header_decode(
+                  unaligned, payload_bytes, &decoded_target, &decoded_samples,
+                  &decoded_internalformat, &decoded_width, NULL),
+              "glRenderbufferStorageMultisampleEXT rejects a missing height output");
+    }
+
     /* glOrthofOES carries six unprefixed 32-bit GLfloat values. */
     {
         const size_t value_count = 6;
