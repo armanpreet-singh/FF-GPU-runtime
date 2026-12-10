@@ -9,8 +9,9 @@
  */
 int express_gpu_gl_fixed_boolean_header_decode(const void *payload,
     size_t payload_bytes, int32_t *fixed_value, uint8_t *boolean_value);
-/* Decode the fixed two-GLuint header used by vertex attribute binding calls.
- * Extra descriptor tail bytes are ignored.
+/* Decode a fixed two-GLuint header used by GL binding and program calls.
+ * glActiveShaderProgram uses pipeline then program; descriptor tail bytes
+ * are ignored.
  */
 int express_gpu_gl_two_uint_header_decode(const void *payload,
     size_t payload_bytes, uint32_t *first, uint32_t *second);
