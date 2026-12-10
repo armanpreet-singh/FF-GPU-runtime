@@ -1451,3 +1451,21 @@ unchanged. Portable C99 coverage checks exact unaligned input, stage-bit
 preservation, descriptor-tail ignoring, truncation, null input, output
 clearing and missing output pointers. These host-side checks do not prove
 compatibility with the proprietary Android guest producer ABI.
+
+
+## 83. Bounded active shader program input (Chunk 187)
+
+The `FUNID_glActiveShaderProgram` handler (function ID 276) now
+validates and materializes its unprefixed 8-byte record through the
+bounded guest-payload path and existing two-word decoder. The fields
+remain `GLuint pipeline` followed by `GLuint program`, in that order.
+Guest pipeline and program names continue through the original
+host-ID translation functions.
+
+The previous unaligned typed-pointer reads and descriptor-sized fallback
+allocation are removed. Function ID, parameter-count guard, field order,
+payload width, ID translation, GL dispatch and transport layout remain
+unchanged. Portable C99 coverage checks exact unaligned input, both full
+32-bit values and order, descriptor-tail ignoring, truncation, null input,
+output clearing and missing output pointers. These host-side checks do not
+prove compatibility with the proprietary Android guest producer ABI.
