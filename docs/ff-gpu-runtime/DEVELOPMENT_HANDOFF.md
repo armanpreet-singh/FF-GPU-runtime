@@ -57,8 +57,8 @@
   plus descriptor-sized fallback allocation.
 - Exact-head Express host-contract [48552309743], MergeGuard
   [48552309755] and Windows Trinity/QEMU [48552309920] passed.
-  Post-merge Express [48554783954] passed; post-merge Windows
-  [48554784542] was still running at the latest check.
+  Post-merge Express [48554783954] and Windows Trinity/QEMU
+  [48554784542] both passed.
 - Host-side checks do not establish proprietary Android guest ABI
   compatibility, Android runtime behavior, physical GPU rendering or
   application compatibility.
