@@ -13943,8 +13943,8 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     {
         GLclampf n = 0.0f;
         GLclampf f = 0.0f;
-        uint32_t n_bits = 0;
-        uint32_t f_bits = 0;
+        GLuint n_bits = 0;
+        GLuint f_bits = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
 
         if (para_num < PARA_NUM_MIN_glDepthRangefOES ||
