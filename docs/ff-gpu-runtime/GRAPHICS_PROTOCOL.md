@@ -1358,3 +1358,21 @@ unaligned exact scalar, bit-for-bit float round trip, ignored descriptor
 tail, truncation, null input, output clearing and missing output pointer.
 These host-side checks do not prove compatibility with the proprietary
 Android guest producer ABI.
+
+
+## 78. Bounded floating-point depth-range input (Chunk 182)
+
+The `FUNID_glDepthRangefOES` handler (function ID 271) now validates
+and materializes its unprefixed 8-byte pair of `GLclampf` values
+through the existing bounded guest-payload path and two-GLuint header
+decoder. It copies the near and far 32-bit wire representations into
+aligned host storage with `memcpy`, preserving field order and exact
+floating-point bits without unaligned guest-pointer dereferences.
+
+The previous raw pointer casts and descriptor-sized fallback allocation
+are removed. Function ID, parameter-count guard, payload width,
+near/far order, dispatch and transport layout remain unchanged. Portable
+C99 coverage checks unaligned exact input, near/far order, bit-for-bit
+round trips, ignored descriptor-tail capacity, truncation, null input,
+output clearing and missing output pointers. These host-side checks do
+not prove compatibility with the proprietary Android guest producer ABI.
