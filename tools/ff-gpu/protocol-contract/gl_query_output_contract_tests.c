@@ -63,6 +63,57 @@ int main(void) {
               "two-GLuint header rejects missing second output");
     }
 
+    /* glClearDepthfOES carries one unprefixed 32-bit GLclampf value. */
+    {
+        const size_t payload_bytes = sizeof(uint32_t);
+        uint8_t payload[2 * sizeof(uint32_t)] = {0};
+        uint8_t unaligned_storage[sizeof(payload) + 1] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_depth_bits = UINT32_C(0x3F123456);
+        uint32_t decoded_depth_bits = UINT32_C(0xFFFFFFFF);
+        uint32_t round_trip_bits = 0;
+        float decoded_depth = 0.0f;
+
+        memcpy(payload, &expected_depth_bits, sizeof(expected_depth_bits));
+        payload[payload_bytes] = UINT8_C(0xA1);
+        payload[payload_bytes + 1] = UINT8_C(0xB2);
+        payload[payload_bytes + 2] = UINT8_C(0xC3);
+        payload[payload_bytes + 3] = UINT8_C(0xD4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(sizeof(float) == sizeof(uint32_t),
+              "glClearDepthfOES host float matches the 32-bit wire width");
+        check(express_gpu_gl_uint_header_decode(
+                  unaligned, payload_bytes, &decoded_depth_bits),
+              "glClearDepthfOES accepts exact unaligned scalar input");
+        memcpy(&decoded_depth, &decoded_depth_bits, sizeof(decoded_depth));
+        memcpy(&round_trip_bits, &decoded_depth, sizeof(round_trip_bits));
+        check(decoded_depth_bits == expected_depth_bits &&
+                  round_trip_bits == expected_depth_bits,
+              "glClearDepthfOES preserves the exact floating-point bit pattern");
+        check(express_gpu_gl_uint_header_decode(
+                  unaligned, sizeof(payload), &decoded_depth_bits) &&
+                  decoded_depth_bits == expected_depth_bits,
+              "glClearDepthfOES ignores unused descriptor tail capacity");
+
+        decoded_depth_bits = UINT32_C(0xFFFFFFFF);
+        check(!express_gpu_gl_uint_header_decode(
+                  unaligned, payload_bytes - 1, &decoded_depth_bits),
+              "glClearDepthfOES rejects truncated scalar input");
+        check(decoded_depth_bits == 0,
+              "glClearDepthfOES clears decoded bits after truncation");
+
+        decoded_depth_bits = UINT32_C(0xFFFFFFFF);
+        check(!express_gpu_gl_uint_header_decode(
+                  NULL, payload_bytes, &decoded_depth_bits),
+              "glClearDepthfOES rejects null scalar input");
+        check(decoded_depth_bits == 0,
+              "glClearDepthfOES clears decoded bits after null input");
+        check(!express_gpu_gl_uint_header_decode(
+                  unaligned, payload_bytes, NULL),
+              "glClearDepthfOES rejects a missing output pointer");
+    }
+
     /* glMultiTexCoord4xOES packs GLenum texture followed by four GLfixed values. */
     {
         const size_t value_count = 4;

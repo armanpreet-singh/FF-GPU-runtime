@@ -1340,3 +1340,21 @@ C99 coverage checks unaligned input, signed fixed-point preservation,
 the exact boolean-byte offset, ignored padding/descriptor-tail bytes,
 truncation, null input and missing output pointers. Host-side tests do not
 prove compatibility with the proprietary Android guest producer ABI.
+
+
+## 77. Bounded floating-point clear-depth input (Chunk 181)
+
+The `FUNID_glClearDepthfOES` handler (function ID 270) now validates
+and materializes its unprefixed 4-byte `GLclampf depth` input through
+the existing bounded guest-payload path and single-GLuint header decoder.
+It copies the decoded 32-bit wire representation into aligned
+`GLclampf` storage with `memcpy`, preserving the floating-point bits
+without an unaligned guest-pointer dereference.
+
+The previous raw pointer cast and descriptor-sized fallback allocation
+are removed. Function ID, parameter-count guard, payload width, dispatch
+and transport layout remain unchanged. Portable C99 coverage checks an
+unaligned exact scalar, bit-for-bit float round trip, ignored descriptor
+tail, truncation, null input, output clearing and missing output pointer.
+These host-side checks do not prove compatibility with the proprietary
+Android guest producer ABI.
