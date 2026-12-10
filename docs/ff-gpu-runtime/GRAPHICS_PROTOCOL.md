@@ -1376,3 +1376,22 @@ C99 coverage checks unaligned exact input, near/far order, bit-for-bit
 round trips, ignored descriptor-tail capacity, truncation, null input,
 output clearing and missing output pointers. These host-side checks do
 not prove compatibility with the proprietary Android guest producer ABI.
+
+
+## 79. Bounded floating-point frustum input (Chunk 183)
+
+The `FUNID_glFrustumfOES` handler (function ID 272) now validates and
+copies its unprefixed 24-byte vector through the bounded guest-payload
+materializer and fixed-width vector layout validator. The six 32-bit
+`GLfloat` values are copied into aligned host storage in
+`left`, `right`, `bottom`, `top`, `near`, `far` order before the
+existing `glFrustumfOES` dispatch.
+
+The previous unaligned typed-pointer reads and descriptor-sized fallback
+allocation are removed. Function ID, parameter-count guard, payload width,
+field order, dispatch and transport layout remain unchanged. Portable C99
+coverage checks unaligned exact input, all six bit patterns and their
+order, descriptor-tail ignoring, truncation, null input, invalid widths,
+zero count, overflow and missing output-size pointers. These host-side
+checks do not prove compatibility with the proprietary Android guest
+producer ABI.

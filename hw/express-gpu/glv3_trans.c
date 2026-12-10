@@ -99,6 +99,40 @@ static int glv3_copy_fixed_vector_payload(const Call_Para *para,
     return 1;
 }
 
+/* Copy an unprefixed packed GLfloat vector into aligned host storage. */
+static int glv3_copy_float_vector_payload(const Call_Para *para,
+                                          GLfloat *values,
+                                          size_t value_count)
+{
+    size_t required_bytes;
+    size_t validated_bytes = 0;
+    int payload_allocated = 0;
+    unsigned char *payload;
+
+    if (para == NULL || values == NULL ||
+        sizeof(GLfloat) != sizeof(uint32_t) ||
+        value_count == 0 || value_count > SIZE_MAX / sizeof(GLfloat)) {
+        return 0;
+    }
+
+    required_bytes = value_count * sizeof(GLfloat);
+    payload = glv3_get_guest_payload(para, required_bytes, &payload_allocated);
+    if (payload == NULL) {
+        return 0;
+    }
+
+    if (!express_gpu_gl_fixed_vector_payload_layout(payload, required_bytes,
+            sizeof(GLfloat), value_count, &validated_bytes) ||
+        validated_bytes != required_bytes) {
+        if (payload_allocated) g_free(payload);
+        return 0;
+    }
+
+    memcpy(values, payload, validated_bytes);
+    if (payload_allocated) g_free(payload);
+    return 1;
+}
+
 /* Materialize a packed GLenum prefix and a fixed-count GLfixed vector. */
 static int glv3_get_enum_fixed_vector_payload(const Call_Para *input,
                                               GLenum *enum_value,
@@ -13961,73 +13995,17 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glFrustumfOES:
-
     {
-
-        GLfloat l;
-        GLfloat r;
-        GLfloat b;
-        GLfloat t;
-        GLfloat n;
-        GLfloat f;
-
+        GLfloat values[6] = {0};
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glFrustumfOES)
-        {
+
+        if (para_num < PARA_NUM_MIN_glFrustumfOES ||
+            !glv3_copy_float_vector_payload(&all_para[0], values, 6)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 24 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        l = *(GLfloat *)(temp + temp_loc);
-        temp_loc += 4;
-
-        r = *(GLfloat *)(temp + temp_loc);
-        temp_loc += 4;
-
-        b = *(GLfloat *)(temp + temp_loc);
-        temp_loc += 4;
-
-        t = *(GLfloat *)(temp + temp_loc);
-        temp_loc += 4;
-
-        n = *(GLfloat *)(temp + temp_loc);
-        temp_loc += 4;
-
-        f = *(GLfloat *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-
-        glFrustumfOES(l, r, b, t, n, f);
+        glFrustumfOES(values[0], values[1], values[2], values[3],
+            values[4], values[5]);
     }
     break;
 
