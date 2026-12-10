@@ -29,11 +29,17 @@ descriptor tails, truncation, null input, output clearing and missing
 outputs. Exact-head PR checks, merge and both post-merge CI workflows
 passed.
 
-**Current checkpoint:** Chunk 186 is next. Before implementation,
-inspect the next legacy handler and verify its guest/host record layout
-and the matching bounded decoder seam. Select only one handler, preserve
-its ABI and dispatch, and add focused C99 regression coverage. Do not
-assume a neighboring GL function has the same record shape.
+**Current checkpoint:** Chunk 186 is in progress on
+`chunk-186-bounded-use-program-stages`, based on main commit
+`4829e0fc15588ab9e5fe9627a961da2a48a69080`. It hardens
+`FUNID_glUseProgramStages` (function ID 275), replacing unaligned
+typed-pointer reads and descriptor-sized fallback allocation for the
+12-byte `GLuint pipeline + GLbitfield stages + GLuint program` record
+with the existing bounded three-word decoder and a typed wrapper.
+Pipeline/program name translation and the stage bitfield remain unchanged.
+C99 coverage checks unaligned input, ordering, all stage bits, descriptor
+tails, truncation, null input, output clearing and missing outputs.
+Exact-head PR and post-merge CI are pending.
 
 The proprietary Android guest producer ABI, Android runtime, physical GPU
 rendering, display-route validation and target-application compatibility

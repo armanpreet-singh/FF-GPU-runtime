@@ -1433,3 +1433,21 @@ coverage checks exact unaligned input, signed-value preservation, field
 ordering, descriptor-tail ignoring, truncation, null input, output
 clearing and missing output pointers. These host-side checks do not prove
 compatibility with the proprietary Android guest producer ABI.
+
+
+## 82. Bounded program-stage input (Chunk 186)
+
+The `FUNID_glUseProgramStages` handler (function ID 275) now validates
+and materializes its unprefixed 12-byte record through the bounded
+guest-payload path and existing three-word decoder. The fields remain
+`GLuint pipeline`, `GLbitfield stages`, and `GLuint program`, in that
+order. The stage mask is preserved bit-for-bit; guest pipeline and
+program names continue through the existing host-ID translation functions.
+
+The previous unaligned typed-pointer reads and descriptor-sized fallback
+allocation are removed. Function ID, parameter-count guard, field order,
+payload width, ID translation, GL dispatch and transport layout remain
+unchanged. Portable C99 coverage checks exact unaligned input, stage-bit
+preservation, descriptor-tail ignoring, truncation, null input, output
+clearing and missing output pointers. These host-side checks do not prove
+compatibility with the proprietary Android guest producer ABI.

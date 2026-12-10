@@ -1,7 +1,7 @@
-## 0. Current checkpoint: Chunk 186 next (2026-12-10)
+## 0. Current checkpoint: Chunk 186 in progress (2026-12-10)
 
-- Verified main baseline: `1e878deb9edacf5880f95e7e4415b741c40903cf`,
-  Chunk 185 merged through
+- Verified main baseline: `4829e0fc15588ab9e5fe9627a961da2a48a69080`,
+  with Chunk 185 merged through
   [PR #139](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/139).
 - Chunk 185 exact-head MergeGuard
   [48575280458](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48575280458),
@@ -9,26 +9,30 @@
   [48575280627](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48575280627)
   and full Windows Trinity/QEMU
   [48575280421](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48575280421)
-  passed. Post-merge Express host-contract
+  passed. Post-merge Express
   [48578079972](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48578079972)
-  and Windows Trinity/QEMU
+  and Windows
   [48578080073](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48578080073)
   passed.
-- Chunk 185 hardened `FUNID_glRenderbufferStorageMultisampleEXT`
-  (function ID 274) with exact 20-byte bounded decoding of target,
-  signed samples, internalformat, signed width and signed height.
-  C99 tests cover unaligned input, signed values, descriptor-tail
-  ignoring, truncation, null input, output clearing and missing outputs.
-- No open pull request is associated with the completed Chunk 185 branch.
-- Next: inspect the next legacy handler with raw guest-pointer reads
-  adjacent to the completed multisample renderbuffer path. Select one
-  function-ID increment only after verifying its exact producer/host
-  record layout, existing payload materializer compatibility and test
-  seam. Do not infer ABI layout from a similarly named GL operation.
+- Chunk 186 branch: `chunk-186-bounded-use-program-stages`, based
+  on the verified main baseline above.
+- Target: harden `FUNID_glUseProgramStages` (function ID 275).
+  The existing host handler reads a packed 12-byte
+  pipeline/stages/program record using unaligned typed-pointer casts
+  and descriptor-sized fallback allocation.
+- The host record is three 32-bit fields in order:
+  `GLuint pipeline`, `GLbitfield stages`, `GLuint program`.
+  Reuse the bounded guest-payload materializer and the existing
+  three-word C99 decoder through a typed wrapper with explicit width
+  checks. Preserve guest-to-host pipeline/program ID translation and
+  pass the stage bitfield unchanged.
+- C99 regression coverage checks unaligned input, exact field order,
+  all stage bits, descriptor-tail ignoring, truncation, null input,
+  output clearing and missing output pointers.
+- Chunk 186 exact-head PR and post-merge validation are pending.
 - The proprietary Android guest producer ABI, Android runtime, physical
   GPU rendering, display-route validation and target-application
   compatibility remain unverified.
-
 ## Historical checkpoint — Chunk 184 (2026-12-10)
 
 - PR [#138](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/138)

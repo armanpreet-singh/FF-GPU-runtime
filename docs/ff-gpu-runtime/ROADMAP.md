@@ -2917,3 +2917,25 @@ function IDs, argument order, payload width or transport layout are changed.
 
 The proprietary Android guest producer ABI remains unverified. No guest
 function IDs, argument order, payload width or transport layout are changed.
+
+
+## Bounded glUseProgramStages input (Chunk 186)
+
+- [x] Replace the raw guest-pointer reads and descriptor-sized fallback
+  allocation in `FUNID_glUseProgramStages` (function ID 275).
+- [x] Decode exactly three 32-bit fields in existing order:
+  `GLuint pipeline`, `GLbitfield stages`, `GLuint program`.
+- [x] Reuse the bounded guest-payload materializer and existing C99
+  three-word decoder with explicit host type-width checks.
+- [x] Preserve parameter-count guard, function ID, payload width, field
+  order, guest-to-host pipeline/program ID translation, stages bitfield
+  and GL dispatch.
+- [x] Add C99 coverage for unaligned input, full stage-bitfield
+  preservation, descriptor tails, truncation, null input, output
+  clearing and each missing output pointer.
+- [ ] Pass exact-head PR Express host-contract, MergeGuard and full
+  Windows Trinity/QEMU CI.
+- [ ] Pass post-merge Express host-contract and full Windows Trinity/QEMU CI.
+
+The proprietary Android guest producer ABI remains unverified. No guest
+function IDs, argument order, payload width or transport layout are changed.
