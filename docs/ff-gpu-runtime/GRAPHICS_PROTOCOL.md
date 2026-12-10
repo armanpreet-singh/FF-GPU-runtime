@@ -1233,3 +1233,21 @@ fixed-point preservation, descriptor-tail capacity, truncation, null
 input, zero count, invalid element width and overflowing element counts.
 Host-side tests do not prove compatibility with the proprietary Android
 guest producer ABI.
+
+
+## 71. Bounded fixed-point rotation input (Chunk 175)
+
+The `FUNID_glRotatexOES` handler (function ID 263) now validates and
+materializes its unprefixed 16-byte payload through the shared bounded
+fixed-vector materializer. It copies four signed 32-bit `GLfixed` values
+into aligned host storage in `angle`, `x`, `y`, `z` order before
+the unchanged `glRotatexOES` dispatch.
+
+The previous raw guest-pointer casts and descriptor-sized fallback
+allocation are removed. Function ID, parameter-count guard, field order,
+payload width, dispatch and transport layout remain unchanged. Portable
+C99 coverage checks unaligned input, all four values and their order,
+signed fixed-point preservation, descriptor-tail capacity, truncation,
+null input, zero count, invalid element width and overflowing element
+counts. Host-side tests do not prove compatibility with the proprietary
+Android guest producer ABI.

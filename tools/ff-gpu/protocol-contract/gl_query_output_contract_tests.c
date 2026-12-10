@@ -5510,6 +5510,67 @@ int main(void) {
               "glPolygonOffsetxOES rejects overflowing element counts");
     }
 
+
+    /* glRotatexOES carries unprefixed angle/x/y/z GLfixed values. */
+    {
+        const size_t value_count = 4;
+        const size_t rotation_bytes = value_count * sizeof(uint32_t);
+        uint8_t payload[5 * sizeof(uint32_t)] = {0};
+        uint8_t unaligned_storage[sizeof(payload) + 1] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const int32_t expected_rotation[4] = {
+            INT32_MIN + INT32_C(0x10203),
+            INT32_MAX - INT32_C(0x20405),
+            INT32_MIN + INT32_C(0x30607),
+            INT32_MAX - INT32_C(0x40809)
+        };
+        int32_t decoded_rotation[4] = {0};
+        size_t required_bytes = 99;
+
+        memcpy(payload, expected_rotation, rotation_bytes);
+        payload[rotation_bytes] = UINT8_C(0xA1);
+        payload[rotation_bytes + 1] = UINT8_C(0xB2);
+        payload[rotation_bytes + 2] = UINT8_C(0xC3);
+        payload[rotation_bytes + 3] = UINT8_C(0xD4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, rotation_bytes, sizeof(uint32_t), value_count,
+                  &required_bytes),
+              "glRotatexOES accepts exact unaligned angle/x/y/z input");
+        memcpy(decoded_rotation, unaligned, rotation_bytes);
+        check(required_bytes == rotation_bytes &&
+                  memcmp(decoded_rotation, expected_rotation,
+                      sizeof(expected_rotation)) == 0,
+              "glRotatexOES preserves angle/x/y/z order and signed GLfixed bits");
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == rotation_bytes,
+              "glRotatexOES ignores unused descriptor tail capacity");
+
+        required_bytes = 99;
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, rotation_bytes - 1, sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == 0,
+              "glRotatexOES rejects truncated four-value input and clears output");
+        required_bytes = 99;
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  NULL, rotation_bytes, sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == 0,
+              "glRotatexOES rejects null input and clears output");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), 0,
+                  &required_bytes),
+              "glRotatexOES rejects an empty fixed-point vector");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), 0, value_count, &required_bytes),
+              "glRotatexOES rejects an invalid fixed-point element width");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), SIZE_MAX,
+                  &required_bytes),
+              "glRotatexOES rejects overflowing element counts");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
