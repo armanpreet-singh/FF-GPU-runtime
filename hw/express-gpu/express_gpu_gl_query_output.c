@@ -64,6 +64,53 @@ int express_gpu_gl_two_uint_header_decode(const void *payload,
     return 1;
 }
 
+int express_gpu_gl_renderbuffer_storage_multisample_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *target,
+    int32_t *samples, uint32_t *internalformat, int32_t *width,
+    int32_t *height)
+{
+    const size_t required_bytes = 5 * sizeof(uint32_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    uint32_t target_value;
+    int32_t samples_value;
+    uint32_t internalformat_value;
+    int32_t width_value;
+    int32_t height_value;
+    size_t offset = 0;
+
+    if (target == NULL || samples == NULL || internalformat == NULL ||
+        width == NULL || height == NULL) {
+        return 0;
+    }
+    *target = 0;
+    *samples = 0;
+    *internalformat = 0;
+    *width = 0;
+    *height = 0;
+
+    if (bytes == NULL || payload_bytes < required_bytes) {
+        return 0;
+    }
+
+    memcpy(&target_value, bytes + offset, sizeof(target_value));
+    offset += sizeof(target_value);
+    memcpy(&samples_value, bytes + offset, sizeof(samples_value));
+    offset += sizeof(samples_value);
+    memcpy(&internalformat_value, bytes + offset,
+        sizeof(internalformat_value));
+    offset += sizeof(internalformat_value);
+    memcpy(&width_value, bytes + offset, sizeof(width_value));
+    offset += sizeof(width_value);
+    memcpy(&height_value, bytes + offset, sizeof(height_value));
+
+    *target = target_value;
+    *samples = samples_value;
+    *internalformat = internalformat_value;
+    *width = width_value;
+    *height = height_value;
+    return 1;
+}
+
 int express_gpu_gl_tex_storage_2d_multisample_header_decode(
     const void *payload, size_t payload_bytes, uint32_t *target,
     int32_t *samples, uint32_t *internalformat, int32_t *width,

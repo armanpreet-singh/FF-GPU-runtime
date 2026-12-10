@@ -65,6 +65,54 @@ static void *glv3_get_guest_payload(const Call_Para *para, size_t required_size,
     return payload;
 }
 
+/* Decode the packed renderbuffer multisample record into aligned GL values. */
+static int glv3_get_renderbuffer_storage_multisample_params(
+    const Call_Para *input, GLenum *target, GLsizei *samples,
+    GLenum *internalformat, GLsizei *width, GLsizei *height)
+{
+    const size_t header_bytes = 5 * sizeof(uint32_t);
+    unsigned char *payload;
+    int payload_allocated = 0;
+    uint32_t target_value = 0;
+    int32_t samples_value = 0;
+    uint32_t internalformat_value = 0;
+    int32_t width_value = 0;
+    int32_t height_value = 0;
+    int decoded;
+
+    if (input == NULL || target == NULL || samples == NULL ||
+        internalformat == NULL || width == NULL || height == NULL ||
+        sizeof(*target) != sizeof(target_value) ||
+        sizeof(*samples) != sizeof(samples_value) ||
+        sizeof(*internalformat) != sizeof(internalformat_value) ||
+        sizeof(*width) != sizeof(width_value) ||
+        sizeof(*height) != sizeof(height_value)) {
+        return 0;
+    }
+
+    payload = glv3_get_guest_payload(input, header_bytes, &payload_allocated);
+    if (payload == NULL) {
+        return 0;
+    }
+
+    decoded = express_gpu_gl_renderbuffer_storage_multisample_header_decode(
+        payload, header_bytes, &target_value, &samples_value,
+        &internalformat_value, &width_value, &height_value);
+    if (payload_allocated) {
+        g_free(payload);
+    }
+    if (!decoded) {
+        return 0;
+    }
+
+    *target = (GLenum)target_value;
+    *samples = (GLsizei)samples_value;
+    *internalformat = (GLenum)internalformat_value;
+    *width = (GLsizei)width_value;
+    *height = (GLsizei)height_value;
+    return 1;
+}
+
 /* Copy a packed 4x4 GLfixed matrix into aligned host storage. */
 static int glv3_copy_fixed_vector_payload(const Call_Para *para,
                                           GLfixed *values,
@@ -14025,73 +14073,26 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glRenderbufferStorageMultisampleEXT:
-
     {
-
         GLenum target;
         GLsizei samples;
         GLenum internalformat;
         GLsizei width;
         GLsizei height;
-
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glRenderbufferStorageMultisampleEXT)
-        {
+
+        if (para_num < PARA_NUM_MIN_glRenderbufferStorageMultisampleEXT ||
+            !glv3_get_renderbuffer_storage_multisample_params(&all_para[0],
+                &target, &samples, &internalformat, &width, &height)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 20 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        samples = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-
-        internalformat = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        width = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-
-        height = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-
-        glRenderbufferStorageMultisampleEXT(target, samples, internalformat, width, height);
+        glRenderbufferStorageMultisampleEXT(target, samples, internalformat,
+            width, height);
     }
     break;
 
-    case FUNID_glUseProgramStages:
+        case FUNID_glUseProgramStages:
 
     {
 

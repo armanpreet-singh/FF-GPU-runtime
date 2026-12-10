@@ -41,6 +41,14 @@ int express_gpu_gl_bind_texture_header_decode(const void *payload,
 /* Decode the fixed three-GLuint header; descriptor tail bytes are ignored. */
 int express_gpu_gl_three_uint_header_decode(const void *payload,
     size_t payload_bytes, uint32_t *first, uint32_t *second, uint32_t *third);
+/* Decode the packed 20-byte glRenderbufferStorageMultisampleEXT header:
+ * GLenum target, signed GLsizei samples, GLenum internalformat,
+ * signed GLsizei width and height. Descriptor tail bytes are ignored.
+ */
+int express_gpu_gl_renderbuffer_storage_multisample_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *target,
+    int32_t *samples, uint32_t *internalformat, int32_t *width,
+    int32_t *height);
 /* Decode the packed 21-byte glTexStorage2DMultisample header:
  * GLenum target, signed GLsizei samples, GLenum internalformat,
  * signed GLsizei width, signed GLsizei height and one GLboolean byte.

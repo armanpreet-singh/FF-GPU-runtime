@@ -1414,3 +1414,22 @@ their order, descriptor-tail ignoring, truncation, null input, invalid
 widths, zero count, overflow and missing required-size output. These
 host-side checks do not prove compatibility with the proprietary Android
 guest producer ABI.
+
+
+## 81. Bounded renderbuffer multisample input (Chunk 185)
+
+The `FUNID_glRenderbufferStorageMultisampleEXT` handler (function ID 274)
+now validates and materializes its unprefixed 20-byte record through a
+bounded guest-payload read and a dedicated C99 decoder. The record remains
+`GLenum target`, signed `GLsizei samples`, `GLenum internalformat`,
+signed `GLsizei width`, and signed `GLsizei height`, in that order.
+The decoder uses `memcpy` for every field, so unaligned guest memory is
+not dereferenced through typed pointers.
+
+The previous direct pointer casts and descriptor-sized fallback allocation
+are removed. Function ID, parameter-count guard, field order, payload
+width, dispatch and transport layout remain unchanged. Portable C99
+coverage checks exact unaligned input, signed-value preservation, field
+ordering, descriptor-tail ignoring, truncation, null input, output
+clearing and missing output pointers. These host-side checks do not prove
+compatibility with the proprietary Android guest producer ABI.
