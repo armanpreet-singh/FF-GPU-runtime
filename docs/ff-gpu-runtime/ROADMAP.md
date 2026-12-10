@@ -2933,6 +2933,35 @@ function IDs, argument order, payload width or transport layout are changed.
 - [x] Add C99 coverage for unaligned input, full stage-bitfield
   preservation, descriptor tails, truncation, null input, output
   clearing and each missing output pointer.
+- [x] Pass exact-head PR MergeGuard
+  [48583421979](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48583421979),
+  Express host-contract
+  [48583421813](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48583421813)
+  and full Windows Trinity/QEMU
+  [48583421712](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48583421712).
+- [x] Merge through [PR #140](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/140)
+  at `b43a6c704165d95e8e0994acfd7f7a01fad37cf9`.
+- [x] Pass post-merge Express host-contract
+  [48585522074](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48585522074)
+  and full Windows Trinity/QEMU
+  [48585521779](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48585521779).
+
+The proprietary Android guest producer ABI remains unverified. No guest
+function IDs, argument order, payload width or transport layout are changed.
+
+
+## Bounded glActiveShaderProgram input (Chunk 187)
+
+- [x] Replace raw guest-pointer reads and descriptor-sized fallback
+  allocation in `FUNID_glActiveShaderProgram` (function ID 276).
+- [x] Decode exactly two 32-bit fields in existing order:
+  `GLuint pipeline`, then `GLuint program`.
+- [x] Reuse the bounded guest-payload materializer and existing C99
+  two-word decoder through a typed wrapper with explicit width checks.
+- [x] Preserve parameter-count guard, function ID, payload width, field
+  order, guest-to-host pipeline/program ID translation and GL dispatch.
+- [x] Add C99 coverage for unaligned input, full field values, descriptor
+  tails, truncation, null input, output clearing and missing outputs.
 - [ ] Pass exact-head PR Express host-contract, MergeGuard and full
   Windows Trinity/QEMU CI.
 - [ ] Pass post-merge Express host-contract and full Windows Trinity/QEMU CI.
