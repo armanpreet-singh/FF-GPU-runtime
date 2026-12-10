@@ -4,42 +4,41 @@
 
 **Status date:** 2026-12-10
 
-**Latest main:** Chunk 180, merge commit
-`90f1a796da66c37da477f2ee39f525a4a16e8aa7`, merged through
-[PR #134](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/134).
+**Latest main:** Chunk 181, merge commit
+`72a070470eb900d767cd817388c7923a264fe4d3`, merged through
+[PR #135](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/135).
 Exact-head Express host-contract
-[48552309743](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48552309743),
+[48555522579](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48555522579),
 MergeGuard
-[48552309755](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48552309755)
+[48555522760](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48555522760)
 and full Windows Trinity/QEMU
-[48552309920](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48552309920)
+[48555522784](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48555522784)
 passed. Post-merge Express host-contract
-[48554783954](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48554783954)
-passed. Post-merge full Windows Trinity/QEMU
-[48554784542](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48554784542)
-was still running at the latest check.
+[48557093801](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48557093801)
+and full Windows Trinity/QEMU
+[48557094203](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48557094203)
+passed.
 
-**Latest completed chunk:** Chunk 180 hardened
-`FUNID_glSampleCoveragexOES` (function ID 268), replacing raw
-guest-pointer casts and descriptor-sized fallback allocation for the
-8-byte `GLclampx + GLboolean` record with bounded guest-payload
-materialization and a dedicated alignment-safe decoder. Exact-head
-Express host-contract, MergeGuard and full Windows Trinity/QEMU checks
-passed. Post-merge Express passed; post-merge Windows validation remains
-in progress.
+**Latest completed chunk:** Chunk 181 hardened
+`FUNID_glClearDepthfOES` (function ID 270), replacing the raw
+unaligned guest-pointer read and descriptor-sized fallback allocation
+for the unprefixed 4-byte `GLclampf` scalar with bounded single-uint
+payload decoding and an exact bit-preserving copy into aligned host
+storage. Exact-head Express host-contract, MergeGuard and Windows
+Trinity/QEMU checks passed, as did both post-merge workflows.
 
-**Current checkpoint:** Chunk 181 is in progress on
-`chunk-181-bounded-clear-depthf`, based on main commit
-`90f1a796da66c37da477f2ee39f525a4a16e8aa7`. It hardens
-`FUNID_glClearDepthfOES` (function ID 270), replacing the unaligned
-`GLclampf` guest-pointer dereference and descriptor-sized fallback
-allocation for the unprefixed 4-byte scalar with the existing bounded
-single-GLuint decoder. The 32-bit float bit pattern is copied into aligned
-host storage with `memcpy`; the function ID, parameter-count guard,
-payload width, dispatch and transport layout are unchanged. C99 coverage
-checks unaligned input, exact float-bit preservation, descriptor-tail
-ignoring, truncation, null input and output clearing. Exact-head PR and
-post-merge validation are pending.
+**Current checkpoint:** Chunk 182 is in progress on
+`chunk-182-bounded-depth-rangef`, based on main commit
+`72a070470eb900d767cd817388c7923a264fe4d3`. It hardens
+`FUNID_glDepthRangefOES` (function ID 271), replacing unaligned
+near/far guest-pointer reads and descriptor-sized fallback allocation
+for the unprefixed 8-byte pair with the existing bounded two-uint
+decoder. The near/far 32-bit float representations are copied into
+aligned `GLclampf` values using `memcpy`; function ID, parameter-count
+guard, order, payload width, dispatch and transport layout are unchanged.
+C99 coverage checks unaligned input, exact bit preservation, field order,
+descriptor-tail ignoring, truncation, null input and output clearing.
+Exact-head PR and post-merge validation are pending.
 
 The proprietary Android guest producer ABI, Android runtime, physical GPU
 rendering, display-route validation and target-application compatibility

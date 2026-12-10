@@ -63,6 +63,77 @@ int main(void) {
               "two-GLuint header rejects missing second output");
     }
 
+    /* glDepthRangefOES carries two unprefixed 32-bit GLclampf values. */
+    {
+        const size_t payload_bytes = 2 * sizeof(uint32_t);
+        uint8_t payload[3 * sizeof(uint32_t)] = {0};
+        uint8_t unaligned_storage[sizeof(payload) + 1] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_near_bits = UINT32_C(0xBF123456);
+        const uint32_t expected_far_bits = UINT32_C(0x3F654321);
+        uint32_t decoded_near_bits = UINT32_C(0xFFFFFFFF);
+        uint32_t decoded_far_bits = UINT32_C(0xFFFFFFFF);
+        uint32_t near_round_trip_bits = 0;
+        uint32_t far_round_trip_bits = 0;
+        float near_value = 0.0f;
+        float far_value = 0.0f;
+
+        memcpy(payload, &expected_near_bits, sizeof(expected_near_bits));
+        memcpy(payload + sizeof(expected_near_bits), &expected_far_bits,
+            sizeof(expected_far_bits));
+        payload[payload_bytes] = UINT8_C(0xA1);
+        payload[payload_bytes + 1] = UINT8_C(0xB2);
+        payload[payload_bytes + 2] = UINT8_C(0xC3);
+        payload[payload_bytes + 3] = UINT8_C(0xD4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(sizeof(float) == sizeof(uint32_t),
+              "glDepthRangefOES host float matches the 32-bit wire width");
+        check(express_gpu_gl_two_uint_header_decode(
+                  unaligned, payload_bytes, &decoded_near_bits,
+                  &decoded_far_bits),
+              "glDepthRangefOES accepts exact unaligned near/far input");
+        memcpy(&near_value, &decoded_near_bits, sizeof(near_value));
+        memcpy(&far_value, &decoded_far_bits, sizeof(far_value));
+        memcpy(&near_round_trip_bits, &near_value, sizeof(near_round_trip_bits));
+        memcpy(&far_round_trip_bits, &far_value, sizeof(far_round_trip_bits));
+        check(decoded_near_bits == expected_near_bits &&
+                  decoded_far_bits == expected_far_bits &&
+                  near_round_trip_bits == expected_near_bits &&
+                  far_round_trip_bits == expected_far_bits,
+              "glDepthRangefOES preserves near/far order and exact floating-point bits");
+        check(express_gpu_gl_two_uint_header_decode(
+                  unaligned, sizeof(payload), &decoded_near_bits,
+                  &decoded_far_bits) &&
+                  decoded_near_bits == expected_near_bits &&
+                  decoded_far_bits == expected_far_bits,
+              "glDepthRangefOES ignores unused descriptor tail capacity");
+
+        decoded_near_bits = UINT32_C(0xFFFFFFFF);
+        decoded_far_bits = UINT32_C(0xFFFFFFFF);
+        check(!express_gpu_gl_two_uint_header_decode(
+                  unaligned, payload_bytes - 1, &decoded_near_bits,
+                  &decoded_far_bits),
+              "glDepthRangefOES rejects truncated near/far input");
+        check(decoded_near_bits == 0 && decoded_far_bits == 0,
+              "glDepthRangefOES clears both outputs after truncation");
+
+        decoded_near_bits = UINT32_C(0xFFFFFFFF);
+        decoded_far_bits = UINT32_C(0xFFFFFFFF);
+        check(!express_gpu_gl_two_uint_header_decode(
+                  NULL, payload_bytes, &decoded_near_bits,
+                  &decoded_far_bits),
+              "glDepthRangefOES rejects null near/far input");
+        check(decoded_near_bits == 0 && decoded_far_bits == 0,
+              "glDepthRangefOES clears both outputs after null input");
+        check(!express_gpu_gl_two_uint_header_decode(
+                  unaligned, payload_bytes, NULL, &decoded_far_bits),
+              "glDepthRangefOES rejects a missing near output pointer");
+        check(!express_gpu_gl_two_uint_header_decode(
+                  unaligned, payload_bytes, &decoded_near_bits, NULL),
+              "glDepthRangefOES rejects a missing far output pointer");
+    }
+
     /* glClearDepthfOES carries one unprefixed 32-bit GLclampf value. */
     {
         const size_t payload_bytes = sizeof(uint32_t);
