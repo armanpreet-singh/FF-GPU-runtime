@@ -1,33 +1,30 @@
-## 0. Current checkpoint: Chunk 185 in progress (2026-12-10)
+## 0. Current checkpoint: Chunk 186 next (2026-12-10)
 
-- Verified main baseline: `99c4f2c0ddf3c5561d8eecf3a223e41248b9164f`,
-  Chunk 184 merged through
-  [PR #138](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/138).
-- Chunk 184 exact-head Express host-contract
-  [48566984498](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48566984498),
-  MergeGuard
-  [48566984505](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48566984505)
+- Verified main baseline: `1e878deb9edacf5880f95e7e4415b741c40903cf`,
+  Chunk 185 merged through
+  [PR #139](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/139).
+- Chunk 185 exact-head MergeGuard
+  [48575280458](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48575280458),
+  Express host-contract
+  [48575280627](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48575280627)
   and full Windows Trinity/QEMU
-  [48566984585](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48566984585)
-  passed. Post-merge Express
-  [48568783865](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48568783865)
+  [48575280421](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48575280421)
+  passed. Post-merge Express host-contract
+  [48578079972](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48578079972)
   and Windows Trinity/QEMU
-  [48568783953](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48568783953)
+  [48578080073](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48578080073)
   passed.
-- Chunk 185 branch: `chunk-185-bounded-renderbuffer-storage-msaa`,
-  based on the exact merged main commit above.
-- Target: harden `FUNID_glRenderbufferStorageMultisampleEXT`
-  (function ID 274). The existing handler reads a packed 20-byte
-  target/samples/internalformat/width/height record through unaligned
-  typed pointer casts and allocates the full descriptor as fallback.
-- Add a dedicated C99 decoder for five packed 32-bit fields, preserving
-  target, signed samples, internalformat, signed width and signed height.
-  Reuse the bounded guest-payload materializer to fetch exactly 20 bytes.
-- Preserve parameter-count guard, function ID, payload width, field
-  order, dispatch and transport layout. C99 tests cover unaligned input,
-  signed values, descriptor-tail ignoring, truncation, null input,
-  output clearing and missing output pointers.
-- Chunk 185 exact-head PR and post-merge validation are pending.
+- Chunk 185 hardened `FUNID_glRenderbufferStorageMultisampleEXT`
+  (function ID 274) with exact 20-byte bounded decoding of target,
+  signed samples, internalformat, signed width and signed height.
+  C99 tests cover unaligned input, signed values, descriptor-tail
+  ignoring, truncation, null input, output clearing and missing outputs.
+- No open pull request is associated with the completed Chunk 185 branch.
+- Next: inspect the next legacy handler with raw guest-pointer reads
+  adjacent to the completed multisample renderbuffer path. Select one
+  function-ID increment only after verifying its exact producer/host
+  record layout, existing payload materializer compatibility and test
+  seam. Do not infer ABI layout from a similarly named GL operation.
 - The proprietary Android guest producer ABI, Android runtime, physical
   GPU rendering, display-route validation and target-application
   compatibility remain unverified.
