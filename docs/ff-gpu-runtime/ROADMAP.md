@@ -2628,7 +2628,7 @@ guest ABI are changed.
   [48495690682](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48495690682).
 - [ ] Complete post-merge full Windows Trinity/QEMU
   [48495690635](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48495690635)
-  (still in progress at latest check).
+  (was still running at the latest check).
 
 No guest function IDs, parameter ordering, transport layout or asserted
 guest ABI are changed.
@@ -2643,6 +2643,32 @@ guest ABI are changed.
 - [x] Preserve parameter-count guard, function ID, 16-byte payload width,
   argument order, dispatch and transport layout.
 - [x] Add C99 checks for unaligned input, four-value ordering,
+  signed-value preservation, descriptor tails, truncation, null input,
+  zero count, invalid width and overflowing element counts.
+- [x] Pass exact-head PR Express host-contract
+  [48496738490](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48496738490),
+  MergeGuard [48496738773](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48496738773)
+  and full Windows Trinity/QEMU
+  [48496738431](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48496738431).
+- [x] Pass post-merge Express host-contract
+  [48498737877](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48498737877).
+- [ ] Complete post-merge full Windows Trinity/QEMU
+  [48498738007](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48498738007)
+  (still in progress at the latest check).
+
+No guest function IDs, parameter ordering, transport layout or asserted
+guest ABI are changed.
+
+
+## Bounded fixed-point scale input (Chunk 176)
+
+- [x] Replace raw guest-pointer casts and descriptor-sized fallback
+  allocation in `FUNID_glScalexOES` (function ID 264).
+- [x] Reuse `glv3_copy_fixed_vector_payload` for the unprefixed
+  three-element signed `GLfixed x/y/z` payload.
+- [x] Preserve parameter-count guard, function ID, 12-byte payload width,
+  x/y/z order, dispatch and transport layout.
+- [x] Add C99 checks for unaligned input, three-value ordering,
   signed-value preservation, descriptor tails, truncation, null input,
   zero count, invalid width and overflowing element counts.
 - [ ] Pass exact-head PR Express host-contract CI, MergeGuard and full

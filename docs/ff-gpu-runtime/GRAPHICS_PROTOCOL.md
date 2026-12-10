@@ -1251,3 +1251,21 @@ signed fixed-point preservation, descriptor-tail capacity, truncation,
 null input, zero count, invalid element width and overflowing element
 counts. Host-side tests do not prove compatibility with the proprietary
 Android guest producer ABI.
+
+
+## 72. Bounded fixed-point scale input (Chunk 176)
+
+The `FUNID_glScalexOES` handler (function ID 264) now validates and
+materializes its unprefixed 12-byte payload through the shared bounded
+fixed-vector materializer. It copies three signed 32-bit `GLfixed` values
+into aligned host storage in `x`, `y`, `z` order before the unchanged
+`glScalexOES` dispatch.
+
+The previous raw guest-pointer casts and descriptor-sized fallback
+allocation are removed. Function ID, parameter-count guard, field order,
+payload width, dispatch and transport layout remain unchanged. Portable
+C99 coverage checks unaligned input, all three values and their order,
+signed fixed-point preservation, descriptor-tail capacity, truncation,
+null input, zero count, invalid element width and overflowing element
+counts. Host-side tests do not prove compatibility with the proprietary
+Android guest producer ABI.
