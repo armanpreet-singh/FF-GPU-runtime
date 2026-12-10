@@ -4,43 +4,40 @@
 
 **Status date:** 2026-12-10
 
-**Latest main:** Chunk 185, merge commit
-`1e878deb9edacf5880f95e7e4415b741c40903cf`, merged through
-[PR #139](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/139).
+**Latest main:** Chunk 186, merge commit
+`b43a6c704165d95e8e0994acfd7f7a01fad37cf9`, merged through
+[PR #140](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/140).
 Exact-head MergeGuard
-[48575280458](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48575280458),
+[48583421979](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48583421979),
 Express host-contract
-[48575280627](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48575280627)
+[48583421813](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48583421813)
 and full Windows Trinity/QEMU
-[48575280421](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48575280421)
-passed. Post-merge Express host-contract
-[48578079972](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48578079972)
+[48583421712](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48583421712)
+passed. Post-merge Express
+[48585522074](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48585522074)
 and full Windows Trinity/QEMU
-[48578080073](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48578080073)
+[48585521779](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48585521779)
 both passed.
 
-**Latest merged chunk:** Chunk 185 hardened
-`FUNID_glRenderbufferStorageMultisampleEXT` (function ID 274),
-replacing unaligned typed reads and descriptor-sized fallback
-allocation for the unprefixed 20-byte five-field record with a
-dedicated bounded C99 decoder. Signed samples and dimensions are
-preserved. C99 tests cover unaligned input, exact field ordering,
-descriptor tails, truncation, null input, output clearing and missing
-outputs. Exact-head PR checks, merge and both post-merge CI workflows
-passed.
+**Latest merged chunk:** Chunk 186 hardened
+`FUNID_glUseProgramStages` (function ID 275), removing unaligned
+typed-pointer reads and descriptor-sized fallback allocation from its
+12-byte pipeline/stages/program record. It reuses the bounded
+guest-payload materializer and three-word C99 decoder while preserving
+guest-to-host pipeline/program translation and the stages bitfield.
+Exact-head PR checks and both post-merge CI workflows passed.
 
-**Current checkpoint:** Chunk 186 is in progress on
-`chunk-186-bounded-use-program-stages`, based on main commit
-`4829e0fc15588ab9e5fe9627a961da2a48a69080`. It hardens
-`FUNID_glUseProgramStages` (function ID 275), replacing unaligned
-typed-pointer reads and descriptor-sized fallback allocation for the
-12-byte `GLuint pipeline + GLbitfield stages + GLuint program` record
-with the existing bounded three-word decoder and a typed wrapper.
-Pipeline/program name translation and the stage bitfield remain unchanged.
-C99 coverage checks unaligned input, ordering, all stage bits, descriptor
-tails, truncation, null input, output clearing and missing outputs.
+**Current checkpoint:** Chunk 187 is in progress on
+`chunk-187-bounded-active-shader-program`, based on main commit
+`b43a6c704165d95e8e0994acfd7f7a01fad37cf9`. It hardens
+`FUNID_glActiveShaderProgram` (function ID 276), replacing unaligned
+typed-pointer reads and descriptor-sized fallback allocation for its
+8-byte `GLuint pipeline + GLuint program` record with the existing
+bounded two-word decoder and a typed wrapper. Guest-to-host pipeline
+and program name translation remain unchanged. C99 coverage checks
+unaligned input, exact order, full values, descriptor tails, truncation,
+null input, output clearing and missing output pointers.
 Exact-head PR and post-merge CI are pending.
-
 The proprietary Android guest producer ABI, Android runtime, physical GPU
 rendering, display-route validation and target-application compatibility
 remain unverified.
