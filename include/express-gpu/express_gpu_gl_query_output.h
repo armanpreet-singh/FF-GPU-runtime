@@ -2,6 +2,13 @@
 #define EXPRESS_GPU_GL_QUERY_OUTPUT_H
 #include <stddef.h>
 #include <stdint.h>
+/* Decode the fixed 8-byte glSampleCoveragexOES input record:
+ * signed GLclampx value at byte 0, then the GLboolean byte at byte 4.
+ * The remaining three bytes in the second 32-bit slot are ignored.
+ * Extra descriptor tail bytes are ignored.
+ */
+int express_gpu_gl_fixed_boolean_header_decode(const void *payload,
+    size_t payload_bytes, int32_t *fixed_value, uint8_t *boolean_value);
 /* Decode the fixed two-GLuint header used by vertex attribute binding calls.
  * Extra descriptor tail bytes are ignored.
  */

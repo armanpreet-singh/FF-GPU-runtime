@@ -20,6 +20,28 @@ int express_gpu_gl_uint_header_decode(const void *payload,
     return 1;
 }
 
+int express_gpu_gl_fixed_boolean_header_decode(const void *payload,
+    size_t payload_bytes, int32_t *fixed_value, uint8_t *boolean_value)
+{
+    const size_t required_bytes = 2 * sizeof(uint32_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    int32_t fixed_copy;
+    uint8_t boolean_copy;
+
+    if (fixed_value == NULL || boolean_value == NULL) return 0;
+    *fixed_value = 0;
+    *boolean_value = 0;
+
+    if (bytes == NULL || payload_bytes < required_bytes) return 0;
+
+    memcpy(&fixed_copy, bytes, sizeof(fixed_copy));
+    memcpy(&boolean_copy, bytes + sizeof(uint32_t), sizeof(boolean_copy));
+
+    *fixed_value = fixed_copy;
+    *boolean_value = boolean_copy;
+    return 1;
+}
+
 int express_gpu_gl_two_uint_header_decode(const void *payload,
     size_t payload_bytes, uint32_t *first, uint32_t *second)
 {
