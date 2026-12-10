@@ -1,36 +1,52 @@
-## 0. Current checkpoint: Chunk 183 in progress (2026-12-10)
+## 0. Current checkpoint: Chunk 184 in progress (2026-12-10)
 
-- Verified main baseline: `bde4d519c641387d897a4837c0faa303be1c3aef`,
-  Chunk 182 merged through
-  [PR #136](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/136).
-- Chunk 182 exact-head Express host-contract
-  [48559542011](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48559542011),
+- Verified main baseline: `841aaf1a400a085837447e24220c7bafa4270bdb`,
+  Chunk 183 merged through
+  [PR #137](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/137).
+- Chunk 183 exact-head Express host-contract
+  [48563607787](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48563607787),
   MergeGuard
-  [48559542163](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48559542163)
+  [48563607879](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48563607879)
   and full Windows Trinity/QEMU
-  [48559541933](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48559541933)
+  [48563607908](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48563607908)
   passed. Post-merge Express
-  [48562206885](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48562206885)
+  [48566180008](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48566180008)
   passed; post-merge full Windows Trinity/QEMU
-  [48562206966](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48562206966)
-  is still running.
-- Chunk 183 branch: `chunk-183-bounded-frustumf-payload`, based on
+  [48566180137](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48566180137)
+  was still running at this checkpoint.
+- Chunk 184 branch: `chunk-184-bounded-orthof-payload`, based on
   the exact merged main commit above.
-- Target: harden `FUNID_glFrustumfOES` (function ID 272). The old
+- Target: harden `FUNID_glOrthofOES` (function ID 273). The legacy
   handler directly reads six unprefixed `GLfloat` values through typed
-  casts and allocates the full descriptor as a fallback.
-- Replace that path with a bounded 24-byte guest-payload materializer
-  and fixed-width vector layout validation. Copy the six 32-bit float
+  pointer casts and allocates the full descriptor as a fallback.
+- Reuse Chunk 183's bounded float-vector materializer and
+  fixed-width layout validation. Copy the six 32-bit float
   representations into aligned host storage in
   `left`, `right`, `bottom`, `top`, `near`, `far` order.
-- Preserve parameter-count guard, function ID, payload width, field
-  order, dispatch and transport layout. C99 coverage checks unaligned
-  input, exact float bits, field order, descriptor-tail ignoring,
-  truncation, null input, invalid widths, zero count and overflow.
-- Chunk 183 exact-head PR and post-merge validation are pending.
+- Preserve parameter-count guard, function ID, 24-byte payload width,
+  field order, dispatch and transport layout. C99 coverage checks
+  unaligned input, exact float bits, field order, descriptor-tail
+  ignoring, truncation, null input, invalid widths, zero count and
+  overflow.
+- Chunk 184 exact-head PR and post-merge validation are pending.
 - The proprietary Android guest producer ABI, Android runtime, physical
   GPU rendering, display-route validation and target-application
   compatibility remain unverified.
+
+## Historical checkpoint — Chunk 183 (2026-12-10)
+
+- PR [#137](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/137)
+  merged at `841aaf1a400a085837447e24220c7bafa4270bdb`.
+- It hardened `FUNID_glFrustumfOES` (function ID 272), replacing
+  unaligned six-float reads and descriptor-sized fallback allocation with
+  bounded 24-byte payload materialization and aligned bit-preserving copies.
+- Exact-head Express host-contract [48563607787], MergeGuard
+  [48563607879] and Windows Trinity/QEMU [48563607908] passed.
+  Post-merge Express [48566180008] passed; post-merge Windows
+  [48566180137] was still running at the latest check.
+- Host-side checks do not establish proprietary Android guest ABI
+  compatibility, Android runtime behavior, physical GPU rendering or
+  application compatibility.
 
 ## Historical checkpoint — Chunk 182 (2026-12-10)
 

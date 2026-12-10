@@ -4,42 +4,41 @@
 
 **Status date:** 2026-12-10
 
-**Latest main:** Chunk 182, merge commit
-`bde4d519c641387d897a4837c0faa303be1c3aef`, merged through
-[PR #136](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/136).
+**Latest main:** Chunk 183, merge commit
+`841aaf1a400a085837447e24220c7bafa4270bdb`, merged through
+[PR #137](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/137).
 Exact-head Express host-contract
-[48559542011](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48559542011),
+[48563607787](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48563607787),
 MergeGuard
-[48559542163](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48559542163)
+[48563607879](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48563607879)
 and full Windows Trinity/QEMU
-[48559541933](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48559541933)
+[48563607908](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48563607908)
 passed. Post-merge Express host-contract
-[48562206885](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48562206885)
+[48566180008](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48566180008)
 passed; post-merge full Windows Trinity/QEMU
-[48562206966](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48562206966)
-is still running at this checkpoint.
+[48566180137](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48566180137)
+was still running at this checkpoint.
 
-**Latest completed chunk:** Chunk 182 hardened
-`FUNID_glDepthRangefOES` (function ID 271), replacing unaligned
-near/far guest-pointer reads and descriptor-sized fallback allocation
-for the unprefixed 8-byte pair with bounded two-word decoding and
-bit-preserving copies into aligned `GLclampf` storage. Exact-head
-Express, MergeGuard and Windows workflows passed; post-merge Express
-passed and the post-merge Windows workflow is still running.
+**Latest merged chunk:** Chunk 183 hardened
+`FUNID_glFrustumfOES` (function ID 272), replacing six unaligned float
+pointer reads and descriptor-sized fallback allocation for the
+unprefixed 24-byte vector with bounded payload materialization and exact
+bit-preserving copies into aligned `GLfloat` storage. The six values
+remain in left/right/bottom/top/near/far order. Exact-head Express,
+MergeGuard and Windows CI passed, and post-merge Express passed.
 
-**Current checkpoint:** Chunk 183 is in progress on
-`chunk-183-bounded-frustumf-payload`, based on main commit
-`bde4d519c641387d897a4837c0faa303be1c3aef`. It hardens
-`FUNID_glFrustumfOES` (function ID 272), replacing six unaligned
+**Current checkpoint:** Chunk 184 is in progress on
+`chunk-184-bounded-orthof-payload`, based on main commit
+`841aaf1a400a085837447e24220c7bafa4270bdb`. It hardens
+`FUNID_glOrthofOES` (function ID 273), replacing six unaligned
 `GLfloat` pointer reads and descriptor-sized fallback allocation
-for the unprefixed 24-byte vector with bounded payload materialization
-and a fixed-width vector layout check. The six float bit patterns are
-copied into aligned storage in left/right/bottom/top/near/far order.
-Function ID, parameter-count guard, payload width, dispatch and
-transport layout remain unchanged. C99 coverage checks unaligned input,
-exact float bits, field order, descriptor-tail ignoring, truncation,
-null input, invalid widths, zero count and overflow. PR validation is
-pending.
+for the unprefixed 24-byte vector with the shared bounded float-vector
+materializer. Values are copied into aligned storage in
+left/right/bottom/top/near/far order. Function ID, parameter-count guard,
+payload width, dispatch and transport layout remain unchanged. C99
+coverage checks unaligned input, exact float bits, field order,
+descriptor-tail ignoring, truncation, null input, invalid widths,
+zero count and overflow. PR validation is pending.
 
 The proprietary Android guest producer ABI, Android runtime, physical GPU
 rendering, display-route validation and target-application compatibility

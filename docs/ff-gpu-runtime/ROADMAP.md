@@ -2829,8 +2829,8 @@ function IDs, argument order, payload width or transport layout are changed.
   and full Windows Trinity/QEMU
   [48559541933](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48559541933).
 - [x] Pass post-merge Express host-contract
-  [48562206885](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48562206885).
-- [ ] Complete post-merge full Windows Trinity/QEMU
+  [48562206885](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48562206885)
+  and full Windows Trinity/QEMU
   [48562206966](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48562206966).
 
 The proprietary Android guest producer ABI remains unverified. No guest
@@ -2848,6 +2848,31 @@ function IDs, argument order, payload width or transport layout are changed.
   left/right/bottom/top/near/far order, dispatch and transport layout.
 - [x] Add C99 coverage for unaligned input, exact float-bit preservation,
   all-six field order, descriptor tails, truncation, null input, invalid
+  widths, zero count and overflowing value counts.
+- [x] Pass exact-head PR Express host-contract
+  [48563607787](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48563607787),
+  MergeGuard [48563607879](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48563607879)
+  and full Windows Trinity/QEMU
+  [48563607908](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48563607908).
+- [x] Pass post-merge Express host-contract
+  [48566180008](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48566180008).
+- [ ] Complete post-merge full Windows Trinity/QEMU
+  [48566180137](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48566180137).
+
+The proprietary Android guest producer ABI remains unverified. No guest
+function IDs, argument order, payload width or transport layout are changed.
+
+
+## Bounded floating-point orthographic projection input (Chunk 184)
+
+- [x] Replace unaligned raw guest-pointer reads and descriptor-sized
+  fallback allocation in `FUNID_glOrthofOES` (function ID 273).
+- [x] Reuse the shared bounded `GLfloat` vector materializer to copy
+  exactly six 32-bit values into aligned storage.
+- [x] Preserve parameter-count guard, function ID, 24-byte payload width,
+  left/right/bottom/top/near/far order, dispatch and transport layout.
+- [x] Add C99 coverage for unaligned input, exact float-bit preservation,
+  field ordering, descriptor tails, truncation, null input, invalid
   widths, zero count and overflowing value counts.
 - [ ] Pass exact-head PR Express host-contract, MergeGuard and full
   Windows Trinity/QEMU CI.
