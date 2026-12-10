@@ -2738,17 +2738,43 @@ remains unverified.
 
 ## Bounded fixed-point point-parameter scalar input (Chunk 179)
 
-- [ ] Replace raw guest-pointer casts and descriptor-sized fallback
+- [x] Replace raw guest-pointer casts and descriptor-sized fallback
   allocation in `FUNID_glPointParameterxOES` (function ID 267).
-- [ ] Reuse `glv3_get_enum_fixed_vector_payload` for the unprefixed
+- [x] Reuse `glv3_get_enum_fixed_vector_payload` for the unprefixed
   8-byte `GLenum pname + GLfixed param` record with a one-element vector.
-- [ ] Preserve parameter-count guard, function ID, payload width, field
+- [x] Preserve parameter-count guard, function ID, payload width, field
   order, dispatch and transport layout.
-- [ ] Add C99 coverage for unaligned input, signed-value preservation,
+- [x] Add C99 coverage for unaligned input, signed-value preservation,
   descriptor tails, truncation, null input, zero count and overflow.
+- [x] Pass exact-head PR Express host-contract
+  [48549381690](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48549381690),
+  MergeGuard [48549381610](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48549381610)
+  and full Windows Trinity/QEMU
+  [48549381615](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48549381615).
+- [x] Pass post-merge Express host-contract
+  [48551309076](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48551309076).
+- [ ] Confirm post-merge full Windows Trinity/QEMU
+  [48551309253](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48551309253).
+
+The proprietary Android guest producer ABI remains unverified. No guest
+function IDs, argument order or transport layout are changed.
+
+
+## Bounded fixed-point sample-coverage input (Chunk 180)
+
+- [ ] Replace raw guest-pointer casts and descriptor-sized fallback
+  allocation in `FUNID_glSampleCoveragexOES` (function ID 268).
+- [ ] Add a bounded fixed-8-byte decoder that copies signed `GLclampx`
+  at byte offset 0 and the `GLboolean` byte at offset 4, while ignoring
+  the remaining padded-slot bytes.
+- [ ] Preserve parameter-count guard, function ID, field offsets, payload
+  width, dispatch and transport layout.
+- [ ] Add C99 coverage for unaligned input, signed fixed-point bits,
+  boolean-byte offset, padding/tail ignoring, truncation, null input and
+  missing outputs.
 - [ ] Pass exact-head PR Express host-contract, MergeGuard and full
   Windows Trinity/QEMU CI.
 - [ ] Pass post-merge Express host-contract and full Windows Trinity/QEMU CI.
 
 The proprietary Android guest producer ABI remains unverified. No guest
-function IDs, argument order or transport layout are changed.
+function IDs, field offsets or transport layout are changed.
