@@ -2962,8 +2962,40 @@ function IDs, argument order, payload width or transport layout are changed.
   order, guest-to-host pipeline/program ID translation and GL dispatch.
 - [x] Add C99 coverage for unaligned input, full field values, descriptor
   tails, truncation, null input, output clearing and missing outputs.
+- [x] Pass exact-head PR Express host-contract
+  [48640096771](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48640096771),
+  MergeGuard [48640096813](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48640096813)
+  and full Windows Trinity/QEMU CI
+  [48640096808](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48640096808).
+- [x] Merge through [PR #141](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/141)
+  at `8e5a327108175e3b0c13fd78ac677acc6c401b7d`.
+- [x] Pass post-merge Express host-contract
+  [48642649072](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48642649072).
+- [ ] Pass post-merge full Windows Trinity/QEMU CI
+  [48642649205](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48642649205);
+  this run was still compiling when Chunk 188 started.
+
+The proprietary Android guest producer ABI remains unverified. No guest
+function IDs, argument order, payload width or transport layout are changed.
+
+
+## Bounded glProgramUniform1i input (Chunk 188)
+
+- [x] Identify the host's existing function ID 277 and its unprefixed
+  12-byte record: `GLuint program`, signed `GLint location`, signed
+  `GLint value`.
+- [x] Replace unaligned typed-pointer reads and descriptor-sized fallback
+  allocation with bounded guest-payload materialization.
+- [x] Decode the three fields using a dedicated C99 `memcpy` decoder and
+  a typed translator wrapper with explicit host-width checks.
+- [x] Preserve parameter-count guard, function ID, field order, payload
+  width, guest-to-host program ID translation, GL dispatch and transport.
+- [x] Add regression cases for unaligned input, signed value preservation,
+  descriptor tails, truncation, null input, output clearing and each
+  missing output pointer.
 - [ ] Pass exact-head PR Express host-contract, MergeGuard and full
   Windows Trinity/QEMU CI.
+- [ ] Merge the chunk into `main`.
 - [ ] Pass post-merge Express host-contract and full Windows Trinity/QEMU CI.
 
 The proprietary Android guest producer ABI remains unverified. No guest
