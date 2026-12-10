@@ -5571,6 +5571,66 @@ int main(void) {
               "glRotatexOES rejects overflowing element counts");
     }
 
+
+    /* glScalexOES carries unprefixed x/y/z GLfixed scale values. */
+    {
+        const size_t value_count = 3;
+        const size_t scale_bytes = value_count * sizeof(uint32_t);
+        uint8_t payload[4 * sizeof(uint32_t)] = {0};
+        uint8_t unaligned_storage[sizeof(payload) + 1] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const int32_t expected_scale[3] = {
+            INT32_MIN + INT32_C(0x13579),
+            INT32_MAX - INT32_C(0x2468A),
+            INT32_MIN + INT32_C(0x369AC)
+        };
+        int32_t decoded_scale[3] = {0};
+        size_t required_bytes = 99;
+
+        memcpy(payload, expected_scale, scale_bytes);
+        payload[scale_bytes] = UINT8_C(0xA1);
+        payload[scale_bytes + 1] = UINT8_C(0xB2);
+        payload[scale_bytes + 2] = UINT8_C(0xC3);
+        payload[scale_bytes + 3] = UINT8_C(0xD4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, scale_bytes, sizeof(uint32_t), value_count,
+                  &required_bytes),
+              "glScalexOES accepts exact unaligned x/y/z input");
+        memcpy(decoded_scale, unaligned, scale_bytes);
+        check(required_bytes == scale_bytes &&
+                  memcmp(decoded_scale, expected_scale,
+                      sizeof(expected_scale)) == 0,
+              "glScalexOES preserves x/y/z order and signed GLfixed bits");
+        check(express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == scale_bytes,
+              "glScalexOES ignores unused descriptor tail capacity");
+
+        required_bytes = 99;
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, scale_bytes - 1, sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == 0,
+              "glScalexOES rejects truncated three-value input and clears output");
+        required_bytes = 99;
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  NULL, scale_bytes, sizeof(uint32_t), value_count,
+                  &required_bytes) && required_bytes == 0,
+              "glScalexOES rejects null input and clears output");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), 0,
+                  &required_bytes),
+              "glScalexOES rejects an empty fixed-point vector");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), 0, value_count, &required_bytes),
+              "glScalexOES rejects an invalid fixed-point element width");
+        check(!express_gpu_gl_fixed_vector_payload_layout(
+                  unaligned, sizeof(payload), sizeof(uint32_t), SIZE_MAX,
+                  &required_bytes),
+              "glScalexOES rejects overflowing element counts");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
