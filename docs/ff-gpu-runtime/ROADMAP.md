@@ -2855,8 +2855,8 @@ function IDs, argument order, payload width or transport layout are changed.
   and full Windows Trinity/QEMU
   [48563607908](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48563607908).
 - [x] Pass post-merge Express host-contract
-  [48566180008](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48566180008).
-- [ ] Complete post-merge full Windows Trinity/QEMU
+  [48566180008](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48566180008)
+  and full Windows Trinity/QEMU
   [48566180137](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48566180137).
 
 The proprietary Android guest producer ABI remains unverified. No guest
@@ -2874,6 +2874,34 @@ function IDs, argument order, payload width or transport layout are changed.
 - [x] Add C99 coverage for unaligned input, exact float-bit preservation,
   field ordering, descriptor tails, truncation, null input, invalid
   widths, zero count and overflowing value counts.
+- [x] Pass exact-head PR Express host-contract
+  [48566984498](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48566984498),
+  MergeGuard [48566984505](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48566984505)
+  and full Windows Trinity/QEMU
+  [48566984585](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48566984585).
+- [x] Pass post-merge Express host-contract
+  [48568783865](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48568783865)
+  and full Windows Trinity/QEMU
+  [48568783953](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48568783953).
+
+The proprietary Android guest producer ABI remains unverified. No guest
+function IDs, argument order, payload width or transport layout are changed.
+
+
+## Bounded renderbuffer multisample input (Chunk 185)
+
+- [x] Replace raw guest-pointer field reads and descriptor-sized fallback
+  allocation in `FUNID_glRenderbufferStorageMultisampleEXT` (function ID 274).
+- [x] Add a dedicated 20-byte C99 decoder for target, signed samples,
+  internalformat, signed width and signed height in the existing order.
+- [x] Materialize exactly the required 20 bytes through the bounded
+  guest-payload capacity and scatter-read path, then decode into aligned
+  typed host variables.
+- [x] Preserve parameter-count guard, function ID, field order, payload
+  width, dispatch and transport layout.
+- [x] Add C99 coverage for unaligned input, signed field preservation,
+  descriptor tails, truncation, null input, output clearing and all
+  missing output pointers.
 - [ ] Pass exact-head PR Express host-contract, MergeGuard and full
   Windows Trinity/QEMU CI.
 - [ ] Pass post-merge Express host-contract and full Windows Trinity/QEMU CI.
