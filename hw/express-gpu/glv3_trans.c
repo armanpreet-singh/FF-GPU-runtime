@@ -789,6 +789,40 @@ static int glv3_get_three_uint_params(const Call_Para *input, GLenum *target,
     return 1;
 }
 
+/* Decode glUseProgramStages' packed pipeline/stages/program header. */
+static int glv3_get_program_stages_params(const Call_Para *input,
+    GLuint *pipeline, GLbitfield *stages, GLuint *program)
+{
+    unsigned char *temp;
+    int temp_allocated = 0;
+    const size_t header_bytes = 3 * sizeof(uint32_t);
+    uint32_t pipeline_value;
+    uint32_t stages_value;
+    uint32_t program_value;
+    int decoded;
+
+    if (input == NULL || pipeline == NULL || stages == NULL || program == NULL ||
+        input->data_len < header_bytes ||
+        sizeof(*pipeline) != sizeof(pipeline_value) ||
+        sizeof(*stages) != sizeof(stages_value) ||
+        sizeof(*program) != sizeof(program_value)) {
+        return 0;
+    }
+
+    temp = glv3_get_guest_payload(input, header_bytes, &temp_allocated);
+    if (temp == NULL) return 0;
+
+    decoded = express_gpu_gl_three_uint_header_decode(temp, header_bytes,
+        &pipeline_value, &stages_value, &program_value);
+    if (temp_allocated) g_free(temp);
+    if (!decoded) return 0;
+
+    *pipeline = (GLuint)pipeline_value;
+    *stages = (GLbitfield)stages_value;
+    *program = (GLuint)program_value;
+    return 1;
+}
+
 /* Decode the fixed glBindBufferRange header from bounded guest bytes. */
 static int glv3_get_bind_buffer_range_params(const Call_Para *input,
     GLenum *target, GLuint *index, GLuint *buffer,
@@ -14093,61 +14127,22 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
         case FUNID_glUseProgramStages:
-
     {
-
-        GLuint pipeline;
-        GLbitfield stages;
-        GLuint program;
-
+        GLuint pipeline = 0;
+        GLbitfield stages = 0;
+        GLuint program = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glUseProgramStages)
-        {
+
+        if (para_num < PARA_NUM_MIN_glUseProgramStages ||
+            !glv3_get_program_stages_params(&all_para[0], &pipeline, &stages,
+                &program)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 12 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        pipeline = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        stages = *(GLbitfield *)(temp + temp_loc);
-        temp_loc += 4;
-
-        program = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-
-        glUseProgramStages((GLuint)get_host_pipeline_id(opengl_context, (unsigned int)pipeline), stages, (GLuint)get_host_program_id(opengl_context, (unsigned int)program));
+        glUseProgramStages(
+            (GLuint)get_host_pipeline_id(opengl_context, (unsigned int)pipeline),
+            stages,
+            (GLuint)get_host_program_id(opengl_context, (unsigned int)program));
     }
     break;
 
