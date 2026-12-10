@@ -186,6 +186,76 @@ int main(void) {
               "glAlphaFuncxOES rejects null fixed header");
     }
 
+    /* glPointParameterxOES packs GLenum pname followed by one signed GLfixed value. */
+    {
+        const size_t payload_bytes = 2 * sizeof(uint32_t);
+        uint8_t payload[12] = {0};
+        uint8_t unaligned_storage[13] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_pname = UINT32_C(0x8126); /* GL_POINT_SIZE_MIN */
+        const int32_t expected_param = INT32_MIN + INT32_C(0x13579);
+        uint32_t decoded_pname = 0;
+        size_t values_offset = 99;
+        size_t required_bytes = 99;
+        int32_t decoded_param = 0;
+
+        memcpy(payload, &expected_pname, sizeof(expected_pname));
+        memcpy(payload + sizeof(expected_pname), &expected_param,
+            sizeof(expected_param));
+        payload[8] = UINT8_C(0xA1);
+        payload[9] = UINT8_C(0xB2);
+        payload[10] = UINT8_C(0xC3);
+        payload[11] = UINT8_C(0xD4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_enum_fixed_vector_payload_layout(unaligned,
+                  payload_bytes, 1, &decoded_pname, &values_offset,
+                  &required_bytes),
+              "glPointParameterxOES accepts exact unaligned 8-byte input");
+        memcpy(&decoded_param, unaligned + values_offset,
+            sizeof(decoded_param));
+        check(decoded_pname == expected_pname &&
+                  decoded_param == expected_param &&
+                  values_offset == sizeof(uint32_t) &&
+                  required_bytes == payload_bytes,
+              "glPointParameterxOES preserves pname/param order and signed GLfixed bits");
+        check(express_gpu_gl_enum_fixed_vector_payload_layout(unaligned,
+                  sizeof(payload), 1, &decoded_pname, &values_offset,
+                  &required_bytes) &&
+                  decoded_pname == expected_pname &&
+                  required_bytes == payload_bytes,
+              "glPointParameterxOES ignores unused descriptor tail capacity");
+
+        decoded_pname = UINT32_C(0xFFFFFFFF);
+        values_offset = 99;
+        required_bytes = 99;
+        check(!express_gpu_gl_enum_fixed_vector_payload_layout(unaligned,
+                  payload_bytes - 1, 1, &decoded_pname, &values_offset,
+                  &required_bytes),
+              "glPointParameterxOES rejects truncated fixed-point payload");
+        check(decoded_pname == 0 && values_offset == 0 && required_bytes == 0,
+              "glPointParameterxOES clears layout outputs after truncation");
+
+        decoded_pname = UINT32_C(0xFFFFFFFF);
+        values_offset = 99;
+        required_bytes = 99;
+        check(!express_gpu_gl_enum_fixed_vector_payload_layout(NULL,
+                  payload_bytes, 1, &decoded_pname, &values_offset,
+                  &required_bytes),
+              "glPointParameterxOES rejects null input");
+        check(decoded_pname == 0 && values_offset == 0 && required_bytes == 0,
+              "glPointParameterxOES clears layout outputs after null input");
+
+        check(!express_gpu_gl_enum_fixed_vector_payload_layout(unaligned,
+                  payload_bytes, 0, &decoded_pname, &values_offset,
+                  &required_bytes),
+              "glPointParameterxOES rejects an empty fixed-point vector");
+        check(!express_gpu_gl_enum_fixed_vector_payload_layout(unaligned,
+                  sizeof(payload), SIZE_MAX, &decoded_pname, &values_offset,
+                  &required_bytes),
+              "glPointParameterxOES rejects overflowing fixed-point value counts");
+    }
+
     /* glLightModelxOES packs GLenum pname followed by signed GLfixed param. */
     {
         uint8_t payload[12] = {0};

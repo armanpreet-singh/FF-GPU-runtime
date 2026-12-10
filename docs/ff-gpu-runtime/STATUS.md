@@ -1,42 +1,43 @@
 # Project Status
 
-**Development continuity:** See [DEVELOPMENT_HANDOFF.md](DEVELOPMENT_HANDOFF.md) for the full roadmap, implementation history, validated CI runs, local commands, blockers and continuation prompt.
+**Development continuity:** See [DEVELOPMENT_HANDOFF.md](DEVELOPMENT_HANDOFF.md) for the full roadmap, implementation history, validated CI runs, local commands, blockers and continuation instructions.
 
 **Status date:** 2026-12-10
 
-**Latest main:** Chunk 177, merge commit
-`388904ade195c3c2d362a7f2d9ffa631cb4dd5f4`, merged through
-[PR #131](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/131).
+**Latest main:** Chunk 178, merge commit
+`0f8d1fdb604fe88388efdb0f05bbe91c055f8d39`, merged through
+[PR #132](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/132).
 Exact-head Express host-contract
-[48505186453](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48505186453),
-MergeGuard [48505186443](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48505186443)
+[48545991871](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48545991871),
+MergeGuard
+[48545991979](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48545991979)
 and full Windows Trinity/QEMU
-[48505186400](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48505186400)
+[48545991889](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48545991889)
 passed. Post-merge Express host-contract
-[48506876141](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48506876141)
-and full Windows Trinity/QEMU
-[48506876219](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48506876219)
-also passed.
+[48548352845](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48548352845)
+passed. Post-merge full Windows Trinity/QEMU
+[48548352802](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48548352802)
+was still running at the latest check.
 
-**Latest completed chunk:** Chunk 177 hardened
-`FUNID_glTexEnvxOES` (function ID 265), replacing raw guest-pointer
-casts and descriptor-sized fallback allocation for the unprefixed
-12-byte `GLenum target + GLenum pname + GLfixed param` record with
-the existing bounded three-word header decoder. It preserves target/
-pname ordering and signed fixed-point bits before unchanged dispatch.
-All three exact-head PR gates and both post-merge workflows passed.
-
-**Current checkpoint:** Chunk 178 is in progress on
-`chunk-178-bounded-translate`, based on main commit
-`388904ade195c3c2d362a7f2d9ffa631cb4dd5f4`. It hardens
+**Latest completed chunk:** Chunk 178 hardened
 `FUNID_glTranslatexOES` (function ID 266), replacing raw guest-pointer
 casts and descriptor-sized fallback allocation for the unprefixed
 12-byte three-`GLfixed` `x/y/z` payload with the bounded fixed-vector
 materializer. It copies all values into aligned host storage before
-unchanged dispatch. C99 coverage checks unaligned input, x/y/z order,
-signed-bit preservation, descriptor tails, truncation, null input,
-zero count, invalid width and overflow. Exact-head PR and post-merge
-validation are pending.
+unchanged dispatch. Exact-head PR gates and post-merge Express validation
+passed. Post-merge Windows validation remains in progress.
+
+**Current checkpoint:** Chunk 179 is in progress on
+`chunk-179-bounded-point-parameterx`, based on main commit
+`0f8d1fdb604fe88388efdb0f05bbe91c055f8d39`. It hardens
+`FUNID_glPointParameterxOES` (function ID 267), replacing raw
+guest-pointer casts and descriptor-sized fallback allocation for the
+unprefixed 8-byte `GLenum pname + GLfixed param` payload with the
+bounded enum-plus-fixed-vector materializer using one value. It copies
+the fixed-point bit pattern into aligned host storage before unchanged
+dispatch. C99 coverage checks unaligned input, pname/param ordering,
+signed-bit preservation, descriptor tails, truncation, null input, zero
+count and overflow. Exact-head PR and post-merge validation are pending.
 
 The proprietary Android guest producer ABI, Android runtime, physical GPU
 rendering, display-route validation and target-application compatibility
