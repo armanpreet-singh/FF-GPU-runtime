@@ -2902,9 +2902,18 @@ function IDs, argument order, payload width or transport layout are changed.
 - [x] Add C99 coverage for unaligned input, signed field preservation,
   descriptor tails, truncation, null input, output clearing and all
   missing output pointers.
-- [ ] Pass exact-head PR Express host-contract, MergeGuard and full
-  Windows Trinity/QEMU CI.
-- [ ] Pass post-merge Express host-contract and full Windows Trinity/QEMU CI.
+- [x] Pass exact-head PR MergeGuard
+  [48575280458](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48575280458),
+  Express host-contract
+  [48575280627](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48575280627)
+  and full Windows Trinity/QEMU
+  [48575280421](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48575280421).
+- [x] Merge through [PR #139](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/139)
+  at `1e878deb9edacf5880f95e7e4415b741c40903cf`.
+- [x] Pass post-merge Express host-contract
+  [48578079972](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48578079972)
+  and full Windows Trinity/QEMU
+  [48578080073](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48578080073).
 
 The proprietary Android guest producer ABI remains unverified. No guest
 function IDs, argument order, payload width or transport layout are changed.
