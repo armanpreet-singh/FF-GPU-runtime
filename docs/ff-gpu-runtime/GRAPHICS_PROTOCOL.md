@@ -1304,3 +1304,21 @@ signed fixed-point preservation, descriptor-tail capacity, truncation,
 null input, zero count, invalid element width and overflowing element
 counts. Host-side tests do not prove compatibility with the proprietary
 Android guest producer ABI.
+
+
+## 75. Bounded fixed-point point-parameter scalar input (Chunk 179)
+
+The `FUNID_glPointParameterxOES` handler (function ID 267) now
+validates and materializes its unprefixed 8-byte payload through the
+existing bounded enum-plus-fixed-vector decoder. The record remains
+`GLenum pname` followed by one signed 32-bit `GLfixed param`. The
+decoder copies the value into aligned host storage before the unchanged
+`glPointParameterxOES` dispatch.
+
+The previous raw guest-pointer casts and descriptor-sized fallback
+allocation are removed. Function ID, parameter-count guard, field order,
+payload width, dispatch and transport layout remain unchanged. Portable
+C99 coverage checks unaligned input, pname/param order, signed fixed-point
+preservation, descriptor-tail capacity, truncation, null input, zero
+value count and overflowing value counts. Host-side tests do not prove
+compatibility with the proprietary Android guest producer ABI.
