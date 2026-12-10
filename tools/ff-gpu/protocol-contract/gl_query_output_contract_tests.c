@@ -6229,6 +6229,71 @@ int main(void) {
               "glTranslatexOES rejects overflowing element counts");
     }
 
+    /* glUseProgramStages packs GLuint pipeline, GLbitfield stages, GLuint program. */
+    {
+        const size_t header_bytes = 3 * sizeof(uint32_t);
+        uint8_t payload[4 * sizeof(uint32_t)] = {0};
+        uint8_t unaligned_storage[sizeof(payload) + 1] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_pipeline = UINT32_C(0xF1234567);
+        const uint32_t expected_stages = UINT32_C(0xA5C3F00F);
+        const uint32_t expected_program = UINT32_C(0x89ABCDEF);
+        uint32_t decoded_pipeline = UINT32_C(0xFFFFFFFF);
+        uint32_t decoded_stages = UINT32_C(0xFFFFFFFF);
+        uint32_t decoded_program = UINT32_C(0xFFFFFFFF);
+
+        memcpy(payload, &expected_pipeline, sizeof(expected_pipeline));
+        memcpy(payload + sizeof(expected_pipeline), &expected_stages,
+            sizeof(expected_stages));
+        memcpy(payload + 2 * sizeof(uint32_t), &expected_program,
+            sizeof(expected_program));
+        payload[header_bytes] = UINT8_C(0xA1);
+        payload[header_bytes + 1] = UINT8_C(0xB2);
+        payload[header_bytes + 2] = UINT8_C(0xC3);
+        payload[header_bytes + 3] = UINT8_C(0xD4);
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_three_uint_header_decode(unaligned, header_bytes,
+                  &decoded_pipeline, &decoded_stages, &decoded_program),
+              "glUseProgramStages accepts exact unaligned 12-byte input");
+        check(decoded_pipeline == expected_pipeline &&
+                  decoded_stages == expected_stages &&
+                  decoded_program == expected_program,
+              "glUseProgramStages preserves pipeline/stages/program order and all bitfield bits");
+        check(express_gpu_gl_three_uint_header_decode(unaligned, sizeof(payload),
+                  &decoded_pipeline, &decoded_stages, &decoded_program) &&
+                  decoded_pipeline == expected_pipeline &&
+                  decoded_stages == expected_stages &&
+                  decoded_program == expected_program,
+              "glUseProgramStages ignores unused descriptor tail capacity");
+
+        decoded_pipeline = decoded_stages = decoded_program = UINT32_C(0xFFFFFFFF);
+        check(!express_gpu_gl_three_uint_header_decode(unaligned,
+                  header_bytes - 1, &decoded_pipeline, &decoded_stages,
+                  &decoded_program),
+              "glUseProgramStages rejects a truncated 12-byte record");
+        check(decoded_pipeline == 0 && decoded_stages == 0 &&
+                  decoded_program == 0,
+              "glUseProgramStages clears decoded fields after truncation");
+
+        decoded_pipeline = decoded_stages = decoded_program = UINT32_C(0xFFFFFFFF);
+        check(!express_gpu_gl_three_uint_header_decode(NULL, header_bytes,
+                  &decoded_pipeline, &decoded_stages, &decoded_program),
+              "glUseProgramStages rejects a null record");
+        check(decoded_pipeline == 0 && decoded_stages == 0 &&
+                  decoded_program == 0,
+              "glUseProgramStages clears decoded fields after null input");
+        check(!express_gpu_gl_three_uint_header_decode(unaligned, header_bytes,
+                  NULL, &decoded_stages, &decoded_program),
+              "glUseProgramStages rejects a missing pipeline output");
+        check(!express_gpu_gl_three_uint_header_decode(unaligned, header_bytes,
+                  &decoded_pipeline, NULL, &decoded_program),
+              "glUseProgramStages rejects a missing stages output");
+        check(!express_gpu_gl_three_uint_header_decode(unaligned, header_bytes,
+                  &decoded_pipeline, &decoded_stages, NULL),
+              "glUseProgramStages rejects a missing program output");
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-payload checks failed\n", failures, checks);
         return 1;
