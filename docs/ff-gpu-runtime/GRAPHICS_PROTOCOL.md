@@ -1269,3 +1269,21 @@ signed fixed-point preservation, descriptor-tail capacity, truncation,
 null input, zero count, invalid element width and overflowing element
 counts. Host-side tests do not prove compatibility with the proprietary
 Android guest producer ABI.
+
+
+## 73. Bounded fixed-point texture-environment scalar input (Chunk 177)
+
+The `FUNID_glTexEnvxOES` handler (function ID 265) now decodes its
+unprefixed 12-byte record with the existing bounded three-word header
+materializer. The record remains `GLenum target`, `GLenum pname`, and
+signed 32-bit `GLfixed param` in that order. The fixed-point bits are
+copied into aligned `GLfixed` storage before the unchanged
+`glTexEnvxOES` dispatch.
+
+The previous direct guest-pointer casts and descriptor-sized fallback
+allocation are removed. Function ID, parameter-count guard, field order,
+payload width, dispatch and transport layout remain unchanged. Portable
+C99 coverage includes an unaligned exact record, target/pname ordering,
+signed fixed-point preservation, descriptor-tail capacity, truncation,
+null input and missing output pointers. Host-side tests do not prove
+compatibility with the proprietary Android guest producer ABI.
