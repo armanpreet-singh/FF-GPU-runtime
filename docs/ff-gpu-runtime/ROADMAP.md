@@ -3590,3 +3590,26 @@ GPU/display validation.
 The proprietary Android guest producer ABI remains unverified. These
 host-side changes do not claim Android runtime compatibility or physical
 GPU/display validation.
+
+
+## Bounded glProgramUniformMatrix3x4fv input (Chunk 211)
+
+- [x] Verify the merged Chunk 210 baseline at
+  `9ee8f5888e916e3b8dbd1babd841e3c58a29bb79`.
+- [x] Confirm `FUNID_glProgramUniformMatrix3x4fv` is function ID 356
+  and the inspected legacy record has a 16-byte header plus twelve
+  `GLfloat` values per matrix.
+- [x] Reuse the bounded matrix runtime materializer with component width
+  twelve; preserve function ID, parameter-count guard, header, transpose,
+  program translation, dispatch and transport.
+- [x] Add C99 coverage for unaligned input, exact twelve-float sizing,
+  signed location, transpose, float bit preservation, descriptor tails,
+  truncation, negative/zero counts and output clearing.
+- [ ] Pass branch-push and exact-head Express host-contract,
+  MergeGuard and full Windows Trinity/QEMU CI.
+- [ ] Merge the chunk into `main`.
+- [ ] Pass post-merge Express host-contract and full Windows Trinity/QEMU CI.
+
+The proprietary Android guest producer ABI remains unverified. These
+host-side changes do not claim Android runtime compatibility or physical
+GPU/display validation.
