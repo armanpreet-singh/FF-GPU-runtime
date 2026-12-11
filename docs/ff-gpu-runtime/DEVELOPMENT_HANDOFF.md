@@ -25,8 +25,9 @@
 - C99 tests cover unaligned records, exact six-float sizing, signed
   location, transpose extraction, raw float patterns, descriptor tails,
   truncation, negative/zero counts and output clearing.
-- Source and test changes are committed on the feature branch. Documentation,
-  final diff review, PR creation, exact-head CI and post-merge CI remain.
+- Source, tests and documentation are committed on the feature branch. The
+  seven-file branch diff was reviewed with no unrelated paths. PR creation,
+  exact-head CI and post-merge CI remain.
 - Host-side validation does not establish the proprietary Android guest
   producer ABI, Android runtime behavior, physical GPU rendering, display
   routing or target-application compatibility.
