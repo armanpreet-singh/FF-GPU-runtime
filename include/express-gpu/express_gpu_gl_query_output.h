@@ -15,6 +15,12 @@ int express_gpu_gl_fixed_boolean_header_decode(const void *payload,
  */
 int express_gpu_gl_two_uint_header_decode(const void *payload,
     size_t payload_bytes, uint32_t *first, uint32_t *second);
+/* Decode the packed 24-byte glProgramUniform4ui header: GLuint program,
+ * signed GLint location and four unsigned GLuint values. Descriptor tail ignored.
+ */
+int express_gpu_gl_program_uniform_4ui_header_decode(const void *payload,
+    size_t payload_bytes, uint32_t *program, int32_t *location,
+    uint32_t *value0, uint32_t *value1, uint32_t *value2, uint32_t *value3);
 /* Decode the packed 20-byte glProgramUniform3ui header: GLuint program,
  * signed GLint location and three unsigned GLuint values. Descriptor tail ignored.
  */

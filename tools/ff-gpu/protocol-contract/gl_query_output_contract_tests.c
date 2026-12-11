@@ -6300,6 +6300,122 @@ int main(void) {
               "glProgramUniform1ui rejects a missing value output");
     }
 
+    /* glProgramUniform4ui packs GLuint program, signed GLint location and four unsigned GLuint values. */
+    {
+        const size_t header_bytes = 6 * sizeof(uint32_t);
+        uint8_t payload[7 * sizeof(uint32_t)] = {0};
+        uint8_t unaligned_storage[sizeof(payload) + 1] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        const uint32_t expected_program = UINT32_C(0xE1234567);
+        const int32_t expected_location = INT32_MIN + INT32_C(97);
+        const uint32_t expected_value0 = UINT32_C(0xF1234567);
+        const uint32_t expected_value1 = UINT32_C(0x89ABCDEF);
+        const uint32_t expected_value2 = UINT32_C(0xFEDCBA98);
+        const uint32_t expected_value3 = UINT32_C(0x76543210);
+        uint32_t decoded_program = UINT32_C(0xFFFFFFFF);
+        int32_t decoded_location = INT32_C(123);
+        uint32_t decoded_value0 = UINT32_C(0xAAAAAAAA);
+        uint32_t decoded_value1 = UINT32_C(0xBBBBBBBB);
+        uint32_t decoded_value2 = UINT32_C(0xCCCCCCCC);
+        uint32_t decoded_value3 = UINT32_C(0xDDDDDDDD);
+
+        memcpy(payload, &expected_program, sizeof(expected_program));
+        memcpy(payload + sizeof(expected_program), &expected_location,
+            sizeof(expected_location));
+        memcpy(payload + 2 * sizeof(uint32_t), &expected_value0,
+            sizeof(expected_value0));
+        memcpy(payload + 3 * sizeof(uint32_t), &expected_value1,
+            sizeof(expected_value1));
+        memcpy(payload + 4 * sizeof(uint32_t), &expected_value2,
+            sizeof(expected_value2));
+        memcpy(payload + 5 * sizeof(uint32_t), &expected_value3,
+            sizeof(expected_value3));
+        memset(payload + header_bytes, 0xE8, sizeof(uint32_t));
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_program_uniform_4ui_header_decode(unaligned,
+                  header_bytes, &decoded_program, &decoded_location,
+                  &decoded_value0, &decoded_value1, &decoded_value2,
+                  &decoded_value3),
+              "glProgramUniform4ui accepts exact unaligned 24-byte input");
+        check(decoded_program == expected_program &&
+                  decoded_location == expected_location &&
+                  decoded_value0 == expected_value0 &&
+                  decoded_value1 == expected_value1 &&
+                  decoded_value2 == expected_value2 &&
+                  decoded_value3 == expected_value3,
+              "glProgramUniform4ui preserves program/location/unsigned value order and full 32-bit patterns");
+
+        check(express_gpu_gl_program_uniform_4ui_header_decode(unaligned,
+                  sizeof(payload), &decoded_program, &decoded_location,
+                  &decoded_value0, &decoded_value1, &decoded_value2,
+                  &decoded_value3) &&
+                  decoded_program == expected_program &&
+                  decoded_location == expected_location &&
+                  decoded_value0 == expected_value0 &&
+                  decoded_value1 == expected_value1 &&
+                  decoded_value2 == expected_value2 &&
+                  decoded_value3 == expected_value3,
+              "glProgramUniform4ui ignores unused descriptor tail capacity");
+
+        decoded_program = UINT32_C(0xFFFFFFFF);
+        decoded_location = INT32_C(123);
+        decoded_value0 = UINT32_C(0xAAAAAAAA);
+        decoded_value1 = UINT32_C(0xBBBBBBBB);
+        decoded_value2 = UINT32_C(0xCCCCCCCC);
+        decoded_value3 = UINT32_C(0xDDDDDDDD);
+        check(!express_gpu_gl_program_uniform_4ui_header_decode(unaligned,
+                  header_bytes - 1, &decoded_program, &decoded_location,
+                  &decoded_value0, &decoded_value1, &decoded_value2,
+                  &decoded_value3),
+              "glProgramUniform4ui rejects a truncated 24-byte record");
+        check(decoded_program == 0 && decoded_location == 0 &&
+                  decoded_value0 == 0 && decoded_value1 == 0 &&
+                  decoded_value2 == 0 && decoded_value3 == 0,
+              "glProgramUniform4ui clears every output after truncation");
+
+        decoded_program = UINT32_C(0xFFFFFFFF);
+        decoded_location = INT32_C(123);
+        decoded_value0 = UINT32_C(0xAAAAAAAA);
+        decoded_value1 = UINT32_C(0xBBBBBBBB);
+        decoded_value2 = UINT32_C(0xCCCCCCCC);
+        decoded_value3 = UINT32_C(0xDDDDDDDD);
+        check(!express_gpu_gl_program_uniform_4ui_header_decode(NULL,
+                  header_bytes, &decoded_program, &decoded_location,
+                  &decoded_value0, &decoded_value1, &decoded_value2,
+                  &decoded_value3),
+              "glProgramUniform4ui rejects a null record");
+        check(decoded_program == 0 && decoded_location == 0 &&
+                  decoded_value0 == 0 && decoded_value1 == 0 &&
+                  decoded_value2 == 0 && decoded_value3 == 0,
+              "glProgramUniform4ui clears every output after null input");
+
+        check(!express_gpu_gl_program_uniform_4ui_header_decode(unaligned,
+                  header_bytes, NULL, &decoded_location, &decoded_value0,
+                  &decoded_value1, &decoded_value2, &decoded_value3),
+              "glProgramUniform4ui rejects a missing program output");
+        check(!express_gpu_gl_program_uniform_4ui_header_decode(unaligned,
+                  header_bytes, &decoded_program, NULL, &decoded_value0,
+                  &decoded_value1, &decoded_value2, &decoded_value3),
+              "glProgramUniform4ui rejects a missing location output");
+        check(!express_gpu_gl_program_uniform_4ui_header_decode(unaligned,
+                  header_bytes, &decoded_program, &decoded_location, NULL,
+                  &decoded_value1, &decoded_value2, &decoded_value3),
+              "glProgramUniform4ui rejects a missing first value output");
+        check(!express_gpu_gl_program_uniform_4ui_header_decode(unaligned,
+                  header_bytes, &decoded_program, &decoded_location,
+                  &decoded_value0, NULL, &decoded_value2, &decoded_value3),
+              "glProgramUniform4ui rejects a missing second value output");
+        check(!express_gpu_gl_program_uniform_4ui_header_decode(unaligned,
+                  header_bytes, &decoded_program, &decoded_location,
+                  &decoded_value0, &decoded_value1, NULL, &decoded_value3),
+              "glProgramUniform4ui rejects a missing third value output");
+        check(!express_gpu_gl_program_uniform_4ui_header_decode(unaligned,
+                  header_bytes, &decoded_program, &decoded_location,
+                  &decoded_value0, &decoded_value1, &decoded_value2, NULL),
+              "glProgramUniform4ui rejects a missing fourth value output");
+    }
+
     /* glProgramUniform3ui packs GLuint program, signed GLint location and three unsigned GLuint values. */
     {
         const size_t header_bytes = 5 * sizeof(uint32_t);
