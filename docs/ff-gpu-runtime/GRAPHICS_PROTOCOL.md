@@ -1710,9 +1710,10 @@ The `FUNID_glProgramUniform1fv` handler (function ID 345) now validates
 its unprefixed counted-float record through a shared C99 layout helper. The
 fixed header remains `GLuint program`, signed `GLint location` and signed
 `GLsizei count`, followed by exactly `count` raw 32-bit GLfloat values.
-The helper reads the header with `memcpy`, rejects negative counts and
-component widths outside one through four, checks prefix-plus-array size
-arithmetic and returns the exact meaningful payload length.
+The sizing helper reads only the fixed header with `memcpy`, rejects negative
+counts and component widths outside one through four, checks prefix-plus-array
+size arithmetic and computes required capacity without reading beyond the
+header. A second full-record validation checks the actual available bytes.
 
 The runtime first materializes only the fixed header to establish the count,
 then materializes only the validated payload extent. It copies the float
