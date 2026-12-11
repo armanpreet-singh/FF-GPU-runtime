@@ -34,6 +34,15 @@
 
 ## Historical checkpoint: Chunk 198 (2026-12-11)
 
+- PR [#152](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/152)
+  merged at `5a65d597184deabb5d2310960007c1e95c9d06da`.
+- Exact-head Express host-contract [48760343700], MergeGuard [48760343627]
+  and full Windows Trinity/QEMU [48760343676] passed.
+- Post-merge Express [48761606892] and full Windows Trinity/QEMU
+  [48761606939] passed.
+- It hardened `FUNID_glProgramUniform3f` (function ID 287) with bounded
+  20-byte decoding that preserves three raw 32-bit float representations.
+
 
 ## Historical checkpoint: Chunk 197 (2026-12-11)
 
