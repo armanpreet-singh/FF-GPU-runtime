@@ -2768,3 +2768,38 @@ display routing and target-application compatibility remain unverified.
 Branch-push, exact-head Express host-contract, MergeGuard and full Windows
 Trinity/QEMU validation are required before merge, followed by post-merge
 validation.
+
+## Development continuation checkpoint: 11 December 2026 (Chunk 216)
+
+Chunk 215 (`FUNID_glUnmapBuffer_special`, function ID 117) merged through
+[PR #169](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/169)
+as `1b60346943a774f1ff713794171d160d12ce11c4`. Its final PR-head
+Express host-contract [48833125755](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48833125755),
+MergeGuard [48833125879](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48833125879)
+and Windows Trinity/QEMU [48833125931](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48833125931)
+workflows passed. Post-merge Express host-contract
+[48835651242](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48835651242)
+passed. Post-merge Windows Trinity/QEMU
+[48835651519](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48835651519)
+was still running at the start of Chunk 216.
+
+Chunk 216 is active on `chunk-216-bounded-map-buffer-range-write`.
+It hardens `FUNID_glMapBufferRange_write` (function ID 116), whose
+inspected legacy handler consumes a 24-byte host header: 32-bit target,
+signed 64-bit offset, signed 64-bit length and 32-bit access bitfield.
+The dedicated C99 decoder uses `memcpy` for every field, preserves the
+signed 64-bit values and full access bitfield, rejects null/truncated input
+and missing outputs, clears supplied outputs on failure, and ignores
+descriptor tail capacity. The runtime wrapper materializes exactly 24 bytes
+through `glv3_get_guest_payload` and checks host GL field widths.
+
+The function ID, parameter-count guard and `d_glMapBufferRange_write`
+dispatch are unchanged. The branch includes a standalone C99 contract
+executable, CTest and production object registration, Chunk 216 plan and
+updates to the status, roadmap and graphics protocol map.
+
+Do not infer the proprietary Android guest producer ABI from these
+host-side expectations. Android runtime behavior, physical GPU rendering,
+display routing and target-application compatibility remain unverified.
+Exact-head Express host-contract, MergeGuard and full Windows Trinity/QEMU
+validation are required before merge, followed by post-merge validation.

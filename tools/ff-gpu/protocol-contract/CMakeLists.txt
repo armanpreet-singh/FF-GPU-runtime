@@ -206,3 +206,17 @@ else()
 endif()
 add_test(NAME ff-gpu-gl-unmap-buffer-payload-contract
   COMMAND ff-gpu-gl-unmap-buffer-payload-contract-tests)
+
+add_executable(ff-gpu-gl-map-buffer-range-payload-contract-tests
+  gl_map_buffer_range_payload_contract_tests.c
+  ../../../hw/express-gpu/express_gpu_gl_map_buffer_range_payload.c)
+target_include_directories(ff-gpu-gl-map-buffer-range-payload-contract-tests PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../../include")
+target_compile_features(ff-gpu-gl-map-buffer-range-payload-contract-tests PRIVATE c_std_99)
+if(MSVC)
+  target_compile_options(ff-gpu-gl-map-buffer-range-payload-contract-tests PRIVATE /W4)
+else()
+  target_compile_options(ff-gpu-gl-map-buffer-range-payload-contract-tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME ff-gpu-gl-map-buffer-range-payload-contract
+  COMMAND ff-gpu-gl-map-buffer-range-payload-contract-tests)

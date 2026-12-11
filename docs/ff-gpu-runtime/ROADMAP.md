@@ -3746,8 +3746,34 @@ remain unverified.
 - [x] Register the production decoder object and standalone CTest target.
 - [x] Add regression coverage for unaligned/exact input, target preservation,
   trailing capacity, truncation, null input and missing output.
+- [x] Pass branch-push and exact-head Express host-contract CI [48833125755](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48833125755).
+- [x] Pass exact-head MergeGuard [48833125879](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48833125879) and full Windows Trinity/QEMU CI [48833125931](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48833125931).
+- [x] Merge through [PR #169](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/169) at `1b60346943a774f1ff713794171d160d12ce11c4` and pass post-merge Express host-contract [48835651242](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48835651242).\n- [ ] Complete post-merge full Windows Trinity/QEMU CI [48835651519](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48835651519).
+
+The proprietary Android guest producer ABI and physical GPU/display behavior
+remain unverified.
+
+## Bounded glMapBufferRange write input (Chunk 216)
+
+- [x] Verify Chunk 215 main baseline at
+  `1b60346943a774f1ff713794171d160d12ce11c4`.
+- [x] Confirm `FUNID_glMapBufferRange_write` is function ID 116 and the
+  inspected host header is 24 bytes: target, signed offset, signed length
+  and access bitfield.
+- [x] Add an alignment-safe C99 decoder using `memcpy` for every field,
+  preserving signed 64-bit values and access flags.
+- [x] Reject null/truncated payloads and missing outputs, clear supplied
+  outputs on failure, and ignore trailing descriptor capacity.
+- [x] Replace legacy raw pointer reads and descriptor-sized fallback with
+  bounded 24-byte guest-payload materialization.
+- [x] Preserve function ID, parameter-count guard and
+  `d_glMapBufferRange_write` dispatch.
+- [x] Register the production decoder object and standalone CTest target.
+- [x] Add regression coverage for unaligned/exact input, signed boundaries,
+  access-bit preservation, trailing capacity, truncation, null input and
+  missing outputs.
 - [ ] Pass branch-push and exact-head Express host-contract CI.
-- [ ] Pass latest-head MergeGuard and full Windows Trinity/QEMU CI.
+- [ ] Pass exact-head MergeGuard and full Windows Trinity/QEMU CI.
 - [ ] Merge the chunk and pass post-merge Express/Windows validation.
 
 The proprietary Android guest producer ABI and physical GPU/display behavior
