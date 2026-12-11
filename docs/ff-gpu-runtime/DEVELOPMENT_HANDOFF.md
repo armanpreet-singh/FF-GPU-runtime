@@ -2683,3 +2683,43 @@ negative/zero counts and output clearing.
 
 Do not alter guest IDs, argument order or transport layout. Do not infer
 proprietary guest ABI compatibility from host-side tests.
+
+
+## Development continuation checkpoint: 11 December 2026 (Chunk 213)
+
+Chunk 211 (`FUNID_glProgramUniformMatrix3x4fv`, function ID 356) merged
+through [PR #165](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/165)
+at `59e5bf290ed57d38b626526f285c5c7f65478cc1`. Exact-head Express
+host-contract [48816085048](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48816085048),
+MergeGuard [48816085047](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48816085047)
+and full Windows Trinity/QEMU [48816085124](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48816085124)
+passed. Post-merge Express host-contract
+[48818720018](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48818720018)
+and Windows Trinity/QEMU
+[48818719992](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48818719992)
+passed.
+
+Chunk 212 (`FUNID_glProgramUniformMatrix4x3fv`, function ID 357) merged
+through [PR #166](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/166)
+at `379cfe571dbebf2c763e54963a27f7be289197c9`. Exact-head Express
+host-contract [48819456725](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48819456725),
+MergeGuard [48819456916](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48819456916)
+and full Windows Trinity/QEMU [48819456758](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48819456758)
+passed. Post-merge Express host-contract
+[48821966522](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48821966522)
+and Windows Trinity/QEMU
+[48821966291](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48821966291)
+passed as well.
+
+Chunk 213 is active on `chunk-213-bounded-draw-tex-i-payload`.
+It hardens `FUNID_glDrawTexiOES` (function ID 364), whose current
+host-side decoder expects five signed 32-bit fields followed by four
+32-bit float fields (36 bytes). The implementation adds a dedicated C99
+payload-layout helper, a runtime wrapper that materializes the fixed record
+through the bounded scatter-gather payload path, and a separate CTest
+executable covering unaligned input, exact record decoding, float bit
+preservation, descriptor tails, truncation, null input and output clearing.
+
+Do not alter guest IDs, argument order or transport layout. The
+proprietary guest producer ABI and physical GPU/display behavior remain
+unverified.
