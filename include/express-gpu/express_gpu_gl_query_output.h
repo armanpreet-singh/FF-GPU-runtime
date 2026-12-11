@@ -29,6 +29,13 @@ int express_gpu_gl_program_uniform_1f_header_decode(const void *payload,
 int express_gpu_gl_program_uniform_2f_header_decode(const void *payload,
     size_t payload_bytes, uint32_t *program, int32_t *location,
     uint32_t *value0_bits, uint32_t *value1_bits);
+/* Decode the packed 20-byte glProgramUniform3f header: GLuint program,
+ * signed GLint location and three raw 32-bit GLfloat value representations.
+ * Descriptor tail bytes are ignored.
+ */
+int express_gpu_gl_program_uniform_3f_header_decode(const void *payload,
+    size_t payload_bytes, uint32_t *program, int32_t *location,
+    uint32_t *value0_bits, uint32_t *value1_bits, uint32_t *value2_bits);
 /* Decode the packed 24-byte glProgramUniform4ui header: GLuint program,
  * signed GLint location and four unsigned GLuint values. Descriptor tail ignored.
  */
