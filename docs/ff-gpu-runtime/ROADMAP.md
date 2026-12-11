@@ -3082,6 +3082,36 @@ function IDs, argument order, payload width or transport layout are changed.
   width, guest-to-host program-ID translation, GL dispatch and transport.
 - [x] Add regression tests for unaligned input, signed values, descriptor
   tails, truncation, null input, output clearing and every missing output.
+- [x] Pass exact-head Express host-contract
+  [48739538402](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48739538402),
+  MergeGuard
+  [48739538347](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48739538347)
+  and full Windows Trinity/QEMU
+  [48739538394](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48739538394).
+- [x] Merge through [PR #145](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/145)
+  at `618a0c5fff467bb14a70fc77fcc08fe21c43d38e`.
+- [x] Pass post-merge Express host-contract
+  [48741018763](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48741018763)
+  and full Windows Trinity/QEMU
+  [48741018862](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48741018862).
+
+The proprietary Android guest producer ABI remains unverified. No guest
+function IDs, argument order, payload width or transport layout are changed.
+
+
+## Bounded glProgramUniform1ui input (Chunk 192)
+
+- [x] Identify function ID 281 and the unprefixed 12-byte record:
+  `GLuint program`, signed `GLint location` and unsigned `GLuint value`.
+- [x] Replace unaligned raw guest-pointer reads and descriptor-sized
+  fallback allocation with bounded guest-payload materialization.
+- [x] Decode all three fields using a dedicated C99 `memcpy` decoder,
+  preserving the unsigned value's complete 32-bit representation.
+- [x] Preserve parameter-count guard, function ID, field order, payload
+  width, guest-to-host program-ID translation, GL dispatch and transport.
+- [x] Add regression tests for unaligned input, signed location, unsigned
+  high-bit value, descriptor tails, truncation, null input, output
+  clearing and each missing output pointer.
 - [ ] Pass exact-head PR Express host-contract, MergeGuard and full
   Windows Trinity/QEMU CI.
 - [ ] Merge the chunk into `main`.
