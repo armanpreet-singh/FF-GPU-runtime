@@ -3503,3 +3503,26 @@ function IDs, argument order, payload width or transport layout are changed.
 
 The proprietary Android guest producer ABI remains unverified. No guest
 function IDs, argument order, payload width or transport layout are changed.
+
+
+## Bounded glProgramUniformMatrix3x2fv input (Chunk 208)
+
+- [x] Verify the merged Chunk 207 baseline and inspect the exact legacy
+  `FUNID_glProgramUniformMatrix3x2fv` handler (function ID 353).
+- [x] Confirm the host-observed 16-byte header and six-float counted payload.
+- [x] Replace unaligned guest-pointer header/value casts and unchecked
+  count multiplication with the bounded matrix materializer.
+- [x] Preserve the parameter-count guard, function ID, field order,
+  transpose slot, guest program translation, GL dispatch and transport.
+- [x] Add C99 contract coverage for unaligned input, exact six-float sizing,
+  signed location, transpose, raw float bits, descriptor tails,
+  truncation, negative/zero counts and output clearing.
+- [ ] Review the complete branch diff and confirm only intended files changed.
+- [ ] Pass exact-head Express host-contract, MergeGuard and full
+  Windows Trinity/QEMU CI.
+- [ ] Merge the chunk into `main`.
+- [ ] Pass post-merge Express host-contract and full Windows Trinity/QEMU CI.
+
+The proprietary Android guest producer ABI remains unverified. These
+host-side changes do not claim Android runtime compatibility or physical
+GPU/display validation.
