@@ -3801,7 +3801,7 @@ remain unverified.
 - [x] Pass exact-head Express host-contract CI [48841848959](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48841848959).
 - [x] Pass exact-head MergeGuard [48841849061](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48841849061) and full Windows Trinity/QEMU build [48841849083](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48841849083).
 - [x] Merge through [PR #171](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/171) at `cf0694390550567a317b6dc97c2077ae701566c2`.
-- [x] Pass post-merge Express host-contract [48844277441](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48844277441); post-merge Windows Trinity/QEMU [48844277523](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48844277523) was still running at Chunk 218 start.
+- [x] Pass post-merge Express host-contract [48844277441](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48844277441); post-merge Windows Trinity/QEMU [48844277523](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48844277523) also passed.
 
 The proprietary Android guest producer ABI and physical GPU/display behavior
 remain unverified.
