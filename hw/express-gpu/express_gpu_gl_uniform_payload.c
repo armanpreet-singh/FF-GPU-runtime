@@ -336,6 +336,78 @@ int express_gpu_gl_program_uniform_fv_payload_layout(
     return 1;
 }
 
+int express_gpu_gl_program_uniform_matrix_fv_payload_required_bytes(
+    const void *header, size_t header_bytes, size_t components,
+    size_t *required_bytes)
+{
+    const size_t fixed_header_bytes = 4 * sizeof(uint32_t);
+    const unsigned char *bytes = (const unsigned char *)header;
+    int32_t count_value = 0;
+    size_t value_bytes;
+
+    if (required_bytes != NULL) *required_bytes = 0;
+    if (bytes == NULL || required_bytes == NULL ||
+        header_bytes < fixed_header_bytes || components == 0 ||
+        components > 16 ||
+        components > ((size_t)-1) / sizeof(uint32_t)) {
+        return 0;
+    }
+
+    memcpy(&count_value, bytes + 2 * sizeof(uint32_t), sizeof(count_value));
+    value_bytes = components * sizeof(uint32_t);
+    return express_gpu_gl_counted_array_bytes_with_prefix(count_value,
+        value_bytes, fixed_header_bytes, (size_t)-1, required_bytes);
+}
+
+int express_gpu_gl_program_uniform_matrix_fv_payload_layout(
+    const void *payload, size_t payload_bytes, size_t components,
+    uint32_t *program, int32_t *location, int32_t *count,
+    uint8_t *transpose, size_t *required_bytes)
+{
+    const size_t header_bytes = 4 * sizeof(uint32_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    uint32_t program_value;
+    int32_t location_value;
+    int32_t count_value;
+    uint8_t transpose_value;
+    size_t value_bytes;
+    size_t total_bytes;
+
+    if (program != NULL) *program = 0;
+    if (location != NULL) *location = 0;
+    if (count != NULL) *count = 0;
+    if (transpose != NULL) *transpose = 0;
+    if (required_bytes != NULL) *required_bytes = 0;
+
+    if (bytes == NULL || program == NULL || location == NULL ||
+        count == NULL || transpose == NULL || required_bytes == NULL ||
+        payload_bytes < header_bytes || components == 0 || components > 16 ||
+        components > ((size_t)-1) / sizeof(uint32_t)) {
+        return 0;
+    }
+
+    memcpy(&program_value, bytes, sizeof(program_value));
+    memcpy(&location_value, bytes + sizeof(uint32_t),
+        sizeof(location_value));
+    memcpy(&count_value, bytes + 2 * sizeof(uint32_t),
+        sizeof(count_value));
+    memcpy(&transpose_value, bytes + 3 * sizeof(uint32_t),
+        sizeof(transpose_value));
+
+    value_bytes = components * sizeof(uint32_t);
+    if (!express_gpu_gl_counted_array_bytes_with_prefix(count_value,
+            value_bytes, header_bytes, payload_bytes, &total_bytes)) {
+        return 0;
+    }
+
+    *program = program_value;
+    *location = location_value;
+    *count = count_value;
+    *transpose = transpose_value;
+    *required_bytes = total_bytes;
+    return 1;
+}
+
 int express_gpu_gl_counted_array_bytes_with_prefix(
     int32_t count, size_t element_size, size_t prefix_bytes,
     size_t available_bytes, size_t *required_bytes)
