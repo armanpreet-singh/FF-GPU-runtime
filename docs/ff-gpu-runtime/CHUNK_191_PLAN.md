@@ -51,3 +51,13 @@ This preserves the current host decoder's byte-level expectations. It does
 not establish the proprietary Android guest producer ABI, Android runtime
 behavior, physical GPU rendering, display routing or target-application
 compatibility.
+
+
+## Merge and CI record
+
+- PR [#145](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/145) merged at
+  `618a0c5fff467bb14a70fc77fcc08fe21c43d38e`.
+- Exact-head Express host-contract [48739538402], MergeGuard
+  [48739538347] and Windows Trinity/QEMU [48739538394] passed.
+- Post-merge Express host-contract [48741018763] and Windows
+  Trinity/QEMU [48741018862] passed.
