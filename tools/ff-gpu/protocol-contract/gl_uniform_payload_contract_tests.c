@@ -608,6 +608,57 @@ int main(void) {
           vertex_attrib_vec4_bytes, NULL),
           "vertex-attrib value query rejects missing output-size pointer");
 
+    /* First-stage sizing reads only the fixed header and validates arithmetic. */
+    {
+        const size_t header_bytes = 3 * sizeof(uint32_t);
+        uint8_t header[3 * sizeof(uint32_t)] = {0};
+        const int32_t count = 7;
+        size_t required_bytes = 99;
+        memcpy(header + 2 * sizeof(uint32_t), &count, sizeof(count));
+        check(express_gpu_gl_program_uniform_fv_payload_required_bytes(header,
+                  header_bytes, 1, &required_bytes) &&
+                  required_bytes == header_bytes + 7 * sizeof(uint32_t),
+              "counted-float sizing computes the required length from only the fixed header");
+        check(express_gpu_gl_program_uniform_fv_payload_required_bytes(header,
+                  header_bytes, 4, &required_bytes) &&
+                  required_bytes == header_bytes + 28 * sizeof(uint32_t),
+              "counted-float sizing accounts for the component width");
+        {
+            const int32_t negative_count = -1;
+            memcpy(header + 2 * sizeof(uint32_t), &negative_count,
+                sizeof(negative_count));
+            required_bytes = 99;
+            check(!express_gpu_gl_program_uniform_fv_payload_required_bytes(
+                      header, header_bytes, 1, &required_bytes) &&
+                      required_bytes == 0,
+                  "counted-float sizing rejects negative counts and clears output");
+        }
+        {
+            const int32_t maximum_count = INT32_MAX;
+            memcpy(header + 2 * sizeof(uint32_t), &maximum_count,
+                sizeof(maximum_count));
+            required_bytes = 99;
+            check(!express_gpu_gl_program_uniform_fv_payload_required_bytes(
+                      header, header_bytes, 4, &required_bytes),
+                  "counted-float sizing rejects size overflow");
+        }
+        check(!express_gpu_gl_program_uniform_fv_payload_required_bytes(
+                  header, header_bytes - 1, 1, &required_bytes),
+              "counted-float sizing rejects a truncated fixed header");
+        check(!express_gpu_gl_program_uniform_fv_payload_required_bytes(
+                  NULL, header_bytes, 1, &required_bytes),
+              "counted-float sizing rejects a null header");
+        check(!express_gpu_gl_program_uniform_fv_payload_required_bytes(
+                  header, header_bytes, 0, &required_bytes),
+              "counted-float sizing rejects zero components");
+        check(!express_gpu_gl_program_uniform_fv_payload_required_bytes(
+                  header, header_bytes, 5, &required_bytes),
+              "counted-float sizing rejects components above four");
+        check(!express_gpu_gl_program_uniform_fv_payload_required_bytes(
+                  header, header_bytes, 1, NULL),
+              "counted-float sizing rejects a missing output pointer");
+    }
+
     /* glProgramUniform1fv uses a 12-byte header followed by count floats. */
     {
         const size_t header_bytes = 3 * sizeof(uint32_t);
