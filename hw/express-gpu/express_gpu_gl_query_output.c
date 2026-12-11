@@ -220,6 +220,35 @@ int express_gpu_gl_program_uniform_4i_header_decode(
     return 1;
 }
 
+int express_gpu_gl_program_uniform_1ui_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *program,
+    int32_t *location, uint32_t *value)
+{
+    const size_t required_bytes = 3 * sizeof(uint32_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    uint32_t program_value;
+    int32_t location_value;
+    uint32_t uniform_value;
+
+    if (program == NULL || location == NULL || value == NULL) return 0;
+    *program = 0;
+    *location = 0;
+    *value = 0;
+
+    if (bytes == NULL || payload_bytes < required_bytes) return 0;
+
+    memcpy(&program_value, bytes, sizeof(program_value));
+    memcpy(&location_value, bytes + sizeof(program_value),
+        sizeof(location_value));
+    memcpy(&uniform_value, bytes + 2 * sizeof(uint32_t),
+        sizeof(uniform_value));
+
+    *program = program_value;
+    *location = location_value;
+    *value = uniform_value;
+    return 1;
+}
+
 int express_gpu_gl_renderbuffer_storage_multisample_header_decode(
     const void *payload, size_t payload_bytes, uint32_t *target,
     int32_t *samples, uint32_t *internalformat, int32_t *width,
