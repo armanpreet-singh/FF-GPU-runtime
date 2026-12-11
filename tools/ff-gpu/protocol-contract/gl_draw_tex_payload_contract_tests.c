@@ -20,7 +20,7 @@ int main(void)
 {
     const size_t required_bytes = 9 * sizeof(uint32_t);
     const int32_t expected_coordinates[5] = {
-        INT32_MIN, INT32_C(-1234567), INT32_C(0),
+        INT32_MIN, -INT32_C(1234567), INT32_C(0),
         INT32_C(7654321), INT32_MAX
     };
     const uint32_t expected_texture_bits[4] = {
