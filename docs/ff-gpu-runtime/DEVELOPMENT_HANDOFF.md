@@ -2740,3 +2740,31 @@ included in the active branch.
 Do not alter guest IDs, argument order or transport layout. Do not infer
 the proprietary guest producer ABI, Android runtime compatibility or
 physical GPU/display behavior from host-side contract and build tests.
+
+## Development continuation checkpoint: 11 December 2026 (Chunk 215)
+
+Chunk 214 (`FUNID_glFlushMappedBufferRange_special`, function ID 370)
+is merged through [PR #168](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/168)
+at `ae592673d2708879625397ed547f5d9943a046ae`. The default branch has no
+open PRs or issues at this checkpoint.
+
+Chunk 215 is active on `chunk-215-bounded-unmap-buffer-input`. It hardens
+`FUNID_glUnmapBuffer_special` (function ID 117), whose inspected legacy
+handler consumes a fixed four-byte host header containing one 32-bit
+`GLenum target`. The new C99 decoder uses `memcpy`, rejects null or
+truncated input and missing output storage, clears the output on failure,
+and ignores descriptor tail capacity. The runtime wrapper uses bounded
+guest-payload materialization for exactly four bytes and verifies the host
+`GLenum` width before preserving the existing dispatch.
+
+The function ID, parameter-count guard and `d_glUnmapBuffer_special`
+dispatch are unchanged. The branch includes a dedicated C99 contract
+executable, CTest registration, production object registration, a Chunk
+215 plan and updates to the status, roadmap and protocol map.
+
+Do not infer the proprietary Android guest producer ABI from these
+host-side expectations. Android runtime behavior, physical GPU rendering,
+display routing and target-application compatibility remain unverified.
+Branch-push, exact-head Express host-contract, MergeGuard and full Windows
+Trinity/QEMU validation are required before merge, followed by post-merge
+validation.
