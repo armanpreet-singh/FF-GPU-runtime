@@ -1,38 +1,49 @@
-## 0. Current checkpoint: Chunk 219 in progress (2026-12-12)
+## 0. Current checkpoint: Chunk 220 in progress (2026-12-12)
 
-- Verified `main` baseline: `0a72cccc96037ac636e28e4fa59a547e6a5b7d02`,
-  with Chunk 218 merged through
-  [PR #172](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/172).
-- Chunk 218 exact-head Express host-contract [48846440034], MergeGuard
-  [48846440126] and full Windows Trinity/QEMU [48846440110] passed.
-  Post-merge Express host-contract [48849068530] passed. Post-merge
-  Windows Trinity/QEMU [48849068601] was still running in the Trinity/QEMU
-  build step at this checkpoint.
-- Chunk 218 hardened `FUNID_glBufferSubData_custom` (function ID 372)
-  using the exact 20-byte target/offset/size header and bounded
+- Verified `main` baseline: `6a6ba94856305372c762b502b686f1bfe313a646`,
+  with Chunk 219 merged through
+  [PR #173](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/173).
+- Chunk 219 exact-head Express host-contract [48849823876], MergeGuard
+  [48849823976] and full Windows Trinity/QEMU [48849824114] passed.
+  Post-merge Express host-contract [48851559140] passed. Post-merge Windows
+  Trinity/QEMU [48851558931] was still running in the Trinity/QEMU build
+  step at this checkpoint.
+- Chunk 219 hardened `FUNID_glCompressedTexImage2D_without_bound`
+  (function ID 373) using the exact 28-byte seven-field header and bounded
   guest-payload materialization. Its independent second data parameter
   and GL dispatch were preserved.
-- Chunk 219 branch:
-  `chunk-219-bounded-compressed-tex-image-2d`, based on the verified main
-  merge above.
-- Target: harden `FUNID_glCompressedTexImage2D_without_bound` (function
-  ID 373). The inspected host handler reads a fixed 28-byte header:
-  32-bit target, signed 32-bit level, 32-bit internalformat, signed
-  32-bit width and height, signed 32-bit border and signed 32-bit imageSize.
-  Compressed image bytes are supplied separately through
-  `all_para[1].data`.
+- Chunk 220 branch:
+  `chunk-220-bounded-compressed-tex-sub-image-2d`, based on the verified
+  main merge above.
+- Target: harden `FUNID_glCompressedTexSubImage2D_without_bound`
+  (function ID 374). The inspected host handler reads a fixed 32-byte
+  header containing target, level, xoffset, yoffset, width, height, format
+  and imageSize as eight 32-bit values. Compressed sub-image bytes are
+  supplied separately through `all_para[1].data`.
 - The branch adds an alignment-safe C99 decoder, typed runtime wrapper,
   production object registration, standalone contract tests and CTest
   registration. The handler preserves the function ID, parameter-count
   guard, second data parameter and
-  `d_glCompressedTexImage2D_without_bound` dispatch.
+  `d_glCompressedTexSubImage2D_without_bound` dispatch.
 - Branch-push/exact-head CI, PR review, merge and post-merge validation for
-  Chunk 219 remain.
+  Chunk 220 remain.
 - Host-side validation does not establish the proprietary Android guest
   producer ABI, Android runtime behavior, physical GPU rendering, display
   routing or target-application compatibility.
 
-## Historical checkpoint: Chunk 218 (2026-12-11)
+## Historical check## Historical checkpoint: Chunk 219 (2026-12-12)
+
+- PR [#173](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/173)
+  merged at `6a6ba94856305372c762b502b686f1bfe313a646`.
+- Exact-head Express host-contract [48849823876], MergeGuard [48849823976]
+  and full Windows Trinity/QEMU [48849824114] passed.
+- Post-merge Express host-contract [48851559140] passed; post-merge Windows
+  Trinity/QEMU [48851558931] was still running at the Chunk 220 checkpoint.
+- It hardened `FUNID_glCompressedTexImage2D_without_bound` (function
+  ID 373) with a bounded 28-byte decoder and kept image data in the separate
+  second parameter.
+
+point: Chunk 218 (2026-12-11)
 
 - PR [#172](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/172)
   merged at `0a72cccc96037ac636e28e4fa59a547e6a5b7d02`.
