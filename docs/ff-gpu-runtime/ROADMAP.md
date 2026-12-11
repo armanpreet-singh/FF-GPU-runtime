@@ -3304,6 +3304,31 @@ function IDs, argument order, payload width or transport layout are changed.
 - [x] Add tests for unaligned input, descriptor tails, signed location,
   exact bit preservation for all three float values, truncation, null input,
   output clearing and every missing output pointer.
+- [x] Pass exact-head PR Express host-contract [48760343700], MergeGuard
+  [48760343627] and full Windows Trinity/QEMU [48760343676].
+- [x] Merge through PR [#152](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/152)
+  at `5a65d597184deabb5d2310960007c1e95c9d06da`.
+- [x] Pass post-merge Express host-contract [48761606892] and full Windows
+  Trinity/QEMU [48761606939].
+
+The proprietary Android guest producer ABI remains unverified. No guest
+function IDs, argument order, payload width or transport layout are changed.
+
+
+## Bounded glProgramUniform4f input (Chunk 199)
+
+- [x] Identify function ID 288 and the unprefixed 24-byte record:
+  `GLuint program`, signed `GLint location` and four `GLfloat` values.
+- [x] Replace raw unaligned guest-pointer reads and descriptor-sized
+  fallback allocation with bounded 24-byte guest-payload materialization.
+- [x] Decode program, signed location and all four raw 32-bit float patterns
+  using a dedicated C99 `memcpy` decoder.
+- [x] Preserve parameter-count guard, function ID, field order, payload
+  width, guest-to-host program-ID translation, GL dispatch and transport.
+- [x] Add tests for unaligned input, descriptor tails, signed location,
+  exact bit preservation for negative zero, a NaN payload, positive infinity
+  and negative infinity, truncation, null input, output clearing and every
+  missing output pointer.
 - [ ] Pass exact-head PR Express host-contract, MergeGuard and full
   Windows Trinity/QEMU CI.
 - [ ] Merge the chunk into `main`.

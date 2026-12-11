@@ -1,41 +1,39 @@
-## 0. Current checkpoint: Chunk 198 in progress (2026-12-11)
+## 0. Current checkpoint: Chunk 199 in progress (2026-12-11)
 
-- Verified `main` baseline: `41e9df2e3c7e79a18a00ec67c08a06f5c86d8ac3`, with Chunk 197 merged through
-  [PR #151](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/151)
-  at merge commit `41e9df2e3c7e79a18a00ec67c08a06f5c86d8ac3`.
-- Chunk 197 exact-head Express host-contract
-  [48757560954](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48757560954),
-  MergeGuard
-  [48757560943](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48757560943)
-  and full Windows Trinity/QEMU
-  [48757560810](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48757560810)
-  passed. Post-merge Express host-contract
-  [48759247848](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48759247848)
-  passed. Post-merge full Windows Trinity/QEMU
-  [48759247844](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48759247844)
-  was still running at the latest check.
-- Chunk 197 hardened `FUNID_glProgramUniform2f` (function ID 286) with
-  bounded 16-byte materialization. The C99 decoder preserves both raw
-  32-bit float patterns, and the typed wrapper retains guest-to-host program
-  translation and the existing GL dispatch.
-- Chunk 198 branch: `chunk-198-bounded-program-uniform-3f`, based on the verified Chunk 197 merge.
-- Target: harden `FUNID_glProgramUniform3f` (function ID 287). Its existing
-  unprefixed record is 20 bytes: `GLuint program`, signed `GLint location`
-  and three `GLfloat` values.
+- Verified `main` baseline: `5a65d597184deabb5d2310960007c1e95c9d06da`,
+  with Chunk 198 merged through
+  [PR #152](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/152).
+- Chunk 198 exact-head Express host-contract [48760343700], MergeGuard
+  [48760343627] and full Windows Trinity/QEMU [48760343676] passed.
+  Post-merge Express host-contract [48761606892] and full Windows
+  Trinity/QEMU [48761606939] also passed.
+- Chunk 198 hardened `FUNID_glProgramUniform3f` (function ID 287) with
+  bounded 20-byte materialization and a C99 decoder that preserves all
+  three raw 32-bit float patterns. Program translation and GL dispatch are
+  unchanged.
+- Chunk 199 branch: `chunk-199-bounded-program-uniform-4f`, based on the
+  verified Chunk 198 merge.
+- Target: harden `FUNID_glProgramUniform4f` (function ID 288). Its existing
+  unprefixed record is 24 bytes: `GLuint program`, signed `GLint location`
+  and four `GLfloat` values.
 - Replace raw unaligned typed-pointer reads and descriptor-sized fallback
-  allocation with bounded 20-byte guest-payload materialization and a
-  dedicated C99 decoder. The decoder retains all three floats as raw 32-bit
-  words until the typed wrapper copies them into `GLfloat` outputs.
+  allocation with bounded 24-byte guest-payload materialization and a
+  dedicated C99 decoder. Preserve each float as a raw 32-bit word until the
+  typed wrapper copies it into `GLfloat` outputs.
 - Preserve function ID, parameter-count guard, field order, payload width,
-  guest-to-host program-ID translation and `glProgramUniform3f` dispatch.
-  Tests cover unaligned input, signed location, all three exact float bit
-  patterns, descriptor tails, truncation, null input, output clearing and
-  each missing output pointer.
+  guest-to-host program-ID translation and `glProgramUniform4f` dispatch.
+  Tests cover unaligned input, signed location, negative zero, NaN payload,
+  positive/negative infinity, descriptor tails, truncation, null input,
+  output clearing and each missing output pointer.
 - Exact-head Express host-contract, MergeGuard and full Windows Trinity/QEMU
-  checks are required before merge. Post-merge workflows must also be checked.
+  checks are required before merge. Post-merge workflows must also be
+  checked.
 - Host-side validation does not establish the proprietary Android guest
   producer ABI, Android runtime behavior, physical GPU rendering, display
   routing or target-application compatibility.
+
+## Historical checkpoint: Chunk 198 (2026-12-11)
+
 
 ## Historical checkpoint: Chunk 197 (2026-12-11)
 
