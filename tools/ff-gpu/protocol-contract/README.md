@@ -4,7 +4,7 @@ This standalone test target validates selected host-side contracts from the
 imported Trinity/QEMU Express implementation without depending on the QEMU
 runtime, GLib, OpenGL or Vulkan build dependencies.
 
-It contains twenty test executables:
+It contains twenty-one test executables:
 
 - **Protocol contract (C++20):** packed function-ID extraction (device ID,
   operation ID and flag bits), plus the host declaration of
@@ -16,6 +16,7 @@ It contains twenty test executables:
 - **GL BufferSubData payload contract (C99):** validates the fixed 20-byte target/offset/size header, unaligned decoding, signed 64-bit offset/size boundaries, ignored descriptor tails, null/truncated input and output clearing.
 - **GL CompressedTexImage2D payload contract (C99):** validates the fixed 28-byte seven-field header, unaligned decoding, signed 32-bit field boundaries, enum bit patterns, ignored descriptor tails, null/truncated input and output clearing.
 - **GL CompressedTexSubImage2D payload contract (C99):** validates the fixed 32-byte eight-field header, unaligned decoding, signed 32-bit field boundaries, enum bit patterns, ignored descriptor tails, null/truncated input and output clearing.
+- **GL CompressedTexImage3D payload contract (C99):** validates the fixed 32-byte eight-field header, unaligned decoding, signed 32-bit field boundaries, enum bit patterns, ignored descriptor tails, null/truncated input and output clearing.
 - **GL MapBufferRange write payload contract (C99):** validates the fixed 24-byte target/offset/length/access header, unaligned decoding, signed 64-bit values, access-bit preservation, ignored descriptor tails, null/truncated input and output clearing.
 - **GL UnmapBuffer payload contract (C99):** validates the fixed 32-bit target header, unaligned decoding, exact sizing, ignored descriptor tails, null/truncated input and output clearing.
 - **Direct Express scatter contract (C99):** header/parameter descriptor
