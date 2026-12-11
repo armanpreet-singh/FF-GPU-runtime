@@ -4,18 +4,14 @@
 #include <stdint.h>
 int express_gpu_gl_counted_array_bytes(int32_t count, size_t element_size,
     size_t available_bytes, size_t *required_bytes);
-/* Validate an unprefixed program-uniform float-vector record:
- * GLuint program, GLint location, GLsizei count, then count * components
- * raw 32-bit GLfloat values. Only the fixed 12-byte header is read here.
- * Descriptor tail capacity is ignored; required_bytes reports the exact
- * meaningful payload length. Components must be in the range 1 through 4.
- */
-/* Decode the fixed header and compute its required size without reading
- * beyond the 12-byte header. Full payload availability is checked separately.
+/* First-stage sizing reads only the fixed 12-byte header, validates
+ * components in the range 1 through 4, rejects negative counts and computes
+ * the exact required payload length with checked size arithmetic.
  */
 int express_gpu_gl_program_uniform_fv_payload_required_bytes(
     const void *header, size_t header_bytes, size_t components,
     size_t *required_bytes);
+/* Validate the complete available record, ignoring descriptor tail bytes. */
 int express_gpu_gl_program_uniform_fv_payload_layout(const void *payload,
     size_t payload_bytes, size_t components, uint32_t *program,
     int32_t *location, int32_t *count, size_t *required_bytes);
