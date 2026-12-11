@@ -17,6 +17,7 @@
 #include "express-gpu/express_gpu_gl_uniform_payload.h"
 #include "express-gpu/express_gpu_gl_draw_tex_payload.h"
 #include "express-gpu/express_gpu_gl_flush_mapped_range_payload.h"
+#include "express-gpu/express_gpu_gl_unmap_buffer_payload.h"
 #include "express-gpu/express_gpu_gl_query_output.h"
 #include "express-gpu/express_gpu_gl_fixed_query.h"
 #include "direct-express/direct_express_sg.h"
@@ -99,6 +100,32 @@ static int glv3_get_flush_mapped_buffer_range_params(const Call_Para *input,
     *target = (GLenum)target_value;
     *offset = (GLintptr)offset_value;
     *length = (GLsizeiptr)length_value;
+    return 1;
+}
+
+/* Materialize the fixed UnmapBuffer target into an aligned host value. */
+static int glv3_get_unmap_buffer_target(const Call_Para *input, GLenum *target)
+{
+    const size_t payload_bytes = EXPRESS_GPU_GL_UNMAP_BUFFER_PAYLOAD_BYTES;
+    unsigned char *payload = NULL;
+    int payload_allocated = 0;
+    uint32_t target_value = 0;
+    int decoded;
+
+    if (input == NULL || target == NULL ||
+        sizeof(*target) != sizeof(target_value)) {
+        return 0;
+    }
+
+    payload = glv3_get_guest_payload(input, payload_bytes, &payload_allocated);
+    if (payload == NULL) return 0;
+
+    decoded = express_gpu_gl_unmap_buffer_payload_layout(payload,
+        payload_bytes, &target_value);
+    if (payload_allocated) g_free(payload);
+    if (!decoded) return 0;
+
+    *target = (GLenum)target_value;
     return 1;
 }
 
@@ -7510,49 +7537,12 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glUnmapBuffer_special:
-
     {
-
-        GLenum target;
-
+        GLenum target = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glUnmapBuffer_special)
-        {
-            break;
-        }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 4 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
+        if (para_num < PARA_NUM_MIN_glUnmapBuffer_special ||
+            !glv3_get_unmap_buffer_target(&all_para[0], &target)) {
             break;
         }
 
