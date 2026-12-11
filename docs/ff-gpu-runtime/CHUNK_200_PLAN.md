@@ -22,11 +22,11 @@ descriptor capacity beyond the meaningful payload is not part of the record.
 
 ## Implementation
 
-- Add a QEMU-independent C99 layout helper shared by the one-to-four
+- Add QEMU-independent C99 sizing and layout helpers shared by the one-to-four
   component float-vector variants.
-- Read the fixed header with `memcpy`, validate output pointers and the
-  component range, reject negative counts and use checked prefix-plus-array
-  arithmetic before reporting exact required bytes.
+- Read only the fixed header with `memcpy` to compute exact required bytes,
+  validating the component range, negative counts and checked prefix-plus-
+  array arithmetic. Validate the full available payload separately.
 - In the 1fv handler, materialize only the fixed header to obtain the count,
   then materialize only the validated full record.
 - Copy float bytes into aligned host storage before OpenGL dispatch. Do not
