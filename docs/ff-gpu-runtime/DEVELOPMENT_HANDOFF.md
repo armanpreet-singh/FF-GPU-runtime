@@ -2574,3 +2574,29 @@ The proprietary guest producer ABI, Android runtime, physical GPU rendering,
 display-route validation and target-application compatibility remain
 unverified. Do not infer Android guest compatibility from host-side contract
 tests or alter function IDs, argument order or transport layout.
+
+
+## Development continuation checkpoint: 11 December 2026 (Chunk 209)
+
+Chunk 208 (`FUNID_glProgramUniformMatrix3x2fv`, function ID 353) merged
+through [PR #162](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/162)
+at `3cd635b5c25a68d2e6f4ff9ff29c6bb601bb060a`. Exact-head Express
+host-contract [48801942642](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48801942642),
+MergeGuard [48801942814](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48801942814)
+and full Windows Trinity/QEMU [48801942979](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48801942979)
+passed. Post-merge Express host-contract [48804352253](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48804352253)
+and Windows Trinity/QEMU [48804352284](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48804352284)
+were still in progress at the latest check.
+
+Chunk 209 is active on `chunk-209-bounded-program-uniform-matrix2x4fv`.
+It hardens `FUNID_glProgramUniformMatrix2x4fv` (function ID 354), whose
+host-observed input is a 16-byte header followed by eight 32-bit
+`GLfloat` values per matrix. It reuses
+`glv3_get_program_uniform_matrix_fv_params` with component width eight,
+copying values into aligned storage before the unchanged OpenGL dispatch.
+C99 tests cover unaligned input, exact sizing, signed location, transpose,
+raw float bits, descriptor tails, truncation, negative/zero counts and
+output clearing.
+
+Do not alter guest IDs, argument order or transport layout. Do not infer
+proprietary guest ABI compatibility from host-side tests.
