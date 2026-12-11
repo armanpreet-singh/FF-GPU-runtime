@@ -2031,3 +2031,27 @@ raw bits, and preserves the existing `d_glDrawTexiOES_special` dispatch.
 
 This is host-side protocol validation only. It does not establish the
 proprietary Android guest producer ABI or physical GPU/display behavior.
+
+
+## 110. Bounded glFlushMappedBufferRange input (Chunk 214)
+
+The active Chunk 214 branch hardens
+`FUNID_glFlushMappedBufferRange_special` (function ID 370). Inspection of
+the legacy host handler showed a fixed 20-byte header: a 32-bit
+`GLenum` target followed by 64-bit `GLintptr` offset and 64-bit
+`GLsizeiptr` length fields. The legacy implementation used typed pointer
+dereferences at byte offsets 0, 4 and 12.
+
+The branch adds a C99 decoder that copies the target and signed range fields
+with `memcpy`, rejects null/truncated input, clears outputs on failure and
+ignores bytes beyond the fixed record. The translator materializes only the
+required header through the bounded guest-payload accessor and rejects
+builds where either host pointer-sized GL type is not 64-bit. It preserves
+the existing parameter-count guard, second data parameter,
+`d_glFlushMappedBufferRange_special` call, function ID and transport.
+
+C99 contract tests exercise unaligned input, exact header sizing, field
+order, negative and boundary signed values, trailing descriptor capacity,
+truncation, null input and missing outputs. Chunk 214 branch and PR CI are
+pending. This host-side inspection does not prove the proprietary Android
+guest producer ABI.
