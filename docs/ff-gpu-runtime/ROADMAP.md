@@ -3208,6 +3208,39 @@ function IDs, argument order, payload width or transport layout are changed.
 - [x] Add regression tests for unaligned input, signed location, unsigned
   value bit patterns, descriptor tails, truncation, null input, output
   clearing and every missing output pointer.
+- [x] Pass branch-push Express host-contract
+  [48752057298](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48752057298).
+- [x] Pass exact-head PR Express host-contract
+  [48752093265](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48752093265),
+  MergeGuard
+  [48752093281](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48752093281)
+  and full Windows Trinity/QEMU
+  [48752093378](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48752093378).
+- [x] Merge through
+  [PR #149](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/149)
+  at `4d10b6fb44d872e31b3a17d657b7cb681447c2f4`.
+- [x] Pass post-merge Express host-contract
+  [48753453890](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48753453890).
+- [ ] Pass post-merge full Windows Trinity/QEMU CI
+  [48753453984](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48753453984);
+  it was still running when Chunk 196 began.
+
+The proprietary Android guest producer ABI remains unverified. No guest
+function IDs, argument order, payload width or transport layout are changed.
+
+## Bounded glProgramUniform1f input (Chunk 196)
+
+- [x] Identify function ID 285 and the unprefixed 12-byte record:
+  `GLuint program`, signed `GLint location` and one `GLfloat` value.
+- [x] Replace raw unaligned guest-pointer reads and descriptor-sized
+  fallback allocation with bounded 12-byte guest-payload materialization.
+- [x] Decode program, signed location and raw 32-bit float bits using a
+  dedicated C99 `memcpy` decoder.
+- [x] Preserve parameter-count guard, function ID, field order, payload
+  width, guest-to-host program-ID translation, GL dispatch and transport.
+- [x] Add tests for unaligned input, exact record sizing, descriptor tails,
+  signed location, raw float bit preservation, truncation, null input,
+  output clearing and every missing output pointer.
 - [ ] Pass exact-head PR Express host-contract, MergeGuard and full
   Windows Trinity/QEMU CI.
 - [ ] Merge the chunk into `main`.

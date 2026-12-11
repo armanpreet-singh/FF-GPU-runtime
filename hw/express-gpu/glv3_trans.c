@@ -943,6 +943,40 @@ static int glv3_get_program_uniform_4ui_params(const Call_Para *input,
     return 1;
 }
 
+/* Decode glProgramUniform1f's packed program/location/value header. */
+static int glv3_get_program_uniform_1f_params(const Call_Para *input,
+    GLuint *program, GLint *location, GLfloat *value)
+{
+    unsigned char *temp;
+    int temp_allocated = 0;
+    const size_t header_bytes = 3 * sizeof(uint32_t);
+    uint32_t program_value;
+    int32_t location_value;
+    uint32_t uniform_value_bits;
+    int decoded;
+
+    if (input == NULL || program == NULL || location == NULL || value == NULL ||
+        input->data_len < header_bytes ||
+        sizeof(*program) != sizeof(program_value) ||
+        sizeof(*location) != sizeof(location_value) ||
+        sizeof(*value) != sizeof(uniform_value_bits)) {
+        return 0;
+    }
+
+    temp = glv3_get_guest_payload(input, header_bytes, &temp_allocated);
+    if (temp == NULL) return 0;
+
+    decoded = express_gpu_gl_program_uniform_1f_header_decode(temp,
+        header_bytes, &program_value, &location_value, &uniform_value_bits);
+    if (temp_allocated) g_free(temp);
+    if (!decoded) return 0;
+
+    *program = (GLuint)program_value;
+    *location = (GLint)location_value;
+    memcpy(value, &uniform_value_bits, sizeof(*value));
+    return 1;
+}
+
 /* Decode glProgramUniform2ui's packed program/location/value header. */
 static int glv3_get_program_uniform_2ui_params(const Call_Para *input,
     GLuint *program, GLint *location, GLuint *value0, GLuint *value1)
@@ -14684,61 +14718,21 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glProgramUniform1f:
-
     {
-
-        GLuint program;
-        GLint location;
-        GLfloat v0;
-
+        GLuint program = 0;
+        GLint location = 0;
+        GLfloat value = 0.0f;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glProgramUniform1f)
-        {
+
+        if (para_num < PARA_NUM_MIN_glProgramUniform1f ||
+            !glv3_get_program_uniform_1f_params(&all_para[0], &program,
+                &location, &value)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 12 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        program = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        location = *(GLint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        v0 = *(GLfloat *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-
-        glProgramUniform1f((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, v0);
+        glProgramUniform1f(
+            (GLuint)get_host_program_id(opengl_context, (unsigned int)program),
+            location, value);
     }
     break;
 
