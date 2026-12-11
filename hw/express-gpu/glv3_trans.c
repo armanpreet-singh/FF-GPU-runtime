@@ -18,6 +18,7 @@
 #include "express-gpu/express_gpu_gl_draw_tex_payload.h"
 #include "express-gpu/express_gpu_gl_flush_mapped_range_payload.h"
 #include "express-gpu/express_gpu_gl_unmap_buffer_payload.h"
+#include "express-gpu/express_gpu_gl_map_buffer_range_payload.h"
 #include "express-gpu/express_gpu_gl_query_output.h"
 #include "express-gpu/express_gpu_gl_fixed_query.h"
 #include "direct-express/direct_express_sg.h"
@@ -100,6 +101,43 @@ static int glv3_get_flush_mapped_buffer_range_params(const Call_Para *input,
     *target = (GLenum)target_value;
     *offset = (GLintptr)offset_value;
     *length = (GLsizeiptr)length_value;
+    return 1;
+}
+
+/* Materialize the fixed MapBufferRange write header into aligned GL values. */
+static int glv3_get_map_buffer_range_write_params(const Call_Para *input,
+    GLenum *target, GLintptr *offset, GLsizeiptr *length, GLbitfield *access)
+{
+    const size_t payload_bytes = EXPRESS_GPU_GL_MAP_BUFFER_RANGE_PAYLOAD_BYTES;
+    unsigned char *payload = NULL;
+    int payload_allocated = 0;
+    uint32_t target_value = 0;
+    int64_t offset_value = 0;
+    int64_t length_value = 0;
+    uint32_t access_value = 0;
+    int decoded;
+
+    if (input == NULL || target == NULL || offset == NULL || length == NULL ||
+        access == NULL || sizeof(*target) != sizeof(target_value) ||
+        sizeof(*offset) != sizeof(offset_value) ||
+        sizeof(*length) != sizeof(length_value) ||
+        sizeof(*access) != sizeof(access_value)) {
+        return 0;
+    }
+
+    payload = glv3_get_guest_payload(input, payload_bytes, &payload_allocated);
+    if (payload == NULL) return 0;
+
+    decoded = express_gpu_gl_map_buffer_range_payload_layout(payload,
+        payload_bytes, &target_value, &offset_value, &length_value,
+        &access_value);
+    if (payload_allocated) g_free(payload);
+    if (!decoded) return 0;
+
+    *target = (GLenum)target_value;
+    *offset = (GLintptr)offset_value;
+    *length = (GLsizeiptr)length_value;
+    *access = (GLbitfield)access_value;
     return 1;
 }
 
@@ -7474,65 +7512,21 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glMapBufferRange_write:
-
     {
-
-        GLenum target;
-        GLintptr offset;
-        GLsizeiptr length;
-        GLbitfield access;
-
+        GLenum target = 0;
+        GLintptr offset = 0;
+        GLsizeiptr length = 0;
+        GLbitfield access = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glMapBufferRange_write)
-        {
+
+        if (para_num < PARA_NUM_MIN_glMapBufferRange_write ||
+            !glv3_get_map_buffer_range_write_params(&all_para[0], &target,
+                &offset, &length, &access)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 24 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        offset = *(GLintptr *)(temp + temp_loc);
-        temp_loc += 8;
-
-        length = *(GLsizeiptr *)(temp + temp_loc);
-        temp_loc += 8;
-
-        access = *(GLbitfield *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-
-        d_glMapBufferRange_write(opengl_context, target, offset, length, access);
+        d_glMapBufferRange_write(opengl_context, target, offset, length,
+            access);
     }
     break;
 
