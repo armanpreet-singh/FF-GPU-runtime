@@ -4,24 +4,26 @@
 
 **Status date:** 2026-12-11
 
-**Latest main:** Chunk 214, merge commit
-`ae592673d2708879625397ed547f5d9943a046ae`, merged through
-[PR #168](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/168).
+**Latest main:** Chunk 215, merge commit
+`1b60346943a774f1ff713794171d160d12ce11c4`, merged through
+[PR #169](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/169).
+The final PR-head Express host-contract, MergeGuard and Windows Trinity/QEMU
+workflows passed. Post-merge Express host-contract passed; post-merge Windows
+Trinity/QEMU was still running at the latest check.
 
-**Latest merged chunk:** Chunk 214 bounded
-`FUNID_glFlushMappedBufferRange_special` (function ID 370), decoding its
-20-byte target/offset/length header through alignment-safe C99 parsing and
-bounded guest-payload materialization. The original data parameter and GL
-dispatch were preserved.
-
-**Current checkpoint:** Chunk 215 is active on
-`chunk-215-bounded-unmap-buffer-input`. It hardens
+**Latest merged chunk:** Chunk 215 bounded
 `FUNID_glUnmapBuffer_special` (function ID 117), replacing the legacy
-typed-pointer read and descriptor-sized fallback copy with an alignment-safe
-four-byte target decoder and bounded guest-payload materialization. The
-function ID, parameter-count guard and existing dispatch remain unchanged.
+typed-pointer read and descriptor-sized fallback with an alignment-safe
+four-byte target decoder and bounded guest-payload materialization.
 
-**Validation:** Chunk 215 branch-push and exact-head Express host-contract,
+**Current checkpoint:** Chunk 216 is active on
+`chunk-216-bounded-map-buffer-range-write`. It hardens
+`FUNID_glMapBufferRange_write` (function ID 116), replacing raw reads of
+the 24-byte target/offset/length/access header with an alignment-safe C99
+decoder and bounded guest-payload materialization. The function ID,
+parameter-count guard and existing dispatch remain unchanged.
+
+**Validation:** Chunk 216 branch-push and exact-head Express host-contract,
 MergeGuard and full Windows Trinity/QEMU workflows are pending. Post-merge
 validation has not yet occurred.
 
