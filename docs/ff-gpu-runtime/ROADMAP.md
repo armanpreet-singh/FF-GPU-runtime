@@ -188,14 +188,38 @@ runtime compatibility.
   and aligned float storage.
 - [x] Add portable regression coverage for vec4 count sizing, unaligned
   input, signed location, float bit patterns, descriptor tails and truncation.
-- [ ] Pass exact-head Express host-contract, MergeGuard and full Windows
-  Trinity/QEMU CI, then verify post-merge workflows.
+- [x] Pass exact-head Express host-contract [48780063207], MergeGuard
+  [48780063115] and full Windows Trinity/QEMU [48780063109] checks; merge as
+  PR #157 at `2a9f12603cacbae7e24eab2620fdad05b59b3b00`.
+- [x] Pass post-merge Express host-contract [48782076956]. Post-merge Windows
+  Trinity/QEMU [48782076959] was still running at the Chunk 204 start check.
 - [x] Complete the counted float-vector hardening sequence for
   `glProgramUniform1fv`, `2fv`, `3fv` and `4fv` on their respective
-  reviewed chunks, subject to this chunk's CI and merge gate.
+  reviewed chunks.
 
 This host-side work does not establish the proprietary Android guest ABI or
 runtime compatibility.
+
+
+## Bounded glProgramUniformMatrix2fv payload (Chunk 204)
+
+- [x] Confirm the observed function ID 349 and the legacy 16-byte header:
+  program, signed location, signed count and the first-byte transpose flag
+  in a four-byte slot.
+- [x] Add a matrix-specific C99 two-stage size/layout contract with checked
+  `count * components * sizeof(GLfloat)` sizing and exact full-record bounds.
+- [x] Replace the Matrix2fv handler's unaligned casts, unchecked count
+  multiplication and direct guest float pointer with exact materialization
+  and aligned float storage.
+- [x] Add regression tests for unaligned input, transpose, signed location,
+  float bit patterns, descriptor tails, truncation, negative/zero counts and
+  output clearing.
+- [ ] Pass exact-head Express host-contract, MergeGuard and full Windows
+  Trinity/QEMU CI, then verify post-merge workflows.
+
+The handler change preserves the existing function ID, parameter guard,
+field order, four-byte transpose slot, program translation, GL dispatch and
+transport. The guest producer ABI remains unverified.
 
 
 ## Protocol-contract addendum

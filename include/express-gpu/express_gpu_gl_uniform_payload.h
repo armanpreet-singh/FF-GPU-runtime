@@ -15,6 +15,17 @@ int express_gpu_gl_program_uniform_fv_payload_required_bytes(
 int express_gpu_gl_program_uniform_fv_payload_layout(const void *payload,
     size_t payload_bytes, size_t components, uint32_t *program,
     int32_t *location, int32_t *count, size_t *required_bytes);
+/* Matrix records use a 16-byte header. The transpose flag occupies the
+ * first byte of its four-byte protocol slot, followed by count * components
+ * tightly packed 32-bit GLfloat values.
+ */
+int express_gpu_gl_program_uniform_matrix_fv_payload_required_bytes(
+    const void *header, size_t header_bytes, size_t components,
+    size_t *required_bytes);
+int express_gpu_gl_program_uniform_matrix_fv_payload_layout(
+    const void *payload, size_t payload_bytes, size_t components,
+    uint32_t *program, int32_t *location, int32_t *count,
+    uint8_t *transpose, size_t *required_bytes);
 int express_gpu_gl_counted_array_bytes_with_prefix(int32_t count,
     size_t element_size, size_t prefix_bytes, size_t available_bytes,
     size_t *required_bytes);
