@@ -10,6 +10,12 @@ int express_gpu_gl_counted_array_bytes(int32_t count, size_t element_size,
  * Descriptor tail capacity is ignored; required_bytes reports the exact
  * meaningful payload length. Components must be in the range 1 through 4.
  */
+/* Decode the fixed header and compute its required size without reading
+ * beyond the 12-byte header. Full payload availability is checked separately.
+ */
+int express_gpu_gl_program_uniform_fv_payload_required_bytes(
+    const void *header, size_t header_bytes, size_t components,
+    size_t *required_bytes);
 int express_gpu_gl_program_uniform_fv_payload_layout(const void *payload,
     size_t payload_bytes, size_t components, uint32_t *program,
     int32_t *location, int32_t *count, size_t *required_bytes);
