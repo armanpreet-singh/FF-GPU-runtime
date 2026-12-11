@@ -3221,9 +3221,8 @@ function IDs, argument order, payload width or transport layout are changed.
   at `4d10b6fb44d872e31b3a17d657b7cb681447c2f4`.
 - [x] Pass post-merge Express host-contract
   [48753453890](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48753453890).
-- [ ] Pass post-merge full Windows Trinity/QEMU CI
-  [48753453984](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48753453984);
-  it was still running when Chunk 196 began.
+- [x] Pass post-merge full Windows Trinity/QEMU CI
+  [48753453984](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48753453984).
 
 The proprietary Android guest producer ABI remains unverified. No guest
 function IDs, argument order, payload width or transport layout are changed.
@@ -3240,6 +3239,38 @@ function IDs, argument order, payload width or transport layout are changed.
   width, guest-to-host program-ID translation, GL dispatch and transport.
 - [x] Add tests for unaligned input, exact record sizing, descriptor tails,
   signed location, raw float bit preservation, truncation, null input,
+  output clearing and every missing output pointer.
+- [x] Pass exact-head Express host-contract
+  [48754713358](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48754713358),
+  MergeGuard
+  [48754713396](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48754713396)
+  and full Windows Trinity/QEMU
+  [48754713657](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48754713657).
+- [x] Merge through
+  [PR #150](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/150)
+  at `46a3d74c476c603b8cd60d517b73dd4b49679983`.
+- [x] Pass post-merge Express host-contract
+  [48756846169](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48756846169).
+- [ ] Pass post-merge full Windows Trinity/QEMU CI
+  [48756846425](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48756846425);
+  it was still running when Chunk 197 began.
+
+The proprietary Android guest producer ABI remains unverified. No guest
+function IDs, argument order, payload width or transport layout are changed.
+
+
+## Bounded glProgramUniform2f input (Chunk 197)
+
+- [x] Identify function ID 286 and the unprefixed 16-byte record:
+  `GLuint program`, signed `GLint location` and two `GLfloat` values.
+- [x] Replace raw unaligned guest-pointer reads and descriptor-sized
+  fallback allocation with bounded 16-byte guest-payload materialization.
+- [x] Decode program, signed location and both raw 32-bit float patterns
+  using a dedicated C99 `memcpy` decoder.
+- [x] Preserve parameter-count guard, function ID, field order, payload
+  width, guest-to-host program-ID translation, GL dispatch and transport.
+- [x] Add tests for unaligned input, descriptor tails, signed location,
+  exact bit preservation for both float values, truncation, null input,
   output clearing and every missing output pointer.
 - [ ] Pass exact-head PR Express host-contract, MergeGuard and full
   Windows Trinity/QEMU CI.

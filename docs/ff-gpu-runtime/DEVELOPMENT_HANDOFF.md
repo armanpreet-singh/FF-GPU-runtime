@@ -1,36 +1,53 @@
-## 0. Current checkpoint: Chunk 196 in progress (2026-12-11)
+## 0. Current checkpoint: Chunk 197 in progress (2026-12-11)
 
-- Verified `main` baseline: `4d10b6fb44d872e31b3a17d657b7cb681447c2f4`, with Chunk 195 merged through
-  [PR #149](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/149)
-  at merge commit `4d10b6fb44d872e31b3a17d657b7cb681447c2f4`.
-- Chunk 195 branch-push Express host-contract [48752057298], PR-head Express
-  host-contract [48752093265], MergeGuard [48752093281] and full Windows
-  Trinity/QEMU [48752093378] passed. Post-merge Express
-  [48753453890](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48753453890)
+- Verified `main` baseline: `46a3d74c476c603b8cd60d517b73dd4b49679983`, with Chunk 196 merged through
+  [PR #150](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/150)
+  at merge commit `46a3d74c476c603b8cd60d517b73dd4b49679983`.
+- Chunk 196 exact-head Express host-contract
+  [48754713358](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48754713358),
+  MergeGuard
+  [48754713396](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48754713396)
+  and full Windows Trinity/QEMU
+  [48754713657](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48754713657)
+  passed. Post-merge Express host-contract
+  [48756846169](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48756846169)
   passed. Post-merge full Windows Trinity/QEMU
-  [48753453984](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48753453984)
+  [48756846425](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48756846425)
   was still running at the latest check.
-- Chunk 195 hardened `FUNID_glProgramUniform4ui` (function ID 284) using
-  bounded 24-byte materialization and a C99 decoder for program, signed
-  location and four unsigned values. It preserves the full unsigned bits,
-  host program-ID translation and GL dispatch.
-- Chunk 196 branch: `chunk-196-bounded-program-uniform-1f`, based on the verified Chunk 195 merge.
-- Target: harden `FUNID_glProgramUniform1f` (function ID 285). Its existing
-  unprefixed record is 12 bytes: `GLuint program`, signed `GLint location`
-  and one `GLfloat` value.
+- Chunk 196 hardened `FUNID_glProgramUniform1f` (function ID 285) with
+  bounded 12-byte materialization. The C99 decoder preserves the raw 32-bit
+  GLfloat representation, and the typed wrapper keeps guest-to-host program
+  translation and the existing GL dispatch.
+- Chunk 197 branch: `chunk-197-bounded-program-uniform-2f`, based on the verified Chunk 196 merge.
+- Target: harden `FUNID_glProgramUniform2f` (function ID 286). Its existing
+  unprefixed record is 16 bytes: `GLuint program`, signed `GLint location`,
+  and two `GLfloat` values.
 - Replace raw unaligned typed-pointer reads and descriptor-sized fallback
-  allocation with the bounded guest-payload materializer and a dedicated
-  C99 decoder. The decoder carries the float as its raw 32-bit pattern so
-  payload bits, including NaN payload bits, are not changed during parsing.
+  allocation with bounded 16-byte guest-payload materialization and a
+  dedicated C99 decoder. The decoder retains both floats as raw 32-bit words
+  until the typed wrapper copies them into `GLfloat` outputs.
 - Preserve function ID, parameter-count guard, field order, payload width,
-  host program-ID translation and `glProgramUniform1f` dispatch. Tests cover
-  unaligned input, signed location, raw float bits, descriptor tails,
-  truncation, null input, output clearing and each missing output pointer.
+  guest-to-host program-ID translation and `glProgramUniform2f` dispatch.
+  Tests cover unaligned input, signed location, both exact float bit patterns,
+  descriptor tails, truncation, null input, output clearing and each missing
+  output pointer.
 - Exact-head Express host-contract, MergeGuard and full Windows Trinity/QEMU
   checks are required before merge. Post-merge workflows must also be checked.
 - Host-side validation does not establish the proprietary Android guest
   producer ABI, Android runtime behavior, physical GPU rendering, display
   routing or target-application compatibility.
+
+## Historical checkpoint: Chunk 196 (2026-12-11)
+
+- PR [#150](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/150)
+  merged at `46a3d74c476c603b8cd60d517b73dd4b49679983`.
+- Exact-head Express host-contract [48754713358], MergeGuard
+  [48754713396] and full Windows Trinity/QEMU [48754713657] passed.
+- Post-merge Express host-contract [48756846169] passed. Post-merge full
+  Windows Trinity/QEMU [48756846425] was still running when Chunk 197 began.
+- It hardens `FUNID_glProgramUniform1f` (function ID 285) with bounded
+  12-byte decoding of program, signed location and one raw 32-bit GLfloat
+  representation, preserving program-name translation and GL dispatch.
 
 ## Historical checkpoint: Chunk 195 (2026-12-11)
 
