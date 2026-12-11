@@ -1,39 +1,51 @@
-## 0. Current checkpoint: Chunk 192 in progress (2026-12-11)
+## 0. Current checkpoint: Chunk 193 in progress (2026-12-11)
 
-- Verified `main` baseline: `618a0c5fff467bb14a70fc77fcc08fe21c43d38e`,
-  with Chunk 191 merged through
-  [PR #145](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/145).
-- Chunk 191 exact-head Express host-contract
-  [48739538402](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48739538402),
+- Verified `main` baseline: `fdca444a296d7fdb418aae8db2a5107f265fc963`,
+  with Chunk 192 merged through
+  [PR #146](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/146).
+- Chunk 192 exact-head Express host-contract
+  [48743437998](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48743437998),
   MergeGuard
-  [48739538347](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48739538347)
+  [48743437942](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48743437942)
   and full Windows Trinity/QEMU
-  [48739538394](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48739538394)
+  [48743438023](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48743438023)
   passed. Post-merge Express host-contract
-  [48741018763](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48741018763)
-  and full Windows Trinity/QEMU
-  [48741018862](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48741018862)
-  also passed.
-- Chunk 191 hardened `FUNID_glProgramUniform4i` (function ID 280)
-  through bounded 24-byte decoding of program, signed location and four
-  signed values, preserving program-ID translation and GL dispatch.
-- Chunk 192 branch: `chunk-192-bounded-program-uniform-1ui`, based on
+  [48745003941](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48745003941)
+  passed; post-merge full Windows Trinity/QEMU
+  [48745004029](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48745004029)
+  was still running when Chunk 193 began.
+- Chunk 192 hardened `FUNID_glProgramUniform1ui` (function ID 281)
+  through bounded 12-byte decoding of program, signed location and unsigned
+  value, preserving all 32 bits of the value and preserving program-ID
+  translation and GL dispatch.
+- Chunk 193 branch: `chunk-193-bounded-program-uniform-2ui`, based on
   the verified main merge above.
-- Target: harden `FUNID_glProgramUniform1ui` (function ID 281). The host
-  record is an unprefixed 12-byte payload containing `GLuint program`,
-  signed `GLint location` and unsigned `GLuint value`.
-- The unsigned value must preserve all 32 bits, including the high bit.
-  Replace unaligned typed-pointer reads and descriptor-sized fallback
+- Target: harden `FUNID_glProgramUniform2ui` (function ID 282). The host
+  record is an unprefixed 16-byte payload containing `GLuint program`,
+  signed `GLint location` and two unsigned `GLuint` values.
+- Replace unaligned typed-pointer reads and descriptor-sized fallback
   allocation with bounded guest-payload materialization and a typed
   wrapper around a dedicated C99 decoder.
 - Preserve function ID, parameter-count guard, field order, payload width,
   guest-to-host program-ID translation and GL dispatch. Regression tests
-  cover unaligned input, signed location, unsigned high-bit values,
+  cover unaligned input, signed location, both unsigned high-bit values,
   descriptor tails, truncation, null input, output clearing and missing
   output pointers.
 - Host-side checks do not establish the proprietary Android guest producer
   ABI, Android runtime behavior, physical GPU rendering, display routing
   or target-application compatibility.
+
+## Historical checkpoint — Chunk 192 (2026-12-11)
+
+- PR [#146](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/146)
+  merged at `fdca444a296d7fdb418aae8db2a5107f265fc963`.
+- Exact-head Express host-contract [48743437998], MergeGuard
+  [48743437942] and full Windows Trinity/QEMU [48743438023] passed.
+  Post-merge Express [48745003941] passed; full Windows Trinity/QEMU
+  [48745004029] was still running when Chunk 193 began.
+- It hardens `FUNID_glProgramUniform1ui` (function ID 281) with bounded
+  12-byte decoding of program, signed location and unsigned value,
+  preserving the value's high bit, program-ID translation and GL dispatch.
 
 ## Historical checkpoint — Chunk 191 (2026-12-11)
 
