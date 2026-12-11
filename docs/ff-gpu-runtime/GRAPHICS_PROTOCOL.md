@@ -1771,3 +1771,25 @@ Portable C99 tests cover unaligned vec3 records, signed location, count and
 payload sizing, raw float bit preservation, descriptor tails, truncation,
 negative and zero counts, and output clearing. These tests validate the host
 implementation only, not the proprietary Android guest producer ABI.
+
+
+## 99. Bounded glProgramUniform4fv input (Chunk 203)
+
+The `FUNID_glProgramUniform4fv` handler (function ID 348) now reuses the
+Chunk 200 C99 counted-vector sizing and layout helpers with a component width
+of four. Its unprefixed record remains a 12-byte header containing
+`GLuint program`, signed `GLint location` and signed `GLsizei count`,
+followed by exactly `count * 4 * sizeof(GLfloat)` value bytes.
+
+The runtime validates the fixed header first, computes the exact required
+payload length with checked arithmetic, verifies descriptor capacity, then
+materializes only that extent. It copies the raw float bytes into aligned
+host storage before the existing `glProgramUniform4fv` dispatch.
+Descriptor-tail capacity is ignored. Function ID, field order,
+parameter-count guard, guest-to-host program translation, GL dispatch and
+transport layout remain unchanged.
+
+Portable C99 tests cover unaligned vec4 records, signed location, count and
+payload sizing, raw float bit preservation, descriptor tails, truncation,
+negative and zero counts, and output clearing. These tests validate the host
+implementation only, not the proprietary Android guest producer ABI.
