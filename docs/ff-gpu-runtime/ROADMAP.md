@@ -122,6 +122,28 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 
 First validate DXGI/Vulkan identity correlation on actual laptops. Only then should the project add a GPU preference UI or change the emulator's rendering backend.
 
+## Counted program-uniform float-vector payload hardening (Chunk 200)
+
+- [x] Inventory the existing `glProgramUniform1fv` through `4fv` host
+  handlers and confirm their 12-byte program/location/count header.
+- [x] Add QEMU-independent C99 sizing and layout validators for counted
+  float vectors with one through four components, checked size arithmetic
+  and exact meaningful-payload sizing.
+- [x] Replace the `glProgramUniform1fv` unaligned header/value casts and
+  descriptor-sized fallback allocation with bounded materialization and an
+  aligned float copy.
+- [x] Add portable regression coverage for unaligned input, count handling,
+  truncation, descriptor tails and float bit-pattern preservation.
+- [ ] Pass exact-head Express host-contract, MergeGuard and full Windows
+  Trinity/QEMU CI, then verify post-merge workflows.
+- [ ] Apply the shared helper to the remaining `2fv`, `3fv` and `4fv`
+  handlers in separate reviewable chunks.
+
+The host decoder remains the only ABI evidence currently available. This
+work does not establish the proprietary Android guest producer layout or
+runtime compatibility.
+
+
 ## Protocol-contract addendum
 
 - [x] Check the official Trinity project documentation and public repositories for guest-side Express producer/driver source; the official project website identifies the guest implementation as proprietary and unpublished.

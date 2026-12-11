@@ -2,6 +2,7 @@
 #include "glad/glad.h"
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 static int failures, checks;
 static void check(int condition, const char *message) {
     ++checks;
@@ -607,6 +608,181 @@ int main(void) {
           GL_CURRENT_VERTEX_ATTRIB, sizeof(GLfloat),
           vertex_attrib_vec4_bytes, NULL),
           "vertex-attrib value query rejects missing output-size pointer");
+
+    /* First-stage sizing reads only the fixed header and validates arithmetic. */
+    {
+        const size_t header_bytes = 3 * sizeof(uint32_t);
+        uint8_t header[3 * sizeof(uint32_t)] = {0};
+        const int32_t count = 7;
+        size_t required_bytes = 99;
+        memcpy(header + 2 * sizeof(uint32_t), &count, sizeof(count));
+        check(express_gpu_gl_program_uniform_fv_payload_required_bytes(header,
+                  header_bytes, 1, &required_bytes) &&
+                  required_bytes == header_bytes + 7 * sizeof(uint32_t),
+              "counted-float sizing computes the required length from only the fixed header");
+        check(express_gpu_gl_program_uniform_fv_payload_required_bytes(header,
+                  header_bytes, 4, &required_bytes) &&
+                  required_bytes == header_bytes + 28 * sizeof(uint32_t),
+              "counted-float sizing accounts for the component width");
+        {
+            const int32_t negative_count = -1;
+            memcpy(header + 2 * sizeof(uint32_t), &negative_count,
+                sizeof(negative_count));
+            required_bytes = 99;
+            check(!express_gpu_gl_program_uniform_fv_payload_required_bytes(
+                      header, header_bytes, 1, &required_bytes) &&
+                      required_bytes == 0,
+                  "counted-float sizing rejects negative counts and clears output");
+        }
+        {
+            const int32_t maximum_count = INT32_MAX;
+            memcpy(header + 2 * sizeof(uint32_t), &maximum_count,
+                sizeof(maximum_count));
+            required_bytes = 99;
+#if SIZE_MAX <= UINT32_MAX
+            check(!express_gpu_gl_program_uniform_fv_payload_required_bytes(
+                      header, header_bytes, 4, &required_bytes) &&
+                      required_bytes == 0,
+                  "counted-float sizing rejects size overflow on 32-bit size_t");
+#else
+            check(express_gpu_gl_program_uniform_fv_payload_required_bytes(
+                      header, header_bytes, 4, &required_bytes) &&
+                      required_bytes == header_bytes +
+                          (size_t)INT32_MAX * 4 * sizeof(uint32_t),
+                  "counted-float sizing computes the largest 64-bit payload without overflow");
+#endif
+        }
+        check(!express_gpu_gl_program_uniform_fv_payload_required_bytes(
+                  header, header_bytes - 1, 1, &required_bytes),
+              "counted-float sizing rejects a truncated fixed header");
+        check(!express_gpu_gl_program_uniform_fv_payload_required_bytes(
+                  NULL, header_bytes, 1, &required_bytes),
+              "counted-float sizing rejects a null header");
+        check(!express_gpu_gl_program_uniform_fv_payload_required_bytes(
+                  header, header_bytes, 0, &required_bytes),
+              "counted-float sizing rejects zero components");
+        check(!express_gpu_gl_program_uniform_fv_payload_required_bytes(
+                  header, header_bytes, 5, &required_bytes),
+              "counted-float sizing rejects components above four");
+        check(!express_gpu_gl_program_uniform_fv_payload_required_bytes(
+                  header, header_bytes, 1, NULL),
+              "counted-float sizing rejects a missing output pointer");
+    }
+
+    /* glProgramUniform1fv uses a 12-byte header followed by count floats. */
+    {
+        const size_t header_bytes = 3 * sizeof(uint32_t);
+        const uint32_t expected_program = UINT32_C(0xF1234567);
+        const int32_t expected_location = INT32_MIN + INT32_C(73);
+        const int32_t expected_count = 3;
+        const uint32_t expected_values[3] = {
+            UINT32_C(0x80000000), UINT32_C(0x7FC12345), UINT32_C(0xFF800000)
+        };
+        uint8_t payload[3 * sizeof(uint32_t) + sizeof(expected_values) +
+            sizeof(uint32_t)] = {0};
+        uint8_t unaligned_storage[sizeof(payload) + 1] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        uint32_t decoded_program = UINT32_C(0xFFFFFFFF);
+        int32_t decoded_location = INT32_C(99);
+        int32_t decoded_count = INT32_C(99);
+        size_t required_bytes = 99;
+        size_t expected_bytes = header_bytes + sizeof(expected_values);
+
+        memcpy(payload, &expected_program, sizeof(expected_program));
+        memcpy(payload + sizeof(uint32_t), &expected_location,
+            sizeof(expected_location));
+        memcpy(payload + 2 * sizeof(uint32_t), &expected_count,
+            sizeof(expected_count));
+        memcpy(payload + header_bytes, expected_values, sizeof(expected_values));
+        memset(payload + expected_bytes, 0xA5, sizeof(uint32_t));
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_program_uniform_fv_payload_layout(unaligned,
+                  sizeof(payload), 1, &decoded_program, &decoded_location,
+                  &decoded_count, &required_bytes),
+              "glProgramUniform1fv accepts an unaligned counted-float record");
+        check(decoded_program == expected_program &&
+                  decoded_location == expected_location &&
+                  decoded_count == expected_count,
+              "glProgramUniform1fv decodes program, signed location and count in order");
+        check(required_bytes == expected_bytes,
+              "glProgramUniform1fv computes the exact header plus counted-float byte length");
+        check(memcmp(unaligned + header_bytes, expected_values,
+                  sizeof(expected_values)) == 0,
+              "glProgramUniform1fv payload retains negative-zero, NaN and infinity bit patterns");
+        check(express_gpu_gl_program_uniform_fv_payload_layout(unaligned,
+                  expected_bytes, 1, &decoded_program, &decoded_location,
+                  &decoded_count, &required_bytes) &&
+                  required_bytes == expected_bytes,
+              "glProgramUniform1fv accepts exact capacity and ignores descriptor tail bytes");
+
+        decoded_program = UINT32_MAX;
+        decoded_location = INT32_MAX;
+        decoded_count = INT32_MAX;
+        required_bytes = 99;
+        check(!express_gpu_gl_program_uniform_fv_payload_layout(unaligned,
+                  expected_bytes - 1, 1, &decoded_program, &decoded_location,
+                  &decoded_count, &required_bytes),
+              "glProgramUniform1fv rejects a truncated counted-float payload");
+        check(decoded_program == 0 && decoded_location == 0 &&
+                  decoded_count == 0 && required_bytes == 0,
+              "glProgramUniform1fv clears decoded outputs after truncation");
+
+        {
+            const int32_t negative_count = -1;
+            memcpy(payload + 2 * sizeof(uint32_t), &negative_count,
+                sizeof(negative_count));
+            memcpy(unaligned, payload, sizeof(payload));
+            check(!express_gpu_gl_program_uniform_fv_payload_layout(unaligned,
+                      sizeof(payload), 1, &decoded_program, &decoded_location,
+                      &decoded_count, &required_bytes),
+                  "glProgramUniform1fv rejects a negative element count");
+        }
+
+        {
+            const int32_t zero_count = 0;
+            memcpy(payload + 2 * sizeof(uint32_t), &zero_count,
+                sizeof(zero_count));
+            memcpy(unaligned, payload, sizeof(payload));
+            check(express_gpu_gl_program_uniform_fv_payload_layout(unaligned,
+                      header_bytes, 1, &decoded_program, &decoded_location,
+                      &decoded_count, &required_bytes) &&
+                      decoded_count == 0 && required_bytes == header_bytes,
+                  "glProgramUniform1fv accepts zero count with a header-only payload");
+        }
+
+        check(!express_gpu_gl_program_uniform_fv_payload_layout(unaligned,
+                  sizeof(payload), 0, &decoded_program, &decoded_location,
+                  &decoded_count, &required_bytes),
+              "counted-float layout rejects zero components");
+        check(!express_gpu_gl_program_uniform_fv_payload_layout(unaligned,
+                  sizeof(payload), 5, &decoded_program, &decoded_location,
+                  &decoded_count, &required_bytes),
+              "counted-float layout rejects components above four");
+        check(!express_gpu_gl_program_uniform_fv_payload_layout(NULL,
+                  sizeof(payload), 1, &decoded_program, &decoded_location,
+                  &decoded_count, &required_bytes),
+              "counted-float layout rejects a null record");
+        check(decoded_program == 0 && decoded_location == 0 &&
+                  decoded_count == 0 && required_bytes == 0,
+              "counted-float layout clears outputs after null input");
+        check(!express_gpu_gl_program_uniform_fv_payload_layout(unaligned,
+                  sizeof(payload), 1, NULL, &decoded_location,
+                  &decoded_count, &required_bytes),
+              "counted-float layout rejects a missing program output");
+        check(!express_gpu_gl_program_uniform_fv_payload_layout(unaligned,
+                  sizeof(payload), 1, &decoded_program, NULL,
+                  &decoded_count, &required_bytes),
+              "counted-float layout rejects a missing location output");
+        check(!express_gpu_gl_program_uniform_fv_payload_layout(unaligned,
+                  sizeof(payload), 1, &decoded_program, &decoded_location,
+                  NULL, &required_bytes),
+              "counted-float layout rejects a missing count output");
+        check(!express_gpu_gl_program_uniform_fv_payload_layout(unaligned,
+                  sizeof(payload), 1, &decoded_program, &decoded_location,
+                  &decoded_count, NULL),
+              "counted-float layout rejects a missing required-size output");
+    }
 
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
