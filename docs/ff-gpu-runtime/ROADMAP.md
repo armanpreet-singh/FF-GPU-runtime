@@ -3518,8 +3518,41 @@ function IDs, argument order, payload width or transport layout are changed.
   signed location, transpose, raw float bits, descriptor tails,
   truncation, negative/zero counts and output clearing.
 - [x] Review the complete branch diff: seven intended files changed, with no unrelated paths.
-- [ ] Pass exact-head Express host-contract, MergeGuard and full
-  Windows Trinity/QEMU CI.
+- [x] Pass exact-head Express host-contract
+  [48801942642](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48801942642),
+  MergeGuard
+  [48801942814](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48801942814)
+  and full Windows Trinity/QEMU CI
+  [48801942979](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48801942979).
+- [x] Merge through
+  [PR #162](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/162)
+  at `3cd635b5c25a68d2e6f4ff9ff29c6bb601bb060a`.
+- [ ] Pass post-merge Express host-contract
+  [48804352253](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48804352253)
+  and full Windows Trinity/QEMU CI
+  [48804352284](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48804352284);
+  both were in progress at the latest check.
+
+The proprietary Android guest producer ABI remains unverified. These
+host-side changes do not claim Android runtime compatibility or physical
+GPU/display validation.
+
+
+## Bounded glProgramUniformMatrix2x4fv input (Chunk 209)
+
+- [x] Verify the merged Chunk 208 baseline at
+  `3cd635b5c25a68d2e6f4ff9ff29c6bb601bb060a`.
+- [x] Inspect the legacy `FUNID_glProgramUniformMatrix2x4fv` handler
+  (function ID 354) and confirm its host-observed 16-byte header plus
+  eight `GLfloat` values per matrix.
+- [x] Reuse the bounded matrix runtime materializer with component width
+  eight; preserve function ID, parameter-count guard, header, transpose,
+  program translation, dispatch and transport.
+- [x] Add C99 coverage for unaligned input, exact eight-float sizing,
+  signed location, transpose, float bit preservation, descriptor tails,
+  truncation, negative/zero counts and output clearing.
+- [ ] Pass branch-push and exact-head Express host-contract,
+  MergeGuard and full Windows Trinity/QEMU CI.
 - [ ] Merge the chunk into `main`.
 - [ ] Pass post-merge Express host-contract and full Windows Trinity/QEMU CI.
 
