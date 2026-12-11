@@ -2600,3 +2600,30 @@ output clearing.
 
 Do not alter guest IDs, argument order or transport layout. Do not infer
 proprietary guest ABI compatibility from host-side tests.
+
+
+## Development continuation checkpoint: 11 December 2026 (Chunk 210)
+
+Chunk 209 (`FUNID_glProgramUniformMatrix2x4fv`, function ID 354) merged
+through [PR #163](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/163)
+at `74dc18cede63aa5e606072b695cff80548892d7d`. Exact-head Express
+host-contract [48805264883](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48805264883),
+MergeGuard [48805264801](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48805264801)
+and full Windows Trinity/QEMU [48805264830](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48805264830)
+passed. Post-merge Express host-contract [48807959318](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48807959318)
+passed; post-merge Windows Trinity/QEMU
+[48807959346](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48807959346)
+was still running when Chunk 210 started.
+
+Chunk 210 is active on `chunk-210-bounded-program-uniform-matrix4x2fv`.
+It hardens `FUNID_glProgramUniformMatrix4x2fv` (function ID 355). The
+host-observed record has a 16-byte header followed by eight 32-bit
+`GLfloat` values per matrix. The handler reuses
+`glv3_get_program_uniform_matrix_fv_params` with component width eight,
+copying values into aligned storage before the unchanged OpenGL dispatch.
+C99 tests cover unaligned input, exact sizing, signed location, transpose,
+raw float bits, descriptor tails, truncation, negative/zero counts and
+output clearing.
+
+Do not alter guest IDs, argument order or transport layout. Do not infer
+proprietary guest ABI compatibility from host-side tests.
