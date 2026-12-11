@@ -18419,99 +18419,27 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             location, count, transpose, value);
         g_free(value);
     }
-    break;    case FUNID_glProgramUniformMatrix2x4fv:
-
+    case FUNID_glProgramUniformMatrix2x4fv:
     {
-        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
         GLuint program = 0;
         GLint location = 0;
         GLsizei count = 0;
         GLboolean transpose = 0;
-        size_t required_bytes = 0;
-        size_t payload_len = all_para[0].data_len;
-        size_t value_bytes = 0;
-        unsigned char header[16];
-        unsigned char *payload = NULL;
         GLfloat *value = NULL;
-        int null_flag = 0;
-        int owns_payload = 0;
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
 
         if (para_num < PARA_NUM_MIN_glProgramUniformMatrix2x4fv ||
-            payload_len < sizeof(header))
-        {
+            !glv3_get_program_uniform_matrix_fv_params(&all_para[0], 8,
+                &program, &location, &count, &transpose, &value)) {
             break;
-        }
-
-        if (!express_gpu_gl_program_uniform_matrix_fv_payload_required_bytes(
-                all_para[0].data, payload_len, 8, &required_bytes))
-        {
-            break;
-        }
-
-        payload = get_direct_ptr(all_para[0].data, &null_flag);
-        if (payload == NULL)
-        {
-            if (null_flag != 0)
-            {
-                break;
-            }
-
-            payload = g_malloc(required_bytes);
-            if (payload == NULL)
-            {
-                break;
-            }
-            owns_payload = 1;
-            if (guest_write(all_para[0].data, payload, 0, required_bytes) !=
-                required_bytes)
-            {
-                g_free(payload);
-                break;
-            }
-        }
-
-        if (!express_gpu_gl_program_uniform_matrix_fv_payload_layout(
-                payload, required_bytes, 8, (uint32_t *)&program,
-                (int32_t *)&location, (int32_t *)&count,
-                (uint8_t *)&transpose, &value_bytes) ||
-            value_bytes != required_bytes)
-        {
-            if (owns_payload)
-            {
-                g_free(payload);
-            }
-            break;
-        }
-
-        memcpy(header, payload, sizeof(header));
-        value_bytes = required_bytes - sizeof(header);
-        if (value_bytes != 0)
-        {
-            value = g_malloc(value_bytes);
-            if (value == NULL)
-            {
-                if (owns_payload)
-                {
-                    g_free(payload);
-                }
-                break;
-            }
-            memcpy(value, payload + sizeof(header), value_bytes);
         }
 
         glProgramUniformMatrix2x4fv(
             (GLuint)get_host_program_id(opengl_context, (unsigned int)program),
             location, count, transpose, value);
-
         g_free(value);
-        if (owns_payload)
-        {
-            g_free(payload);
-        }
     }
     break;
-
-
     case FUNID_glProgramUniformMatrix4x2fv:
 
     {
