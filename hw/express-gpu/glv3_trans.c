@@ -18419,6 +18419,8 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             location, count, transpose, value);
         g_free(value);
     }
+    break;
+
     case FUNID_glProgramUniformMatrix2x4fv:
     {
         GLuint program = 0;
