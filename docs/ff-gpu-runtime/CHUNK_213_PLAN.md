@@ -25,6 +25,7 @@ The old code reads fields through potentially unaligned typed pointer casts.
   `memcpy`.
 - Keep the existing parameter-count guard and
   `d_glDrawTexiOES_special` dispatch unchanged.
+- Register the new runtime object in `hw/express-gpu/Makefile.objs` so the production Trinity/QEMU link includes the decoder.
 - Add a dedicated C99 contract test target and register it with CTest.
 
 ## Contract coverage
@@ -35,9 +36,13 @@ missing output pointers.
 
 ## Validation status
 
-- [x] Implementation, C99 tests and CTest registration prepared.
+- [x] Implementation, C99 tests, CTest registration and production Makefile object registration prepared.
 - [x] Roadmap, status, handoff and protocol documentation updated.
-- [ ] Branch-push and exact-head Express host-contract CI.
+- [x] First exact-head Express host-contract CI passed.
+- [x] Diagnose the initial Windows link failure: the decoder object was absent from `hw/express-gpu/Makefile.objs`.
+- [x] Register `express_gpu_gl_draw_tex_payload.o` in the Express GPU production object list.
+- [ ] Re-run Windows Trinity/QEMU after the build registration fix.
+- [ ] Re-run latest-head Express host-contract CI after the fix.
 - [ ] MergeGuard.
 - [ ] Full Windows Trinity/QEMU CI.
 - [ ] PR merge and post-merge CI.
