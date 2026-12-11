@@ -38,7 +38,7 @@
 - Exact-head Express host-contract [48849823876], MergeGuard [48849823976]
   and full Windows Trinity/QEMU [48849824114] passed.
 - Post-merge Express host-contract [48851559140] passed; post-merge Windows
-  Trinity/QEMU [48851558931] was still running at the Chunk 220 checkpoint.
+  Trinity/QEMU [48851558931] also passed by the Chunk 220 checkpoint.
 - It hardened `FUNID_glCompressedTexImage2D_without_bound` (function
   ID 373) with a bounded 28-byte decoder and kept image data in the separate
   second parameter.
