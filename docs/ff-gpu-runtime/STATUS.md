@@ -818,3 +818,44 @@ validation are pending.
 
 The proprietary guest producer ABI, Android runtime, physical GPU rendering
 and application compatibility remain unverified.
+
+
+## Current checkpoint: 11 December 2026 (Chunk 213)
+
+Chunk 211 (`FUNID_glProgramUniformMatrix3x4fv`, function ID 356) merged
+through [PR #165](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/165)
+at `59e5bf290ed57d38b626526f285c5c7f65478cc1`. Exact-head Express
+host-contract [48816085048](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48816085048),
+MergeGuard [48816085047](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48816085047)
+and full Windows Trinity/QEMU [48816085124](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48816085124)
+passed. Post-merge Express host-contract
+[48818720018](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48818720018)
+and Windows Trinity/QEMU
+[48818719992](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48818719992)
+passed.
+
+Chunk 212 (`FUNID_glProgramUniformMatrix4x3fv`, function ID 357) merged
+through [PR #166](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/166)
+at `379cfe571dbebf2c763e54963a27f7be289197c9`. Exact-head Express
+host-contract [48819456725](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48819456725),
+MergeGuard [48819456916](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48819456916)
+and full Windows Trinity/QEMU [48819456758](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48819456758)
+passed. Post-merge Express host-contract
+[48821966522](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48821966522)
+and Windows Trinity/QEMU
+[48821966291](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48821966291)
+also passed. The verified baseline for Chunk 213 is
+`379cfe571dbebf2c763e54963a27f7be289197c9`.
+
+Chunk 213 is active on `chunk-213-bounded-draw-tex-i-payload`. It
+hardens `FUNID_glDrawTexiOES` (function ID 364), whose inspected host
+handler consumes five 32-bit integer fields followed by four 32-bit float
+fields. A dedicated C99 decoder copies the fixed 36-byte payload with
+`memcpy`, validates capacity, clears outputs on failure, and preserves
+float bit patterns. The runtime materializes the payload through the
+bounded guest-payload path before the existing GL-special dispatch. A
+dedicated contract test executable is registered with CTest. Branch and
+PR validation are pending.
+
+The proprietary guest producer ABI, Android runtime, physical GPU rendering
+and application compatibility remain unverified.
