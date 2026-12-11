@@ -1217,7 +1217,7 @@ int main(void) {
               "glProgramUniformMatrix3fv sizing uses a 16-byte header and nine floats per matrix");
         check(express_gpu_gl_program_uniform_matrix_fv_payload_layout(unaligned,
                   sizeof(payload), 9, &decoded_program, &decoded_location,
-                  &decoded_count, &decoded_transpose),
+                  &decoded_count, &decoded_transpose, &required_bytes),
               "glProgramUniformMatrix3fv accepts an unaligned matrix record");
         check(decoded_program == expected_program &&
                   decoded_location == expected_location &&
