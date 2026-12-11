@@ -1727,3 +1727,25 @@ exact count-derived length, raw float bit patterns, descriptor-tail ignoring,
 truncation, negative and zero counts, invalid component widths, null input
 and missing outputs. These host-side tests do not establish compatibility
 with the proprietary Android guest producer ABI.
+
+
+## 97. Bounded glProgramUniform2fv input (Chunk 201)
+
+The `FUNID_glProgramUniform2fv` handler (function ID 346) now reuses the
+Chunk 200 C99 counted-vector sizing and layout helpers with a component width
+of two. Its unprefixed record remains a 12-byte header containing
+`GLuint program`, signed `GLint location` and signed `GLsizei count`,
+followed by exactly `count * 2 * sizeof(GLfloat)` value bytes.
+
+The runtime validates the fixed header first, computes the exact required
+payload length with checked arithmetic, verifies available descriptor
+capacity, then materializes only that extent. It copies the raw float bytes
+into aligned host storage before calling the existing `glProgramUniform2fv`
+dispatch. Descriptor-tail capacity is ignored. Function ID, field order,
+parameter-count guard, guest-to-host program translation, GL dispatch and
+transport layout remain unchanged.
+
+Portable C99 tests cover unaligned vec2 records, signed location, count and
+payload sizing, raw float bit preservation, descriptor tails, truncation,
+negative and zero counts, and output clearing. The tests validate the host
+implementation only, not the proprietary Android guest producer ABI.
