@@ -4,36 +4,37 @@
 
 **Status date:** 2026-12-11
 
-**Latest main:** Chunk 205, merge commit
-`f3ffee4e0bcc66387b8c5613b72b0e807190e818`, merged through
-[PR #159](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/159).
+**Latest main:** Chunk 206, merge commit
+`df65a2f4c19424f12930ee1db0278d6a1c4b3005`, merged through
+[PR #160](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/160).
 Exact-head Express host-contract
-[48792327618](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48792327618),
+[48795479299](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48795479299),
 MergeGuard
-[48792327855](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48792327855)
+[48795479188](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48795479188)
 and full Windows Trinity/QEMU
-[48792327689](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48792327689)
+[48795479310](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48795479310)
 passed. Post-merge Express host-contract
-[48793757653](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48793757653)
+[48797772206](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48797772206)
 passed; post-merge Windows Trinity/QEMU
-[48793757648](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48793757648)
-was still running at the Chunk 206 start check.
+[48797772147](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48797772147)
+was still running at the Chunk 207 start check.
 
-**Latest merged chunk:** Chunk 205 hardened
-`FUNID_glProgramUniformMatrix3fv` (function ID 350) by reusing the
-matrix-specific fixed-header helpers with nine float components. The
+**Latest merged chunk:** Chunk 206 hardened
+`FUNID_glProgramUniformMatrix4fv` (function ID 351) by reusing the
+matrix-specific fixed-header helpers with sixteen float components. The
 runtime performs bounded two-stage materialization and copies matrix data
 to aligned host storage. Function ID, header, transpose slot, translation
 and GL dispatch remain unchanged.
 
-**Current checkpoint:** Chunk 206 is in progress on
-`chunk-206-bounded-program-uniform-matrix4fv`, based on
-`f3ffee4e0bcc66387b8c5613b72b0e807190e818`. It hardens
-`FUNID_glProgramUniformMatrix4fv` (function ID 351) by reusing the
-matrix payload validator and runtime materializer with sixteen floats per
-matrix. Header, transpose slot and host GL dispatch remain unchanged.
-Host-side checks do not establish the proprietary guest ABI, Android
-runtime, physical rendering, display routing or application compatibility.
+**Current checkpoint:** Chunk 207 is in progress on
+`chunk-207-bounded-program-uniform-matrix2x3fv`, based on
+`df65a2f4c19424f12930ee1db0278d6a1c4b3005`. It hardens
+`FUNID_glProgramUniformMatrix2x3fv` (function ID 352) by reusing the
+matrix payload validator and runtime materializer with six floats per
+matrix. Header, transpose slot, translation and existing GL dispatch
+remain unchanged. Host-side checks do not establish the proprietary guest
+ABI, Android runtime, physical rendering, display routing or application
+compatibility.
 
 
 Chunk 144 hardened `glTexParameterf`, `glTexParameteri`, `glTexParameterfv` and `glTexParameteriv`. PR #98 merged as `1e2b11ca97c49ed9b61c064aeb8e7153f6364af9`. Exact-head PR Express host-contract [48237261790](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48237261790), full Windows Trinity/QEMU [48237262291](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48237262291) and MergeGuard [48237261700](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48237261700) passed. Merge-push Express host-contract [48238582267](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48238582267) and full Windows Trinity/QEMU [48238582067](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48238582067) passed.
