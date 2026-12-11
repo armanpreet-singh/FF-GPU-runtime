@@ -54,3 +54,4 @@ common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_gl_query_output.o
 common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_gl_fixed_query.o
 common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_gl_draw_tex_payload.o
 common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_gl_flush_mapped_range_payload.o
+common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_gl_unmap_buffer_payload.o
