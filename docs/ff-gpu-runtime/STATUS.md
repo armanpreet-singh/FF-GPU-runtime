@@ -4,37 +4,36 @@
 
 **Status date:** 2026-12-11
 
-**Latest main:** Chunk 216, merge commit
-`0f6f5ade31738be5901152ddd7f45f779a35925e`, merged through
-[PR #170](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/170).
-Exact-head Express host-contract
-[48836608938](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48836608938),
-MergeGuard
-[48836609119](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48836609119)
-and full Windows Trinity/QEMU
-[48836609024](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48836609024)
+**Latest main:** Chunk 217, merge commit
+`cf0694390550567a317b6dc97c2077ae701566c2`, merged through
+[PR #171](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/171).
+Exact-head build [48841849083](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48841849083),
+Express host-contract [48841848959](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48841848959)
+and MergeGuard [48841849061](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48841849061)
 passed. Post-merge Express host-contract
-[48839241073](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48839241073)
-and full Windows Trinity/QEMU
-[48839241326](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48839241326)
-also passed.
+[48844277441](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48844277441)
+passed. Post-merge Windows Trinity/QEMU
+[48844277523](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48844277523)
+was still building at the Chunk 218 start checkpoint.
 
-**Latest merged chunk:** Chunk 216 bounded
-`FUNID_glMapBufferRange_write` (function ID 116), decoding the fixed
-24-byte target/offset/length/access header with alignment-safe C99 parsing
-and bounded guest-payload materialization.
+**Latest merged chunk:** Chunk 217 bounded
+`FUNID_glBufferData_custom` (function ID 371), decoding the fixed 16-byte
+target/size/usage header with alignment-safe C99 parsing and bounded
+guest-payload materialization. The separate data parameter, function ID,
+parameter-count guard and GL dispatch remain unchanged.
 
-**Current checkpoint:** Chunk 217 is active on
-`chunk-217-bounded-buffer-data-input`. It hardens
-`FUNID_glBufferData_custom` (function ID 371), replacing raw reads of
-the fixed 16-byte target/size/usage header and descriptor-sized fallback
-copy with an alignment-safe C99 decoder and bounded guest-payload
-materialization. The separate data parameter, function ID, parameter-count
-guard and existing dispatch remain unchanged.
+**Current checkpoint:** Chunk 218 is active on
+`chunk-218-bounded-buffer-sub-data-input`, based on
+`cf0694390550567a317b6dc97c2077ae701566c2`. It hardens
+`FUNID_glBufferSubData_custom` (function ID 372), replacing direct reads of
+the fixed 20-byte target/offset/size header with an alignment-safe C99 decoder
+and bounded guest-payload materialization. The second data parameter,
+function ID, parameter-count guard and existing dispatch remain unchanged.
 
-**Validation:** Chunk 217 branch-push and exact-head Express host-contract,
-MergeGuard and full Windows Trinity/QEMU workflows are pending. Post-merge
-validation has not yet occurred.
+**Validation:** Chunk 218 implementation and documentation are on the feature
+branch. Branch-push and exact-head Express host-contract, MergeGuard and full
+Windows Trinity/QEMU workflows remain pending. Post-merge validation will
+follow after review and merge.
 
 Host-side checks do not establish the proprietary Android guest producer
 ABI, Android runtime behavior, physical GPU rendering, display routing or
