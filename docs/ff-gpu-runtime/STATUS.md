@@ -844,18 +844,36 @@ passed. Post-merge Express host-contract
 [48821966522](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48821966522)
 passed. Post-merge Windows Trinity/QEMU
 [48821966291](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48821966291)
-is still running the Trinity/QEMU build. The verified baseline for Chunk 213 is
+passed after the initial checkpoint. The verified baseline for Chunk 213 is
 `379cfe571dbebf2c763e54963a27f7be289197c9`.
 
-Chunk 213 is active on `chunk-213-bounded-draw-tex-i-payload`. It
-hardens `FUNID_glDrawTexiOES` (function ID 364), whose inspected host
-handler consumes five 32-bit integer fields followed by four 32-bit float
-fields. A dedicated C99 decoder copies the fixed 36-byte payload with
-`memcpy`, validates capacity, clears outputs on failure, and preserves
-float bit patterns. The runtime materializes the payload through the
-bounded guest-payload path before the existing GL-special dispatch. A
-dedicated contract test executable is registered with CTest. Branch and
-PR validation are pending.
+Chunk 213 (`FUNID_glDrawTexiOES`, function ID 364) merged through
+[PR #167](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/167) at
+`0ecb2f1a687da1385ee5280fd91c03e2d5e510fc`. Its post-fix branch-push
+Express host-contract [48826108081](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48826108081),
+exact-head Express host-contract
+[48826210871](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48826210871),
+MergeGuard [48826210644](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48826210644)
+and full Windows Trinity/QEMU
+[48826210642](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48826210642)
+passed. Post-merge Express host-contract
+[48828711014](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48828711014)
+passed. Post-merge Windows Trinity/QEMU
+[48828711068](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48828711068)
+was still running at this checkpoint.
 
-The proprietary guest producer ABI, Android runtime, physical GPU rendering
-and application compatibility remain unverified.
+Chunk 214 is active on `chunk-214-bounded-flush-mapped-range-payload`.
+It hardens `FUNID_glFlushMappedBufferRange_special` (function ID 370).
+The inspected host-side header is 20 bytes: a 32-bit target followed by
+signed 64-bit offset and length values. The new C99 helper copies each
+field with `memcpy`, rejects truncated/null input, clears outputs on
+failure and ignores tail capacity. The runtime wrapper uses the bounded
+guest-payload accessor and verifies that host `GLintptr` and
+`GLsizeiptr` are 64-bit before conversion. The original second data
+parameter, command ID, parameter guard and special GL dispatch are
+preserved. A standalone C99 contract test is registered with CTest, and
+the new runtime object is registered in the production Makefile.
+
+Branch and PR validation for Chunk 214 are pending. The proprietary guest
+producer ABI, Android runtime, physical GPU rendering and application
+compatibility remain unverified.

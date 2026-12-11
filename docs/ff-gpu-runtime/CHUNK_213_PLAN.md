@@ -41,11 +41,20 @@ missing output pointers.
 - [x] First exact-head Express host-contract CI passed.
 - [x] Diagnose the initial Windows link failure: the decoder object was absent from `hw/express-gpu/Makefile.objs`.
 - [x] Register `express_gpu_gl_draw_tex_payload.o` in the Express GPU production object list.
-- [ ] Re-run Windows Trinity/QEMU after the build registration fix.
-- [ ] Re-run latest-head Express host-contract CI after the fix.
-- [ ] MergeGuard.
-- [ ] Full Windows Trinity/QEMU CI.
-- [ ] PR merge and post-merge CI.
+- [x] Pass post-fix branch-push Express host-contract CI
+  [48826108081](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48826108081).
+- [x] Pass exact-head Express host-contract CI
+  [48826210871](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48826210871),
+  MergeGuard [48826210644](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48826210644)
+  and full Windows Trinity/QEMU
+  [48826210642](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48826210642).
+- [x] Merge through [PR #167](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/167)
+  at `0ecb2f1a687da1385ee5280fd91c03e2d5e510fc`.
+- [x] Pass post-merge Express host-contract
+  [48828711014](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48828711014).
+- [ ] Complete post-merge Windows Trinity/QEMU
+  [48828711068](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48828711068),
+  which is still in progress at this checkpoint.
 
 The Android guest producer ABI and physical GPU/display behavior remain
 unverified.
