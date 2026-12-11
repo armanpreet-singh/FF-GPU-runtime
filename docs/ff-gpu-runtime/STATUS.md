@@ -4,26 +4,35 @@
 
 **Status date:** 2026-12-11
 
-**Latest main:** Chunk 215, merge commit
-`1b60346943a774f1ff713794171d160d12ce11c4`, merged through
-[PR #169](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/169).
-The final PR-head Express host-contract, MergeGuard and Windows Trinity/QEMU
-workflows passed. Post-merge Express host-contract passed; post-merge Windows
-Trinity/QEMU was still running at the latest check.
+**Latest main:** Chunk 216, merge commit
+`0f6f5ade31738be5901152ddd7f45f779a35925e`, merged through
+[PR #170](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/170).
+Exact-head Express host-contract
+[48836608938](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48836608938),
+MergeGuard
+[48836609119](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48836609119)
+and full Windows Trinity/QEMU
+[48836609024](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48836609024)
+passed. Post-merge Express host-contract
+[48839241073](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48839241073)
+and full Windows Trinity/QEMU
+[48839241326](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48839241326)
+also passed.
 
-**Latest merged chunk:** Chunk 215 bounded
-`FUNID_glUnmapBuffer_special` (function ID 117), replacing the legacy
-typed-pointer read and descriptor-sized fallback with an alignment-safe
-four-byte target decoder and bounded guest-payload materialization.
+**Latest merged chunk:** Chunk 216 bounded
+`FUNID_glMapBufferRange_write` (function ID 116), decoding the fixed
+24-byte target/offset/length/access header with alignment-safe C99 parsing
+and bounded guest-payload materialization.
 
-**Current checkpoint:** Chunk 216 is active on
-`chunk-216-bounded-map-buffer-range-write`. It hardens
-`FUNID_glMapBufferRange_write` (function ID 116), replacing raw reads of
-the 24-byte target/offset/length/access header with an alignment-safe C99
-decoder and bounded guest-payload materialization. The function ID,
-parameter-count guard and existing dispatch remain unchanged.
+**Current checkpoint:** Chunk 217 is active on
+`chunk-217-bounded-buffer-data-input`. It hardens
+`FUNID_glBufferData_custom` (function ID 371), replacing raw reads of
+the fixed 16-byte target/size/usage header and descriptor-sized fallback
+copy with an alignment-safe C99 decoder and bounded guest-payload
+materialization. The separate data parameter, function ID, parameter-count
+guard and existing dispatch remain unchanged.
 
-**Validation:** Chunk 216 branch-push and exact-head Express host-contract,
+**Validation:** Chunk 217 branch-push and exact-head Express host-contract,
 MergeGuard and full Windows Trinity/QEMU workflows are pending. Post-merge
 validation has not yet occurred.
 
