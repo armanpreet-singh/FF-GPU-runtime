@@ -3772,6 +3772,32 @@ remain unverified.
 - [x] Add regression coverage for unaligned/exact input, signed boundaries,
   access-bit preservation, trailing capacity, truncation, null input and
   missing outputs.
+- [x] Pass exact-head Express host-contract CI [48836608938](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48836608938).
+- [x] Pass exact-head MergeGuard [48836609119](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48836609119) and full Windows Trinity/QEMU CI [48836609024](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48836609024).
+- [x] Merge through [PR #170](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/170) at `0f6f5ade31738be5901152ddd7f45f779a35925e`.\n- [x] Pass post-merge Express host-contract [48839241073](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48839241073) and full Windows Trinity/QEMU [48839241326](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48839241326).
+
+The proprietary Android guest producer ABI and physical GPU/display behavior
+remain unverified.
+
+## Bounded glBufferData input (Chunk 217)
+
+- [x] Verify Chunk 216 main baseline at
+  `0f6f5ade31738be5901152ddd7f45f779a35925e`.
+- [x] Confirm `FUNID_glBufferData_custom` is function ID 371 and the
+  inspected host header is 16 bytes: 32-bit target, signed 64-bit size
+  and 32-bit usage.
+- [x] Add an alignment-safe C99 decoder using `memcpy` for all fields,
+  preserving the signed size representation.
+- [x] Reject null/truncated payloads and missing outputs, clear supplied
+  outputs on failure, and ignore trailing descriptor capacity.
+- [x] Replace legacy raw pointer reads and descriptor-sized fallback with
+  bounded 16-byte guest-payload materialization.
+- [x] Preserve function ID, parameter-count guard, separate data parameter
+  and `d_glBufferData_custom` dispatch.
+- [x] Register production decoder object and standalone CTest target.
+- [x] Add regression coverage for unaligned/exact input, field ordering,
+  signed boundaries, trailing capacity, truncation, null input and missing
+  outputs.
 - [ ] Pass branch-push and exact-head Express host-contract CI.
 - [ ] Pass exact-head MergeGuard and full Windows Trinity/QEMU CI.
 - [ ] Merge the chunk and pass post-merge Express/Windows validation.
