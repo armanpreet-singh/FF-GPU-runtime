@@ -1582,3 +1582,24 @@ location, unsigned high-bit preservation, descriptor-tail ignoring,
 truncation, null input, output clearing and each missing output pointer.
 These host-side tests do not establish compatibility with the proprietary
 Android guest producer ABI.
+
+
+## 90. Bounded glProgramUniform3ui input (Chunk 194)
+
+The `FUNID_glProgramUniform3ui` handler (function ID 283) now validates
+and materializes its unprefixed 20-byte record through the bounded
+guest-payload path and a dedicated C99 decoder. The fields remain
+`GLuint program`, signed `GLint location`, and unsigned `GLuint value0`,
+`value1` and `value2`, in that order. The decoder uses `memcpy` for all
+fields, preserving every unsigned value's full 32-bit representation.
+Guest-to-host program-name translation and the existing OpenGL dispatch
+are preserved.
+
+The previous unaligned typed-pointer reads and descriptor-sized fallback
+allocation are removed. Function ID, parameter-count guard, field order,
+payload width, program-ID translation, GL dispatch and transport layout
+remain unchanged. Portable C99 tests cover exact unaligned input, signed
+location, unsigned high-bit values, descriptor-tail ignoring, truncation,
+null input, output clearing and each missing output pointer. These
+host-side tests do not establish compatibility with the proprietary
+Android guest producer ABI.
