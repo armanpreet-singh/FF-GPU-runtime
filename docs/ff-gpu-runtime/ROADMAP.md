@@ -3661,8 +3661,8 @@ GPU/display validation.
 - [x] Pass post-merge Express host-contract
   [48821966522](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48821966522).
 - [ ] Pass post-merge full Windows Trinity/QEMU CI
-  [48821966291](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48821966291);
-  Trinity/QEMU build was still running at Chunk 213 start.
+  [48821966291](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48821966291)
+  passed after the initial Chunk 213 checkpoint.
 
 The proprietary Android guest producer ABI remains unverified. These
 host-side changes do not claim Android runtime compatibility or physical
@@ -3690,11 +3690,43 @@ GPU/display validation.
 - [x] Diagnose first Windows Trinity/QEMU link failure
   [48823268798](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48823268798):
   new DrawTex decoder object was not registered in the production object list.
-- [ ] Re-run branch-push and exact-head Express host-contract after the fix.
-- [ ] Pass latest-head MergeGuard and full Windows Trinity/QEMU CI.
-- [ ] Merge the chunk into `main`.
-- [ ] Pass post-merge Express host-contract and full Windows Trinity/QEMU CI.
+- [x] Pass post-fix branch-push Express host-contract
+  [48826108081](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48826108081).
+- [x] Pass exact-head Express host-contract
+  [48826210871](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48826210871),
+  MergeGuard [48826210644](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48826210644)
+  and full Windows Trinity/QEMU
+  [48826210642](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48826210642).
+- [x] Merge through [PR #167](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/167)
+  at `0ecb2f1a687da1385ee5280fd91c03e2d5e510fc`.
+- [x] Pass post-merge Express host-contract
+  [48828711014](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48828711014).
+- [ ] Complete post-merge full Windows Trinity/QEMU CI
+  [48828711068](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48828711068);
+  it was still in progress at this checkpoint.
 
 The proprietary Android guest producer ABI remains unverified. These
 host-side changes do not claim Android runtime compatibility or physical
 GPU/display validation.
+
+
+## Bounded glFlushMappedBufferRange input (Chunk 214)
+
+- [x] Verify the Chunk 213 merge baseline at
+  `0ecb2f1a687da1385ee5280fd91c03e2d5e510fc`.
+- [x] Confirm function ID 370 and inspect the legacy 20-byte host header:
+  32-bit target, signed 64-bit offset and signed 64-bit length.
+- [x] Add a C99 payload-layout helper using `memcpy`, with null/truncation
+  rejection, output clearing and ignored trailing descriptor bytes.
+- [x] Replace raw typed pointer reads with bounded guest-payload
+  materialization; require 64-bit host `GLintptr` and `GLsizeiptr`.
+- [x] Preserve parameter guard, original second data parameter and existing
+  `d_glFlushMappedBufferRange_special` dispatch.
+- [x] Add standalone C99 coverage and CTest registration.
+- [x] Register the decoder object in `hw/express-gpu/Makefile.objs`.
+- [ ] Pass branch-push and exact-head Express host-contract CI.
+- [ ] Pass latest-head MergeGuard and full Windows Trinity/QEMU CI.
+- [ ] Merge the chunk and pass post-merge validation.
+
+The proprietary Android guest producer ABI and physical GPU/display behavior
+remain unverified.
