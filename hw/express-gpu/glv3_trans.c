@@ -15,6 +15,7 @@
 #include <stdint.h>
 #include "express-gpu/express_gpu_gl_string_payload.h"
 #include "express-gpu/express_gpu_gl_uniform_payload.h"
+#include "express-gpu/express_gpu_gl_draw_tex_payload.h"
 #include "express-gpu/express_gpu_gl_query_output.h"
 #include "express-gpu/express_gpu_gl_fixed_query.h"
 #include "direct-express/direct_express_sg.h"
@@ -63,6 +64,58 @@ static void *glv3_get_guest_payload(const Call_Para *para, size_t required_size,
     }
     *allocated = 1;
     return payload;
+}
+
+
+/* Materialize the fixed DrawTexiOES record into aligned host values. */
+static int glv3_get_draw_tex_i_params(const Call_Para *input,
+    GLint *x, GLint *y, GLint *z, GLint *width, GLint *height,
+    GLfloat *left_x, GLfloat *right_x, GLfloat *bottom_y, GLfloat *top_y)
+{
+    const size_t payload_bytes = 9 * sizeof(uint32_t);
+    unsigned char *payload = NULL;
+    int payload_allocated = 0;
+    int32_t coordinates[5] = {0};
+    uint32_t texture_coordinate_bits[4] = {0};
+    int decoded;
+
+    if (input == NULL || x == NULL || y == NULL || z == NULL ||
+        width == NULL || height == NULL || left_x == NULL ||
+        right_x == NULL || bottom_y == NULL || top_y == NULL ||
+        sizeof(*x) != sizeof(int32_t) || sizeof(*y) != sizeof(int32_t) ||
+        sizeof(*z) != sizeof(int32_t) || sizeof(*width) != sizeof(int32_t) ||
+        sizeof(*height) != sizeof(int32_t) ||
+        sizeof(*left_x) != sizeof(uint32_t) ||
+        sizeof(*right_x) != sizeof(uint32_t) ||
+        sizeof(*bottom_y) != sizeof(uint32_t) ||
+        sizeof(*top_y) != sizeof(uint32_t)) {
+        return 0;
+    }
+
+    payload = glv3_get_guest_payload(input, payload_bytes, &payload_allocated);
+    if (payload == NULL) {
+        return 0;
+    }
+
+    decoded = express_gpu_gl_draw_tex_i_payload_layout(payload, payload_bytes,
+        coordinates, texture_coordinate_bits);
+    if (payload_allocated) {
+        g_free(payload);
+    }
+    if (!decoded) {
+        return 0;
+    }
+
+    *x = (GLint)coordinates[0];
+    *y = (GLint)coordinates[1];
+    *z = (GLint)coordinates[2];
+    *width = (GLint)coordinates[3];
+    *height = (GLint)coordinates[4];
+    memcpy(left_x, &texture_coordinate_bits[0], sizeof(*left_x));
+    memcpy(right_x, &texture_coordinate_bits[1], sizeof(*right_x));
+    memcpy(bottom_y, &texture_coordinate_bits[2], sizeof(*bottom_y));
+    memcpy(top_y, &texture_coordinate_bits[3], sizeof(*top_y));
+    return 1;
 }
 
 /* Decode the packed renderbuffer multisample record into aligned GL values. */
@@ -18659,85 +18712,26 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glDrawTexiOES:
-
     {
-
-        GLint x;
-        GLint y;
-        GLint z;
-        GLint width;
-        GLint height;
-        GLfloat left_x;
-        GLfloat right_x;
-        GLfloat bottom_y;
-        GLfloat top_y;
-
+        GLint x = 0;
+        GLint y = 0;
+        GLint z = 0;
+        GLint width = 0;
+        GLint height = 0;
+        GLfloat left_x = 0.0f;
+        GLfloat right_x = 0.0f;
+        GLfloat bottom_y = 0.0f;
+        GLfloat top_y = 0.0f;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glDrawTexiOES)
-        {
+
+        if (para_num < PARA_NUM_MIN_glDrawTexiOES ||
+            !glv3_get_draw_tex_i_params(&all_para[0], &x, &y, &z, &width,
+                &height, &left_x, &right_x, &bottom_y, &top_y)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 20 * 1 + 4 * sizeof(GLfloat))
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        x = *(GLint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        y = *(GLint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        z = *(GLint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        width = *(GLint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        height = *(GLint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        left_x = *(GLfloat *)(temp + temp_loc);
-        temp_loc += sizeof(GLfloat);
-
-        right_x = *(GLfloat *)(temp + temp_loc);
-        temp_loc += sizeof(GLfloat);
-
-        bottom_y = *(GLfloat *)(temp + temp_loc);
-        temp_loc += sizeof(GLfloat);
-
-        top_y = *(GLfloat *)(temp + temp_loc);
-        temp_loc += sizeof(GLfloat);
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-
-        d_glDrawTexiOES_special(opengl_context, x, y, z, width, height, left_x, right_x, bottom_y, top_y);
+        d_glDrawTexiOES_special(opengl_context, x, y, z, width, height,
+            left_x, right_x, bottom_y, top_y);
     }
     break;
 
