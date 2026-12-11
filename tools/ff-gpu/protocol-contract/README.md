@@ -4,7 +4,7 @@ This standalone test target validates selected host-side contracts from the
 imported Trinity/QEMU Express implementation without depending on the QEMU
 runtime, GLib, OpenGL or Vulkan build dependencies.
 
-It contains thirteen test executables:
+It contains fifteen test executables:
 
 - **Protocol contract (C++20):** packed function-ID extraction (device ID,
   operation ID and flag bits), plus the host declaration of
