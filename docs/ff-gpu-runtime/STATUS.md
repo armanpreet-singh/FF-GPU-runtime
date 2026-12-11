@@ -17,7 +17,7 @@ passed. Post-merge Express host-contract
 [48851559140](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48851559140)
 passed. Post-merge Windows Trinity/QEMU
 [48851558931](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48851558931)
-was still building at the Chunk 220 checkpoint.
+also passed.
 
 **Latest merged chunk:** Chunk 219 bounded
 `FUNID_glCompressedTexImage2D_without_bound` (function ID 373), decoding
