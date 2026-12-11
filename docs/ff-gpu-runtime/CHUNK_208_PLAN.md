@@ -24,6 +24,12 @@
   transpose, raw float words, descriptor tails, truncation, negative/zero
   counts and output clearing.
 
+## Implementation checklist
+- [x] Bounded runtime handler committed.
+- [x] C99 contract tests committed.
+- [x] Status, handoff, roadmap and graphics protocol documentation updated.
+- [x] Seven-file branch diff reviewed with no unrelated paths.
+
 ## Validation gates
 - [ ] Exact-head Express host-contract passes.
 - [ ] MergeGuard passes.
