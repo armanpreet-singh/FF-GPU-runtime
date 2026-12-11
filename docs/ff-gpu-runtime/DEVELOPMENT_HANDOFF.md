@@ -1,31 +1,30 @@
-## 0. Current checkpoint: Chunk 201 in progress (2026-12-11)
+## 0. Current checkpoint: Chunk 202 in progress (2026-12-11)
 
-- Verified `main` baseline: `267bc356315ce8ae76355d02f73cdb6aa3cadbfb`,
-  with Chunk 200 merged through
-  [PR #154](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/154).
-- Chunk 200 exact-head Express host-contract [48772725266], MergeGuard
-  [48772725408] and full Windows Trinity/QEMU [48772725277] passed.
-  Post-merge Express host-contract [48774075918] passed; post-merge Windows
-  Trinity/QEMU [48774075915] was still running when Chunk 201 began.
-- Chunk 200 added reusable checked sizing/layout helpers for one-to-four-
-  component counted float vectors and bounded `FUNID_glProgramUniform1fv`
-  (function ID 345). It materializes only the fixed header to compute the
-  exact payload extent, checks descriptor capacity, copies float bytes into
-  aligned storage and preserves dispatch behavior.
-- Chunk 201 branch: `chunk-201-bounded-program-uniform-2fv`, based on verified main commit
-  `267bc356315ce8ae76355d02f73cdb6aa3cadbfb`.
-- Target: harden `FUNID_glProgramUniform2fv` (function ID 346). Preserve the
-  existing unprefixed 12-byte header (`GLuint program`, signed
+- Verified `main` baseline: `03a2799130541b50f4d70a0256247c27797fc5bc`,
+  with Chunk 201 merged through
+  [PR #155](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/155).
+- Chunk 201 exact-head Express host-contract [48775201548], MergeGuard
+  [48775201580] and full Windows Trinity/QEMU [48775201539] passed.
+  Post-merge Express host-contract [48776507140] passed; post-merge Windows
+  Trinity/QEMU [48776507238] was still running when Chunk 202 began.
+- Chunk 201 hardened `FUNID_glProgramUniform2fv` (function ID 346) by
+  reusing Chunk 200's counted-vector helpers with component width 2. The
+  runtime bounds the payload, copies float bytes into aligned storage and
+  preserves program translation and OpenGL dispatch.
+- Chunk 202 branch: `chunk-202-bounded-program-uniform-3fv`, based on verified main commit
+  `03a2799130541b50f4d70a0256247c27797fc5bc`.
+- Target: harden `FUNID_glProgramUniform3fv` (function ID 347). Preserve
+  the existing unprefixed 12-byte header (`GLuint program`, signed
   `GLint location`, signed `GLsizei count`) followed by exactly
-  `count * 2 * sizeof(GLfloat)` value bytes.
-- Reuse Chunk 200's two-stage C99 counted-vector helpers and runtime
-  materializer with component width 2. Replace unaligned header/value casts,
-  unchecked multiplication, direct guest `GLfloat *` aliasing and
+  `count * 3 * sizeof(GLfloat)` value bytes.
+- Reuse the two-stage C99 counted-vector helpers and runtime materializer
+  with component width 3. Replace unaligned header/value casts, unchecked
+  count multiplication, direct guest `GLfloat *` aliasing and
   descriptor-sized fallback allocation. Copy the bounded float payload into
   aligned host storage before dispatch.
-- Preserve function ID 346, parameter-count guard, field order, payload
-  format, guest-to-host program translation, `glProgramUniform2fv` dispatch
-  and transport. Tests cover unaligned input, signed location, two-float
+- Preserve function ID 347, parameter-count guard, field order, payload
+  format, guest-to-host program translation, `glProgramUniform3fv` dispatch
+  and transport. Tests cover unaligned input, signed location, three-float
   element sizing, raw float bit patterns, descriptor tails, truncation,
   negative/zero counts and output clearing.
 - Exact-head Express host-contract, MergeGuard and full Windows Trinity/QEMU
@@ -34,14 +33,14 @@
   producer ABI, Android runtime behavior, physical GPU rendering, display
   routing or target-application compatibility.
 
-## Historical checkpoint: Chunk 200 (2026-12-11)
+## Historical checkpoint: Chunk 201 (2026-12-11)
 
-- PR [#154](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/154)
-  merged at `267bc356315ce8ae76355d02f73cdb6aa3cadbfb`.
-- Exact-head Express host-contract [48772725266], MergeGuard [48772725408]
-  and full Windows Trinity/QEMU [48772725277] passed.
-- It hardened `FUNID_glProgramUniform1fv` (function ID 345) using bounded
-  two-stage sizing, exact payload validation and aligned float materialization.
+- PR [#155](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/155)
+  merged at `03a2799130541b50f4d70a0256247c27797fc5bc`.
+- Exact-head Express host-contract [48775201548], MergeGuard [48775201580]
+  and full Windows Trinity/QEMU [48775201539] passed.
+- It hardened `FUNID_glProgramUniform2fv` (function ID 346) using the
+  bounded counted-vector helper with component width 2.
 
 
 ## Historical checkpoint: Chunk 199 (2026-12-11)
