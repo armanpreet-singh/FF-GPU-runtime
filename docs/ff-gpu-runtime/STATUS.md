@@ -4,46 +4,46 @@
 
 **Status date:** 2026-12-12
 
-**Latest main:** Chunk 219, merge commit
-`6a6ba94856305372c762b502b686f1bfe313a646`, merged through
-[PR #173](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/173).
+**Latest main:** Chunk 220, merge commit
+`d86754ec3359149fc9c4c0a0b4ad7d4ffe56d783`, merged through
+[PR #174](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/174).
 Exact-head Express host-contract
-[48849823876](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48849823876),
+[48853676274](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48853676274),
 MergeGuard
-[48849823976](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48849823976)
+[48853676470](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48853676470)
 and full Windows Trinity/QEMU build
-[48849824114](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48849824114)
+[48853676299](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48853676299)
 passed. Post-merge Express host-contract
-[48851559140](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48851559140)
-passed. Post-merge Windows Trinity/QEMU
-[48851558931](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48851558931)
+[48856041920](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48856041920)
+and Windows Trinity/QEMU
+[48856041829](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48856041829)
 also passed.
 
-**Latest merged chunk:** Chunk 219 bounded
-`FUNID_glCompressedTexImage2D_without_bound` (function ID 373), decoding
-the fixed 28-byte target/level/internalformat/width/height/border/imageSize
+**Latest merged chunk:** Chunk 220 bounded
+`FUNID_glCompressedTexSubImage2D_without_bound` (function ID 374), decoding
+the fixed 32-byte target/level/xoffset/yoffset/width/height/format/imageSize
 header with alignment-safe C99 parsing and bounded guest-payload
-materialization. The separate image-data parameter, function ID,
+materialization. The separate compressed-image data parameter, function ID,
 parameter-count guard and GL dispatch remain unchanged.
 
-**Current checkpoint:** Chunk 220 is active on
-`chunk-220-bounded-compressed-tex-sub-image-2d`, based on
-`6a6ba94856305372c762b502b686f1bfe313a646`. It hardens
-`FUNID_glCompressedTexSubImage2D_without_bound` (function ID 374),
-replacing direct reads of the fixed 32-byte target/level/xoffset/yoffset/
-width/height/format/imageSize header with an alignment-safe C99 decoder
-and bounded guest-payload materialization. The separate compressed-image
-data parameter, function ID, parameter-count guard and existing GL dispatch
-remain unchanged.
+**Current checkpoint:** Chunk 221 is active on
+`chunk-221-bounded-compressed-tex-image-3d`, based on
+`d86754ec3359149fc9c4c0a0b4ad7d4ffe56d783`. It hardens
+`FUNID_glCompressedTexImage3D_without_bound` (function ID 375), replacing
+the fixed 32-byte target/level/internalformat/width/height/depth/border/
+imageSize header's legacy direct typed-pointer reads and descriptor-sized
+fallback allocation with an alignment-safe C99 decoder and bounded
+guest-payload materialization. The separate compressed-image data parameter,
+function ID, parameter-count guard and existing GL dispatch remain unchanged.
 
-**Validation:** Chunk 220 implementation and documentation are on the feature
-branch. Branch-push and exact-head Express host-contract, MergeGuard and full
-Windows Trinity/QEMU workflows remain pending. Post-merge validation will
-follow after review and merge.
+**Validation:** Chunk 221 implementation is in progress on its feature branch.
+The host-contract CTest target and Windows Trinity/QEMU build must pass on the
+exact PR head before merge. Post-merge validation will be recorded after merge.
 
 Host-side checks do not establish the proprietary Android guest producer
 ABI, Android runtime behavior, physical GPU rendering, display routing or
 target-application compatibility.
+
 
 
 Chunk 144 hardened `glTexParameterf`, `glTexParameteri`, `glTexParameterfv` and `glTexParameteriv`. PR #98 merged as `1e2b11ca97c49ed9b61c064aeb8e7153f6364af9`. Exact-head PR Express host-contract [48237261790](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48237261790), full Windows Trinity/QEMU [48237262291](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48237262291) and MergeGuard [48237261700](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48237261700) passed. Merge-push Express host-contract [48238582267](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48238582267) and full Windows Trinity/QEMU [48238582067](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48238582067) passed.
