@@ -153,11 +153,11 @@ static int glv3_get_program_uniform_fv_params(const Call_Para *input,
         &header_allocated);
     if (header_payload == NULL) return 0;
 
-    decoded = express_gpu_gl_program_uniform_fv_payload_layout(header_payload,
-        input->data_len, components, &program_value, &location_value,
-        &count_value, &required_bytes);
+    decoded = express_gpu_gl_program_uniform_fv_payload_required_bytes(
+        header_payload, header_bytes, components, &required_bytes);
     if (header_allocated) g_free(header_payload);
-    if (!decoded || required_bytes < header_bytes) return 0;
+    if (!decoded || required_bytes < header_bytes ||
+        input->data_len < required_bytes) return 0;
 
     payload = glv3_get_guest_payload(input, required_bytes,
         &payload_allocated);
