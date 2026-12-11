@@ -1,37 +1,49 @@
-## 0. Current checkpoint: Chunk 203 in progress (2026-12-11)
+## 0. Current checkpoint: Chunk 204 in progress (2026-12-11)
 
-- Verified `main` baseline: `0b46b7215d616582fee49615ce31550466fa7b73`,
-  with Chunk 202 merged through
-  [PR #156](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/156).
-- Chunk 202 exact-head Express host-contract [48777479788], MergeGuard
-  [48777479894] and full Windows Trinity/QEMU [48777479800] passed.
-  Post-merge Express host-contract [48779296169] passed; post-merge Windows
-  Trinity/QEMU [48779296125] was still running when Chunk 203 began.
-- Chunk 202 hardened `FUNID_glProgramUniform3fv` (function ID 347) by
-  reusing Chunk 200's counted-vector helpers with component width 3. The
-  runtime bounds the payload, copies float bytes into aligned storage and
-  preserves program translation and OpenGL dispatch.
-- Chunk 203 branch: `chunk-203-bounded-program-uniform-4fv`, based on verified main commit
-  `0b46b7215d616582fee49615ce31550466fa7b73`.
-- Target: harden `FUNID_glProgramUniform4fv` (function ID 348). Preserve the
-  existing unprefixed 12-byte header (`GLuint program`, signed
-  `GLint location`, signed `GLsizei count`) followed by exactly
-  `count * 4 * sizeof(GLfloat)` value bytes.
-- Reuse the two-stage C99 counted-vector helpers and runtime materializer
-  with component width 4. Replace unaligned header/value casts, unchecked
-  count multiplication, direct guest `GLfloat *` aliasing and
-  descriptor-sized fallback allocation. Copy the bounded float payload into
-  aligned host storage before dispatch.
-- Preserve function ID 348, parameter-count guard, field order, payload
-  format, guest-to-host program translation, `glProgramUniform4fv` dispatch
-  and transport. Tests cover unaligned input, signed location, four-float
-  element sizing, raw float bit patterns, descriptor tails, truncation,
-  negative/zero counts and output clearing.
+- Verified `main` baseline: `2a9f12603cacbae7e24eab2620fdad05b59b3b00`,
+  with Chunk 203 merged through
+  [PR #157](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/157).
+- Chunk 203 exact-head Express host-contract [48780063207], MergeGuard
+  [48780063115] and full Windows Trinity/QEMU [48780063109] all passed.
+  Post-merge Express host-contract [48782076956] passed; post-merge Windows
+  Trinity/QEMU [48782076959] was still in progress when Chunk 204 began.
+- Chunk 203 hardened `FUNID_glProgramUniform4fv` (function ID 348) using
+  the shared counted-vector C99 sizing/layout helpers with component width
+  four. The runtime performs bounded two-stage materialization, copies float
+  bytes to aligned storage and preserves program translation and GL dispatch.
+- Chunk 204 branch: `chunk-204-bounded-program-uniform-matrix2fv`, based on
+  verified main commit `2a9f12603cacbae7e24eab2620fdad05b59b3b00`.
+- Target: harden `FUNID_glProgramUniformMatrix2fv` (function ID 349).
+  Preserve the observed 16-byte header: `GLuint program`, signed
+  `GLint location`, signed `GLsizei count`, then a four-byte transpose
+  slot whose first byte is `GLboolean`. The matrix payload follows at byte
+  offset 16 and contains exactly `count * 4 * sizeof(GLfloat)` bytes.
+- Add matrix-specific C99 fixed-header sizing and full-record validation.
+  Reject negative counts, checked-multiply the matrix element bytes, ignore
+  excess descriptor capacity, and preserve the transpose byte. The runtime
+  materializes the header first, then the exact full record, copies float
+  bytes into aligned host storage and frees owned allocations.
+- Preserve function ID 349, parameter-count guard, field order, the
+  four-byte transpose slot, program-name translation, OpenGL dispatch and
+  transport. Tests cover unaligned records, exact size, signed location,
+  transpose, float bit patterns, descriptor tails, truncation, negative and
+  zero counts, unsupported component widths and output clearing.
 - Exact-head Express host-contract, MergeGuard and full Windows Trinity/QEMU
   checks are required before merge. Post-merge workflows must also be checked.
 - Host-side validation does not establish the proprietary Android guest
   producer ABI, Android runtime behavior, physical GPU rendering, display
   routing or target-application compatibility.
+
+## Historical checkpoint: Chunk 203 (2026-12-11)
+
+- PR [#157](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/157)
+  merged at `2a9f12603cacbae7e24eab2620fdad05b59b3b00`.
+- Exact-head Express host-contract [48780063207], MergeGuard [48780063115]
+  and full Windows Trinity/QEMU [48780063109] passed.
+- Post-merge Express host-contract [48782076956] passed; post-merge Windows
+  Trinity/QEMU [48782076959] was still running at the Chunk 204 start check.
+- It hardened `FUNID_glProgramUniform4fv` (function ID 348) using the
+  bounded counted-vector helper with component width four.
 
 ## Historical checkpoint: Chunk 202 (2026-12-11)
 
