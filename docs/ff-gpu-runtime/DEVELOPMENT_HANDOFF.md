@@ -2707,9 +2707,9 @@ MergeGuard [48819456916](https://github.com/armanpreet-singh/FF-GPU-runtime/acti
 and full Windows Trinity/QEMU [48819456758](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48819456758)
 passed. Post-merge Express host-contract
 [48821966522](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48821966522)
-and Windows Trinity/QEMU
+passed. Windows Trinity/QEMU
 [48821966291](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48821966291)
-passed as well.
+was still compiling Trinity/QEMU at this checkpoint.
 
 Chunk 213 is active on `chunk-213-bounded-draw-tex-i-payload`.
 It hardens `FUNID_glDrawTexiOES` (function ID 364), whose current
