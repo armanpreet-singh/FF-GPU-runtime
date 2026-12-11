@@ -1793,3 +1793,27 @@ Portable C99 tests cover unaligned vec4 records, signed location, count and
 payload sizing, raw float bit preservation, descriptor tails, truncation,
 negative and zero counts, and output clearing. These tests validate the host
 implementation only, not the proprietary Android guest producer ABI.
+
+
+## 100. Bounded glProgramUniformMatrix2fv input (Chunk 204)
+
+The `FUNID_glProgramUniformMatrix2fv` handler (function ID 349) now uses a
+matrix-specific C99 fixed-header sizing and complete-record validator. The
+observed unprefixed header is 16 bytes: `GLuint program`, signed
+`GLint location`, signed `GLsizei count`, and a four-byte transpose slot.
+The legacy decoder reads `GLboolean transpose` from the first byte of that
+slot; the matrix value bytes begin at offset 16 and contain exactly
+`count * 4 * sizeof(GLfloat)` bytes.
+
+The runtime first materializes the fixed header, computes the required size
+with checked count multiplication, then materializes and validates the exact
+record. Matrix float bytes are copied into aligned host storage before
+dispatch. Extra descriptor capacity is ignored, negative counts and
+truncated payloads are rejected, and the existing program-name translation
+and `glProgramUniformMatrix2fv` call remain unchanged.
+
+The C99 contract tests cover unaligned headers and values, signed location,
+transpose extraction, representative raw float bit patterns, exact sizing,
+descriptor tails, truncation, negative/zero counts and output clearing.
+This documents host-side behavior only; it does not establish the
+proprietary Android guest producer ABI.
