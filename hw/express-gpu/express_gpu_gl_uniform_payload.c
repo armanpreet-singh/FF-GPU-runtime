@@ -1,6 +1,8 @@
 #include "express-gpu/express_gpu_gl_uniform_payload.h"
 #include "glad/glad.h"
 
+#include <string.h>
+
 int express_gpu_gl_vertex_attrib_output_bytes(uint32_t pname,
     size_t element_size, size_t available_bytes, size_t *required_bytes)
 {
