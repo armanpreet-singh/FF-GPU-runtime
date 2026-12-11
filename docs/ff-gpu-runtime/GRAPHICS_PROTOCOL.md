@@ -2011,3 +2011,23 @@ signed location, transpose extraction, representative raw float bit
 patterns, descriptor tail capacity, truncation, negative/zero counts and
 output clearing. This is host-side validation only and does not establish
 the proprietary Android guest producer ABI.
+
+
+## 109. Bounded glDrawTexiOES input (Chunk 213)
+
+The `FUNID_glDrawTexiOES` handler (function ID 364) now decodes its
+host-observed fixed 36-byte record through the dedicated
+`express_gpu_gl_draw_tex_i_payload_layout` C99 helper. The record consists
+of five signed 32-bit integer fields (`x`, `y`, `z`, `width` and
+`height`) followed by four 32-bit floating-point bit patterns
+(`left_x`, `right_x`, `bottom_y` and `top_y`).
+
+The decoder copies all fields with `memcpy`, rejects null or truncated
+input, clears output arrays on failure and ignores descriptor tail
+capacity. The runtime wrapper validates the expected host type widths,
+materializes the required payload through the bounded scatter-gather
+guest-payload accessor, reconstructs aligned `GLfloat` values from their
+raw bits, and preserves the existing `d_glDrawTexiOES_special` dispatch.
+
+This is host-side protocol validation only. It does not establish the
+proprietary Android guest producer ABI or physical GPU/display behavior.
