@@ -1817,3 +1817,26 @@ transpose extraction, representative raw float bit patterns, exact sizing,
 descriptor tails, truncation, negative/zero counts and output clearing.
 This documents host-side behavior only; it does not establish the
 proprietary Android guest producer ABI.
+
+
+## 101. Bounded glProgramUniformMatrix3fv input (Chunk 205)
+
+The `FUNID_glProgramUniformMatrix3fv` handler (function ID 350) now reuses
+the matrix-specific C99 sizing/layout helpers and runtime materializer added
+in Chunk 204, with component width nine. The observed unprefixed 16-byte
+header remains unchanged: program, signed location, signed count and a
+four-byte transpose slot whose first byte is the `GLboolean` transpose
+value. Matrix data begins at byte offset 16 and has exactly
+`count * 9 * sizeof(GLfloat)` bytes.
+
+The runtime validates the fixed header before computing the required extent,
+materializes only the exact full record and copies matrix floats into aligned
+host storage before calling the existing `glProgramUniformMatrix3fv`
+dispatch. The handler retains its function ID, parameter-count guard,
+program-name translation, OpenGL dispatch and transport layout.
+
+The C99 contract tests cover unaligned records, exact nine-float sizing,
+signed location, transpose extraction, representative raw float bit
+patterns, descriptor tail capacity, truncation, negative/zero counts and
+output clearing. This is host-side behavior and does not establish the
+proprietary Android guest producer ABI.
