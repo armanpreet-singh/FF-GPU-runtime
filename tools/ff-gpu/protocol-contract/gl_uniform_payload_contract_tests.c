@@ -638,9 +638,18 @@ int main(void) {
             memcpy(header + 2 * sizeof(uint32_t), &maximum_count,
                 sizeof(maximum_count));
             required_bytes = 99;
+#if SIZE_MAX <= UINT32_MAX
             check(!express_gpu_gl_program_uniform_fv_payload_required_bytes(
-                      header, header_bytes, 4, &required_bytes),
-                  "counted-float sizing rejects size overflow");
+                      header, header_bytes, 4, &required_bytes) &&
+                      required_bytes == 0,
+                  "counted-float sizing rejects size overflow on 32-bit size_t");
+#else
+            check(express_gpu_gl_program_uniform_fv_payload_required_bytes(
+                      header, header_bytes, 4, &required_bytes) &&
+                      required_bytes == header_bytes +
+                          (size_t)INT32_MAX * 4 * sizeof(uint32_t),
+                  "counted-float sizing computes the largest 64-bit payload without overflow");
+#endif
         }
         check(!express_gpu_gl_program_uniform_fv_payload_required_bytes(
                   header, header_bytes - 1, 1, &required_bytes),
