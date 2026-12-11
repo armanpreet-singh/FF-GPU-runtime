@@ -2655,3 +2655,31 @@ output clearing.
 
 Do not alter guest IDs, argument order or transport layout. Do not infer
 proprietary guest ABI compatibility from host-side tests.
+
+
+## Development continuation checkpoint: 11 December 2026 (Chunk 212)
+
+Chunk 211 (`FUNID_glProgramUniformMatrix3x4fv`, function ID 356) merged
+through [PR #165](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/165)
+at `59e5bf290ed57d38b626526f285c5c7f65478cc1`. Exact-head Express
+host-contract [48816085048](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48816085048),
+MergeGuard [48816085047](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48816085047)
+and full Windows Trinity/QEMU [48816085124](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48816085124)
+passed. Post-merge Express host-contract
+[48818720018](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48818720018)
+passed; Windows Trinity/QEMU
+[48818719992](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48818719992)
+was compiling Trinity/QEMU at this checkpoint.
+
+Chunk 212 is active on
+`chunk-212-bounded-program-uniform-matrix4x3fv`. It hardens
+`FUNID_glProgramUniformMatrix4x3fv` (function ID 357), whose inspected
+legacy record has a 16-byte header and twelve 32-bit `GLfloat` values per
+matrix. It reuses `glv3_get_program_uniform_matrix_fv_params` with
+component width twelve, copying values into aligned storage before the
+unchanged OpenGL dispatch. C99 tests cover unaligned input, exact sizing,
+signed location, transpose, raw float bits, descriptor tails, truncation,
+negative/zero counts and output clearing.
+
+Do not alter guest IDs, argument order or transport layout. Do not infer
+proprietary guest ABI compatibility from host-side tests.
