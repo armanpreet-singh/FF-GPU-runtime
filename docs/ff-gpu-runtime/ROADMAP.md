@@ -162,6 +162,23 @@ This host-side work does not establish the proprietary Android guest ABI or
 runtime compatibility.
 
 
+## Counted program-uniform vec3 payload hardening (Chunk 202)
+
+- [x] Reuse the shared C99 checked sizing/layout helpers introduced in
+  Chunk 200 for three-component float-vector payloads.
+- [x] Replace the `glProgramUniform3fv` unaligned guest casts and
+  descriptor-sized fallback allocation with exact bounded materialization
+  and aligned float storage.
+- [x] Add portable regression coverage for vec3 count sizing, unaligned
+  input, signed location, float bit patterns, descriptor tails and truncation.
+- [ ] Pass exact-head Express host-contract, MergeGuard and full Windows
+  Trinity/QEMU CI, then verify post-merge workflows.
+- [ ] Apply the same helper to `glProgramUniform4fv` in the next chunk.
+
+This host-side work does not establish the proprietary Android guest ABI or
+runtime compatibility.
+
+
 ## Protocol-contract addendum
 
 - [x] Check the official Trinity project documentation and public repositories for guest-side Express producer/driver source; the official project website identifies the guest implementation as proprietary and unpublished.

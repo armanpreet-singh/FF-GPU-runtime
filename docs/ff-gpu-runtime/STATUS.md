@@ -4,34 +4,34 @@
 
 **Status date:** 2026-12-11
 
-**Latest main:** Chunk 200, merge commit
-`267bc356315ce8ae76355d02f73cdb6aa3cadbfb`, merged through
-[PR #154](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/154).
+**Latest main:** Chunk 201, merge commit
+`03a2799130541b50f4d70a0256247c27797fc5bc`, merged through
+[PR #155](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/155).
 Exact-head Express host-contract
-[48772725266](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48772725266),
+[48775201548](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48775201548),
 MergeGuard
-[48772725408](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48772725408)
+[48775201580](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48775201580)
 and full Windows Trinity/QEMU
-[48772725277](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48772725277)
+[48775201539](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48775201539)
 passed. Post-merge Express host-contract
-[48774075918](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48774075918)
+[48776507140](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48776507140)
 passed; post-merge Windows Trinity/QEMU
-[48774075915](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48774075915)
-was still running at the Chunk 201 start checkpoint.
+[48776507238](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48776507238)
+was still running at the Chunk 202 start checkpoint.
 
-**Latest merged chunk:** Chunk 200 hardened
-`FUNID_glProgramUniform1fv` (function ID 345) with shared counted-vector
-sizing/layout helpers, bounded two-stage payload materialization and aligned
-float storage. Function ID, field ordering, program translation and GL
-dispatch are preserved.
+**Latest merged chunk:** Chunk 201 hardened
+`FUNID_glProgramUniform2fv` (function ID 346) with the shared counted-vector
+sizing/layout helpers, bounded two-stage materialization and aligned float
+storage. Function ID, field order, program translation and GL dispatch
+remain unchanged.
 
-**Current checkpoint:** Chunk 201 is in progress on
-`chunk-201-bounded-program-uniform-2fv`, based on `267bc356315ce8ae76355d02f73cdb6aa3cadbfb`. It hardens
-`FUNID_glProgramUniform2fv` (function ID 346) by reusing the Chunk 200
-component-aware helpers with component width 2. The fixed 12-byte header is
-validated before the exact `count * 2 * sizeof(GLfloat)` payload is
-materialized and copied to aligned host storage. Program translation and the
-existing GL dispatch remain unchanged. Host-side checks do not establish
+**Current checkpoint:** Chunk 202 is in progress on
+`chunk-202-bounded-program-uniform-3fv`, based on `03a2799130541b50f4d70a0256247c27797fc5bc`. It hardens
+`FUNID_glProgramUniform3fv` (function ID 347) using the shared
+component-aware helpers with component width 3. The 12-byte header is
+validated before the exact `count * 3 * sizeof(GLfloat)` payload is
+materialized and copied to aligned host storage. Program translation and
+the existing GL dispatch remain unchanged. Host-side checks do not establish
 the proprietary guest ABI, Android runtime, physical rendering, display
 routing or application compatibility.
 
