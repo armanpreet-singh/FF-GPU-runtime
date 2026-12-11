@@ -113,6 +113,83 @@ static int glv3_get_renderbuffer_storage_multisample_params(
     return 1;
 }
 
+/* Materialize a counted program-uniform float vector into aligned storage.
+ * The guest record begins with GLuint program, GLint location and GLsizei
+ * count, followed by count * components tightly packed 32-bit GLfloat values.
+ */
+static int glv3_get_program_uniform_fv_params(const Call_Para *input,
+    size_t components, GLuint *program, GLint *location, GLsizei *count,
+    GLfloat **values)
+{
+    const size_t header_bytes = 3 * sizeof(uint32_t);
+    unsigned char *header_payload = NULL;
+    unsigned char *payload = NULL;
+    GLfloat *aligned_values = NULL;
+    int header_allocated = 0;
+    int payload_allocated = 0;
+    uint32_t program_value = 0;
+    int32_t location_value = 0;
+    int32_t count_value = 0;
+    size_t required_bytes = 0;
+    size_t validated_bytes = 0;
+    size_t value_bytes = 0;
+    int decoded;
+
+    if (program != NULL) *program = 0;
+    if (location != NULL) *location = 0;
+    if (count != NULL) *count = 0;
+    if (values != NULL) *values = NULL;
+
+    if (input == NULL || program == NULL || location == NULL ||
+        count == NULL || values == NULL || components == 0 || components > 4 ||
+        sizeof(*program) != sizeof(program_value) ||
+        sizeof(*location) != sizeof(location_value) ||
+        sizeof(*count) != sizeof(count_value) ||
+        sizeof(GLfloat) != sizeof(uint32_t)) {
+        return 0;
+    }
+
+    header_payload = glv3_get_guest_payload(input, header_bytes,
+        &header_allocated);
+    if (header_payload == NULL) return 0;
+
+    decoded = express_gpu_gl_program_uniform_fv_payload_layout(header_payload,
+        input->data_len, components, &program_value, &location_value,
+        &count_value, &required_bytes);
+    if (header_allocated) g_free(header_payload);
+    if (!decoded || required_bytes < header_bytes) return 0;
+
+    payload = glv3_get_guest_payload(input, required_bytes,
+        &payload_allocated);
+    if (payload == NULL) return 0;
+
+    decoded = express_gpu_gl_program_uniform_fv_payload_layout(payload,
+        required_bytes, components, &program_value, &location_value,
+        &count_value, &validated_bytes);
+    if (!decoded || validated_bytes != required_bytes) {
+        if (payload_allocated) g_free(payload);
+        return 0;
+    }
+
+    value_bytes = required_bytes - header_bytes;
+    aligned_values = (GLfloat *)g_try_malloc(
+        value_bytes != 0 ? value_bytes : sizeof(GLfloat));
+    if (aligned_values == NULL) {
+        if (payload_allocated) g_free(payload);
+        return 0;
+    }
+    if (value_bytes != 0) {
+        memcpy(aligned_values, payload + header_bytes, value_bytes);
+    }
+    if (payload_allocated) g_free(payload);
+
+    *program = (GLuint)program_value;
+    *location = (GLint)location_value;
+    *count = (GLsizei)count_value;
+    *values = aligned_values;
+    return 1;
+}
+
 /* Copy a packed 4x4 GLfixed matrix into aligned host storage. */
 static int glv3_copy_fixed_vector_payload(const Call_Para *para,
                                           GLfixed *values,
@@ -18072,64 +18149,23 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glProgramUniform1fv:
-
     {
-
-        GLuint program;
-        GLint location;
-        GLsizei count;
-
+        GLuint program = 0;
+        GLint location = 0;
+        GLsizei count = 0;
+        GLfloat *value = NULL;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glProgramUniform1fv)
-        {
+
+        if (para_num < PARA_NUM_MIN_glProgramUniform1fv ||
+            !glv3_get_program_uniform_fv_params(&all_para[0], 1, &program,
+                &location, &count, &value)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 12 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        program = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        location = *(GLint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        count = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-
-        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
-        temp_loc += count * sizeof(GLfloat);
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-
-        glProgramUniform1fv((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, count, value);
+        glProgramUniform1fv(
+            (GLuint)get_host_program_id(opengl_context, (unsigned int)program),
+            location, count, value);
+        g_free(value);
     }
     break;
 

@@ -1,36 +1,59 @@
-## 0. Current checkpoint: Chunk 199 in progress (2026-12-11)
+## 0. Current checkpoint: Chunk 200 in progress (2026-12-11)
 
-- Verified `main` baseline: `5a65d597184deabb5d2310960007c1e95c9d06da`,
-  with Chunk 198 merged through
-  [PR #152](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/152).
-- Chunk 198 exact-head Express host-contract [48760343700], MergeGuard
-  [48760343627] and full Windows Trinity/QEMU [48760343676] passed.
-  Post-merge Express host-contract [48761606892] and full Windows
-  Trinity/QEMU [48761606939] also passed.
-- Chunk 198 hardened `FUNID_glProgramUniform3f` (function ID 287) with
-  bounded 20-byte materialization and a C99 decoder that preserves all
-  three raw 32-bit float patterns. Program translation and GL dispatch are
-  unchanged.
-- Chunk 199 branch: `chunk-199-bounded-program-uniform-4f`, based on the
-  verified Chunk 198 merge.
-- Target: harden `FUNID_glProgramUniform4f` (function ID 288). Its existing
-  unprefixed record is 24 bytes: `GLuint program`, signed `GLint location`
-  and four `GLfloat` values.
-- Replace raw unaligned typed-pointer reads and descriptor-sized fallback
-  allocation with bounded 24-byte guest-payload materialization and a
-  dedicated C99 decoder. Preserve each float as a raw 32-bit word until the
-  typed wrapper copies it into `GLfloat` outputs.
-- Preserve function ID, parameter-count guard, field order, payload width,
-  guest-to-host program-ID translation and `glProgramUniform4f` dispatch.
-  Tests cover unaligned input, signed location, negative zero, NaN payload,
-  positive/negative infinity, descriptor tails, truncation, null input,
-  output clearing and each missing output pointer.
+- Verified `main` baseline: `70dda0aec2550abc2ae036efb59697e3d2be9ca4`, with Chunk 199 merged through
+  [PR #153](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/153)
+  at merge commit `70dda0aec2550abc2ae036efb59697e3d2be9ca4`.
+- Chunk 199 exact-head Express host-contract
+  [48764293424](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48764293424),
+  MergeGuard
+  [48764293117](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48764293117)
+  and full Windows Trinity/QEMU
+  [48764293082](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48764293082)
+  passed. Post-merge Express host-contract
+  [48766419626](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48766419626)
+  and full Windows Trinity/QEMU
+  [48766419638](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48766419638)
+  also passed.
+- Chunk 199 hardened `FUNID_glProgramUniform4f` (function ID 288) with
+  bounded 24-byte materialization and a dedicated C99 decoder preserving
+  negative zero, a NaN payload, positive infinity and negative infinity.
+  Guest program translation and the existing GL dispatch are unchanged.
+- Chunk 200 branch: `chunk-200-bounded-program-uniform-1fv`, based on verified main commit
+  `70dda0aec2550abc2ae036efb59697e3d2be9ca4`.
+- Target: harden `FUNID_glProgramUniform1fv` (function ID 345). Its host
+  record is an unprefixed 12-byte header containing `GLuint program`, signed
+  `GLint location` and signed `GLsizei count`, followed by exactly
+  `count * sizeof(GLfloat)` value bytes.
+- Add a shared C99 layout validator for one-to-four-component program
+  uniform float-vector records. It decodes the fixed header with `memcpy`,
+  rejects negative counts and invalid component widths, checks prefix plus
+  array-size arithmetic, and reports the exact meaningful payload length.
+- Replace the 1fv handler's unaligned typed-pointer reads, unchecked
+  count multiplication, direct float-pointer alias and descriptor-sized
+  fallback allocation. Materialize only the validated payload and copy the
+  float bytes into aligned host storage before dispatch.
+- Preserve function ID 345, parameter-count guard, field order, 12-byte
+  header, element ordering, guest-to-host program-ID translation, GL dispatch
+  and transport layout. Tests cover unaligned input, signed location, exact
+  count sizing, raw float bit patterns, descriptor-tail ignoring, truncation,
+  negative/zero counts, invalid component counts, null input and missing
+  outputs.
 - Exact-head Express host-contract, MergeGuard and full Windows Trinity/QEMU
-  checks are required before merge. Post-merge workflows must also be
-  checked.
+  checks are required before merge. Post-merge workflows must also be checked.
 - Host-side validation does not establish the proprietary Android guest
   producer ABI, Android runtime behavior, physical GPU rendering, display
   routing or target-application compatibility.
+
+## Historical checkpoint: Chunk 199 (2026-12-11)
+
+- PR [#153](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/153)
+  merged at `70dda0aec2550abc2ae036efb59697e3d2be9ca4`.
+- Exact-head Express host-contract [48764293424], MergeGuard [48764293117]
+  and full Windows Trinity/QEMU [48764293082] passed. Post-merge Express
+  [48766419626] and full Windows Trinity/QEMU [48766419638] also passed.
+- It hardened `FUNID_glProgramUniform4f` (function ID 288) using a bounded
+  24-byte decoder that preserves all four raw 32-bit GLfloat patterns.
+
 
 ## Historical checkpoint: Chunk 198 (2026-12-11)
 

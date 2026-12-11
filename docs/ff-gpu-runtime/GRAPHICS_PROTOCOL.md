@@ -1702,3 +1702,27 @@ input, signed location, negative zero, a NaN payload, positive and negative
 infinity, descriptor-tail ignoring, truncation, null input, output clearing
 and each missing output pointer. These host-side tests do not establish
 compatibility with the proprietary Android guest producer ABI.
+
+
+## 96. Bounded glProgramUniform1fv input (Chunk 200)
+
+The `FUNID_glProgramUniform1fv` handler (function ID 345) now validates
+its unprefixed counted-float record through a shared C99 layout helper. The
+fixed header remains `GLuint program`, signed `GLint location` and signed
+`GLsizei count`, followed by exactly `count` raw 32-bit GLfloat values.
+The helper reads the header with `memcpy`, rejects negative counts and
+component widths outside one through four, checks prefix-plus-array size
+arithmetic and returns the exact meaningful payload length.
+
+The runtime first materializes only the fixed header to establish the count,
+then materializes only the validated payload extent. It copies the float
+bytes into aligned host storage before the existing `glProgramUniform1fv`
+dispatch. Descriptor-tail bytes are ignored. Function ID, parameter-count
+guard, field order, guest-to-host program-ID translation, GL dispatch and
+transport layout remain unchanged.
+
+Portable C99 regression coverage includes unaligned input, signed location,
+exact count-derived length, raw float bit patterns, descriptor-tail ignoring,
+truncation, negative and zero counts, invalid component widths, null input
+and missing outputs. These host-side tests do not establish compatibility
+with the proprietary Android guest producer ABI.
