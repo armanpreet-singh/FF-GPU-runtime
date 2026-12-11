@@ -144,6 +144,24 @@ work does not establish the proprietary Android guest producer layout or
 runtime compatibility.
 
 
+## Counted program-uniform vec2 payload hardening (Chunk 201)
+
+- [x] Reuse the shared C99 checked sizing/layout helpers introduced in
+  Chunk 200 for two-component float-vector payloads.
+- [x] Replace the `glProgramUniform2fv` unaligned guest casts and
+  descriptor-sized fallback allocation with exact bounded materialization
+  and aligned float storage.
+- [x] Add portable regression coverage for vec2 count sizing, unaligned
+  input, signed location, float bit patterns, descriptor tails and truncation.
+- [ ] Pass exact-head Express host-contract, MergeGuard and full Windows
+  Trinity/QEMU CI, then verify post-merge workflows.
+- [ ] Apply the same helper to `glProgramUniform3fv` and `4fv` in separate
+  reviewable chunks.
+
+This host-side work does not establish the proprietary Android guest ABI or
+runtime compatibility.
+
+
 ## Protocol-contract addendum
 
 - [x] Check the official Trinity project documentation and public repositories for guest-side Express producer/driver source; the official project website identifies the guest implementation as proprietary and unpublished.

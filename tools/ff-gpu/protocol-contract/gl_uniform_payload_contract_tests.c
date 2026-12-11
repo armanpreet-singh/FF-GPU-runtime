@@ -784,6 +784,90 @@ int main(void) {
               "counted-float layout rejects a missing required-size output");
     }
 
+    /* glProgramUniform2fv uses two raw floats per counted element. */
+    {
+        const size_t header_bytes = 3 * sizeof(uint32_t);
+        const uint32_t expected_program = UINT32_C(0xE7654321);
+        const int32_t expected_location = INT32_MIN + INT32_C(19);
+        const int32_t expected_count = 2;
+        const uint32_t expected_values[4] = {
+            UINT32_C(0x80000000), UINT32_C(0x7FC54321),
+            UINT32_C(0x7F800000), UINT32_C(0xFF800000)
+        };
+        uint8_t payload[3 * sizeof(uint32_t) + sizeof(expected_values) +
+            sizeof(uint32_t)] = {0};
+        uint8_t unaligned_storage[sizeof(payload) + 1] = {0};
+        uint8_t *unaligned = unaligned_storage + 1;
+        uint32_t decoded_program = UINT32_MAX;
+        int32_t decoded_location = INT32_MAX;
+        int32_t decoded_count = INT32_MAX;
+        size_t required_bytes = 99;
+        const size_t expected_bytes = header_bytes + sizeof(expected_values);
+
+        memcpy(payload, &expected_program, sizeof(expected_program));
+        memcpy(payload + sizeof(uint32_t), &expected_location,
+            sizeof(expected_location));
+        memcpy(payload + 2 * sizeof(uint32_t), &expected_count,
+            sizeof(expected_count));
+        memcpy(payload + header_bytes, expected_values, sizeof(expected_values));
+        memset(payload + expected_bytes, 0x5A, sizeof(uint32_t));
+        memcpy(unaligned, payload, sizeof(payload));
+
+        check(express_gpu_gl_program_uniform_fv_payload_layout(unaligned,
+                  sizeof(payload), 2, &decoded_program, &decoded_location,
+                  &decoded_count, &required_bytes),
+              "glProgramUniform2fv accepts an unaligned two-component record");
+        check(decoded_program == expected_program &&
+                  decoded_location == expected_location &&
+                  decoded_count == expected_count,
+              "glProgramUniform2fv preserves program, signed location and count fields");
+        check(required_bytes == expected_bytes,
+              "glProgramUniform2fv computes header plus two floats per element");
+        check(memcmp(unaligned + header_bytes, expected_values,
+                  sizeof(expected_values)) == 0,
+              "glProgramUniform2fv preserves negative-zero, NaN and infinity float bits");
+        check(express_gpu_gl_program_uniform_fv_payload_layout(unaligned,
+                  expected_bytes, 2, &decoded_program, &decoded_location,
+                  &decoded_count, &required_bytes) &&
+                  required_bytes == expected_bytes,
+              "glProgramUniform2fv ignores unused descriptor tail capacity");
+
+        required_bytes = 99;
+        decoded_program = UINT32_MAX;
+        decoded_location = INT32_MAX;
+        decoded_count = INT32_MAX;
+        check(!express_gpu_gl_program_uniform_fv_payload_layout(unaligned,
+                  expected_bytes - 1, 2, &decoded_program, &decoded_location,
+                  &decoded_count, &required_bytes),
+              "glProgramUniform2fv rejects a truncated vector payload");
+        check(decoded_program == 0 && decoded_location == 0 &&
+                  decoded_count == 0 && required_bytes == 0,
+              "glProgramUniform2fv clears outputs after truncated input");
+
+        {
+            const int32_t negative_count = -1;
+            memcpy(payload + 2 * sizeof(uint32_t), &negative_count,
+                sizeof(negative_count));
+            memcpy(unaligned, payload, sizeof(payload));
+            check(!express_gpu_gl_program_uniform_fv_payload_layout(unaligned,
+                      sizeof(payload), 2, &decoded_program, &decoded_location,
+                      &decoded_count, &required_bytes),
+                  "glProgramUniform2fv rejects a negative count");
+        }
+
+        {
+            const int32_t zero_count = 0;
+            memcpy(payload + 2 * sizeof(uint32_t), &zero_count,
+                sizeof(zero_count));
+            memcpy(unaligned, payload, sizeof(payload));
+            check(express_gpu_gl_program_uniform_fv_payload_layout(unaligned,
+                      header_bytes, 2, &decoded_program, &decoded_location,
+                      &decoded_count, &required_bytes) &&
+                      decoded_count == 0 && required_bytes == header_bytes,
+                  "glProgramUniform2fv accepts zero count with a header-only record");
+        }
+    }
+
     if (failures != 0) {
         fprintf(stderr, "%d/%d GL query-output checks failed\n", failures, checks);
         return 1;
