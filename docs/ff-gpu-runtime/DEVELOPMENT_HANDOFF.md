@@ -6,8 +6,7 @@
 - Chunk 217 exact-head build [48841849083], Express host-contract
   [48841848959] and MergeGuard [48841849061] passed. Post-merge Express
   host-contract [48844277441] passed. Post-merge Windows Trinity/QEMU
-  [48844277523] was still running in the Trinity/QEMU build step at this
-  checkpoint.
+  [48844277523] passed, completing Chunk 217 post-merge validation.
 - Chunk 217 hardened `FUNID_glBufferData_custom` (function ID 371) using
   the exact 16-byte target/size/usage header and bounded guest-payload
   materialization. Its independent second data parameter and GL dispatch
