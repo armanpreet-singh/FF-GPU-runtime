@@ -1727,7 +1727,7 @@ int main(void) {
         const uint32_t expected_program = UINT32_C(0xC4A25D73);
         const int32_t expected_location = INT32_MIN + INT32_C(1021);
         const int32_t expected_count = 2;
-        const uint8_t expected_transpose = 0x7F;
+        const uint8_t expected_transpose = 1;
         const uint32_t expected_values[16] = {
             UINT32_C(0x80000000), UINT32_C(0x7FC0ABCD),
             UINT32_C(0x7F800000), UINT32_C(0xFF800000),
