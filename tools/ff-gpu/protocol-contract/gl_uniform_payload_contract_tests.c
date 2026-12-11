@@ -2,6 +2,7 @@
 #include "glad/glad.h"
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 static int failures, checks;
 static void check(int condition, const char *message) {
     ++checks;
