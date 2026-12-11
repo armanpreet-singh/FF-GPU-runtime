@@ -29,9 +29,9 @@ patterns. Guest program translation and OpenGL dispatch remain unchanged.
 `chunk-200-bounded-program-uniform-1fv`, based on `70dda0aec2550abc2ae036efb59697e3d2be9ca4`. It hardens
 `FUNID_glProgramUniform1fv` (function ID 345), whose packed input is a
 12-byte `GLuint program + GLint location + GLsizei count` header followed
-by `count` raw 32-bit float values. A reusable checked-layout helper
-validates component count, rejects negative counts, protects prefix/array
-size arithmetic and computes exact required capacity. The runtime copies
+by `count` raw 32-bit float values. Reusable checked sizing/layout helpers validate component count, reject
+negative counts, protect prefix/array size arithmetic and compute exact
+required capacity from the fixed header without reading beyond it. The runtime copies
 only the validated payload into aligned host storage before dispatch.
 Guest-to-host program translation, GL function ID and transport remain
 unchanged. Host-side validation does not establish proprietary guest ABI,
