@@ -4,37 +4,39 @@
 
 **Status date:** 2026-12-12
 
-**Latest main:** Chunk 218, merge commit
-`0a72cccc96037ac636e28e4fa59a547e6a5b7d02`, merged through
-[PR #172](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/172).
+**Latest main:** Chunk 219, merge commit
+`6a6ba94856305372c762b502b686f1bfe313a646`, merged through
+[PR #173](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/173).
 Exact-head Express host-contract
-[48846440034](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48846440034),
+[48849823876](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48849823876),
 MergeGuard
-[48846440126](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48846440126)
+[48849823976](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48849823976)
 and full Windows Trinity/QEMU build
-[48846440110](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48846440110)
+[48849824114](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48849824114)
 passed. Post-merge Express host-contract
-[48849068530](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48849068530)
+[48851559140](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48851559140)
 passed. Post-merge Windows Trinity/QEMU
-[48849068601](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48849068601)
-was still building at the Chunk 219 checkpoint.
+[48851558931](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48851558931)
+was still building at the Chunk 220 checkpoint.
 
-**Latest merged chunk:** Chunk 218 bounded
-`FUNID_glBufferSubData_custom` (function ID 372), decoding the fixed 20-byte
-target/offset/size header with alignment-safe C99 parsing and bounded
-guest-payload materialization. The second data parameter, function ID,
+**Latest merged chunk:** Chunk 219 bounded
+`FUNID_glCompressedTexImage2D_without_bound` (function ID 373), decoding
+the fixed 28-byte target/level/internalformat/width/height/border/imageSize
+header with alignment-safe C99 parsing and bounded guest-payload
+materialization. The separate image-data parameter, function ID,
 parameter-count guard and GL dispatch remain unchanged.
 
-**Current checkpoint:** Chunk 219 is active on
-`chunk-219-bounded-compressed-tex-image-2d`, based on
-`0a72cccc96037ac636e28e4fa59a547e6a5b7d02`. It hardens
-`FUNID_glCompressedTexImage2D_without_bound` (function ID 373), replacing
-direct reads of the fixed 28-byte target/level/internalformat/width/height/
-border/imageSize header with an alignment-safe C99 decoder and bounded
-guest-payload materialization. The separate image-data parameter, function
-ID, parameter-count guard and existing GL dispatch remain unchanged.
+**Current checkpoint:** Chunk 220 is active on
+`chunk-220-bounded-compressed-tex-sub-image-2d`, based on
+`6a6ba94856305372c762b502b686f1bfe313a646`. It hardens
+`FUNID_glCompressedTexSubImage2D_without_bound` (function ID 374),
+replacing direct reads of the fixed 32-byte target/level/xoffset/yoffset/
+width/height/format/imageSize header with an alignment-safe C99 decoder
+and bounded guest-payload materialization. The separate compressed-image
+data parameter, function ID, parameter-count guard and existing GL dispatch
+remain unchanged.
 
-**Validation:** Chunk 219 implementation and documentation are on the feature
+**Validation:** Chunk 220 implementation and documentation are on the feature
 branch. Branch-push and exact-head Express host-contract, MergeGuard and full
 Windows Trinity/QEMU workflows remain pending. Post-merge validation will
 follow after review and merge.
