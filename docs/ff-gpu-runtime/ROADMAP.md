@@ -126,9 +126,9 @@ First validate DXGI/Vulkan identity correlation on actual laptops. Only then sho
 
 - [x] Inventory the existing `glProgramUniform1fv` through `4fv` host
   handlers and confirm their 12-byte program/location/count header.
-- [x] Add a QEMU-independent C99 layout validator for counted float vectors
-  with one through four components, checked size arithmetic and exact
-  meaningful-payload sizing.
+- [x] Add QEMU-independent C99 sizing and layout validators for counted
+  float vectors with one through four components, checked size arithmetic
+  and exact meaningful-payload sizing.
 - [x] Replace the `glProgramUniform1fv` unaligned header/value casts and
   descriptor-sized fallback allocation with bounded materialization and an
   aligned float copy.
