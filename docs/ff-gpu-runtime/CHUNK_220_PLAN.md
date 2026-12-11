@@ -61,3 +61,21 @@ This validates the inspected host-side byte layout only. It does not prove
 the proprietary Android guest producer ABI, guest descriptor conventions,
 Android runtime behavior, physical GPU rendering, display routing or
 target-application compatibility.
+
+
+## Completion record
+
+- PR [#174](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/174)
+  merged at `d86754ec3359149fc9c4c0a0b4ad7d4ffe56d783`.
+- Exact-head Express host-contract
+  [48853676274](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48853676274),
+  MergeGuard
+  [48853676470](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48853676470)
+  and Windows Trinity/QEMU
+  [48853676299](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48853676299)
+  passed.
+- Post-merge Express host-contract
+  [48856041920](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48856041920)
+  and Windows Trinity/QEMU
+  [48856041829](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48856041829)
+  passed.
