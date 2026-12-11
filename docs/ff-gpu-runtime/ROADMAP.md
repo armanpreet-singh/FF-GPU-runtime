@@ -3824,6 +3824,34 @@ remain unverified.
 - [x] Register production decoder object and standalone CTest target.
 - [x] Add regression coverage for unaligned/exact input, signed boundaries,
   trailing capacity, truncation, null input and missing outputs.
+- [x] Pass exact-head Express host-contract CI [48846440034](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48846440034).
+- [x] Pass exact-head MergeGuard [48846440126](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48846440126) and full Windows Trinity/QEMU CI [48846440110](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48846440110).
+- [x] Merge through [PR #172](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/172) at `0a72cccc96037ac636e28e4fa59a547e6a5b7d02`.
+- [x] Pass post-merge Express host-contract [48849068530](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48849068530); post-merge Windows Trinity/QEMU [48849068601](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48849068601) remains in progress at the Chunk 219 checkpoint.
+
+The proprietary Android guest producer ABI and physical GPU/display behavior
+remain unverified.
+
+
+## Bounded glCompressedTexImage2D input (Chunk 219)
+
+- [x] Verify Chunk 218 main baseline at
+  `0a72cccc96037ac636e28e4fa59a547e6a5b7d02`.
+- [x] Confirm `FUNID_glCompressedTexImage2D_without_bound` is function ID
+  373 and the inspected host header is 28 bytes: target, level,
+  internalformat, width, height, border and imageSize. Image bytes remain
+  the second parameter.
+- [x] Add an alignment-safe C99 decoder using `memcpy` for all seven fields.
+- [x] Reject null/truncated payloads and missing outputs, clear supplied
+  outputs on failure and ignore trailing descriptor capacity.
+- [x] Replace legacy raw pointer reads and descriptor-sized fallback with
+  bounded 28-byte guest-payload materialization.
+- [x] Preserve function ID, parameter-count guard, separate image-data
+  parameter and `d_glCompressedTexImage2D_without_bound` dispatch.
+- [x] Register production decoder object and standalone CTest target.
+- [x] Add regression coverage for unaligned/exact input, signed boundaries,
+  enum high bits, trailing capacity, truncation, null input and missing
+  outputs.
 - [ ] Pass branch-push and exact-head Express host-contract CI.
 - [ ] Pass exact-head MergeGuard and full Windows Trinity/QEMU CI.
 - [ ] Merge the chunk and pass post-merge Express/Windows validation.

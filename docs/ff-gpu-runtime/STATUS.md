@@ -2,35 +2,39 @@
 
 **Development continuity:** See [DEVELOPMENT_HANDOFF.md](DEVELOPMENT_HANDOFF.md) for implementation history, validated CI runs and continuation instructions.
 
-**Status date:** 2026-12-11
+**Status date:** 2026-12-12
 
-**Latest main:** Chunk 217, merge commit
-`cf0694390550567a317b6dc97c2077ae701566c2`, merged through
-[PR #171](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/171).
-Exact-head build [48841849083](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48841849083),
-Express host-contract [48841848959](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48841848959)
-and MergeGuard [48841849061](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48841849061)
+**Latest main:** Chunk 218, merge commit
+`0a72cccc96037ac636e28e4fa59a547e6a5b7d02`, merged through
+[PR #172](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/172).
+Exact-head Express host-contract
+[48846440034](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48846440034),
+MergeGuard
+[48846440126](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48846440126)
+and full Windows Trinity/QEMU build
+[48846440110](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48846440110)
 passed. Post-merge Express host-contract
-[48844277441](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48844277441)
+[48849068530](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48849068530)
 passed. Post-merge Windows Trinity/QEMU
-[48844277523](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48844277523)
-passed.
+[48849068601](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48849068601)
+was still building at the Chunk 219 checkpoint.
 
-**Latest merged chunk:** Chunk 217 bounded
-`FUNID_glBufferData_custom` (function ID 371), decoding the fixed 16-byte
-target/size/usage header with alignment-safe C99 parsing and bounded
-guest-payload materialization. The separate data parameter, function ID,
+**Latest merged chunk:** Chunk 218 bounded
+`FUNID_glBufferSubData_custom` (function ID 372), decoding the fixed 20-byte
+target/offset/size header with alignment-safe C99 parsing and bounded
+guest-payload materialization. The second data parameter, function ID,
 parameter-count guard and GL dispatch remain unchanged.
 
-**Current checkpoint:** Chunk 218 is active on
-`chunk-218-bounded-buffer-sub-data-input`, based on
-`cf0694390550567a317b6dc97c2077ae701566c2`. It hardens
-`FUNID_glBufferSubData_custom` (function ID 372), replacing direct reads of
-the fixed 20-byte target/offset/size header with an alignment-safe C99 decoder
-and bounded guest-payload materialization. The second data parameter,
-function ID, parameter-count guard and existing dispatch remain unchanged.
+**Current checkpoint:** Chunk 219 is active on
+`chunk-219-bounded-compressed-tex-image-2d`, based on
+`0a72cccc96037ac636e28e4fa59a547e6a5b7d02`. It hardens
+`FUNID_glCompressedTexImage2D_without_bound` (function ID 373), replacing
+direct reads of the fixed 28-byte target/level/internalformat/width/height/
+border/imageSize header with an alignment-safe C99 decoder and bounded
+guest-payload materialization. The separate image-data parameter, function
+ID, parameter-count guard and existing GL dispatch remain unchanged.
 
-**Validation:** Chunk 218 implementation and documentation are on the feature
+**Validation:** Chunk 219 implementation and documentation are on the feature
 branch. Branch-push and exact-head Express host-contract, MergeGuard and full
 Windows Trinity/QEMU workflows remain pending. Post-merge validation will
 follow after review and merge.
