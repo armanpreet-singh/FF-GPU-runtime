@@ -24,10 +24,11 @@
   record is an unprefixed 12-byte header containing `GLuint program`, signed
   `GLint location` and signed `GLsizei count`, followed by exactly
   `count * sizeof(GLfloat)` value bytes.
-- Add a shared C99 layout validator for one-to-four-component program
-  uniform float-vector records. It decodes the fixed header with `memcpy`,
-  rejects negative counts and invalid component widths, checks prefix plus
-  array-size arithmetic, and reports the exact meaningful payload length.
+- Add shared C99 sizing and layout helpers for one-to-four-component
+  program uniform float-vector records. The sizing helper decodes only the
+  fixed header with `memcpy`, rejects negative counts and invalid component
+  widths, checks prefix plus array-size arithmetic and reports exact required
+  bytes. The full decoder then validates the actual available record.
 - Replace the 1fv handler's unaligned typed-pointer reads, unchecked
   count multiplication, direct float-pointer alias and descriptor-sized
   fallback allocation. Materialize only the validated payload and copy the
