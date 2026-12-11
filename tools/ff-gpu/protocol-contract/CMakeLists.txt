@@ -233,6 +233,7 @@ else()
   target_compile_options(ff-gpu-gl-buffer-data-payload-contract-tests PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 add_test(NAME ff-gpu-gl-buffer-data-payload-contract
+  COMMAND ff-gpu-gl-buffer-data-payload-contract-tests)
 
 add_executable(ff-gpu-gl-buffer-sub-data-payload-contract-tests
   gl_buffer_sub_data_payload_contract_tests.c
@@ -247,4 +248,3 @@ else()
 endif()
 add_test(NAME ff-gpu-gl-buffer-sub-data-payload-contract
   COMMAND ff-gpu-gl-buffer-sub-data-payload-contract-tests)
-  COMMAND ff-gpu-gl-buffer-data-payload-contract-tests)
