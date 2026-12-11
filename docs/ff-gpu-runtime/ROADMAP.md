@@ -3228,27 +3228,6 @@ function IDs, argument order, payload width or transport layout are changed.
 The proprietary Android guest producer ABI remains unverified. No guest
 function IDs, argument order, payload width or transport layout are changed.
 
-- [x] Identify function ID 284 and the unprefixed 24-byte record:
-  `GLuint program`, signed `GLint location` and four unsigned
-  `GLuint` values.
-- [x] Replace unaligned raw guest-pointer reads and descriptor-sized
-  fallback allocation with bounded guest-payload materialization.
-- [x] Decode all six fields using a dedicated C99 `memcpy` decoder,
-  preserving the full 32-bit representation of all four unsigned values.
-- [x] Preserve parameter-count guard, function ID, field order, payload
-  width, guest-to-host program-ID translation, GL dispatch and transport.
-- [x] Add regression tests for unaligned input, signed location, unsigned
-  value bit patterns, descriptor tails, truncation, null input, output
-  clearing and every missing output pointer.
-- [ ] Pass exact-head PR Express host-contract, MergeGuard and full
-  Windows Trinity/QEMU CI.
-- [ ] Merge the chunk into `main`.
-- [ ] Pass post-merge Express host-contract and full Windows Trinity/QEMU CI.
-
-The proprietary Android guest producer ABI remains unverified. No guest
-function IDs, argument order, payload width or transport layout are changed.
-
-
 ## Bounded glProgramUniform1f input (Chunk 196)
 
 - [x] Identify function ID 285 and the unprefixed 12-byte record:
