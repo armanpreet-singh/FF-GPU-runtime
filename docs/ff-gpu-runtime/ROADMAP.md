@@ -3582,10 +3582,20 @@ GPU/display validation.
 - [x] Add C99 coverage for unaligned input, exact eight-float sizing,
   signed location, transpose, float bit preservation, descriptor tails,
   truncation, negative/zero counts and output clearing.
-- [ ] Pass branch-push and exact-head Express host-contract,
-  MergeGuard and full Windows Trinity/QEMU CI.
-- [ ] Merge the chunk into `main`.
-- [ ] Pass post-merge Express host-contract and full Windows Trinity/QEMU CI.
+- [x] Pass branch-push Express host-contract
+  [48815955009](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48815955009)
+  and [48815967910](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48815967910).
+- [x] Pass exact-head Express host-contract
+  [48816085048](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48816085048),
+  MergeGuard [48816085047](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48816085047)
+  and full Windows Trinity/QEMU CI
+  [48816085124](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48816085124).
+- [x] Merge through [PR #165](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/165)
+  at `59e5bf290ed57d38b626526f285c5c7f65478cc1`.
+- [x] Pass post-merge Express host-contract
+  [48818720018](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48818720018).
+- [ ] Pass post-merge full Windows Trinity/QEMU CI
+  [48818719992](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48818719992); still running at Chunk 212 start.
 
 The proprietary Android guest producer ABI remains unverified. These
 host-side changes do not claim Android runtime compatibility or physical
@@ -3597,6 +3607,29 @@ GPU/display validation.
 - [x] Verify the merged Chunk 210 baseline at
   `9ee8f5888e916e3b8dbd1babd841e3c58a29bb79`.
 - [x] Confirm `FUNID_glProgramUniformMatrix3x4fv` is function ID 356
+  and the inspected legacy record has a 16-byte header plus twelve
+  `GLfloat` values per matrix.
+- [x] Reuse the bounded matrix runtime materializer with component width
+  twelve; preserve function ID, parameter-count guard, header, transpose,
+  program translation, dispatch and transport.
+- [x] Add C99 coverage for unaligned input, exact twelve-float sizing,
+  signed location, transpose, float bit preservation, descriptor tails,
+  truncation, negative/zero counts and output clearing.
+- [ ] Pass branch-push and exact-head Express host-contract,
+  MergeGuard and full Windows Trinity/QEMU CI.
+- [ ] Merge the chunk into `main`.
+- [ ] Pass post-merge Express host-contract and full Windows Trinity/QEMU CI.
+
+The proprietary Android guest producer ABI remains unverified. These
+host-side changes do not claim Android runtime compatibility or physical
+GPU/display validation.
+
+
+## Bounded glProgramUniformMatrix4x3fv input (Chunk 212)
+
+- [x] Verify the merged Chunk 211 baseline at
+  `59e5bf290ed57d38b626526f285c5c7f65478cc1`.
+- [x] Confirm `FUNID_glProgramUniformMatrix4x3fv` is function ID 357
   and the inspected legacy record has a 16-byte header plus twelve
   `GLfloat` values per matrix.
 - [x] Reuse the bounded matrix runtime materializer with component width
