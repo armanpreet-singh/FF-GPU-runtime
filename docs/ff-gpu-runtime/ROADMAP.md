@@ -3141,9 +3141,41 @@ function IDs, argument order, payload width or transport layout are changed.
   preserving both unsigned values' complete 32-bit representations.
 - [x] Preserve parameter-count guard, function ID, field order, payload
   width, guest-to-host program-ID translation, GL dispatch and transport.
+- [x] Add C99 regression coverage for unaligned input, signed location,
+  unsigned high-bit values, descriptor tails, truncation, null input,
+  output clearing and every missing output pointer.
+- [x] Pass exact-head Express host-contract
+  [48746486620](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48746486620),
+  MergeGuard
+  [48746486661](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48746486661)
+  and full Windows Trinity/QEMU
+  [48746486961](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48746486961).
+- [x] Merge through [PR #147](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/147)
+  at `0d0f15b777c04a16dc67e7d3cda6a9293975dc33`.
+- [x] Pass post-merge Express host-contract
+  [48748481850](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48748481850).
+- [ ] Pass post-merge full Windows Trinity/QEMU CI
+  [48748481814](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48748481814);
+  it was still in progress at the latest check.
+
+The proprietary Android guest producer ABI remains unverified. No guest
+function IDs, argument order, payload width or transport layout are changed.
+
+
+## Bounded glProgramUniform3ui input (Chunk 194)
+
+- [x] Identify function ID 283 and the unprefixed 20-byte record:
+  `GLuint program`, signed `GLint location` and three unsigned
+  `GLuint` values.
+- [x] Replace unaligned raw guest-pointer reads and descriptor-sized
+  fallback allocation with bounded guest-payload materialization.
+- [x] Decode all five fields using a dedicated C99 `memcpy` decoder,
+  preserving the full 32-bit representation of all three unsigned values.
+- [x] Preserve parameter-count guard, function ID, field order, payload
+  width, guest-to-host program-ID translation, GL dispatch and transport.
 - [x] Add regression tests for unaligned input, signed location, unsigned
   high-bit values, descriptor tails, truncation, null input, output
-  clearing and each missing output pointer.
+  clearing and every missing output pointer.
 - [ ] Pass exact-head PR Express host-contract, MergeGuard and full
   Windows Trinity/QEMU CI.
 - [ ] Merge the chunk into `main`.

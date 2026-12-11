@@ -1,4 +1,36 @@
-## 0. Current checkpoint: Chunk 193 in progress (2026-12-11)
+## 0. Current checkpoint: Chunk 194 in progress (2026-12-11)
+
+- Verified `main` baseline: `0d0f15b777c04a16dc67e7d3cda6a9293975dc33`, with Chunk 193 merged through
+  [PR #147](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/147).
+- Chunk 193 exact-head Express host-contract [48746486620], MergeGuard
+  [48746486661] and full Windows Trinity/QEMU [48746486961] passed.
+  Post-merge Express [48748481850] passed; post-merge Windows
+  Trinity/QEMU [48748481814] was in progress at the latest check.
+- Chunk 193 hardened `FUNID_glProgramUniform2ui` (function ID 282)
+  through a bounded 16-byte decoder for program, signed location and two
+  unsigned values, preserving program-ID translation and GL dispatch.
+- Chunk 194 branch: `chunk-194-bounded-program-uniform-3ui`, rebased
+  onto the verified main commit above.
+- Target: harden `FUNID_glProgramUniform3ui` (function ID 283). The host
+  record is an unprefixed 20-byte payload containing `GLuint program`,
+  signed `GLint location` and three unsigned `GLuint` values.
+- Replace unaligned typed-pointer reads and descriptor-sized fallback
+  allocation with exact bounded guest-payload materialization and a typed
+  wrapper around a dedicated C99 decoder.
+- Preserve function ID, parameter-count guard, field order, payload width,
+  guest-to-host program-ID translation and GL dispatch. Regression tests
+  cover unaligned input, signed location, unsigned high-bit values,
+  descriptor tails, truncation, null input, output clearing and each
+  missing output pointer.
+- Exact-head Express host-contract, MergeGuard and full Windows Trinity/QEMU
+  workflows must pass before merge. Post-merge workflows must be checked.
+- Host-side checks do not establish the proprietary Android guest producer
+  ABI, Android runtime behavior, physical GPU rendering, display routing
+  or target-application compatibility.
+
+## Historical checkpoint: Chunk 193 (2026-12-11)
+
+
 
 - Verified `main` baseline: `fdca444a296d7fdb418aae8db2a5107f265fc963`,
   with Chunk 192 merged through
