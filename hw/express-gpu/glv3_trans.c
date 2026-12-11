@@ -20,6 +20,7 @@
 #include "express-gpu/express_gpu_gl_unmap_buffer_payload.h"
 #include "express-gpu/express_gpu_gl_map_buffer_range_payload.h"
 #include "express-gpu/express_gpu_gl_buffer_data_payload.h"
+#include "express-gpu/express_gpu_gl_buffer_sub_data_payload.h"
 #include "express-gpu/express_gpu_gl_query_output.h"
 #include "express-gpu/express_gpu_gl_fixed_query.h"
 #include "direct-express/direct_express_sg.h"
@@ -135,6 +136,39 @@ static int glv3_get_buffer_data_params(const Call_Para *input, GLenum *target,
     *target = (GLenum)target_value;
     *size = (GLsizeiptr)size_value;
     *usage = (GLenum)usage_value;
+    return 1;
+}
+
+/* Materialize the fixed BufferSubData header into aligned GL values. */
+static int glv3_get_buffer_sub_data_params(const Call_Para *input,
+    GLenum *target, GLintptr *offset, GLsizeiptr *size)
+{
+    const size_t payload_bytes = EXPRESS_GPU_GL_BUFFER_SUB_DATA_PAYLOAD_BYTES;
+    unsigned char *payload = NULL;
+    int payload_allocated = 0;
+    uint32_t target_value = 0;
+    int64_t offset_value = 0;
+    int64_t size_value = 0;
+    int decoded;
+
+    if (input == NULL || target == NULL || offset == NULL || size == NULL ||
+        sizeof(*target) != sizeof(target_value) ||
+        sizeof(*offset) != sizeof(offset_value) ||
+        sizeof(*size) != sizeof(size_value)) {
+        return 0;
+    }
+
+    payload = glv3_get_guest_payload(input, payload_bytes, &payload_allocated);
+    if (payload == NULL) return 0;
+
+    decoded = express_gpu_gl_buffer_sub_data_payload_layout(payload,
+        payload_bytes, &target_value, &offset_value, &size_value);
+    if (payload_allocated) g_free(payload);
+    if (!decoded) return 0;
+
+    *target = (GLenum)target_value;
+    *offset = (GLintptr)offset_value;
+    *size = (GLsizeiptr)size_value;
     return 1;
 }
 
@@ -19088,57 +19122,19 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glBufferSubData_custom:
-
     {
-
-        GLenum target;
-        GLintptr offset;
-        GLsizeiptr size;
-
+        GLenum target = 0;
+        GLintptr offset = 0;
+        GLsizeiptr size = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glBufferSubData_custom)
-        {
+
+        if (para_num < PARA_NUM_MIN_glBufferSubData_custom ||
+            !glv3_get_buffer_sub_data_params(&all_para[0], &target, &offset,
+                &size)) {
             break;
         }
-
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 20 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        offset = *(GLintptr *)(temp + temp_loc);
-        temp_loc += 8;
-
-        size = *(GLsizeiptr *)(temp + temp_loc);
-        temp_loc += 8;
 
         void *data = all_para[1].data;
-
         d_glBufferSubData_custom(opengl_context, target, offset, size, data);
     }
     break;
