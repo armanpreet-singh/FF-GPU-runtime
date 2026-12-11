@@ -1,33 +1,30 @@
-## 0. Current checkpoint: Chunk 208 in progress (2026-12-11)
+## 0. Current checkpoint: Chunk 218 in progress (2026-12-11)
 
-- Verified `main` baseline: `dc7c7dad5146cd370681cb0839e92df989dfd0ec`,
-  with Chunk 207 merged through
-  [PR #161](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/161).
-- Chunk 207 exact-head Express host-contract [48798921870], MergeGuard
-  [48798921901] and full Windows Trinity/QEMU [48798921833] all passed.
-  Post-merge Express host-contract [48800995642] passed. Post-merge Windows
-  Trinity/QEMU [48800995626] is still running in the Trinity/QEMU build step.
-- Chunk 207 hardened `FUNID_glProgramUniformMatrix2x3fv` (function ID 352)
-  using the existing bounded matrix payload validator and runtime
-  materializer with component width six. It preserves the observed
-  16-byte header, transpose slot, program translation and GL dispatch.
-- Chunk 208 branch: `chunk-208-bounded-program-uniform-matrix3x2fv`, based
-  on verified main commit `dc7c7dad5146cd370681cb0839e92df989dfd0ec`.
-- Target: harden `FUNID_glProgramUniformMatrix3x2fv` (function ID 353).
-  The inspected legacy handler reads the same 16-byte header and sizes the
-  matrix payload as `count * sizeof(GLfloat) * 6`. Preserve that observed
-  host layout and validate exactly six floats per matrix.
-- Reuse the Chunk 204 matrix-specific C99 sizing/layout helpers and runtime
-  materializer with component width six. Preserve function ID, parameter
-  guard, field order, transpose slot, guest program translation, GL dispatch
-  and transport. The handler now materializes aligned float storage and
-  frees it after dispatch.
-- C99 tests cover unaligned records, exact six-float sizing, signed
-  location, transpose extraction, raw float patterns, descriptor tails,
-  truncation, negative/zero counts and output clearing.
-- Source, tests and documentation are committed on the feature branch. The
-  seven-file branch diff was reviewed with no unrelated paths. PR creation,
-  exact-head CI and post-merge CI remain.
+- Verified `main` baseline: `cf0694390550567a317b6dc97c2077ae701566c2`,
+  with Chunk 217 merged through
+  [PR #171](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/171).
+- Chunk 217 exact-head build [48841849083], Express host-contract
+  [48841848959] and MergeGuard [48841849061] passed. Post-merge Express
+  host-contract [48844277441] passed. Post-merge Windows Trinity/QEMU
+  [48844277523] was still running in the Trinity/QEMU build step at this
+  checkpoint.
+- Chunk 217 hardened `FUNID_glBufferData_custom` (function ID 371) using
+  the exact 16-byte target/size/usage header and bounded guest-payload
+  materialization. Its independent second data parameter and GL dispatch
+  were preserved.
+- Chunk 218 branch:
+  `chunk-218-bounded-buffer-sub-data-input`, based on the verified main
+  merge above.
+- Target: harden `FUNID_glBufferSubData_custom` (function ID 372). The
+  inspected host handler reads a fixed 20-byte header containing a 32-bit
+  target, signed 64-bit offset and signed 64-bit size. Upload bytes are
+  supplied separately through `all_para[1].data`.
+- The branch adds an alignment-safe C99 decoder, typed runtime wrapper,
+  production object registration, standalone contract tests and CTest
+  registration. The handler preserves the function ID, parameter-count
+  guard, second data parameter and `d_glBufferSubData_custom` dispatch.
+- Branch-push/exact-head CI, PR review, merge and post-merge validation for
+  Chunk 218 remain.
 - Host-side validation does not establish the proprietary Android guest
   producer ABI, Android runtime behavior, physical GPU rendering, display
   routing or target-application compatibility.
