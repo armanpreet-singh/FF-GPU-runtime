@@ -16,6 +16,7 @@
 #include "express-gpu/express_gpu_gl_string_payload.h"
 #include "express-gpu/express_gpu_gl_uniform_payload.h"
 #include "express-gpu/express_gpu_gl_draw_tex_payload.h"
+#include "express-gpu/express_gpu_gl_flush_mapped_range_payload.h"
 #include "express-gpu/express_gpu_gl_query_output.h"
 #include "express-gpu/express_gpu_gl_fixed_query.h"
 #include "direct-express/direct_express_sg.h"
@@ -66,6 +67,40 @@ static void *glv3_get_guest_payload(const Call_Para *para, size_t required_size,
     return payload;
 }
 
+
+/* Materialize the fixed FlushMappedBufferRange header into aligned values. */
+static int glv3_get_flush_mapped_buffer_range_params(const Call_Para *input,
+    GLenum *target, GLintptr *offset, GLsizeiptr *length)
+{
+    const size_t payload_bytes =
+        EXPRESS_GPU_GL_FLUSH_MAPPED_RANGE_PAYLOAD_BYTES;
+    unsigned char *payload = NULL;
+    int payload_allocated = 0;
+    uint32_t target_value = 0;
+    int64_t offset_value = 0;
+    int64_t length_value = 0;
+    int decoded;
+
+    if (input == NULL || target == NULL || offset == NULL || length == NULL ||
+        sizeof(*target) != sizeof(target_value) ||
+        sizeof(*offset) != sizeof(offset_value) ||
+        sizeof(*length) != sizeof(length_value)) {
+        return 0;
+    }
+
+    payload = glv3_get_guest_payload(input, payload_bytes, &payload_allocated);
+    if (payload == NULL) return 0;
+
+    decoded = express_gpu_gl_flush_mapped_range_payload_layout(payload,
+        payload_bytes, &target_value, &offset_value, &length_value);
+    if (payload_allocated) g_free(payload);
+    if (!decoded) return 0;
+
+    *target = (GLenum)target_value;
+    *offset = (GLintptr)offset_value;
+    *length = (GLsizeiptr)length_value;
+    return 1;
+}
 
 /* Materialize the fixed DrawTexiOES record into aligned host values. */
 static int glv3_get_draw_tex_i_params(const Call_Para *input,
@@ -18998,58 +19033,21 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glFlushMappedBufferRange_special:
-
     {
-
-        GLenum target;
-        GLintptr offset;
-        GLsizeiptr length;
-
+        GLenum target = 0;
+        GLintptr offset = 0;
+        GLsizeiptr length = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glFlushMappedBufferRange_special)
-        {
+
+        if (para_num < PARA_NUM_MIN_glFlushMappedBufferRange_special ||
+            !glv3_get_flush_mapped_buffer_range_params(&all_para[0], &target,
+                &offset, &length)) {
             break;
         }
-
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 20 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        offset = *(GLintptr *)(temp + temp_loc);
-        temp_loc += 8;
-
-        length = *(GLsizeiptr *)(temp + temp_loc);
-        temp_loc += 8;
 
         void *data = all_para[1].data;
-
-        d_glFlushMappedBufferRange_special(opengl_context, target, offset, length, data);
+        d_glFlushMappedBufferRange_special(opengl_context, target, offset,
+            length, data);
     }
     break;
 
