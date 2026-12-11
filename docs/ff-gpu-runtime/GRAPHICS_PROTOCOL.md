@@ -22,6 +22,7 @@ The existing GPU probes do not alter this path. Creating a Vulkan logical device
 | GL command IDs and decoder | [glv3_trans.h](../../include/express-gpu/glv3_trans.h), hw/express-gpu/glv3_trans.c, hw/express-gpu/glv1.c |
 | EGL command IDs and decoder | [egl_trans.h](../../include/express-gpu/egl_trans.h), [egl_trans.c](../../hw/express-gpu/egl_trans.c); bounded EGLint parsing in [express_gpu_egl_attributes.c](../../hw/express-gpu/express_gpu_egl_attributes.c) |
 | Counted GL string payloads | [glv3_trans.c](../../hw/express-gpu/glv3_trans.c); bounded string parsing/copying in [express_gpu_gl_string_payload.c](../../hw/express-gpu/express_gpu_gl_string_payload.c) |
+| Fixed mapped-buffer command headers | [glv3_trans.c](../../hw/express-gpu/glv3_trans.c); alignment-safe C99 decoders in [express_gpu_gl_flush_mapped_range_payload.c](../../hw/express-gpu/express_gpu_gl_flush_mapped_range_payload.c) and [express_gpu_gl_unmap_buffer_payload.c](../../hw/express-gpu/express_gpu_gl_unmap_buffer_payload.c) |
 | Counted GL uniform-query payloads | [glv3_trans.c](../../hw/express-gpu/glv3_trans.c); overflow-safe count sizing in [express_gpu_gl_uniform_payload.c](../../hw/express-gpu/express_gpu_gl_uniform_payload.c) |
 | Bounded GL query result buffers | [glv3_trans.c](../../hw/express-gpu/glv3_trans.c); fixed-header/variable-result sizing in [express_gpu_gl_query_output.c](../../hw/express-gpu/express_gpu_gl_query_output.c) |
 | Guest-handle to host-context/surface mapping | [offscreen_render_thread.c](../../hw/express-gpu/offscreen_render_thread.c), [offscreen_render_thread.h](../../include/express-gpu/offscreen_render_thread.h) |
@@ -2055,3 +2056,16 @@ order, negative and boundary signed values, trailing descriptor capacity,
 truncation, null input and missing outputs. Chunk 214 branch and PR CI are
 pending. This host-side inspection does not prove the proprietary Android
 guest producer ABI.
+
+## Bounded UnmapBuffer host-header validation (Chunk 215)
+
+The host decoder for `FUNID_glUnmapBuffer_special` (function ID 117)
+now materializes only its fixed four-byte target header through the bounded
+guest-payload path. The dedicated C99 layout helper copies the 32-bit field
+with `memcpy`, so an unaligned descriptor pointer does not cause an
+unaligned typed read. Null and truncated payloads are rejected, a supplied
+output is cleared on failure, and bytes beyond the fixed header are ignored.
+
+This is a host-side decoder contract only. It does not establish the
+proprietary Android guest producer layout, descriptor conventions or runtime
+behavior.

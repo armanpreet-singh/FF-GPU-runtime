@@ -4,7 +4,7 @@ This standalone test target validates selected host-side contracts from the
 imported Trinity/QEMU Express implementation without depending on the QEMU
 runtime, GLib, OpenGL or Vulkan build dependencies.
 
-It contains twelve test executables:
+It contains fifteen test executables:
 
 - **Protocol contract (C++20):** packed function-ID extraction (device ID,
   operation ID and flag bits), plus the host declaration of
@@ -12,6 +12,7 @@ It contains twelve test executables:
 - **Renderer backend contract (C99):** version-1 C vtable ABI/version and
   size checks, dispatch for both context modes, explicit unbind, destruction,
   invalid-mode rejection and error propagation through a mock backend.
+- **GL UnmapBuffer payload contract (C99):** validates the fixed 32-bit target header, unaligned decoding, exact sizing, ignored descriptor tails, null/truncated input and output clearing.
 - **Direct Express scatter contract (C99):** header/parameter descriptor
   direction, overflow-checked scatter lengths, exact bounded reads/writes
   across multiple segments, empty segments, invalid pointers and
