@@ -3615,10 +3615,20 @@ GPU/display validation.
 - [x] Add C99 coverage for unaligned input, exact twelve-float sizing,
   signed location, transpose, float bit preservation, descriptor tails,
   truncation, negative/zero counts and output clearing.
-- [ ] Pass branch-push and exact-head Express host-contract,
-  MergeGuard and full Windows Trinity/QEMU CI.
-- [ ] Merge the chunk into `main`.
-- [ ] Pass post-merge Express host-contract and full Windows Trinity/QEMU CI.
+- [x] Pass branch-push Express host-contract
+  [48815955009](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48815955009)
+  and [48815967910](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48815967910).
+- [x] Pass exact-head Express host-contract
+  [48816085048](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48816085048),
+  MergeGuard [48816085047](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48816085047)
+  and full Windows Trinity/QEMU CI
+  [48816085124](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48816085124).
+- [x] Merge through [PR #165](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/165)
+  at `59e5bf290ed57d38b626526f285c5c7f65478cc1`.
+- [x] Pass post-merge Express host-contract
+  [48818720018](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48818720018)
+  and full Windows Trinity/QEMU CI
+  [48818719992](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48818719992).
 
 The proprietary Android guest producer ABI remains unverified. These
 host-side changes do not claim Android runtime compatibility or physical
@@ -3638,8 +3648,50 @@ GPU/display validation.
 - [x] Add C99 coverage for unaligned input, exact twelve-float sizing,
   signed location, transpose, float bit preservation, descriptor tails,
   truncation, negative/zero counts and output clearing.
-- [ ] Pass branch-push and exact-head Express host-contract,
-  MergeGuard and full Windows Trinity/QEMU CI.
+- [x] Pass branch-push Express host-contract
+  [48819332211](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48819332211)
+  and [48819345368](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48819345368).
+- [x] Pass exact-head Express host-contract
+  [48819456725](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48819456725),
+  MergeGuard [48819456916](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48819456916)
+  and full Windows Trinity/QEMU CI
+  [48819456758](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48819456758).
+- [x] Merge through [PR #166](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/166)
+  at `379cfe571dbebf2c763e54963a27f7be289197c9`.
+- [x] Pass post-merge Express host-contract
+  [48821966522](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48821966522).
+- [ ] Pass post-merge full Windows Trinity/QEMU CI
+  [48821966291](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48821966291);
+  Trinity/QEMU build was still running at Chunk 213 start.
+
+The proprietary Android guest producer ABI remains unverified. These
+host-side changes do not claim Android runtime compatibility or physical
+GPU/display validation.
+
+
+## Bounded glDrawTexiOES input (Chunk 213)
+
+- [x] Verify the merged Chunk 212 baseline at
+  `379cfe571dbebf2c763e54963a27f7be289197c9`.
+- [x] Confirm `FUNID_glDrawTexiOES` is function ID 364 and the
+  inspected host handler consumes five signed 32-bit values followed by
+  four 32-bit float values (36 bytes total).
+- [x] Add an alignment-safe C99 payload-layout decoder that uses
+  `memcpy`, rejects null/truncated input, clears outputs on failure,
+  and ignores descriptor tail capacity.
+- [x] Replace raw field pointer casts in the runtime handler with bounded
+  guest-payload materialization, field decoding and aligned GL values.
+- [x] Add a dedicated C99 regression executable and register it with CTest.
+- [x] Register `express_gpu_gl_draw_tex_payload.o` in
+  `hw/express-gpu/Makefile.objs` after the first Windows link exposed a
+  missing production object registration.
+- [x] Pass first exact-head Express host-contract CI
+  [48823268918](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48823268918).
+- [x] Diagnose first Windows Trinity/QEMU link failure
+  [48823268798](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48823268798):
+  new DrawTex decoder object was not registered in the production object list.
+- [ ] Re-run branch-push and exact-head Express host-contract after the fix.
+- [ ] Pass latest-head MergeGuard and full Windows Trinity/QEMU CI.
 - [ ] Merge the chunk into `main`.
 - [ ] Pass post-merge Express host-contract and full Windows Trinity/QEMU CI.
 

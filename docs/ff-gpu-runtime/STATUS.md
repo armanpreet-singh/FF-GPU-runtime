@@ -720,7 +720,7 @@ Chunk 134 (`glBindFramebuffer`) merged through [PR #88](https://github.com/arman
 
 Chunk 135 (`glBindProgramPipeline`) merged through [PR #89](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/89) at `91e1d0f109b32c23610ae18fd3583d4d76fadfe6`. Branch-push Express host-contract runs [48079880643](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48079880643), [48079895967](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48079895967) and [48079908700](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48079908700), exact-head Express host-contract [48080521338](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48080521338), MergeGuard [48080521419](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48080521419), full Windows Trinity/QEMU [48080521305](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48080521305) and merge-push Express host-contract [48082611411](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48082611411) passed. Merge-push Windows Trinity/QEMU [48082611451](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48082611451) remained in progress at the latest check.
 
-Chunk 136 is active on `chunk-136-bounded-bind-transform-feedback`. It replaces the raw input reads in `FUNID_glBindTransformFeedback` with the existing bounded enum/index path. The shared `glv3_get_enum_index_params` now uses the existing C99 two-`uint32_t` decoder with explicit type-width checks. Parameter order and guest-to-host feedback-ID translation are preserved. Branch and PR validation are pending.
+Chunk 136 is active on `chunk-136-bounded-bind-transform-feedback`. It replaces the raw input reads in `FUNID_glBindTransformFeedback` with the existing bounded enum/index path. The shared `glv3_get_enum_index_params` now uses the existing C99 two-`uint32_t` decoder with explicit type-width checks. Parameter order and guest-to-host feedback-ID translation are preserved. Initial exact-head Express host-contract passed. Initial Windows Trinity/QEMU failed at link time because the new decoder source was missing from `hw/express-gpu/Makefile.objs`; the object registration has now been added on the PR branch and CI rerun is pending.
 
 The proprietary guest producer ABI, Android runtime, physical GPU rendering and application compatibility remain unverified.
 ## Current checkpoint: 8 December 2026
@@ -815,6 +815,47 @@ Its host-observed record has a 16-byte header followed by twelve 32-bit
 sizing, signed location, transpose, raw float bits, descriptor tails,
 truncation, negative/zero counts and output clearing. Branch and PR
 validation are pending.
+
+The proprietary guest producer ABI, Android runtime, physical GPU rendering
+and application compatibility remain unverified.
+
+
+## Current checkpoint: 11 December 2026 (Chunk 213)
+
+Chunk 211 (`FUNID_glProgramUniformMatrix3x4fv`, function ID 356) merged
+through [PR #165](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/165)
+at `59e5bf290ed57d38b626526f285c5c7f65478cc1`. Exact-head Express
+host-contract [48816085048](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48816085048),
+MergeGuard [48816085047](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48816085047)
+and full Windows Trinity/QEMU [48816085124](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48816085124)
+passed. Post-merge Express host-contract
+[48818720018](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48818720018)
+and Windows Trinity/QEMU
+[48818719992](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48818719992)
+passed.
+
+Chunk 212 (`FUNID_glProgramUniformMatrix4x3fv`, function ID 357) merged
+through [PR #166](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/166)
+at `379cfe571dbebf2c763e54963a27f7be289197c9`. Exact-head Express
+host-contract [48819456725](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48819456725),
+MergeGuard [48819456916](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48819456916)
+and full Windows Trinity/QEMU [48819456758](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48819456758)
+passed. Post-merge Express host-contract
+[48821966522](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48821966522)
+passed. Post-merge Windows Trinity/QEMU
+[48821966291](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48821966291)
+is still running the Trinity/QEMU build. The verified baseline for Chunk 213 is
+`379cfe571dbebf2c763e54963a27f7be289197c9`.
+
+Chunk 213 is active on `chunk-213-bounded-draw-tex-i-payload`. It
+hardens `FUNID_glDrawTexiOES` (function ID 364), whose inspected host
+handler consumes five 32-bit integer fields followed by four 32-bit float
+fields. A dedicated C99 decoder copies the fixed 36-byte payload with
+`memcpy`, validates capacity, clears outputs on failure, and preserves
+float bit patterns. The runtime materializes the payload through the
+bounded guest-payload path before the existing GL-special dispatch. A
+dedicated contract test executable is registered with CTest. Branch and
+PR validation are pending.
 
 The proprietary guest producer ABI, Android runtime, physical GPU rendering
 and application compatibility remain unverified.
