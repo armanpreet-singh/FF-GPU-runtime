@@ -18400,71 +18400,26 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glProgramUniformMatrix3x2fv:
-
     {
-
-        GLuint program;
-        GLint location;
-        GLsizei count;
-        GLboolean transpose;
-
+        GLuint program = 0;
+        GLint location = 0;
+        GLsizei count = 0;
+        GLboolean transpose = 0;
+        GLfloat *value = NULL;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glProgramUniformMatrix3x2fv)
-        {
+
+        if (para_num < PARA_NUM_MIN_glProgramUniformMatrix3x2fv ||
+            !glv3_get_program_uniform_matrix_fv_params(&all_para[0], 6,
+                &program, &location, &count, &transpose, &value)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 16 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        program = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        location = *(GLint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        count = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-
-        transpose = *(GLboolean *)(temp + temp_loc);
-        temp_loc += 4;
-
-        const GLfloat *value = (const GLfloat *)(temp + temp_loc);
-        temp_loc += count * sizeof(GLfloat) * 6;
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-
-        glProgramUniformMatrix3x2fv((GLuint)get_host_program_id(opengl_context, (unsigned int)program), location, count, transpose, value);
+        glProgramUniformMatrix3x2fv(
+            (GLuint)get_host_program_id(opengl_context, (unsigned int)program),
+            location, count, transpose, value);
+        g_free(value);
     }
     break;
-
     case FUNID_glProgramUniformMatrix2x4fv:
 
     {
