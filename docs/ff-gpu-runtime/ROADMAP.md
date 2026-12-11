@@ -3915,6 +3915,42 @@ remain unverified.
 - [x] Add regression coverage for unaligned/exact input, signed boundaries,
   enum high bits, trailing capacity, truncation, null input and missing
   outputs.
+- [x] Pass exact-head Express host-contract
+  [48859490559](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48859490559).
+- [x] Pass exact-head MergeGuard
+  [48859490443](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48859490443)
+  and Windows Trinity/QEMU
+  [48859490338](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48859490338).
+- [x] Merge through [PR #175](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/175)
+  at `0746d50dd47cc80a4b3fcf875b83a819a74afea5`.
+- [x] Pass post-merge Express host-contract
+  [48861408870](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48861408870).
+- [ ] Complete post-merge Windows Trinity/QEMU
+  [48861408769](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48861408769).
+
+The proprietary Android guest producer ABI and physical GPU/display behavior
+remain unverified.
+
+
+## Bounded glCompressedTexSubImage3D input (Chunk 222)
+
+- [x] Verify Chunk 221 main baseline at
+  `0746d50dd47cc80a4b3fcf875b83a819a74afea5`.
+- [x] Confirm `FUNID_glCompressedTexSubImage3D_without_bound` is
+  function ID 376 and the inspected host header is 40 bytes: target, level,
+  xoffset, yoffset, zoffset, width, height, depth, format and imageSize.
+  Compressed image bytes remain parameter 2.
+- [x] Add an alignment-safe C99 decoder using `memcpy` for all ten fields.
+- [x] Reject null/truncated payloads and missing outputs, clear supplied
+  outputs on failure and ignore trailing descriptor capacity.
+- [x] Replace legacy raw pointer reads and descriptor-sized fallback with
+  bounded 40-byte guest-payload materialization.
+- [x] Preserve function ID, parameter-count guard, separate image-data
+  parameter and `d_glCompressedTexSubImage3D_without_bound` dispatch.
+- [x] Register production decoder object and standalone CTest target.
+- [x] Add regression coverage for unaligned/exact input, signed boundaries,
+  enum high bits, trailing capacity, truncation, null input and missing
+  outputs.
 - [ ] Pass branch-push and exact-head Express host-contract CI.
 - [ ] Pass exact-head MergeGuard and full Windows Trinity/QEMU CI.
 - [ ] Merge the chunk and pass post-merge Express/Windows validation.

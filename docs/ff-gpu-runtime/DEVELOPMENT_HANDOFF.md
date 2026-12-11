@@ -1,33 +1,45 @@
-## 0. Current checkpoint: Chunk 221 in progress (2026-12-12)
+## 0. Current checkpoint: Chunk 222 in progress (2026-12-12)
 
-- Verified `main` baseline: Chunk 220 merge commit
-  `d86754ec3359149fc9c4c0a0b4ad7d4ffe56d783`, merged through
-  [PR #174](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/174).
-- Chunk 220 exact-head Express host-contract [48853676274], MergeGuard
-  [48853676470] and full Windows Trinity/QEMU [48853676299] passed.
-  Post-merge Express host-contract [48856041920] and Windows Trinity/QEMU
-  [48856041829] also passed.
-- Chunk 220 hardened `FUNID_glCompressedTexSubImage2D_without_bound`
-  (function ID 374) using the exact 32-byte eight-field header, bounded
-  guest-payload materialization and a separate second image-data parameter.
-  Its function ID, parameter-count guard and GL dispatch stayed unchanged.
-- Chunk 221 branch: `chunk-221-bounded-compressed-tex-image-3d`, based on
-  the verified Chunk 220 merge above.
-- Target: harden `FUNID_glCompressedTexImage3D_without_bound`
-  (function ID 375). The inspected host handler reads a fixed 32-byte
-  header containing target, level, internalformat, width, height, depth,
-  border and imageSize as eight 32-bit values. Compressed image bytes remain
-  the separate second parameter at `all_para[1].data`.
-- The Chunk 221 branch adds an alignment-safe C99 decoder, typed runtime
+- Verified `main` baseline: Chunk 221 merge commit
+  `0746d50dd47cc80a4b3fcf875b83a819a74afea5`, merged through
+  [PR #175](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/175).
+- Chunk 221 exact-head Express host-contract [48859490559], MergeGuard
+  [48859490443] and full Windows Trinity/QEMU [48859490338] passed.
+  Post-merge Express host-contract [48861408870] passed. Post-merge Windows
+  Trinity/QEMU [48861408769] was still running in the build step at the
+  Chunk 222 checkpoint.
+- Chunk 221 hardened `FUNID_glCompressedTexImage3D_without_bound`
+  (function ID 375) with a bounded 32-byte eight-field decoder and retained
+  compressed image bytes in the separate second parameter.
+- Chunk 222 branch: `chunk-222-bounded-compressed-tex-sub-image-3d`,
+  based on the verified Chunk 221 merge above.
+- Target: harden `FUNID_glCompressedTexSubImage3D_without_bound`
+  (function ID 376). The inspected host handler reads a fixed 40-byte header
+  containing target, level, xoffset, yoffset, zoffset, width, height, depth,
+  format and imageSize as ten 32-bit values. Compressed sub-image bytes
+  remain separate through `all_para[1].data`.
+- The Chunk 222 branch adds an alignment-safe C99 decoder, typed runtime
   wrapper, production object registration, standalone contract tests and
-  CTest registration. The handler must preserve the function ID,
+  CTest registration. The handler preserves the function ID,
   parameter-count guard, second data parameter and
-  `d_glCompressedTexImage3D_without_bound` dispatch.
+  `d_glCompressedTexSubImage3D_without_bound` dispatch.
 - Exact-head host-contract, MergeGuard and Windows Trinity/QEMU validation,
-  PR review, merge and post-merge validation for Chunk 221 remain.
+  PR review, merge and post-merge validation for Chunk 222 remain.
 - Host-side validation does not establish the proprietary Android guest
   producer ABI, Android runtime behavior, physical GPU rendering, display
   routing or target-application compatibility.
+
+## Historical checkpoint: Chunk 221 (2026-12-12)
+
+- PR [#175](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/175)
+  merged at `0746d50dd47cc80a4b3fcf875b83a819a74afea5`.
+- Exact-head Express host-contract [48859490559], MergeGuard [48859490443]
+  and Windows Trinity/QEMU [48859490338] passed.
+- Post-merge Express host-contract [48861408870] passed. Post-merge Windows
+  Trinity/QEMU [48861408769] was in progress at the latest checkpoint.
+- It hardened `FUNID_glCompressedTexImage3D_without_bound`
+  (function ID 375) with a bounded 32-byte decoder and kept compressed
+  image data in the separate second parameter.
 
 ## Historical checkpoint: Chunk 220 (2026-12-12)
 
