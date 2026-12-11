@@ -4,36 +4,42 @@
 
 **Status date:** 2026-12-11
 
-**Latest main:** Chunk 206, merge commit
-`df65a2f4c19424f12930ee1db0278d6a1c4b3005`, merged through
-[PR #160](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/160).
+**Latest main:** Chunk 207, merge commit
+`dc7c7dad5146cd370681cb0839e92df989dfd0ec`, merged through
+[PR #161](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/161).
 Exact-head Express host-contract
-[48795479299](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48795479299),
+[48798921870](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48798921870),
 MergeGuard
-[48795479188](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48795479188)
+[48798921901](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48798921901)
 and full Windows Trinity/QEMU
-[48795479310](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48795479310)
-passed. Post-merge Express host-contract
-[48797772206](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48797772206)
-passed; post-merge Windows Trinity/QEMU
-[48797772147](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48797772147)
-was still running at the Chunk 207 start check.
+[48798921833](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48798921833)
+all passed. Post-merge Express host-contract
+[48800995642](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48800995642)
+passed. Post-merge Windows Trinity/QEMU
+[48800995626](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48800995626)
+is still running at the Chunk 208 start check, currently in the Trinity/QEMU
+build step.
 
-**Latest merged chunk:** Chunk 206 hardened
-`FUNID_glProgramUniformMatrix4fv` (function ID 351) by reusing the
-matrix-specific fixed-header helpers with sixteen float components. The
-runtime performs bounded two-stage materialization and copies matrix data
-to aligned host storage. Function ID, header, transpose slot, translation
-and GL dispatch remain unchanged.
-
-**Current checkpoint:** Chunk 207 is in progress on
-`chunk-207-bounded-program-uniform-matrix2x3fv`, based on
-`df65a2f4c19424f12930ee1db0278d6a1c4b3005`. It hardens
+**Latest merged chunk:** Chunk 207 hardened
 `FUNID_glProgramUniformMatrix2x3fv` (function ID 352) by reusing the
+matrix-specific bounded payload path with six floats per matrix. It
+preserves the observed 16-byte header, transpose slot, program translation
+and GL dispatch. Exact-head Express host-contract, MergeGuard and Windows
+Trinity/QEMU checks passed.
+
+**Current checkpoint:** Chunk 208 is in progress on
+`chunk-208-bounded-program-uniform-matrix3x2fv`, based on
+`dc7c7dad5146cd370681cb0839e92df989dfd0ec`. It hardens
+`FUNID_glProgramUniformMatrix3x2fv` (function ID 353) by reusing the
 matrix payload validator and runtime materializer with six floats per
-matrix. Header, transpose slot, translation and existing GL dispatch
-remain unchanged. Host-side checks do not establish the proprietary guest
-ABI, Android runtime, physical rendering, display routing or application
+matrix. The existing host-observed 16-byte header, transpose slot,
+program translation, `glProgramUniformMatrix3x2fv` dispatch and transport
+remain unchanged. The C99 contract now covers unaligned input and
+six-float sizing, as well as signed location, transpose, raw float bits,
+descriptor tails, truncation, negative/zero counts and output clearing.
+
+Host-side checks do not establish the proprietary guest ABI, Android
+runtime behavior, physical GPU rendering, display routing or application
 compatibility.
 
 
