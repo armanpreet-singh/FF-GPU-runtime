@@ -237,10 +237,32 @@ transport. The guest producer ABI remains unverified.
 - [x] Add regression coverage for unaligned input, exact nine-float matrix
   sizing, signed location, transpose slot, float bit patterns, descriptor
   tails, truncation, negative/zero counts and output clearing.
+- [x] Pass exact-head Express host-contract [48792327618], MergeGuard
+  [48792327855] and full Windows Trinity/QEMU [48792327689], then merge
+  through PR #159 at `f3ffee4e0bcc66387b8c5613b72b0e807190e818`.
+- [x] Pass post-merge Express host-contract [48793757653]. Post-merge
+  Windows Trinity/QEMU [48793757648] remains under verification at the
+  Chunk 206 start checkpoint.
+
+The change preserves function ID 350, parameter guard, header layout,
+transpose slot, program translation, existing GL dispatch and transport.
+Host-side validation does not establish the proprietary Android guest ABI.
+
+
+## Bounded glProgramUniformMatrix4fv payload (Chunk 206)
+
+- [x] Reuse the Chunk 204 matrix-specific C99 fixed-header sizing and
+  full-record layout helpers with component width sixteen.
+- [x] Replace Matrix4fv's unaligned casts, unchecked count multiplication,
+  direct guest float-pointer aliasing and descriptor-sized fallback
+  allocation with bounded exact materialization and aligned float storage.
+- [x] Add regression coverage for unaligned input, exact sixteen-float
+  sizing, signed location, transpose slot, raw float bit patterns,
+  descriptor tails, truncation, negative/zero counts and output clearing.
 - [ ] Pass exact-head Express host-contract, MergeGuard and full Windows
   Trinity/QEMU CI, then verify post-merge workflows.
 
-The change preserves function ID 350, parameter guard, header layout,
+The change preserves function ID 351, parameter guard, header layout,
 transpose slot, program translation, existing GL dispatch and transport.
 Host-side validation does not establish the proprietary Android guest ABI.
 

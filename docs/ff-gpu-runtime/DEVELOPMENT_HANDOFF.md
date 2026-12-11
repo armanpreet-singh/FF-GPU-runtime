@@ -1,33 +1,44 @@
-## 0. Current checkpoint: Chunk 205 in progress (2026-12-11)
+## 0. Current checkpoint: Chunk 206 in progress (2026-12-11)
 
-- Verified `main` baseline: `c03184048c8c5caf8d4e7c261fe0a38198db0837`,
-  with Chunk 204 merged through
-  [PR #158](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/158).
-- Chunk 204 exact-head Express host-contract [48782721946], MergeGuard
-  [48782721882] and full Windows Trinity/QEMU [48782722011] all passed.
-  Post-merge Express host-contract [48784939756] and full Windows
-  Trinity/QEMU [48784939765] also passed.
-- Chunk 204 hardened `FUNID_glProgramUniformMatrix2fv` (function ID 349)
-  using the new matrix-specific C99 16-byte-header sizing/layout helpers.
-  The runtime validates the exact counted payload, extracts the transpose
-  byte and copies matrix floats into aligned host storage before unchanged
-  program translation and GL dispatch.
-- Chunk 205 branch: `chunk-205-bounded-program-uniform-matrix3fv`, based on
-  verified main commit `c03184048c8c5caf8d4e7c261fe0a38198db0837`.
-- Target: harden `FUNID_glProgramUniformMatrix3fv` (function ID 350),
-  using the same observed 16-byte header and transpose slot, with exactly
-  `count * 9 * sizeof(GLfloat)` matrix bytes.
+- Verified `main` baseline: `f3ffee4e0bcc66387b8c5613b72b0e807190e818`,
+  with Chunk 205 merged through
+  [PR #159](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/159).
+- Chunk 205 exact-head Express host-contract [48792327618], MergeGuard
+  [48792327855] and full Windows Trinity/QEMU [48792327689] all passed.
+  Post-merge Express host-contract [48793757653] passed; post-merge Windows
+  Trinity/QEMU [48793757648] was still running when Chunk 206 began.
+- Chunk 205 hardened `FUNID_glProgramUniformMatrix3fv` (function ID 350)
+  by reusing the matrix-specific 16-byte-header sizing/layout helper with
+  nine float components. The runtime bounds the payload and copies values
+  into aligned host storage before unchanged translation and GL dispatch.
+- Chunk 206 branch: `chunk-206-bounded-program-uniform-matrix4fv`, based on
+  verified main commit `f3ffee4e0bcc66387b8c5613b72b0e807190e818`.
+- Target: harden `FUNID_glProgramUniformMatrix4fv` (function ID 351).
+  Preserve the observed 16-byte header, including the first-byte transpose
+  flag in the fourth four-byte slot, and validate exactly
+  `count * 16 * sizeof(GLfloat)` matrix bytes.
 - Reuse the Chunk 204 matrix-specific C99 size/layout helpers and runtime
-  materializer with component width nine. Preserve function ID, parameter
-  guard, header slot, field order, guest program translation, dispatch and
-  transport. Test unaligned records, exact matrix size, signed location,
-  transpose extraction, raw float words, descriptor tail capacity,
+  materializer with component width 16. Preserve function ID, parameter
+  guard, header layout, transpose, guest program translation, GL dispatch
+  and transport. Tests cover unaligned records, exact sizing, signed
+  location, transpose extraction, raw float words, descriptor tails,
   truncation, negative/zero counts and output clearing.
 - Exact-head Express host-contract, MergeGuard and full Windows Trinity/QEMU
   checks are required before merge. Post-merge workflows must also be checked.
 - Host-side validation does not establish the proprietary Android guest
   producer ABI, Android runtime behavior, physical GPU rendering, display
   routing or target-application compatibility.
+
+## Historical checkpoint: Chunk 205 (2026-12-11)
+
+- PR [#159](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/159)
+  merged at `f3ffee4e0bcc66387b8c5613b72b0e807190e818`.
+- Exact-head Express host-contract [48792327618], MergeGuard [48792327855]
+  and full Windows Trinity/QEMU [48792327689] passed.
+- Post-merge Express host-contract [48793757653] passed; post-merge Windows
+  Trinity/QEMU [48793757648] was still running at the Chunk 206 start check.
+- It hardened `FUNID_glProgramUniformMatrix3fv` (function ID 350) using
+  the bounded matrix payload helpers with component width nine.
 
 ## Historical checkpoint: Chunk 204 (2026-12-11)
 
