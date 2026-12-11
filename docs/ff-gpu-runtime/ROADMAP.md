@@ -3517,7 +3517,7 @@ function IDs, argument order, payload width or transport layout are changed.
 - [x] Add C99 contract coverage for unaligned input, exact six-float sizing,
   signed location, transpose, raw float bits, descriptor tails,
   truncation, negative/zero counts and output clearing.
-- [ ] Review the complete branch diff and confirm only intended files changed.
+- [x] Review the complete branch diff: seven intended files changed, with no unrelated paths.
 - [ ] Pass exact-head Express host-contract, MergeGuard and full
   Windows Trinity/QEMU CI.
 - [ ] Merge the chunk into `main`.
