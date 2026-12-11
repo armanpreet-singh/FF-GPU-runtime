@@ -762,3 +762,31 @@ Branch and PR validation are pending.
 
 The proprietary guest producer ABI, Android runtime, physical GPU rendering
 and application compatibility remain unverified.
+
+
+## Current checkpoint: 11 December 2026 (Chunk 211)
+
+Chunk 210 (`FUNID_glProgramUniformMatrix4x2fv`, function ID 355) merged
+through [PR #164](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/164)
+at `9ee8f5888e916e3b8dbd1babd841e3c58a29bb79`. Exact-head Express
+host-contract [48809176719](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48809176719),
+MergeGuard [48809176512](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48809176512)
+and full Windows Trinity/QEMU [48809176531](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48809176531)
+passed. Post-merge Express host-contract
+[48810759959](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48810759959)
+and Windows Trinity/QEMU
+[48810759840](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48810759840)
+also passed. The verified main baseline for Chunk 211 is
+`9ee8f5888e916e3b8dbd1babd841e3c58a29bb79`.
+
+Chunk 211 is active on `chunk-211-bounded-program-uniform-matrix3x4fv`.
+It replaces the unchecked input reads in
+`FUNID_glProgramUniformMatrix3x4fv` (function ID 356) with the bounded
+matrix materializer using component width twelve. Its host-observed record
+has a 16-byte header followed by twelve 32-bit `GLfloat` values per matrix.
+C99 coverage checks unaligned input, exact sizing, signed location,
+transpose, raw float bits, descriptor tails, truncation, negative/zero counts
+and output clearing. Branch and PR validation are pending.
+
+The proprietary guest producer ABI, Android runtime, physical GPU rendering
+and application compatibility remain unverified.
