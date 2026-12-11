@@ -3659,9 +3659,10 @@ GPU/display validation.
 - [x] Merge through [PR #166](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/166)
   at `379cfe571dbebf2c763e54963a27f7be289197c9`.
 - [x] Pass post-merge Express host-contract
-  [48821966522](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48821966522)
-  and full Windows Trinity/QEMU CI
-  [48821966291](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48821966291).
+  [48821966522](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48821966522).
+- [ ] Pass post-merge full Windows Trinity/QEMU CI
+  [48821966291](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48821966291);
+  Trinity/QEMU build was still running at Chunk 213 start.
 
 The proprietary Android guest producer ABI remains unverified. These
 host-side changes do not claim Android runtime compatibility or physical
