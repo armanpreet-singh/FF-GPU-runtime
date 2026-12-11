@@ -61,3 +61,21 @@ The implementation preserves the inspected host decoder's byte-level
 expectations. It does not establish the proprietary Android guest producer
 ABI, Android runtime behavior, physical GPU rendering, display routing or
 target-application compatibility.
+
+ 
+## Completion record
+
+- PR [#175](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/175)
+  merged at `0746d50dd47cc80a4b3fcf875b83a819a74afea5`.
+- Exact-head Express host-contract
+  [48859490559](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48859490559),
+  MergeGuard
+  [48859490443](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48859490443)
+  and Windows Trinity/QEMU
+  [48859490338](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48859490338)
+  passed.
+- Post-merge Express host-contract
+  [48861408870](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48861408870)
+  passed. Post-merge Windows Trinity/QEMU
+  [48861408769](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48861408769)
+  remained in progress at the Chunk 222 checkpoint.
