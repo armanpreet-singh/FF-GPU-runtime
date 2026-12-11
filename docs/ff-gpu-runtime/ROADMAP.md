@@ -3682,8 +3682,16 @@ GPU/display validation.
 - [x] Replace raw field pointer casts in the runtime handler with bounded
   guest-payload materialization, field decoding and aligned GL values.
 - [x] Add a dedicated C99 regression executable and register it with CTest.
-- [ ] Pass branch-push and exact-head Express host-contract,
-  MergeGuard and full Windows Trinity/QEMU CI.
+- [x] Register `express_gpu_gl_draw_tex_payload.o` in
+  `hw/express-gpu/Makefile.objs` after the first Windows link exposed a
+  missing production object registration.
+- [x] Pass first exact-head Express host-contract CI
+  [48823268918](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48823268918).
+- [x] Diagnose first Windows Trinity/QEMU link failure
+  [48823268798](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48823268798):
+  new DrawTex decoder object was not registered in the production object list.
+- [ ] Re-run branch-push and exact-head Express host-contract after the fix.
+- [ ] Pass latest-head MergeGuard and full Windows Trinity/QEMU CI.
 - [ ] Merge the chunk into `main`.
 - [ ] Pass post-merge Express host-contract and full Windows Trinity/QEMU CI.
 
