@@ -268,6 +268,28 @@ int express_gpu_gl_uniform_component_count(uint32_t uniform_type,
 }
 
 
+int express_gpu_gl_program_uniform_fv_payload_required_bytes(
+    const void *header, size_t header_bytes, size_t components,
+    size_t *required_bytes)
+{
+    const size_t fixed_header_bytes = 3 * sizeof(uint32_t);
+    const unsigned char *bytes = (const unsigned char *)header;
+    int32_t count_value = 0;
+    size_t value_bytes;
+
+    if (required_bytes != NULL) *required_bytes = 0;
+    if (bytes == NULL || required_bytes == NULL ||
+        header_bytes < fixed_header_bytes || components == 0 || components > 4 ||
+        components > ((size_t)-1) / sizeof(uint32_t)) {
+        return 0;
+    }
+
+    memcpy(&count_value, bytes + 2 * sizeof(uint32_t), sizeof(count_value));
+    value_bytes = components * sizeof(uint32_t);
+    return express_gpu_gl_counted_array_bytes_with_prefix(count_value,
+        value_bytes, fixed_header_bytes, (size_t)-1, required_bytes);
+}
+
 int express_gpu_gl_program_uniform_fv_payload_layout(
     const void *payload, size_t payload_bytes, size_t components,
     uint32_t *program, int32_t *location, int32_t *count,
