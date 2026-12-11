@@ -409,6 +409,44 @@ int express_gpu_gl_program_uniform_1f_header_decode(
     return 1;
 }
 
+
+int express_gpu_gl_program_uniform_2f_header_decode(
+    const void *payload, size_t payload_bytes, uint32_t *program,
+    int32_t *location, uint32_t *value0_bits, uint32_t *value1_bits)
+{
+    const size_t required_bytes = 4 * sizeof(uint32_t);
+    const unsigned char *bytes = (const unsigned char *)payload;
+    uint32_t program_value;
+    int32_t location_value;
+    uint32_t uniform_value0_bits;
+    uint32_t uniform_value1_bits;
+
+    if (program == NULL || location == NULL ||
+        value0_bits == NULL || value1_bits == NULL) {
+        return 0;
+    }
+    *program = 0;
+    *location = 0;
+    *value0_bits = 0;
+    *value1_bits = 0;
+
+    if (bytes == NULL || payload_bytes < required_bytes) return 0;
+
+    memcpy(&program_value, bytes, sizeof(program_value));
+    memcpy(&location_value, bytes + sizeof(program_value),
+        sizeof(location_value));
+    memcpy(&uniform_value0_bits, bytes + 2 * sizeof(uint32_t),
+        sizeof(uniform_value0_bits));
+    memcpy(&uniform_value1_bits, bytes + 3 * sizeof(uint32_t),
+        sizeof(uniform_value1_bits));
+
+    *program = program_value;
+    *location = location_value;
+    *value0_bits = uniform_value0_bits;
+    *value1_bits = uniform_value1_bits;
+    return 1;
+}
+
 int express_gpu_gl_renderbuffer_storage_multisample_header_decode(
     const void *payload, size_t payload_bytes, uint32_t *target,
     int32_t *samples, uint32_t *internalformat, int32_t *width,

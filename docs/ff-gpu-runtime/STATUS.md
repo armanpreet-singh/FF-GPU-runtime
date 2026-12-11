@@ -4,44 +4,41 @@
 
 **Status date:** 2026-12-11
 
-**Latest main:** Chunk 195, merge commit
-`4d10b6fb44d872e31b3a17d657b7cb681447c2f4`, merged through
-[PR #149](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/149).
-Branch-push Express host-contract
-[48752057298](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48752057298),
-PR-head Express host-contract
-[48752093265](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48752093265),
+**Latest main:** Chunk 196, merge commit
+`46a3d74c476c603b8cd60d517b73dd4b49679983`, merged through
+[PR #150](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/150).
+Exact-head Express host-contract
+[48754713358](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48754713358),
 MergeGuard
-[48752093281](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48752093281)
+[48754713396](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48754713396)
 and full Windows Trinity/QEMU
-[48752093378](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48752093378)
+[48754713657](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48754713657)
 passed. Post-merge Express host-contract
-[48753453890](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48753453890)
+[48756846169](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48756846169)
 passed. Post-merge full Windows Trinity/QEMU
-[48753453984](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48753453984)
+[48756846425](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48756846425)
 was still running at the latest check.
 
-**Latest merged chunk:** Chunk 195 hardened
-`FUNID_glProgramUniform4ui` (function ID 284), replacing unaligned
+**Latest merged chunk:** Chunk 196 hardened
+`FUNID_glProgramUniform1f` (function ID 285), replacing unaligned
 typed-pointer reads and descriptor-sized fallback allocation for its
-24-byte `GLuint program + GLint location + GLuint value0 + GLuint value1 +
-GLuint value2 + GLuint value3` record with bounded materialization and
-dedicated C99 decoding. All four uniform values preserve their complete
-32-bit representations. Guest-to-host program translation and OpenGL
-dispatch remain unchanged.
+12-byte `GLuint program + GLint location + GLfloat value` record with
+bounded materialization and a dedicated C99 decoder. The decoder preserves
+the raw 32-bit float representation. Guest-to-host program translation and
+OpenGL dispatch remain unchanged.
 
-**Current checkpoint:** Chunk 196 is in progress on
-`chunk-196-bounded-program-uniform-1f`, based on main commit `4d10b6fb44d872e31b3a17d657b7cb681447c2f4`. It hardens
-`FUNID_glProgramUniform1f` (function ID 285), replacing unaligned typed-pointer
-reads and descriptor-sized fallback allocation for its 12-byte
-`GLuint program + GLint location + GLfloat value` record with bounded
-materialization and a dedicated C99 decoder. The float travels through the
-decoder as its raw 32-bit representation to preserve exact value bits.
+**Current checkpoint:** Chunk 197 is in progress on
+`chunk-197-bounded-program-uniform-2f`, based on main commit `46a3d74c476c603b8cd60d517b73dd4b49679983`. It hardens
+`FUNID_glProgramUniform2f` (function ID 286), replacing unaligned
+typed-pointer reads and descriptor-sized fallback allocation for its
+16-byte `GLuint program + GLint location + two GLfloat values` record
+with bounded materialization and a dedicated C99 decoder. Both values are
+decoded as raw 32-bit representations to preserve exact IEEE-754 bits.
 Guest-to-host program translation and GL dispatch remain unchanged.
-Regression coverage includes unaligned input, signed location, raw float
-bits, descriptor tails, truncation, null input, output clearing and every
-missing output pointer. Exact-head CI is required before merge. The
-proprietary Android guest producer ABI, Android runtime, physical GPU
+Regression coverage includes unaligned input, signed location, both float
+bit patterns, descriptor tails, truncation, null input, output clearing
+and every missing output pointer. Exact-head CI is required before merge.
+The proprietary Android guest producer ABI, Android runtime, physical GPU
 rendering, display-route validation and target-application compatibility
 remain unverified.
 
