@@ -3730,3 +3730,25 @@ GPU/display validation.
 
 The proprietary Android guest producer ABI and physical GPU/display behavior
 remain unverified.
+
+## Bounded glUnmapBuffer input (Chunk 215)
+
+- [x] Verify Chunk 214 main baseline at
+  `ae592673d2708879625397ed547f5d9943a046ae`.
+- [x] Confirm `FUNID_glUnmapBuffer_special` is function ID 117 and the
+  inspected host handler consumes a fixed four-byte 32-bit target.
+- [x] Add an alignment-safe C99 decoder using `memcpy`, output clearing,
+  null/truncation rejection and ignored descriptor-tail capacity.
+- [x] Replace legacy raw pointer reads and full-descriptor fallback
+  materialization with bounded four-byte guest-payload decoding.
+- [x] Preserve function ID, parameter-count guard and
+  `d_glUnmapBuffer_special` dispatch.
+- [x] Register the production decoder object and standalone CTest target.
+- [x] Add regression coverage for unaligned/exact input, target preservation,
+  trailing capacity, truncation, null input and missing output.
+- [ ] Pass branch-push and exact-head Express host-contract CI.
+- [ ] Pass latest-head MergeGuard and full Windows Trinity/QEMU CI.
+- [ ] Merge the chunk and pass post-merge Express/Windows validation.
+
+The proprietary Android guest producer ABI and physical GPU/display behavior
+remain unverified.
