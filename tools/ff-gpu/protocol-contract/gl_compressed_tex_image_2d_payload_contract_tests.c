@@ -147,41 +147,124 @@ int main(void)
               decoded_image_size == 0,
         "CompressedTexImage2D clears all outputs after null input");
 
+    decoded_target = UINT32_MAX;
+    decoded_level = 1;
+    decoded_internalformat = UINT32_MAX;
+    decoded_width = 2;
+    decoded_height = 3;
+    decoded_border = 4;
+    decoded_image_size = 5;
     check(!express_gpu_gl_compressed_tex_image_2d_payload_layout(unaligned,
               required_bytes, NULL, &decoded_level, &decoded_internalformat,
               &decoded_width, &decoded_height, &decoded_border,
               &decoded_image_size),
         "CompressedTexImage2D rejects missing target output");
+    check(decoded_level == 0 && decoded_internalformat == 0 &&
+              decoded_width == 0 && decoded_height == 0 &&
+              decoded_border == 0 && decoded_image_size == 0,
+        "CompressedTexImage2D clears supplied outputs when target is missing");
+
+    decoded_target = UINT32_MAX;
+    decoded_level = 1;
+    decoded_internalformat = UINT32_MAX;
+    decoded_width = 2;
+    decoded_height = 3;
+    decoded_border = 4;
+    decoded_image_size = 5;
     check(!express_gpu_gl_compressed_tex_image_2d_payload_layout(unaligned,
               required_bytes, &decoded_target, NULL, &decoded_internalformat,
               &decoded_width, &decoded_height, &decoded_border,
               &decoded_image_size),
         "CompressedTexImage2D rejects missing level output");
+    check(decoded_target == 0 && decoded_internalformat == 0 &&
+              decoded_width == 0 && decoded_height == 0 &&
+              decoded_border == 0 && decoded_image_size == 0,
+        "CompressedTexImage2D clears supplied outputs when level is missing");
+
+    decoded_target = UINT32_MAX;
+    decoded_level = 1;
+    decoded_internalformat = UINT32_MAX;
+    decoded_width = 2;
+    decoded_height = 3;
+    decoded_border = 4;
+    decoded_image_size = 5;
     check(!express_gpu_gl_compressed_tex_image_2d_payload_layout(unaligned,
               required_bytes, &decoded_target, &decoded_level, NULL,
               &decoded_width, &decoded_height, &decoded_border,
               &decoded_image_size),
         "CompressedTexImage2D rejects missing internalformat output");
+    check(decoded_target == 0 && decoded_level == 0 &&
+              decoded_width == 0 && decoded_height == 0 &&
+              decoded_border == 0 && decoded_image_size == 0,
+        "CompressedTexImage2D clears supplied outputs when internalformat is missing");
+
+    decoded_target = UINT32_MAX;
+    decoded_level = 1;
+    decoded_internalformat = UINT32_MAX;
+    decoded_width = 2;
+    decoded_height = 3;
+    decoded_border = 4;
+    decoded_image_size = 5;
     check(!express_gpu_gl_compressed_tex_image_2d_payload_layout(unaligned,
               required_bytes, &decoded_target, &decoded_level,
-              &decoded_internalformat, NULL, &decoded_height,
-              &decoded_border, &decoded_image_size),
+              &decoded_internalformat, NULL, &decoded_height, &decoded_border,
+              &decoded_image_size),
         "CompressedTexImage2D rejects missing width output");
+    check(decoded_target == 0 && decoded_level == 0 &&
+              decoded_internalformat == 0 && decoded_height == 0 &&
+              decoded_border == 0 && decoded_image_size == 0,
+        "CompressedTexImage2D clears supplied outputs when width is missing");
+
+    decoded_target = UINT32_MAX;
+    decoded_level = 1;
+    decoded_internalformat = UINT32_MAX;
+    decoded_width = 2;
+    decoded_height = 3;
+    decoded_border = 4;
+    decoded_image_size = 5;
     check(!express_gpu_gl_compressed_tex_image_2d_payload_layout(unaligned,
               required_bytes, &decoded_target, &decoded_level,
-              &decoded_internalformat, &decoded_width, NULL,
-              &decoded_border, &decoded_image_size),
+              &decoded_internalformat, &decoded_width, NULL, &decoded_border,
+              &decoded_image_size),
         "CompressedTexImage2D rejects missing height output");
+    check(decoded_target == 0 && decoded_level == 0 &&
+              decoded_internalformat == 0 && decoded_width == 0 &&
+              decoded_border == 0 && decoded_image_size == 0,
+        "CompressedTexImage2D clears supplied outputs when height is missing");
+
+    decoded_target = UINT32_MAX;
+    decoded_level = 1;
+    decoded_internalformat = UINT32_MAX;
+    decoded_width = 2;
+    decoded_height = 3;
+    decoded_border = 4;
+    decoded_image_size = 5;
     check(!express_gpu_gl_compressed_tex_image_2d_payload_layout(unaligned,
               required_bytes, &decoded_target, &decoded_level,
               &decoded_internalformat, &decoded_width, &decoded_height, NULL,
               &decoded_image_size),
         "CompressedTexImage2D rejects missing border output");
+    check(decoded_target == 0 && decoded_level == 0 &&
+              decoded_internalformat == 0 && decoded_width == 0 &&
+              decoded_height == 0 && decoded_image_size == 0,
+        "CompressedTexImage2D clears supplied outputs when border is missing");
+
+    decoded_target = UINT32_MAX;
+    decoded_level = 1;
+    decoded_internalformat = UINT32_MAX;
+    decoded_width = 2;
+    decoded_height = 3;
+    decoded_border = 4;
+    decoded_image_size = 5;
     check(!express_gpu_gl_compressed_tex_image_2d_payload_layout(unaligned,
               required_bytes, &decoded_target, &decoded_level,
               &decoded_internalformat, &decoded_width, &decoded_height,
               &decoded_border, NULL),
         "CompressedTexImage2D rejects missing image-size output");
+    check(decoded_target == 0 && decoded_level == 0 &&
+              decoded_internalformat == 0 && decoded_width == 0 &&
+              decoded_height == 0 && decoded_border == 0,
+        "CompressedTexImage2D clears supplied outputs when image-size is missing");
 
     if (failures != 0) {
         fprintf(stderr, "%d/%d CompressedTexImage2D payload checks failed\n",
