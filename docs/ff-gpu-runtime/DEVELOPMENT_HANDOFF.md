@@ -1,34 +1,52 @@
-## 0. Current checkpoint: Chunk 227 on main base (2026-12-12)
+## 0. Current checkpoint: Chunk 228 development (2026-12-12)
 
 - Latest merged main: Chunk 226, integration merge commit
   `174d630b85d2ce524b9e547a281216dd6ad05ba1`, merged through PR #181.
-  PR #181 exact-head Express host-contract [48956058565], MergeGuard
-  [48956058557] and Windows Trinity/QEMU [48956058568] passed.
-  Post-merge Express host-contract [48957296918] passed. Post-merge
-  Windows Trinity/QEMU [48957296888] was still running at this checkpoint.
-- Chunk 227 branch: `chunk-227-bounded-gl-printf`. PR [#182]
-  (https://github.com/armanpreet-singh/FF-GPU-runtime/pull/182) has been
-  retargeted to main at `174d630b85d2ce524b9e547a281216dd6ad05ba1`.
-  The previously recorded push/PR host-contract runs [48956311947,
-  48956364106] and MergeGuard [48956364103] passed before retargeting.
-  A follow-up branch commit now refreshes the main-targeted PR checks.
-- Target: `FUNID_glPrintf` (function ID 381), two-parameter guard. The
-  first parameter contains a fixed four-byte signed `GLint buf_len`; the
-  output string remains the separate second `Guest_Mem`.
-- The implementation decodes the header with alignment-safe C99 code and
-  bounded four-byte materialization. It rejects nonpositive lengths and
-  lengths larger than the second guest allocation's `all_len` before
-  dispatching to the existing `d_glPrintf` helper.
-- The decoder, runtime wrapper, output-capacity validation, C99 regression
-  executable, CTest registration, production object and workflow path
-  filters are in the branch.
-- Chunk 227 remains open until the refreshed exact-head Express
-  host-contract, MergeGuard and Windows Trinity/QEMU gates pass.
-- Next queued operation: Chunk 228, `FUNID_glBindEGLImage` (function ID
-  382), with its fixed 28-byte header.
-- Host-side checks validate inspected host code only. They do not prove
-  the proprietary Android guest producer ABI, Android runtime behavior,
-  physical GPU rendering, display routing or target-app compatibility.
+  PR #181 exact-head host-contract [48956058565], MergeGuard [48956058557]
+  and Windows Trinity/QEMU [48956058568] passed. Post-merge Express
+  host-contract [48957296918] passed. Post-merge Windows Trinity/QEMU
+  [48957296888] was still running at this checkpoint.
+- Chunk 227: branch `chunk-227-bounded-gl-printf`, head
+  `57928420caaaf518ae49deaa187cded38997ad4f`, PR [#182]
+  (https://github.com/armanpreet-singh/FF-GPU-runtime/pull/182) open and
+  retargeted to main. Its pre-retarget push/PR host-contract [48956311947,
+  48956364106] and MergeGuard [48956364103] passed. Retargeting #182 to main
+  occurred after those runs; refresh exact-head checks on the main target
+  before merge.
+- Chunk 227 hardens `FUNID_glPrintf` (function ID 381), with a four-byte
+  signed length header and separate second `Guest_Mem` output string. It
+  rejects nonpositive lengths and lengths exceeding the guest output
+  allocation's `all_len`.
+- Chunk 228 branch: `chunk-228-bounded-bind-egl-image`, stacked on
+  Chunk 227 head `57928420caaaf518ae49deaa187cded38997ad4f`.
+- Target: `FUNID_glBindEGLImage` (function ID 382), parameter guard
+  `PARA_NUM_MIN_glBindEGLImage` (1). The inspected dispatcher reads 28
+  bytes in this order: 32-bit `GLenum target`, 64-bit `image`, 32-bit
+  `GLuint texture`, 32-bit `GLuint share_texture`, and a 64-bit
+  `EGLContext` handle token. The host header declares `EGLContext` as
+  `void *`; the dispatcher explicitly consumes eight bytes for it.
+- Chunk 228 adds an alignment-safe C99 decoder, a typed runtime wrapper
+  that checks the host enum/GLuint/EGLContext/pointer widths, exact
+  28-byte bounded guest-payload materialization, production object
+  registration, standalone contract tests and CTest registration. It
+  preserves the one-parameter guard, field order and existing
+  `d_glBindEGLImage` dispatch.
+- Chunk 228 must remain stacked until PR #182 merges into main. Then
+  retarget/rebase Chunk 228 to the updated main and run exact-head
+  Express host-contract, MergeGuard and Windows Trinity/QEMU validation.
+- Host-side contract checks validate inspected host behavior only. They do
+  not establish the proprietary Android guest producer ABI, Android runtime
+  behavior, physical GPU rendering, display routing or app compatibility.
+
+## Historical checkpoint: Chunk 227 (2026-12-12)
+
+- Branch `chunk-227-bounded-gl-printf`, commit
+  `57928420caaaf518ae49deaa187cded38997ad4f`, PR #182 open and retargeted
+  to main. Its pre-retarget Express host-contract [48956311947,
+  48956364106] and MergeGuard [48956364103] passed. Retarget-triggered
+  exact-head checks remain to be refreshed before merge.
+- It hardens function ID 381 with C99 decoding of the fixed four-byte signed
+  length and rejects lengths outside the separate second output allocation.
 
 ## Historical checkpoint: Chunk 226 (2026-12-12)
 

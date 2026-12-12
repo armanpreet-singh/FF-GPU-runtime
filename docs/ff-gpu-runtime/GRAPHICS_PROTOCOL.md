@@ -2151,3 +2151,13 @@ rejects nonpositive lengths and lengths exceeding the second parameter's
 guest allocation size. The output string remains a separate second
 parameter. This describes host-side behavior only and does not prove the
 proprietary Android guest producer ABI.
+
+
+### Fixed glBindEGLImage header hardening
+
+Chunk 228 adds alignment-safe decoding of the host-observed 28-byte
+`glBindEGLImage` record: 32-bit target, 64-bit image handle, two 32-bit
+texture identifiers and a 64-bit EGLContext token. The wrapper explicitly
+checks the host pointer width before converting the token. This documents
+the inspected host implementation only and does not prove the proprietary
+Android guest producer ABI.
