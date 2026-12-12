@@ -2,26 +2,15 @@
 
 **Development continuity:** See [DEVELOPMENT_HANDOFF.md](DEVELOPMENT_HANDOFF.md) for implementation history, validated CI runs and continuation instructions.
 
-**Status date:** 2026-12-12
+**Status date:** 2026-12-13
 
-**Latest merged main:** Chunk 226, integration commit
-`174d630b85d2ce524b9e547a281216dd6ad05ba1`, merged through PR #181.
-Its exact-head host-contract, MergeGuard and Windows Trinity/QEMU checks
-passed. Post-merge Express host-contract passed; post-merge Windows
-Trinity/QEMU [48957296888] was still running at the latest check.
+**Latest integrated main:** Chunk 227, merge commit `04da0f600062ade7ff77c86ef54c8c5af9516443`, merged through PR #182. The main push Express host-contract and Windows Trinity/QEMU runs [48958871369](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48958871369) and [48958871567](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48958871567) both passed.
 
-**Current development:** Chunk 227, branch `chunk-227-bounded-gl-printf`,
-PR #182 open and retargeted to main. It hardens `FUNID_glPrintf` (function
-ID 381) with alignment-safe decoding of the four-byte signed length header.
-It preserves the separate second string parameter and rejects nonpositive
-lengths or lengths exceeding the second guest allocation's `all_len`.
-Pre-retarget push/PR host-contract and MergeGuard checks passed. A follow-up
-commit refreshes validation after the PR base changed to main.
+**Chunk 228 integration gap:** PR #183 merged at `7974700b3be66c207378512d725f8705977cf749` into the Chunk 227 feature branch, not main. Its post-merge Express host-contract run [48965457836](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48965457836) passed. Full Windows Trinity/QEMU validation for that merge commit is not independently verified.
 
-Host-side checks do not establish the proprietary Android guest producer
-ABI, Android runtime behavior, physical GPU rendering, display routing or
-target-application compatibility.
+**Current development:** Chunk 229, branch `chunk-229-bounded-graphic-buffer-data`, based on the Chunk 228 merge commit. It hardens `FUNID_glGraphicBufferData` (function ID 383) with alignment-safe decoding of its fixed 36-byte header and checks both mapped-buffer and padded guest-source extents against the separate second Guest_Mem allocation. Host-contract and full build validation are pending.
 
+Host-side checks do not establish the proprietary Android guest producer ABI, Android runtime behavior, physical GPU rendering, display routing or target-application compatibility.
 
 
 

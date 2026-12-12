@@ -1,34 +1,18 @@
-## 0. Current checkpoint: Chunk 227 on main base (2026-12-12)
+## 0. Current checkpoint: Chunk 229 development (2026-12-13)
 
-- Latest merged main: Chunk 226, integration merge commit
-  `174d630b85d2ce524b9e547a281216dd6ad05ba1`, merged through PR #181.
-  PR #181 exact-head Express host-contract [48956058565], MergeGuard
-  [48956058557] and Windows Trinity/QEMU [48956058568] passed.
-  Post-merge Express host-contract [48957296918] passed. Post-merge
-  Windows Trinity/QEMU [48957296888] was still running at this checkpoint.
-- Chunk 227 branch: `chunk-227-bounded-gl-printf`. PR [#182]
-  (https://github.com/armanpreet-singh/FF-GPU-runtime/pull/182) has been
-  retargeted to main at `174d630b85d2ce524b9e547a281216dd6ad05ba1`.
-  The previously recorded push/PR host-contract runs [48956311947,
-  48956364106] and MergeGuard [48956364103] passed before retargeting.
-  A follow-up branch commit now refreshes the main-targeted PR checks.
-- Target: `FUNID_glPrintf` (function ID 381), two-parameter guard. The
-  first parameter contains a fixed four-byte signed `GLint buf_len`; the
-  output string remains the separate second `Guest_Mem`.
-- The implementation decodes the header with alignment-safe C99 code and
-  bounded four-byte materialization. It rejects nonpositive lengths and
-  lengths larger than the second guest allocation's `all_len` before
-  dispatching to the existing `d_glPrintf` helper.
-- The decoder, runtime wrapper, output-capacity validation, C99 regression
-  executable, CTest registration, production object and workflow path
-  filters are in the branch.
-- Chunk 227 remains open until the refreshed exact-head Express
-  host-contract, MergeGuard and Windows Trinity/QEMU gates pass.
-- Next queued operation: Chunk 228, `FUNID_glBindEGLImage` (function ID
-  382), with its fixed 28-byte header.
-- Host-side checks validate inspected host code only. They do not prove
-  the proprietary Android guest producer ABI, Android runtime behavior,
-  physical GPU rendering, display routing or target-app compatibility.
+- Main remains at `04da0f600062ade7ff77c86ef54c8c5af9516443`, which includes Chunk 227 through PR #182.
+- Chunk 228 PR #183 merged at `7974700b3be66c207378512d725f8705977cf749` into `chunk-227-bounded-gl-printf`, not main. Its post-merge Express host-contract run [48965457836](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48965457836) passed. Full Windows Trinity/QEMU validation for that merge commit has not been independently verified.
+- Active branch: `chunk-229-bounded-graphic-buffer-data`, based on `7974700b3be66c207378512d725f8705977cf749`. Initial implementation commit: `43777d75a8d338443838755721ec9ee1ae58b480`.
+- Target: `FUNID_glGraphicBufferData` (function ID 383), two-parameter guard. Parameter 0 is a 36-byte header: 64-bit context token, 64-bit graphic-buffer ID and five signed 32-bit fields (width, height, buf_len, row_byte_len, stride). Parameter 1 remains the separate pixel-data Guest_Mem.
+- Chunk 229 adds a C99 alignment-safe decoder, typed 64-bit context-token conversion guard, and checked size validation for both mapped bytes and the final padded-row guest read extent. The dispatcher checks the second parameter descriptor, Guest_Mem allocation and scatter capacity before invoking existing `d_glGraphicBufferData`.
+- Chunk 228 is still not integrated into main. The Chunk 229 PR should target main and explicitly include the Chunk 228 integration as well as Chunk 229; do not report #183 as merged into main.
+- Host-contract, MergeGuard and full Windows Trinity/QEMU checks for the current Chunk 229 head are pending. Host-side checks do not prove the proprietary Android guest ABI, Android runtime, physical rendering, display routing or application compatibility.
+
+## Historical checkpoint: Chunk 227 (2026-12-12)
+
+- PR #182 merged Chunk 227 into main at `04da0f600062ade7ff77c86ef54c8c5af9516443`.
+- Chunk 227 hardens function ID 381 with alignment-safe C99 decoding of the four-byte signed length and rejects lengths outside the separate second output allocation.
+- Main push validation for that merge, Express host-contract [48958871369](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48958871369) and Windows Trinity/QEMU [48958871567](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48958871567), passed.
 
 ## Historical checkpoint: Chunk 226 (2026-12-12)
 

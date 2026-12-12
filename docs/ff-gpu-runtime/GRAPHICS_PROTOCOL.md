@@ -2151,3 +2151,20 @@ rejects nonpositive lengths and lengths exceeding the second parameter's
 guest allocation size. The output string remains a separate second
 parameter. This describes host-side behavior only and does not prove the
 proprietary Android guest producer ABI.
+
+
+### Fixed glBindEGLImage header hardening
+
+Chunk 228 adds alignment-safe decoding of the host-observed 28-byte
+`glBindEGLImage` record: 32-bit target, 64-bit image handle, two 32-bit
+texture identifiers and a 64-bit EGLContext token. The wrapper explicitly
+checks the host pointer width before converting the token. This documents
+the inspected host implementation only and does not prove the proprietary
+Android guest producer ABI.
+
+
+### Fixed glGraphicBufferData header and row-bound hardening (Chunk 229)
+
+The inspected host handler decodes a 36-byte record containing a 64-bit EGLContext token, a 64-bit graphic-buffer ID and five signed 32-bit values: width, height, buffer length, row byte length and stride. Pixel data remains in a separate second parameter.
+
+Chunk 229 uses alignment-safe C99 decoding and validates positive dimensions, stride and row pitch before legacy division/modulo operations. It checks mapped extent and padded-row source extent independently, including the final source byte read, against the declared buffer length and actual guest allocation capacity. This records the public host implementation only and does not prove the proprietary guest producer ABI.
