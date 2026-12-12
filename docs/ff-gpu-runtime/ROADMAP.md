@@ -4037,3 +4037,17 @@ Android runtime compatibility or physical GPU rendering.
 
 This host-side work does not establish the proprietary Android guest ABI,
 Android runtime compatibility or physical GPU rendering.
+
+
+## Bounded glPrintf fixed input header (Chunk 227)
+
+- [x] Confirm function ID 381, two-parameter minimum guard and the
+  host-observed four-byte signed `GLint buf_len` header.
+- [x] Keep the output string in the existing second parameter.
+- [x] Add an alignment-safe C99 decoder, bounded runtime materialization,
+  production object registration and standalone CTest coverage.
+- [ ] Integrate Chunk 226 into main, then rebase/retarget Chunk 227 and pass
+  exact-head Express host-contract, MergeGuard and Windows Trinity/QEMU CI.
+
+This host-side work does not establish the proprietary Android guest ABI,
+Android runtime compatibility or target-app behavior.
