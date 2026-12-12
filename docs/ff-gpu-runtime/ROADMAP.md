@@ -4063,9 +4063,31 @@ Android runtime compatibility or target-app behavior.
 - [x] Reject nonpositive lengths and lengths larger than the second
   parameter's `all_len` before calling the legacy allocator/read path.
 - [x] Register the production decoder and standalone C99 CTest executable.
-- [x] Integrate Chunk 226 into main through PR #181.
-- [ ] Pass refreshed main-target exact-head host-contract, MergeGuard and
-  Windows Trinity/QEMU validation for PR #182.
+- [ ] Merge Chunk 226 integration PR #181 into main, then retarget/rebase
+  Chunk 227 and pass exact-head host-contract, MergeGuard and Windows
+  Trinity/QEMU validation.
 
 This host-side work does not establish the proprietary Android guest ABI,
 Android runtime compatibility or target-app behavior.
+
+
+## Bounded glBindEGLImage fixed header (Chunk 228)
+
+- [x] Confirm function ID 382 and one-parameter minimum guard.
+- [x] Confirm the inspected 28-byte record field widths/order:
+  32-bit target, 64-bit image, 32-bit texture, 32-bit share_texture,
+  and 64-bit EGLContext token.
+- [x] Add alignment-safe C99 decoding with exact minimum sizing,
+  descriptor-tail ignoring, unsigned 32/64-bit bit-pattern preservation
+  and output clearing on malformed inputs.
+- [x] Add a typed wrapper that verifies GL enum/GLuint and EGLContext/pointer
+  widths before exact 28-byte materialization.
+- [x] Preserve the function ID, single input parameter and existing
+  `d_glBindEGLImage` dispatch.
+- [x] Add standalone C99 contract tests, CTest and production object
+  registration.
+- [ ] Merge Chunk 227 PR #182 into main, then rebase Chunk 228 and pass
+  exact-head Express host-contract, MergeGuard and Windows Trinity/QEMU CI.
+
+This host-side work does not establish proprietary guest ABI compatibility
+or end-to-end Android rendering.

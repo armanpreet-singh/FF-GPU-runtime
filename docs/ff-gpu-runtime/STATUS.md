@@ -4,19 +4,27 @@
 
 **Status date:** 2026-12-12
 
-**Latest merged main:** Chunk 226, integration commit
+**Latest merged main:** Chunk 226, integration merge commit
 `174d630b85d2ce524b9e547a281216dd6ad05ba1`, merged through PR #181.
-Its exact-head host-contract, MergeGuard and Windows Trinity/QEMU checks
-passed. Post-merge Express host-contract passed; post-merge Windows
-Trinity/QEMU [48957296888] was still running at the latest check.
+Its PR-head host-contract, MergeGuard and Windows Trinity/QEMU checks passed.
+Post-merge Express host-contract passed; post-merge Windows Trinity/QEMU
+[48957296888] was still running at this checkpoint.
 
-**Current development:** Chunk 227, branch `chunk-227-bounded-gl-printf`,
-PR #182 open and retargeted to main. It hardens `FUNID_glPrintf` (function
-ID 381) with alignment-safe decoding of the four-byte signed length header.
-It preserves the separate second string parameter and rejects nonpositive
-lengths or lengths exceeding the second guest allocation's `all_len`.
-Pre-retarget push/PR host-contract and MergeGuard checks passed. A follow-up
-commit refreshes validation after the PR base changed to main.
+**Chunk 227:** Branch `chunk-227-bounded-gl-printf`, commit
+`57928420caaaf518ae49deaa187cded38997ad4f`, PR #182 open and retargeted to
+main. Its pre-retarget push/PR host-contract and MergeGuard passed. The
+retarget happened after those workflow runs, so exact-head main-targeted
+validation must be refreshed before merge.
+
+**Current development:** Chunk 228 is implemented on
+`chunk-228-bounded-bind-egl-image`, stacked on Chunk 227. It hardens
+`FUNID_glBindEGLImage` (function ID 382), whose inspected host handler reads
+a fixed 28-byte record: target (32-bit), image (64-bit), texture (32-bit),
+share_texture (32-bit) and EGLContext token (64-bit). Its one-parameter
+guard and existing dispatch are preserved. Chunk 228 adds an alignment-safe
+C99 decoder, bounded runtime wrapper, pointer-width guard, tests, build
+registrations and documentation. It must wait for Chunk 227 PR #182 to
+merge before being rebased to main and finally validated.
 
 Host-side checks do not establish the proprietary Android guest producer
 ABI, Android runtime behavior, physical GPU rendering, display routing or
