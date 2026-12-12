@@ -4,33 +4,39 @@
 
 **Status date:** 2026-12-12
 
-**Latest main:** Chunk 222, merge commit
-`5e76ca61d5a95f821aa64d933f8a8fa481706084`, merged through
-[PR #176](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/176).
-Post-merge Express host-contract
-[48864904989](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48864904989)
-and full Windows Trinity/QEMU
-[48864904878](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48864904878)
-both passed.
+**Latest main:** Chunk 223, merge commit
+`a9e9be04a5c71ed2fb8b2b84340dc7c720665cbc`, merged through
+[PR #177](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/177).
+PR-head Express host-contract
+[48950047126](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48950047126),
+full Windows Trinity/QEMU
+[48950046964](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48950046964)
+and MergeGuard
+[48950046911](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48950046911)
+passed. Post-merge Express host-contract
+[48950789250](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48950789250)
+passed. Post-merge Windows Trinity/QEMU
+[48950789171](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48950789171)
+was still building at the Chunk 224 start check.
 
-**Latest merged chunk:** Chunk 222 bounded
-`FUNID_glCompressedTexSubImage3D_without_bound` (function ID 376), decoding
-the fixed 40-byte target/level/xoffset/yoffset/zoffset/width/height/depth/
-format/imageSize header with alignment-safe C99 parsing and bounded
-guest-payload materialization. Compressed image data remains in the separate
-second parameter; the function ID, parameter-count guard and GL dispatch
-remain unchanged.
-
-**Current checkpoint:** Chunk 223 is active on
-`chunk-223-bounded-tex-image-2d`, based on
-`5e76ca61d5a95f821aa64d933f8a8fa481706084`. It hardens
-`FUNID_glTexImage2D_without_bound` (function ID 377), replacing the fixed
+**Latest merged chunk:** Chunk 223 bounded
+`FUNID_glTexImage2D_without_bound` (function ID 377), decoding the fixed
 36-byte target/level/internalformat/width/height/border/format/type/buf_len
-header's legacy direct typed-pointer reads and descriptor-sized fallback
-allocation with an alignment-safe C99 decoder and bounded guest-payload
-materialization. Pixel data remains in the separate second parameter.
+header with alignment-safe C99 parsing and bounded guest-payload
+materialization. Pixel data remains in the separate second parameter; the
+function ID, parameter-count guard and GL dispatch remain unchanged.
 
-**Validation:** Chunk 223 implementation is on its feature branch. Exact-head
+**Current checkpoint:** Chunk 224 is active on
+`chunk-224-bounded-tex-image-3d`, based on
+`a9e9be04a5c71ed2fb8b2b84340dc7c720665cbc`. It hardens
+`FUNID_glTexImage3D_without_bound` (function ID 378), replacing the fixed
+40-byte target/level/internalformat/width/height/depth/border/format/type/
+buf_len header's legacy direct typed-pointer reads and descriptor-sized
+fallback allocation with an alignment-safe C99 decoder and bounded
+guest-payload materialization. Pixel data remains in the separate second
+parameter.
+
+**Validation:** Chunk 224 implementation is on its feature branch. Exact-head
 Express host-contract, MergeGuard and full Windows Trinity/QEMU checks are
 required before merge. Post-merge validation will be checked after merge.
 

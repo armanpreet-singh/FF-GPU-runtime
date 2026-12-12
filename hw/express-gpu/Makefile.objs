@@ -63,3 +63,4 @@ common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_gl_compressed_tex_sub_image_2d_p
 common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_gl_compressed_tex_image_3d_payload.o
 common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_gl_compressed_tex_sub_image_3d_payload.o
 common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_gl_tex_image_2d_payload.o
+common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_gl_tex_image_3d_payload.o

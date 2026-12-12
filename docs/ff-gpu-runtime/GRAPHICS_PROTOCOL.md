@@ -2105,3 +2105,12 @@ alignment-safe C99 decoder for the 36-byte `glTexImage2D_without_bound`
 header. It preserves the inspected nine-field order and the existing
 second-parameter pixel-data transport. This records host implementation
 evidence only, not proof of the proprietary Android guest producer ABI.
+
+
+### Fixed three-dimensional texture-upload header hardening
+
+Chunk 224 adds an alignment-safe C99 decoder for the host-observed 40-byte
+`glTexImage3D_without_bound` input header. Its ten fields retain their
+existing order, while the pixel payload remains in the existing separate
+parameter. This documents host implementation behavior only and does not
+prove the proprietary Android guest producer ABI.

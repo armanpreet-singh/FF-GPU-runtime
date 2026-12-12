@@ -3977,3 +3977,23 @@ remain unverified.
 
 This host-side work does not establish the proprietary Android guest ABI,
 Android runtime compatibility or physical GPU rendering.
+
+
+## Bounded glTexImage3D fixed input header (Chunk 224)
+
+- [x] Confirm function ID 378 and the host-observed 40-byte ten-field
+  header: target, level, internalformat, width, height, depth, border,
+  format, type and buf_len.
+- [x] Add an alignment-safe C99 decoder with exact minimum sizing, ignored
+  descriptor tails, signed-field preservation and enum bit-pattern
+  preservation.
+- [x] Replace legacy unaligned typed-pointer reads and descriptor-sized
+  fallback allocation with exact 40-byte bounded payload materialization.
+- [x] Keep pixel bytes in the existing separate second parameter and
+  preserve the existing host OpenGL dispatch.
+- [x] Add a standalone C99 regression executable and CTest registration.
+- [ ] Pass exact-head Express host-contract, MergeGuard and full Windows
+  Trinity/QEMU CI, then verify post-merge workflows.
+
+This host-side work does not establish the proprietary Android guest ABI,
+Android runtime compatibility or physical GPU rendering.
