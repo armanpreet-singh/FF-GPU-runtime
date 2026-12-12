@@ -4,41 +4,27 @@
 
 **Status date:** 2026-12-12
 
-**Latest main:** Chunk 223, merge commit
-`a9e9be04a5c71ed2fb8b2b84340dc7c720665cbc`, merged through
-[PR #177](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/177).
-PR-head Express host-contract
-[48950047126](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48950047126),
-full Windows Trinity/QEMU
-[48950046964](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48950046964)
-and MergeGuard
-[48950046911](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48950046911)
-passed. Post-merge Express host-contract
-[48950789250](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48950789250)
-passed. Post-merge Windows Trinity/QEMU
-[48950789171](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48950789171)
-was still building at the Chunk 224 start check.
+**Latest merged main:** Chunk 223, merge commit
+`a9e9be04a5c71ed2fb8b2b84340dc7c720665cbc`, merged through PR #177.
+Chunk 223's PR-head Express host-contract, Windows Trinity/QEMU and
+MergeGuard passed. Its post-merge Express host-contract and Windows
+Trinity/QEMU also passed.
 
-**Latest merged chunk:** Chunk 223 bounded
-`FUNID_glTexImage2D_without_bound` (function ID 377), decoding the fixed
-36-byte target/level/internalformat/width/height/border/format/type/buf_len
-header with alignment-safe C99 parsing and bounded guest-payload
-materialization. Pixel data remains in the separate second parameter; the
-function ID, parameter-count guard and GL dispatch remain unchanged.
+**Chunk 224:** Branch `chunk-224-bounded-tex-image-3d`, commit
+`b850afd77411a3dae82da0a26e264343df97a986`, PR #178 open. PR-head Express
+host-contract and MergeGuard passed; PR-head Windows Trinity/QEMU was still
+in progress at the Chunk 225 start checkpoint. Do not treat Chunk 224 as
+merged until GitHub confirms the PR state and merge commit.
 
-**Current checkpoint:** Chunk 224 is active on
-`chunk-224-bounded-tex-image-3d`, based on
-`a9e9be04a5c71ed2fb8b2b84340dc7c720665cbc`. It hardens
-`FUNID_glTexImage3D_without_bound` (function ID 378), replacing the fixed
-40-byte target/level/internalformat/width/height/depth/border/format/type/
-buf_len header's legacy direct typed-pointer reads and descriptor-sized
-fallback allocation with an alignment-safe C99 decoder and bounded
-guest-payload materialization. Pixel data remains in the separate second
-parameter.
-
-**Validation:** Chunk 224 implementation is on its feature branch. Exact-head
-Express host-contract, MergeGuard and full Windows Trinity/QEMU checks are
-required before merge. Post-merge validation will be checked after merge.
+**Current development:** Chunk 225 is implemented on
+`chunk-225-bounded-tex-sub-image-2d`, stacked on Chunk 224's feature commit.
+It hardens `FUNID_glTexSubImage2D_without_bound` (function ID 379), replacing
+legacy direct typed-pointer reads and descriptor-sized fallback allocation
+for its 36-byte target/level/xoffset/yoffset/width/height/format/type/buf_len
+header with alignment-safe C99 decoding and bounded guest-payload
+materialization. Pixel data remains in the separate second parameter.
+Chunk 225 must be rebased to main and fully validated only after Chunk 224
+merges.
 
 Host-side checks do not establish the proprietary Android guest producer
 ABI, Android runtime behavior, physical GPU rendering, display routing or
