@@ -4,27 +4,27 @@
 
 **Status date:** 2026-12-12
 
-**Latest merged main:** Chunk 223, merge commit
-`a9e9be04a5c71ed2fb8b2b84340dc7c720665cbc`, merged through PR #177.
-Chunk 223's PR-head Express host-contract, Windows Trinity/QEMU and
-MergeGuard passed. Its post-merge Express host-contract and Windows
-Trinity/QEMU also passed.
+**Latest merged main:** Chunk 224, merge commit
+`cf2ae74c7c96295405f86788984a98ffe7b68a7b`, merged through PR #178.
+Its PR-head Express host-contract, MergeGuard and full Windows
+Trinity/QEMU passed. Post-merge Express host-contract passed. Post-merge
+Windows Trinity/QEMU [48952960484] was still running at this checkpoint.
 
-**Chunk 224:** Branch `chunk-224-bounded-tex-image-3d`, commit
-`b850afd77411a3dae82da0a26e264343df97a986`, PR #178 open. PR-head Express
-host-contract and MergeGuard passed; PR-head Windows Trinity/QEMU was still
-in progress at the Chunk 225 start checkpoint. Do not treat Chunk 224 as
-merged until GitHub confirms the PR state and merge commit.
+**Chunk 225:** Rebased branch `chunk-225-bounded-tex-sub-image-2d`,
+commit `08bbb9b9d879e1a9a074c3b89b880cc8f027edb2`, PR #179 open.
+Exact-head Express host-contract and MergeGuard passed; exact-head Windows
+Trinity/QEMU [48953514918] was still running. The rebased push
+host-contract [48953503632] passed.
 
-**Current development:** Chunk 225 is implemented on
-`chunk-225-bounded-tex-sub-image-2d`, stacked on Chunk 224's feature commit.
-It hardens `FUNID_glTexSubImage2D_without_bound` (function ID 379), replacing
+**Current development:** Chunk 226 is implemented on
+`chunk-226-bounded-tex-sub-image-3d`, stacked on Chunk 225's rebased commit.
+It hardens `FUNID_glTexSubImage3D_without_bound` (function ID 380), replacing
 legacy direct typed-pointer reads and descriptor-sized fallback allocation
-for its 36-byte target/level/xoffset/yoffset/width/height/format/type/buf_len
-header with alignment-safe C99 decoding and bounded guest-payload
-materialization. Pixel data remains in the separate second parameter.
-Chunk 225 must be rebased to main and fully validated only after Chunk 224
-merges.
+for its 44-byte target/level/xoffset/yoffset/zoffset/width/height/depth/
+format/type/buf_len header with alignment-safe C99 decoding and bounded
+guest-payload materialization. Pixel data remains in the separate second
+parameter. Chunk 226 must be rebased to main and fully validated only after
+Chunk 225 merges.
 
 Host-side checks do not establish the proprietary Android guest producer
 ABI, Android runtime behavior, physical GPU rendering, display routing or
