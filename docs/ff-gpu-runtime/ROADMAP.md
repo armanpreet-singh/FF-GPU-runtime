@@ -3957,3 +3957,23 @@ remain unverified.
 
 The proprietary Android guest producer ABI and physical GPU/display behavior
 remain unverified.
+
+
+## Bounded glTexImage2D fixed input header (Chunk 223)
+
+- [x] Confirm function ID 377 and the host-observed 36-byte nine-field
+  header: target, level, internalformat, width, height, border, format,
+  type and buf_len.
+- [x] Add an alignment-safe C99 decoder with exact minimum sizing, ignored
+  descriptor tails, signed-field preservation and enum bit-pattern
+  preservation.
+- [x] Replace legacy unaligned typed-pointer reads and descriptor-sized
+  fallback allocation with exact 36-byte bounded payload materialization.
+- [x] Keep pixel bytes in the existing separate second parameter and
+  preserve the existing host OpenGL dispatch.
+- [x] Add a standalone C99 regression executable and CTest registration.
+- [ ] Pass exact-head Express host-contract, MergeGuard and full Windows
+  Trinity/QEMU CI, then verify post-merge workflows.
+
+This host-side work does not establish the proprietary Android guest ABI,
+Android runtime compatibility or physical GPU rendering.

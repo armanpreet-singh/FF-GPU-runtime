@@ -25,6 +25,7 @@
 #include "express-gpu/express_gpu_gl_compressed_tex_sub_image_2d_payload.h"
 #include "express-gpu/express_gpu_gl_compressed_tex_image_3d_payload.h"
 #include "express-gpu/express_gpu_gl_compressed_tex_sub_image_3d_payload.h"
+#include "express-gpu/express_gpu_gl_tex_image_2d_payload.h"
 #include "express-gpu/express_gpu_gl_query_output.h"
 #include "express-gpu/express_gpu_gl_fixed_query.h"
 #include "direct-express/direct_express_sg.h"
@@ -364,6 +365,52 @@ static int glv3_get_compressed_tex_sub_image_3d_params(const Call_Para *input,
     *image_size = (GLsizei)image_size_value;
     return 1;
 }
+
+/* Materialize the fixed TexImage2D header into aligned GL values. */
+static int glv3_get_tex_image_2d_params(const Call_Para *input,
+    GLenum *target, GLint *level, GLint *internalformat, GLsizei *width,
+    GLsizei *height, GLint *border, GLenum *format, GLenum *type,
+    GLint *buf_len)
+{
+    const size_t payload_bytes = EXPRESS_GPU_GL_TEX_IMAGE_2D_PAYLOAD_BYTES;
+    unsigned char *payload = NULL;
+    int payload_allocated = 0;
+    uint32_t target_value = 0, format_value = 0, type_value = 0;
+    int32_t level_value = 0, internalformat_value = 0, width_value = 0;
+    int32_t height_value = 0, border_value = 0, buf_len_value = 0;
+    int decoded;
+    if (input == NULL || target == NULL || level == NULL ||
+        internalformat == NULL || width == NULL || height == NULL ||
+        border == NULL || format == NULL || type == NULL || buf_len == NULL ||
+        sizeof(*target) != sizeof(target_value) ||
+        sizeof(*level) != sizeof(level_value) ||
+        sizeof(*internalformat) != sizeof(internalformat_value) ||
+        sizeof(*width) != sizeof(width_value) ||
+        sizeof(*height) != sizeof(height_value) ||
+        sizeof(*border) != sizeof(border_value) ||
+        sizeof(*format) != sizeof(format_value) ||
+        sizeof(*type) != sizeof(type_value) ||
+        sizeof(*buf_len) != sizeof(buf_len_value)) return 0;
+    payload = glv3_get_guest_payload(input, payload_bytes, &payload_allocated);
+    if (payload == NULL) return 0;
+    decoded = express_gpu_gl_tex_image_2d_payload_layout(payload, payload_bytes,
+        &target_value, &level_value, &internalformat_value, &width_value,
+        &height_value, &border_value, &format_value, &type_value,
+        &buf_len_value);
+    if (payload_allocated) g_free(payload);
+    if (!decoded) return 0;
+    *target = (GLenum)target_value;
+    *level = (GLint)level_value;
+    *internalformat = (GLint)internalformat_value;
+    *width = (GLsizei)width_value;
+    *height = (GLsizei)height_value;
+    *border = (GLint)border_value;
+    *format = (GLenum)format_value;
+    *type = (GLenum)type_value;
+    *buf_len = (GLint)buf_len_value;
+    return 1;
+}
+
 
 /* Materialize the fixed BufferSubData header into aligned GL values. */
 static int glv3_get_buffer_sub_data_params(const Call_Para *input,
@@ -19468,82 +19515,25 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glTexImage2D_without_bound:
-
     {
-
-        GLenum target;
-        GLint level;
-        GLint internalformat;
-        GLsizei width;
-        GLsizei height;
-        GLint border;
-        GLenum format;
-        GLenum type;
-        GLint buf_len;
-
+        GLenum target = 0;
+        GLint level = 0;
+        GLint internalformat = 0;
+        GLsizei width = 0;
+        GLsizei height = 0;
+        GLint border = 0;
+        GLenum format = 0;
+        GLenum type = 0;
+        GLint buf_len = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glTexImage2D_without_bound)
-        {
-            break;
-        }
-
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 36 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        level = *(GLint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        internalformat = *(GLint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        width = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-
-        height = *(GLsizei *)(temp + temp_loc);
-        temp_loc += 4;
-
-        border = *(GLint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        format = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        type = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        buf_len = *(GLint *)(temp + temp_loc);
-        temp_loc += 4;
-
+        if (para_num < PARA_NUM_MIN_glTexImage2D_without_bound ||
+            !glv3_get_tex_image_2d_params(&all_para[0], &target, &level,
+                &internalformat, &width, &height, &border, &format, &type,
+                &buf_len)) break;
         void *pixels = all_para[1].data;
-
-        d_glTexImage2D_without_bound(opengl_context, target, level, internalformat, width, height, border, format, type, buf_len, pixels);
+        d_glTexImage2D_without_bound(opengl_context, target, level,
+            internalformat, width, height, border, format, type, buf_len,
+            pixels);
     }
     break;
 

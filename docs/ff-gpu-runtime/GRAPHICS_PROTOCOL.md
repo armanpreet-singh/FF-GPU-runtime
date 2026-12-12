@@ -2095,3 +2095,13 @@ outputs on failure, and ignores bytes beyond the fixed header.
 The independent data parameter, function ID, parameter guard and GL
 dispatch are unchanged. This host-side contract does not establish the
 proprietary Android guest producer layout or runtime behavior.
+
+
+### Fixed texture-upload header hardening
+
+The host-side fixed headers for non-buffer-bound texture-upload commands are
+decoded separately from their pixel payload parameters. Chunk 223 adds the
+alignment-safe C99 decoder for the 36-byte `glTexImage2D_without_bound`
+header. It preserves the inspected nine-field order and the existing
+second-parameter pixel-data transport. This records host implementation
+evidence only, not proof of the proprietary Android guest producer ABI.

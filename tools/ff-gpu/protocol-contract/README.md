@@ -4,7 +4,7 @@ This standalone test target validates selected host-side contracts from the
 imported Trinity/QEMU Express implementation without depending on the QEMU
 runtime, GLib, OpenGL or Vulkan build dependencies.
 
-It contains twenty-two test executables:
+It contains twenty-three test executables:
 
 - **Protocol contract (C++20):** packed function-ID extraction (device ID,
   operation ID and flag bits), plus the host declaration of
@@ -14,6 +14,7 @@ It contains twenty-two test executables:
   invalid-mode rejection and error propagation through a mock backend.
 - **GL BufferData payload contract (C99):** validates the fixed 16-byte target/size/usage header, unaligned decoding, signed 64-bit size boundaries, ignored descriptor tails, null/truncated input and output clearing.
 - **GL BufferSubData payload contract (C99):** validates the fixed 20-byte target/offset/size header, unaligned decoding, signed 64-bit offset/size boundaries, ignored descriptor tails, null/truncated input and output clearing.
+- **GL TexImage2D payload contract (C99):** validates the fixed 36-byte nine-field header, unaligned decoding, signed 32-bit field boundaries, enum bit patterns, ignored descriptor tails, null/truncated input and output clearing.
 - **GL CompressedTexImage2D payload contract (C99):** validates the fixed 28-byte seven-field header, unaligned decoding, signed 32-bit field boundaries, enum bit patterns, ignored descriptor tails, null/truncated input and output clearing.
 - **GL CompressedTexSubImage2D payload contract (C99):** validates the fixed 32-byte eight-field header, unaligned decoding, signed 32-bit field boundaries, enum bit patterns, ignored descriptor tails, null/truncated input and output clearing.
 - **GL CompressedTexImage3D payload contract (C99):** validates the fixed 32-byte eight-field header, unaligned decoding, signed 32-bit field boundaries, enum bit patterns, ignored descriptor tails, null/truncated input and output clearing.
