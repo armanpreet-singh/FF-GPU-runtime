@@ -4,7 +4,7 @@ This standalone test target validates selected host-side contracts from the
 imported Trinity/QEMU Express implementation without depending on the QEMU
 runtime, GLib, OpenGL or Vulkan build dependencies.
 
-It contains twenty-eight test executables:
+It contains twenty-nine test executables:
 
 - **Protocol contract (C++20):** packed function-ID extraction (device ID,
   operation ID and flag bits), plus the host declaration of
@@ -18,6 +18,7 @@ It contains twenty-eight test executables:
 - **GL TexSubImage3D payload contract (C99):** validates the fixed 44-byte eleven-field header, unaligned decoding, signed 32-bit offset/dimension boundaries, enum bit patterns, ignored descriptor tails, null/truncated input and output clearing.
 - **GL glPrintf payload contract (C99):** validates the fixed four-byte signed length header, unaligned decoding, signed 32-bit boundaries, descriptor-tail ignoring, null/truncated input, output clearing and positive output-length bounds against the separate guest allocation.
 - **GL BindEGLImage payload contract (C99):** validates the fixed 28-byte five-field record, unaligned decoding, 32-bit and 64-bit handle boundaries, descriptor-tail ignoring, null/truncated input and output clearing.
+- **GL GraphicBufferData payload contract (C99):** validates the fixed 36-byte seven-field header, unaligned decoding, handle and signed-field preservation, padded and unpadded row extents, arithmetic-overflow rejection, descriptor-tail ignoring, null/truncated input and output clearing.
 - **GL TexImage3D payload contract (C99):** validates the fixed 40-byte ten-field header, unaligned decoding, signed 32-bit field boundaries, enum bit patterns, ignored descriptor tails, null/truncated input and output clearing.
 - **GL TexImage2D payload contract (C99):** validates the fixed 36-byte nine-field header, unaligned decoding, signed 32-bit field boundaries, enum bit patterns, ignored descriptor tails, null/truncated input and output clearing.
 - **GL CompressedTexImage2D payload contract (C99):** validates the fixed 28-byte seven-field header, unaligned decoding, signed 32-bit field boundaries, enum bit patterns, ignored descriptor tails, null/truncated input and output clearing.

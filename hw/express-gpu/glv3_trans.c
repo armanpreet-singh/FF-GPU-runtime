@@ -31,6 +31,7 @@
 #include "express-gpu/express_gpu_gl_tex_sub_image_3d_payload.h"
 #include "express-gpu/express_gpu_gl_printf_payload.h"
 #include "express-gpu/express_gpu_gl_bind_egl_image_payload.h"
+#include "express-gpu/express_gpu_gl_graphic_buffer_data_payload.h"
 #include "express-gpu/express_gpu_gl_query_output.h"
 #include "express-gpu/express_gpu_gl_fixed_query.h"
 #include "direct-express/direct_express_sg.h"
@@ -606,6 +607,58 @@ static int glv3_get_printf_params(const Call_Para *input, GLint *buf_len)
     if (!decoded) return 0;
 
     *buf_len = (GLint)buf_len_value;
+    return 1;
+}
+
+
+/* Materialize the fixed glGraphicBufferData header into aligned values. */
+static int glv3_get_graphic_buffer_data_params(const Call_Para *input,
+    EGLContext *context, uint64_t *graphic_buffer_id, int *width,
+    int *height, int *buffer_length, int *row_byte_length, int *stride)
+{
+    const size_t payload_bytes =
+        EXPRESS_GPU_GL_GRAPHIC_BUFFER_DATA_PAYLOAD_BYTES;
+    unsigned char *payload = NULL;
+    int payload_allocated = 0;
+    uint64_t context_value = 0;
+    uint64_t buffer_id_value = 0;
+    int32_t width_value = 0;
+    int32_t height_value = 0;
+    int32_t buffer_length_value = 0;
+    int32_t row_byte_length_value = 0;
+    int32_t stride_value = 0;
+    int decoded;
+
+    if (input == NULL || context == NULL || graphic_buffer_id == NULL ||
+        width == NULL || height == NULL || buffer_length == NULL ||
+        row_byte_length == NULL || stride == NULL ||
+        sizeof(*context) != sizeof(context_value) ||
+        sizeof(uintptr_t) != sizeof(context_value) ||
+        sizeof(*width) != sizeof(width_value) ||
+        sizeof(*height) != sizeof(height_value) ||
+        sizeof(*buffer_length) != sizeof(buffer_length_value) ||
+        sizeof(*row_byte_length) != sizeof(row_byte_length_value) ||
+        sizeof(*stride) != sizeof(stride_value)) {
+        return 0;
+    }
+
+    payload = glv3_get_guest_payload(input, payload_bytes, &payload_allocated);
+    if (payload == NULL) return 0;
+
+    decoded = express_gpu_gl_graphic_buffer_data_payload_layout(payload,
+        payload_bytes, &context_value, &buffer_id_value, &width_value,
+        &height_value, &buffer_length_value, &row_byte_length_value,
+        &stride_value);
+    if (payload_allocated) g_free(payload);
+    if (!decoded) return 0;
+
+    *context = (EGLContext)(uintptr_t)context_value;
+    *graphic_buffer_id = buffer_id_value;
+    *width = (int)width_value;
+    *height = (int)height_value;
+    *buffer_length = (int)buffer_length_value;
+    *row_byte_length = (int)row_byte_length_value;
+    *stride = (int)stride_value;
     return 1;
 }
 
@@ -19839,73 +19892,32 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glGraphicBufferData:
-
     {
-        EGLContext ctx;
-        uint64_t g_buffer_id;
-        int width;
-        int height;
-        int buf_len;
-        int row_byte_len;
-        int stride;
-
+        EGLContext ctx = NULL;
+        uint64_t g_buffer_id = 0;
+        int width = 0;
+        int height = 0;
+        int buf_len = 0;
+        int row_byte_len = 0;
+        int stride = 0;
+        size_t mapped_bytes = 0;
+        size_t source_bytes = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glGraphicBufferData)
-        {
+
+        if (para_num < PARA_NUM_MIN_glGraphicBufferData ||
+            !glv3_get_graphic_buffer_data_params(&all_para[0], &ctx,
+                &g_buffer_id, &width, &height, &buf_len, &row_byte_len,
+                &stride) ||
+            !express_gpu_gl_graphic_buffer_data_sizes(width, height, buf_len,
+                row_byte_len, stride,
+                all_para[1].data != NULL ? all_para[1].data->all_len : 0,
+                &mapped_bytes, &source_bytes) ||
+            !glv3_guest_payload_capacity(&all_para[1], source_bytes)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < (36) * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        ctx = *(EGLContext *)(temp + temp_loc);
-        temp_loc += 8;
-
-        g_buffer_id = *(uint64_t *)(temp + temp_loc);
-        temp_loc += 8;
-
-        width = *(int *)(temp + temp_loc);
-        temp_loc += 4;
-
-        height = *(int *)(temp + temp_loc);
-        temp_loc += 4;
-
-        buf_len = *(int *)(temp + temp_loc);
-        temp_loc += 4;
-
-        row_byte_len = *(int *)(temp + temp_loc);
-        temp_loc += 4;
-
-        stride = *(int *)(temp + temp_loc);
-        temp_loc += 4;
-
-        void *real_buffer = all_para[1].data;
-
-        d_glGraphicBufferData(r_context, ctx, g_buffer_id, width, height, buf_len, row_byte_len, stride, real_buffer);
+        d_glGraphicBufferData(r_context, ctx, g_buffer_id, width, height,
+            buf_len, row_byte_len, stride, all_para[1].data);
     }
     break;
 
