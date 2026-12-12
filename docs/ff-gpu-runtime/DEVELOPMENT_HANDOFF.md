@@ -7,15 +7,12 @@
 - Chunk 229 adds a C99 alignment-safe decoder, typed 64-bit context-token conversion guard, and checked size validation for both mapped bytes and the final padded-row guest read extent. The dispatcher checks the second parameter descriptor, Guest_Mem allocation and scatter capacity before invoking existing `d_glGraphicBufferData`.
 - Chunk 228 is still not integrated into main. The Chunk 229 PR should target main and explicitly include the Chunk 228 integration as well as Chunk 229; do not report #183 as merged into main.
 - Host-contract, MergeGuard and full Windows Trinity/QEMU checks for the current Chunk 229 head are pending. Host-side checks do not prove the proprietary Android guest ABI, Android runtime, physical rendering, display routing or application compatibility.
+
 ## Historical checkpoint: Chunk 227 (2026-12-12)
 
-- Branch `chunk-227-bounded-gl-printf`, commit
-  `57928420caaaf518ae49deaa187cded38997ad4f`, PR #182 open and retargeted
-  to main. Its pre-retarget Express host-contract [48956311947,
-  48956364106] and MergeGuard [48956364103] passed. Retarget-triggered
-  exact-head checks remain to be refreshed before merge.
-- It hardens function ID 381 with C99 decoding of the fixed four-byte signed
-  length and rejects lengths outside the separate second output allocation.
+- PR #182 merged Chunk 227 into main at `04da0f600062ade7ff77c86ef54c8c5af9516443`.
+- Chunk 227 hardens function ID 381 with alignment-safe C99 decoding of the four-byte signed length and rejects lengths outside the separate second output allocation.
+- Main push validation for that merge, Express host-contract [48958871369](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48958871369) and Windows Trinity/QEMU [48958871567](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48958871567), passed.
 
 ## Historical checkpoint: Chunk 226 (2026-12-12)
 
