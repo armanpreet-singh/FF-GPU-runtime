@@ -4091,3 +4091,10 @@ Android runtime compatibility or target-app behavior.
 
 This host-side work does not establish proprietary guest ABI compatibility
 or end-to-end Android rendering.
+
+
+## Bounded glGraphicBufferData input (Chunk 229)
+
+The host-observed `FUNID_glGraphicBufferData` (function ID 383) uses a 36-byte fixed header followed by a separate pixel-data parameter. Chunk 229 adds alignment-safe decoding and validates signed dimensions, stride, row pitch and buffer length before the existing dispatch.
+
+The source-memory bound accounts for padded rows: the last read ends at `(height - 1) * guest_row_byte_len + row_byte_len`, which can exceed `row_byte_len * height`. Both this source extent and mapped GL buffer extent are checked with overflow-safe arithmetic against the header length and second Guest_Mem allocation. This is host-side contract evidence, not proof of the proprietary Android guest ABI.
