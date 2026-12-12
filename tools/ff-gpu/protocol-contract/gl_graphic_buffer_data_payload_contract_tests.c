@@ -93,10 +93,30 @@ int main(void)
         out_row_byte_length == 0 && out_stride == 0,
         "decoder clears every output after truncation");
 
+    out_context = UINT64_MAX;
+    out_buffer_id = UINT64_MAX;
+    out_width = out_height = out_buffer_length = -1;
+    out_row_byte_length = out_stride = -1;
     check(!express_gpu_gl_graphic_buffer_data_payload_layout(NULL,
         header_bytes, &out_context, &out_buffer_id, &out_width, &out_height,
         &out_buffer_length, &out_row_byte_length, &out_stride),
         "decoder rejects null input");
+    check(out_context == 0 && out_buffer_id == 0 && out_width == 0 &&
+        out_height == 0 && out_buffer_length == 0 &&
+        out_row_byte_length == 0 && out_stride == 0,
+        "decoder clears every output after null input");
+
+    out_context = UINT64_MAX;
+    out_buffer_id = UINT64_MAX;
+    out_width = out_height = out_buffer_length = -1;
+    out_row_byte_length = out_stride = -1;
+    check(!express_gpu_gl_graphic_buffer_data_payload_layout(unaligned,
+        header_bytes, &out_context, &out_buffer_id, &out_width, NULL,
+        &out_buffer_length, &out_row_byte_length, &out_stride),
+        "decoder rejects a missing output pointer");
+    check(out_context == 0 && out_buffer_id == 0 && out_width == 0 &&
+        out_buffer_length == 0 && out_row_byte_length == 0 && out_stride == 0,
+        "decoder clears all supplied outputs when an output pointer is missing");
 
     mapped = source = 99u;
     ok = express_gpu_gl_graphic_buffer_data_sizes(10, 3, 136, 40, 4,
@@ -124,6 +144,19 @@ int main(void)
         192u, &mapped, &source), "zero row pitch is rejected");
     check(!express_gpu_gl_graphic_buffer_data_sizes(16, 3, 192, 64, -4,
         192u, &mapped, &source), "negative stride is rejected");
+    check(!express_gpu_gl_graphic_buffer_data_sizes(-16, 3, 192, 64, 4,
+        192u, &mapped, &source), "negative width is rejected");
+    check(!express_gpu_gl_graphic_buffer_data_sizes(16, -3, 192, 64, 4,
+        192u, &mapped, &source), "negative height is rejected");
+    check(!express_gpu_gl_graphic_buffer_data_sizes(16, 3, -192, 64, 4,
+        192u, &mapped, &source), "negative buffer length is rejected");
+    check(!express_gpu_gl_graphic_buffer_data_sizes(16, 3, 192, -64, 4,
+        192u, &mapped, &source), "negative row pitch is rejected");
+    check(!express_gpu_gl_graphic_buffer_data_sizes(16, 3, 192, 15, 4,
+        192u, &mapped, &source), "row pitch smaller than width is rejected");
+    check(!express_gpu_gl_graphic_buffer_data_sizes(2000000000, 1,
+        INT32_MAX, 2000000000, 1500000000, (size_t)-1, &mapped, &source),
+        "stride padding that exceeds the signed legacy width is rejected");
     check(!express_gpu_gl_graphic_buffer_data_sizes(16, 3, 192, 64, 4,
         191u, &mapped, &source), "guest allocation shorter than source reads is rejected");
     check(!express_gpu_gl_graphic_buffer_data_sizes(16, 3, 191, 64, 4,
