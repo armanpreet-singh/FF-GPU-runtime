@@ -2114,3 +2114,12 @@ Chunk 224 adds an alignment-safe C99 decoder for the host-observed 40-byte
 existing order, while the pixel payload remains in the existing separate
 parameter. This documents host implementation behavior only and does not
 prove the proprietary Android guest producer ABI.
+
+
+### Fixed two-dimensional texture-subimage header hardening
+
+Chunk 225 adds an alignment-safe C99 decoder for the host-observed 36-byte
+`glTexSubImage2D_without_bound` input header. Its nine fields retain their
+existing order, while the pixel payload remains in the existing separate
+parameter. This documents host implementation behavior only and does not
+prove the proprietary Android guest producer ABI.
