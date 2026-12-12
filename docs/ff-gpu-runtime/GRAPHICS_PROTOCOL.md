@@ -2123,3 +2123,21 @@ Chunk 225 adds an alignment-safe C99 decoder for the host-observed 36-byte
 existing order, while the pixel payload remains in the existing separate
 parameter. This documents host implementation behavior only and does not
 prove the proprietary Android guest producer ABI.
+
+
+### Fixed three-dimensional texture-subimage header hardening
+
+Chunk 226 adds an alignment-safe C99 decoder for the host-observed 44-byte
+`glTexSubImage3D_without_bound` header. It preserves the inspected order of
+target, level, three offsets, three dimensions, format, type and buffer
+length; pixel bytes remain in the separate second parameter. This documents
+host-side implementation behavior only and does not prove the proprietary
+Android guest producer ABI.
+
+
+### Fixed glPrintf length header hardening (Chunk 227)
+
+Chunk 227 adds bounded decoding of the host-observed four-byte signed
+`GLint buf_len` header for `glPrintf`. The output string continues to be
+read from the separate second parameter. This records the inspected host
+implementation contract and does not establish the proprietary guest ABI.

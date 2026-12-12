@@ -1,39 +1,75 @@
-## 0. Current checkpoint: Chunk 225 development stacked on Chunk 224 (2026-12-12)
+## 0. Current checkpoint: Chunk 226 integration and Chunk 227 development (2026-12-12)
 
-- Chunk 224 branch: `chunk-224-bounded-tex-image-3d`, commit
-  `b850afd77411a3dae82da0a26e264343df97a986`, PR [#178]
-  (https://github.com/armanpreet-singh/FF-GPU-runtime/pull/178).
-- At the start of Chunk 225, PR #178 had passed its PR-head Express
-  host-contract and MergeGuard. The PR-head Windows Trinity/QEMU build was
-  still in progress. PR #178 was not merged and main remained at Chunk 223.
-- Chunk 224 hardens `FUNID_glTexImage3D_without_bound` (function ID 378)
-  with bounded 40-byte decoding and preserves the independent pixel data
-  parameter.
-- Chunk 225 is being prepared on `chunk-225-bounded-tex-sub-image-2d`,
-  stacked directly on the Chunk 224 feature commit.
-- Target: `FUNID_glTexSubImage2D_without_bound` (function ID 379). The
-  inspected host handler reads a fixed 36-byte nine-field record:
-  target, level, xoffset, yoffset, width, height, format, type and buf_len.
-  Pixel data remains separate through `all_para[1].data`.
-- The Chunk 225 branch adds an alignment-safe C99 decoder, typed runtime
-  wrapper, production object registration, standalone contract tests and
-  CTest registration. The legacy dispatcher keeps the function ID,
-  two-parameter guard, pixel parameter and OpenGL dispatch unchanged.
-- Do not merge or retarget Chunk 225 to main until Chunk 224 PR #178 has
-  passed exact-head host-contract, MergeGuard and Windows Trinity/QEMU gates
-  and has merged. Then rebase/retarget Chunk 225 to the resulting main commit
-  and run its own exact-head validation.
-- Host-side validation does not establish the proprietary Android guest
-  producer ABI, Android runtime behavior, physical GPU rendering, display
-  routing or target-application compatibility.
+- Latest merged main: Chunk 225, merge commit
+  `2c8275c90c13fb6e0a1d9beba690e91748d08cad`, merged through PR #179.
+  PR-head Express host-contract [48953514911], MergeGuard [48953514914],
+  Windows Trinity/QEMU [48953514918] and push host-contract [48953503632]
+  passed. Post-merge Express host-contract [48954467130] and Windows
+  Trinity/QEMU [48954467239] passed.
+- Chunk 226: implementation commit
+  `8ff5205b10ced2d739cc6b60b3c58abdb0112148`, merged via PR #180 as merge
+  commit `5baa664fab6770d5a44d4b7309b5ef36f57cd03c`. Important: PR #180's
+  base was the Chunk 225 feature branch, not main. The merge is present on
+  `chunk-225-bounded-tex-sub-image-2d`; main still points to Chunk 225.
+  PR-head Express host-contract [48953851813], MergeGuard [48953851812],
+  push Express host-contract [48953824054] and merged-feature-branch
+  Express host-contract [48955804649] passed. Do not state Chunk 226 is on
+  main until a separate integration PR is merged.
+- The next integration action is to open PR #181 from
+  `chunk-226-bounded-tex-sub-image-3d` to main. It contains the Chunk 226
+  diff relative to the already-merged Chunk 225 baseline.
+- Chunk 227 is being implemented on `chunk-227-bounded-gl-printf`,
+  stacked on the Chunk 226 feature branch. Target:
+  `FUNID_glPrintf` (function ID 381), two-parameter guard. The inspected
+  host handler reads a fixed 4-byte signed `GLint buf_len` header from
+  `all_para[0]`; the output string remains the separate
+  `all_para[1].data` parameter.
+- Chunk 227 adds an alignment-safe C99 four-byte decoder, a typed runtime
+  wrapper using bounded guest-payload materialization, production object
+  registration, a standalone C99 contract test and CTest registration.
+  The legacy operation ID, minimum parameter count, second string parameter
+  and `d_glPrintf` dispatch remain unchanged.
+- Do not merge Chunk 227 before the Chunk 226 integration PR is merged into
+  main and all exact-head validation gates pass. After Chunk 226 merges,
+  retarget/rebase Chunk 227 to the resulting main commit and validate it
+  again.
+- Host-side tests validate the inspected host implementation only. They do
+  not establish the proprietary Android guest producer ABI, Android runtime
+  behavior, physical GPU rendering, display routing or target-app compatibility.
+
+## Historical checkpoint: Chunk 226 (2026-12-12)
+
+- Implementation commit `8ff5205b10ced2d739cc6b60b3c58abdb0112148`,
+  merged through PR [#180](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/180)
+  as `5baa664fab6770d5a44d4b7309b5ef36f57cd03c`. It merged into the
+  Chunk 225 feature branch, not main; integration to main is a separate
+  step.
+- PR-head Express host-contract [48953851813], MergeGuard [48953851812],
+  push host-contract [48953824054] and merge-branch push contract
+  [48955804649] passed.
+- It hardens function ID 380 with bounded decoding of the 44-byte
+  target/level/xoffset/yoffset/zoffset/width/height/depth/format/type/buf_len
+  record and preserves the separate pixel-data parameter.
+
+## Historical checkpoint: Chunk 225 (2026-12-12)
+
+- PR [#179](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/179)
+  merged into main at `2c8275c90c13fb6e0a1d9beba690e91748d08cad`.
+- Exact-head Express host-contract [48953514911], MergeGuard [48953514914],
+  Windows Trinity/QEMU [48953514918] and push host-contract [48953503632]
+  passed. Post-merge Express host-contract [48954467130] and Windows
+  Trinity/QEMU [48954467239] passed.
+- It hardens function ID 379 with bounded decoding of the 36-byte
+  target/level/xoffset/yoffset/width/height/format/type/buf_len record and
+  preserves the separate pixel-data parameter.
 
 ## Historical checkpoint: Chunk 224 (2026-12-12)
 
-- Chunk 224 commit `b850afd77411a3dae82da0a26e264343df97a986` is on
-  branch `chunk-224-bounded-tex-image-3d`, with PR [#178]
-  (https://github.com/armanpreet-singh/FF-GPU-runtime/pull/178) open.
-- PR-head Express host-contract and MergeGuard passed; full Windows
-  Trinity/QEMU was still running at the Chunk 225 start checkpoint.
+- PR [#178](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/178)
+  merged at `cf2ae74c7c96295405f86788984a98ffe7b68a7b`.
+- PR-head Express host-contract [48951969691], full Windows Trinity/QEMU
+  [48951969726] and MergeGuard [48951969711] passed. Post-merge Express
+  host-contract [48952960508] and Windows Trinity/QEMU [48952960484] passed.
 - It hardens function ID 378 with bounded decoding of the 40-byte
   target/level/internalformat/width/height/depth/border/format/type/buf_len
   record and preserves the separate pixel-data parameter.

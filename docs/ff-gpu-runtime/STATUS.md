@@ -4,27 +4,26 @@
 
 **Status date:** 2026-12-12
 
-**Latest merged main:** Chunk 223, merge commit
-`a9e9be04a5c71ed2fb8b2b84340dc7c720665cbc`, merged through PR #177.
-Chunk 223's PR-head Express host-contract, Windows Trinity/QEMU and
-MergeGuard passed. Its post-merge Express host-contract and Windows
-Trinity/QEMU also passed.
+**Latest merged main:** Chunk 225, merge commit
+`2c8275c90c13fb6e0a1d9beba690e91748d08cad`, merged through PR #179.
+Exact-head Express host-contract, MergeGuard, Windows Trinity/QEMU, and
+post-merge host-contract and Windows Trinity/QEMU checks all passed.
 
-**Chunk 224:** Branch `chunk-224-bounded-tex-image-3d`, commit
-`b850afd77411a3dae82da0a26e264343df97a986`, PR #178 open. PR-head Express
-host-contract and MergeGuard passed; PR-head Windows Trinity/QEMU was still
-in progress at the Chunk 225 start checkpoint. Do not treat Chunk 224 as
-merged until GitHub confirms the PR state and merge commit.
+**Chunk 226:** PR #180 merged as commit
+`5baa664fab6770d5a44d4b7309b5ef36f57cd03c`, but its base was the Chunk 225
+feature branch, not main. Its PR-head host-contract and MergeGuard passed,
+and its feature-branch push host-contract passed. A separate integration
+PR #181 to main is being prepared. Do not claim Chunk 226 is present on main
+until that integration PR merges.
 
-**Current development:** Chunk 225 is implemented on
-`chunk-225-bounded-tex-sub-image-2d`, stacked on Chunk 224's feature commit.
-It hardens `FUNID_glTexSubImage2D_without_bound` (function ID 379), replacing
-legacy direct typed-pointer reads and descriptor-sized fallback allocation
-for its 36-byte target/level/xoffset/yoffset/width/height/format/type/buf_len
-header with alignment-safe C99 decoding and bounded guest-payload
-materialization. Pixel data remains in the separate second parameter.
-Chunk 225 must be rebased to main and fully validated only after Chunk 224
-merges.
+**Current development:** Chunk 227 is being implemented on
+`chunk-227-bounded-gl-printf`, stacked on the Chunk 226 feature branch.
+It hardens `FUNID_glPrintf` (function ID 381): the host-observed first
+parameter is a fixed four-byte signed `GLint buf_len` header, and the
+string/output remains the independent second parameter. The work adds a
+C99 decoder, bounded runtime wrapper, contract tests and registrations
+without changing the existing ID, parameter guard or dispatch. Chunk 227
+must wait for Chunk 226 integration to main before merge and final validation.
 
 Host-side checks do not establish the proprietary Android guest producer
 ABI, Android runtime behavior, physical GPU rendering, display routing or

@@ -4017,3 +4017,37 @@ Android runtime compatibility or physical GPU rendering.
 
 This host-side work does not establish the proprietary Android guest ABI,
 Android runtime compatibility or physical GPU rendering.
+
+
+## Bounded glTexSubImage3D fixed input header (Chunk 226)
+
+- [x] Confirm function ID 380, two-parameter minimum guard and the
+  host-observed 44-byte eleven-field header: target, level, xoffset, yoffset,
+  zoffset, width, height, depth, format, type and buf_len.
+- [x] Add an alignment-safe C99 decoder using `memcpy`, exact minimum sizing,
+  descriptor-tail ignoring, signed-field preservation and enum-bit
+  preservation.
+- [x] Replace legacy unaligned typed-pointer reads and descriptor-sized
+  fallback allocation with exact 44-byte bounded payload materialization.
+- [x] Keep pixel bytes in the existing separate second parameter and
+  preserve the existing host OpenGL dispatch.
+- [x] Add a standalone C99 regression executable and CTest registration.
+- [ ] Rebase onto main after Chunk 225 merges; pass exact-head host-contract,
+  MergeGuard and full Windows Trinity/QEMU validation.
+
+This host-side work does not establish the proprietary Android guest ABI,
+Android runtime compatibility or physical GPU rendering.
+
+
+## Bounded glPrintf fixed input header (Chunk 227)
+
+- [x] Confirm function ID 381, two-parameter minimum guard and the
+  host-observed four-byte signed `GLint buf_len` header.
+- [x] Keep the output string in the existing second parameter.
+- [x] Add an alignment-safe C99 decoder, bounded runtime materialization,
+  production object registration and standalone CTest coverage.
+- [ ] Integrate Chunk 226 into main, then rebase/retarget Chunk 227 and pass
+  exact-head Express host-contract, MergeGuard and Windows Trinity/QEMU CI.
+
+This host-side work does not establish the proprietary Android guest ABI,
+Android runtime compatibility or target-app behavior.
