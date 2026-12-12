@@ -1,43 +1,12 @@
-## 0. Current checkpoint: Chunk 228 development (2026-12-12)
+## 0. Current checkpoint: Chunk 229 development (2026-12-13)
 
-- Latest merged main: Chunk 226, integration merge commit
-  `174d630b85d2ce524b9e547a281216dd6ad05ba1`, merged through PR #181.
-  PR #181 exact-head host-contract [48956058565], MergeGuard [48956058557]
-  and Windows Trinity/QEMU [48956058568] passed. Post-merge Express
-  host-contract [48957296918] passed. Post-merge Windows Trinity/QEMU
-  [48957296888] was still running at this checkpoint.
-- Chunk 227: branch `chunk-227-bounded-gl-printf`, head
-  `57928420caaaf518ae49deaa187cded38997ad4f`, PR [#182]
-  (https://github.com/armanpreet-singh/FF-GPU-runtime/pull/182) open and
-  retargeted to main. Its pre-retarget push/PR host-contract [48956311947,
-  48956364106] and MergeGuard [48956364103] passed. Retargeting #182 to main
-  occurred after those runs; refresh exact-head checks on the main target
-  before merge.
-- Chunk 227 hardens `FUNID_glPrintf` (function ID 381), with a four-byte
-  signed length header and separate second `Guest_Mem` output string. It
-  rejects nonpositive lengths and lengths exceeding the guest output
-  allocation's `all_len`.
-- Chunk 228 branch: `chunk-228-bounded-bind-egl-image`, stacked on
-  Chunk 227 head `57928420caaaf518ae49deaa187cded38997ad4f`.
-- Target: `FUNID_glBindEGLImage` (function ID 382), parameter guard
-  `PARA_NUM_MIN_glBindEGLImage` (1). The inspected dispatcher reads 28
-  bytes in this order: 32-bit `GLenum target`, 64-bit `image`, 32-bit
-  `GLuint texture`, 32-bit `GLuint share_texture`, and a 64-bit
-  `EGLContext` handle token. The host header declares `EGLContext` as
-  `void *`; the dispatcher explicitly consumes eight bytes for it.
-- Chunk 228 adds an alignment-safe C99 decoder, a typed runtime wrapper
-  that checks the host enum/GLuint/EGLContext/pointer widths, exact
-  28-byte bounded guest-payload materialization, production object
-  registration, standalone contract tests and CTest registration. It
-  preserves the one-parameter guard, field order and existing
-  `d_glBindEGLImage` dispatch.
-- Chunk 228 must remain stacked until PR #182 merges into main. Then
-  retarget/rebase Chunk 228 to the updated main and run exact-head
-  Express host-contract, MergeGuard and Windows Trinity/QEMU validation.
-- Host-side contract checks validate inspected host behavior only. They do
-  not establish the proprietary Android guest producer ABI, Android runtime
-  behavior, physical GPU rendering, display routing or app compatibility.
-
+- Main remains at `04da0f600062ade7ff77c86ef54c8c5af9516443`, which includes Chunk 227 through PR #182.
+- Chunk 228 PR #183 merged at `7974700b3be66c207378512d725f8705977cf749` into `chunk-227-bounded-gl-printf`, not main. Its post-merge Express host-contract run [48965457836](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48965457836) passed. Full Windows Trinity/QEMU validation for that merge commit has not been independently verified.
+- Active branch: `chunk-229-bounded-graphic-buffer-data`, based on `7974700b3be66c207378512d725f8705977cf749`. Initial implementation commit: `43777d75a8d338443838755721ec9ee1ae58b480`.
+- Target: `FUNID_glGraphicBufferData` (function ID 383), two-parameter guard. Parameter 0 is a 36-byte header: 64-bit context token, 64-bit graphic-buffer ID and five signed 32-bit fields (width, height, buf_len, row_byte_len, stride). Parameter 1 remains the separate pixel-data Guest_Mem.
+- Chunk 229 adds a C99 alignment-safe decoder, typed 64-bit context-token conversion guard, and checked size validation for both mapped bytes and the final padded-row guest read extent. The dispatcher checks the second parameter descriptor, Guest_Mem allocation and scatter capacity before invoking existing `d_glGraphicBufferData`.
+- Chunk 228 is still not integrated into main. The Chunk 229 PR should target main and explicitly include the Chunk 228 integration as well as Chunk 229; do not report #183 as merged into main.
+- Host-contract, MergeGuard and full Windows Trinity/QEMU checks for the current Chunk 229 head are pending. Host-side checks do not prove the proprietary Android guest ABI, Android runtime, physical rendering, display routing or application compatibility.
 ## Historical checkpoint: Chunk 227 (2026-12-12)
 
 - Branch `chunk-227-bounded-gl-printf`, commit
