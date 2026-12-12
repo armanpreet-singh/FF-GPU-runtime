@@ -4,26 +4,19 @@
 
 **Status date:** 2026-12-12
 
-**Latest merged main:** Chunk 225, merge commit
-`2c8275c90c13fb6e0a1d9beba690e91748d08cad`, merged through PR #179.
-Exact-head Express host-contract, MergeGuard, Windows Trinity/QEMU, and
-post-merge host-contract and Windows Trinity/QEMU checks all passed.
+**Latest merged main:** Chunk 226, integration commit
+`174d630b85d2ce524b9e547a281216dd6ad05ba1`, merged through PR #181.
+Its exact-head host-contract, MergeGuard and Windows Trinity/QEMU checks
+passed. Post-merge Express host-contract passed; post-merge Windows
+Trinity/QEMU [48957296888] was still running at the latest check.
 
-**Chunk 226:** PR #180 merged as commit
-`5baa664fab6770d5a44d4b7309b5ef36f57cd03c`, but its base was the Chunk 225
-feature branch, not main. Its PR-head host-contract and MergeGuard passed,
-and its feature-branch push host-contract passed. A separate integration
-PR #181 to main is being prepared. Do not claim Chunk 226 is present on main
-until that integration PR merges.
-
-**Current development:** Chunk 227 is being implemented on
-`chunk-227-bounded-gl-printf`, stacked on the Chunk 226 feature branch.
-It hardens `FUNID_glPrintf` (function ID 381): the host-observed first
-parameter is a fixed four-byte signed `GLint buf_len` header, and the
-string/output remains the independent second parameter. The work adds a
-C99 decoder, bounded runtime wrapper, contract tests and registrations
-without changing the existing ID, parameter guard or dispatch. Chunk 227
-must wait for Chunk 226 integration to main before merge and final validation.
+**Current development:** Chunk 227, branch `chunk-227-bounded-gl-printf`,
+PR #182 open and retargeted to main. It hardens `FUNID_glPrintf` (function
+ID 381) with alignment-safe decoding of the four-byte signed length header.
+It preserves the separate second string parameter and rejects nonpositive
+lengths or lengths exceeding the second guest allocation's `all_len`.
+Pre-retarget push/PR host-contract and MergeGuard checks passed. A follow-up
+commit refreshes validation after the PR base changed to main.
 
 Host-side checks do not establish the proprietary Android guest producer
 ABI, Android runtime behavior, physical GPU rendering, display routing or
