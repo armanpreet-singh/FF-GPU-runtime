@@ -29,6 +29,7 @@
 #include "express-gpu/express_gpu_gl_tex_image_3d_payload.h"
 #include "express-gpu/express_gpu_gl_tex_sub_image_2d_payload.h"
 #include "express-gpu/express_gpu_gl_tex_sub_image_3d_payload.h"
+#include "express-gpu/express_gpu_gl_printf_payload.h"
 #include "express-gpu/express_gpu_gl_query_output.h"
 #include "express-gpu/express_gpu_gl_fixed_query.h"
 #include "direct-express/direct_express_sg.h"
@@ -576,6 +577,33 @@ static int glv3_get_tex_sub_image_3d_params(const Call_Para *input,
     *depth = (GLsizei)depth_value;
     *format = (GLenum)format_value;
     *type = (GLenum)type_value;
+    *buf_len = (GLint)buf_len_value;
+    return 1;
+}
+
+
+/* Materialize the fixed glPrintf length header into an aligned GL value. */
+static int glv3_get_printf_params(const Call_Para *input, GLint *buf_len)
+{
+    const size_t payload_bytes = EXPRESS_GPU_GL_PRINTF_PAYLOAD_BYTES;
+    unsigned char *payload = NULL;
+    int payload_allocated = 0;
+    int32_t buf_len_value = 0;
+    int decoded;
+
+    if (input == NULL || buf_len == NULL ||
+        sizeof(*buf_len) != sizeof(buf_len_value)) {
+        return 0;
+    }
+
+    payload = glv3_get_guest_payload(input, payload_bytes, &payload_allocated);
+    if (payload == NULL) return 0;
+
+    decoded = express_gpu_gl_printf_payload_layout(payload, payload_bytes,
+        &buf_len_value);
+    if (payload_allocated) g_free(payload);
+    if (!decoded) return 0;
+
     *buf_len = (GLint)buf_len_value;
     return 1;
 }
@@ -19790,50 +19818,24 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glPrintf:
-
     {
-
-        GLint buf_len;
-
+        GLint buf_len = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glPrintf)
-        {
+        Guest_Mem *out_string;
+
+        if (para_num < PARA_NUM_MIN_glPrintf ||
+            !glv3_get_printf_params(&all_para[0], &buf_len)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 4 * 1)
-        {
+        out_string = all_para[1].data;
+        if (out_string == NULL ||
+            !express_gpu_gl_printf_output_length_valid(
+                (int32_t)buf_len, out_string->all_len)) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        buf_len = *(GLint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        void *out_string = all_para[1].data;
-
-        d_glPrintf(opengl_context, buf_len, out_string);
+        d_glPrintf(opengl_context, buf_len, (const GLchar *)out_string);
     }
     break;
 

@@ -4,26 +4,25 @@
 
 **Status date:** 2026-12-12
 
-**Latest merged main:** Chunk 225, merge commit
-`2c8275c90c13fb6e0a1d9beba690e91748d08cad`, merged through PR #179.
-Exact-head Express host-contract, MergeGuard, Windows Trinity/QEMU, and
-post-merge host-contract and Windows Trinity/QEMU checks all passed.
+**Latest merged main:** Chunk 225, commit
+`2c8275c90c13fb6e0a1d9beba690e91748d08cad`, PR #179. Its PR-head
+Express host-contract, MergeGuard, Windows Trinity/QEMU and post-merge
+Express host-contract and Windows Trinity/QEMU checks passed.
 
-**Chunk 226:** PR #180 merged as commit
-`5baa664fab6770d5a44d4b7309b5ef36f57cd03c`, but its base was the Chunk 225
-feature branch, not main. Its PR-head host-contract and MergeGuard passed,
-and its feature-branch push host-contract passed. A separate integration
-PR #181 to main is being prepared. Do not claim Chunk 226 is present on main
-until that integration PR merges.
+**Chunk 226:** PR #180 merged at
+`5baa664fab6770d5a44d4b7309b5ef36f57cd03c` into the Chunk 225 feature
+branch, not main. Its host-contract and MergeGuard checks passed. PR #181
+is open to integrate the Chunk 226 changes into main. Do not treat function
+ID 380 changes as merged to main until PR #181 merges.
 
-**Current development:** Chunk 227 is being implemented on
-`chunk-227-bounded-gl-printf`, stacked on the Chunk 226 feature branch.
-It hardens `FUNID_glPrintf` (function ID 381): the host-observed first
-parameter is a fixed four-byte signed `GLint buf_len` header, and the
-string/output remains the independent second parameter. The work adds a
-C99 decoder, bounded runtime wrapper, contract tests and registrations
-without changing the existing ID, parameter guard or dispatch. Chunk 227
-must wait for Chunk 226 integration to main before merge and final validation.
+**Current development:** Chunk 227 is implemented on
+`chunk-227-bounded-gl-printf`, stacked on the Chunk 226 integration branch.
+It hardens `FUNID_glPrintf` (function ID 381) with alignment-safe decoding
+of its four-byte signed length header. It preserves the separate second
+string parameter and rejects nonpositive lengths or lengths greater than
+the guest string allocation's `all_len` before dispatch. It adds the C99
+decoder, runtime wrapper, test target, workflow filter and documentation.
+Chunk 227 must be rebased to main and revalidated after PR #181 merges.
 
 Host-side checks do not establish the proprietary Android guest producer
 ABI, Android runtime behavior, physical GPU rendering, display routing or

@@ -2141,3 +2141,13 @@ Chunk 227 adds bounded decoding of the host-observed four-byte signed
 `GLint buf_len` header for `glPrintf`. The output string continues to be
 read from the separate second parameter. This records the inspected host
 implementation contract and does not establish the proprietary guest ABI.
+
+
+### Fixed glPrintf length header hardening
+
+Chunk 227 adds alignment-safe decoding of the host-observed four-byte signed
+`GLint buf_len` header for `glPrintf`. Before dispatch, the new handler
+rejects nonpositive lengths and lengths exceeding the second parameter's
+guest allocation size. The output string remains a separate second
+parameter. This describes host-side behavior only and does not prove the
+proprietary Android guest producer ABI.

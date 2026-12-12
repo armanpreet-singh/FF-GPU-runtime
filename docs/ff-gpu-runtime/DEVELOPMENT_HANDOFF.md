@@ -1,4 +1,4 @@
-## 0. Current checkpoint: Chunk 226 integration and Chunk 227 development (2026-12-12)
+## 0. Current checkpoint: Chunk 227 development (2026-12-12)
 
 - Latest merged main: Chunk 225, merge commit
   `2c8275c90c13fb6e0a1d9beba690e91748d08cad`, merged through PR #179.
@@ -6,47 +6,48 @@
   Windows Trinity/QEMU [48953514918] and push host-contract [48953503632]
   passed. Post-merge Express host-contract [48954467130] and Windows
   Trinity/QEMU [48954467239] passed.
-- Chunk 226: implementation commit
-  `8ff5205b10ced2d739cc6b60b3c58abdb0112148`, merged via PR #180 as merge
-  commit `5baa664fab6770d5a44d4b7309b5ef36f57cd03c`. Important: PR #180's
-  base was the Chunk 225 feature branch, not main. The merge is present on
-  `chunk-225-bounded-tex-sub-image-2d`; main still points to Chunk 225.
-  PR-head Express host-contract [48953851813], MergeGuard [48953851812],
-  push Express host-contract [48953824054] and merged-feature-branch
-  Express host-contract [48955804649] passed. Do not state Chunk 226 is on
-  main until a separate integration PR is merged.
-- The next integration action is to open PR #181 from
-  `chunk-226-bounded-tex-sub-image-3d` to main. It contains the Chunk 226
-  diff relative to the already-merged Chunk 225 baseline.
-- Chunk 227 is being implemented on `chunk-227-bounded-gl-printf`,
-  stacked on the Chunk 226 feature branch. Target:
-  `FUNID_glPrintf` (function ID 381), two-parameter guard. The inspected
-  host handler reads a fixed 4-byte signed `GLint buf_len` header from
-  `all_para[0]`; the output string remains the separate
-  `all_para[1].data` parameter.
-- Chunk 227 adds an alignment-safe C99 four-byte decoder, a typed runtime
-  wrapper using bounded guest-payload materialization, production object
-  registration, a standalone C99 contract test and CTest registration.
-  The legacy operation ID, minimum parameter count, second string parameter
-  and `d_glPrintf` dispatch remain unchanged.
-- Do not merge Chunk 227 before the Chunk 226 integration PR is merged into
-  main and all exact-head validation gates pass. After Chunk 226 merges,
-  retarget/rebase Chunk 227 to the resulting main commit and validate it
-  again.
-- Host-side tests validate the inspected host implementation only. They do
-  not establish the proprietary Android guest producer ABI, Android runtime
-  behavior, physical GPU rendering, display routing or target-app compatibility.
+- Chunk 226 implementation commit
+  `8ff5205b10ced2d739cc6b60b3c58abdb0112148` was merged via PR #180 as
+  `5baa664fab6770d5a44d4b7309b5ef36f57cd03c`, but PR #180 targeted the
+  Chunk 225 feature branch rather than main. The Chunk 226 branch now has
+  a main integration PR [#181]
+  (https://github.com/armanpreet-singh/FF-GPU-runtime/pull/181), head
+  `b730d415b9c8721c73ea04ce5671c223d71c60ff`, base main.
+- Chunk 226 PR-head Express host-contract [48953851813], MergeGuard
+  [48953851812], push host-contract [48953824054] and merged-feature-branch
+  push host-contract [48955804649] passed. The separate integration PR #181
+  must pass its own exact-head gates before Chunk 226 is considered part of
+  main.
+- Chunk 227 is implemented on `chunk-227-bounded-gl-printf`, stacked on
+  the Chunk 226 integration branch. Target: `FUNID_glPrintf` (function
+  ID 381), minimum parameter count 2. The inspected host handler reads a
+  fixed 4-byte signed `GLint buf_len` from the first parameter; its output
+  string is a separate `Guest_Mem` in the second parameter.
+- The legacy `d_glPrintf` uses `buf_len` for host allocation and
+  `guest_write`. Chunk 227 preserves the wire field and second-parameter
+  dispatch, but rejects nonpositive lengths and lengths larger than the
+  guest string allocation's `all_len` before the dispatch. This prevents
+  negative-to-`size_t` allocation conversion and out-of-range guest reads.
+- Chunk 227 adds an alignment-safe C99 decoder, typed bounded runtime
+  wrapper, output-length validation helper, production object registration,
+  standalone C99 contract test and CTest registration.
+- Do not merge Chunk 227 until PR #181 has merged Chunk 226 into main.
+  Then rebase/retarget Chunk 227 to the resulting main commit and rerun
+  exact-head Express host-contract, MergeGuard and Windows Trinity/QEMU CI.
+- Host-side tests validate inspected host code only. They do not establish
+  the proprietary Android guest producer ABI, Android runtime behavior,
+  physical GPU rendering, display routing or target-app compatibility.
 
 ## Historical checkpoint: Chunk 226 (2026-12-12)
 
 - Implementation commit `8ff5205b10ced2d739cc6b60b3c58abdb0112148`,
   merged through PR [#180](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/180)
   as `5baa664fab6770d5a44d4b7309b5ef36f57cd03c`. It merged into the
-  Chunk 225 feature branch, not main; integration to main is a separate
-  step.
+  Chunk 225 feature branch, not main. PR #181 is the explicit main
+  integration step.
 - PR-head Express host-contract [48953851813], MergeGuard [48953851812],
-  push host-contract [48953824054] and merge-branch push contract
-  [48955804649] passed.
+  push host-contract [48953824054] and merged-feature-branch push
+  host-contract [48955804649] passed.
 - It hardens function ID 380 with bounded decoding of the 44-byte
   target/level/xoffset/yoffset/zoffset/width/height/depth/format/type/buf_len
   record and preserves the separate pixel-data parameter.

@@ -4051,3 +4051,21 @@ Android runtime compatibility or physical GPU rendering.
 
 This host-side work does not establish the proprietary Android guest ABI,
 Android runtime compatibility or target-app behavior.
+
+
+## Bounded glPrintf length header (Chunk 227)
+
+- [x] Confirm function ID 381, two-parameter minimum guard and the
+  host-observed four-byte signed `GLint buf_len` header.
+- [x] Add an alignment-safe C99 decoder with exact minimum sizing,
+  descriptor-tail ignoring, signed-boundary preservation and output clearing.
+- [x] Preserve the independent second `Guest_Mem` string parameter.
+- [x] Reject nonpositive lengths and lengths larger than the second
+  parameter's `all_len` before calling the legacy allocator/read path.
+- [x] Register the production decoder and standalone C99 CTest executable.
+- [ ] Merge Chunk 226 integration PR #181 into main, then retarget/rebase
+  Chunk 227 and pass exact-head host-contract, MergeGuard and Windows
+  Trinity/QEMU validation.
+
+This host-side work does not establish the proprietary Android guest ABI,
+Android runtime compatibility or target-app behavior.
