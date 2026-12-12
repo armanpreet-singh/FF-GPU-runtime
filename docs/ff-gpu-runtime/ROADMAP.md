@@ -4063,9 +4063,9 @@ Android runtime compatibility or target-app behavior.
 - [x] Reject nonpositive lengths and lengths larger than the second
   parameter's `all_len` before calling the legacy allocator/read path.
 - [x] Register the production decoder and standalone C99 CTest executable.
-- [ ] Merge Chunk 226 integration PR #181 into main, then retarget/rebase
-  Chunk 227 and pass exact-head host-contract, MergeGuard and Windows
-  Trinity/QEMU validation.
+- [x] Integrate Chunk 226 into main through PR #181.
+- [ ] Pass refreshed main-target exact-head host-contract, MergeGuard and
+  Windows Trinity/QEMU validation for PR #182.
 
 This host-side work does not establish the proprietary Android guest ABI,
 Android runtime compatibility or target-app behavior.
