@@ -34,6 +34,7 @@
 #include "express-gpu/express_gpu_gl_graphic_buffer_data_payload.h"
 #include "express-gpu/express_gpu_gl_query_output.h"
 #include "express-gpu/express_gpu_gl_fixed_query.h"
+#include "express-gpu/express_gpu_gl_static_values_payload.h"
 #include "direct-express/direct_express_sg.h"
 #include "express-gpu/offscreen_render_thread.h"
 
@@ -19957,28 +19958,31 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glGetStaticValues:
-
     {
-
+        size_t snapshot_bytes = 0;
+        size_t read_bytes = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glGetStaticValues)
-        {
+
+        if (para_num < PARA_NUM_MIN_glGetStaticValues ||
+            preload_static_context_value == NULL ||
+            !express_gpu_gl_static_values_payload_size(
+                sizeof(Static_Context_Values), &snapshot_bytes) ||
+            !express_gpu_gl_static_values_copy_size(all_para[0].data_len,
+                snapshot_bytes, &read_bytes) ||
+            !glv3_guest_payload_capacity(&all_para[0], read_bytes)) {
             break;
         }
 
-        int read_len = all_para[0].data_len;
-
-        if (read_len > sizeof(Static_Context_Values) + 512 * 100 + 400)
-        {
-            read_len = sizeof(Static_Context_Values) + 512 * 100 + 400;
+        if (all_para[0].data_len != snapshot_bytes) {
+            printf("error! static context snapshot length mismatch: host %llu guest %llu\\n",
+                (unsigned long long)snapshot_bytes,
+                (unsigned long long)all_para[0].data_len);
         }
 
-        if (all_para[0].data_len != sizeof(Static_Context_Values) + 512 * 100 + 400)
-        {
-            printf("error! sizeof(Static_Context_Values) + 512 * 100 + 400 not equal! host %lld guest %lld\n", sizeof(Static_Context_Values) + 512 * 100 + 400, all_para[0].data_len);
-        }
-        guest_read(all_para[0].data, preload_static_context_value, 0, min(all_para[0].data_len, sizeof(Static_Context_Values) + 512 * 100 + 400));
+        guest_read(all_para[0].data, preload_static_context_value, 0,
+            read_bytes);
     }
+    break;
 
     case FUNID_glGetProgramData:
 
