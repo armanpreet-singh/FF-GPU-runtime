@@ -7,7 +7,7 @@ static int failures;
 
 #define CHECK(condition) do { \
     if (!(condition)) { \
-        fprintf(stderr, "FAIL:%d: %s\\n", __LINE__, #condition); \
+        fprintf(stderr, "FAIL:%d: %s\n", __LINE__, #condition); \
         failures++; \
     } \
 } while (0)
@@ -51,7 +51,7 @@ int main(void)
         expected_payload_bytes, NULL));
 
     if (failures != 0) {
-        fprintf(stderr, "%d static-values payload contract check(s) failed\\n",
+        fprintf(stderr, "%d static-values payload contract check(s) failed\n",
             failures);
         return 1;
     }
