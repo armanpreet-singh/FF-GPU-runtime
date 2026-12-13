@@ -12,7 +12,7 @@ static void check(int condition, const char *message)
     ++checks;
     if (!condition) {
         ++failures;
-        fprintf(stderr, "FAIL: %s\\n", message);
+        fprintf(stderr, "FAIL: %s\n", message);
     }
 }
 
@@ -21,18 +21,19 @@ static void write_record(unsigned char *payload, uint64_t context,
     int32_t buffer_length, int32_t row_byte_length, int32_t stride)
 {
     size_t offset = 0;
-#define WRITE_FIELD(value) do { \\
-    memcpy(payload + offset, &(value), sizeof(value)); \\
-    offset += sizeof(value); \\
-} while (0)
-    WRITE_FIELD(context);
-    WRITE_FIELD(buffer_id);
-    WRITE_FIELD(width);
-    WRITE_FIELD(height);
-    WRITE_FIELD(buffer_length);
-    WRITE_FIELD(row_byte_length);
-    WRITE_FIELD(stride);
-#undef WRITE_FIELD
+    memcpy(payload + offset, &context, sizeof(context));
+    offset += sizeof(context);
+    memcpy(payload + offset, &buffer_id, sizeof(buffer_id));
+    offset += sizeof(buffer_id);
+    memcpy(payload + offset, &width, sizeof(width));
+    offset += sizeof(width);
+    memcpy(payload + offset, &height, sizeof(height));
+    offset += sizeof(height);
+    memcpy(payload + offset, &buffer_length, sizeof(buffer_length));
+    offset += sizeof(buffer_length);
+    memcpy(payload + offset, &row_byte_length, sizeof(row_byte_length));
+    offset += sizeof(row_byte_length);
+    memcpy(payload + offset, &stride, sizeof(stride));
 }
 
 int main(void)
@@ -85,7 +86,7 @@ int main(void)
     ok = express_gpu_gl_graphic_buffer_data_sizes(16, 3, 192, 64, 4,
         192u, &mapped_bytes, &guest_output_bytes);
     check(ok && mapped_bytes == 192u && guest_output_bytes == 192u,
-        "unpadded readback uses the same source and destination byte extent");
+        "unpadded readback uses equal mapped and guest output extents");
 
     check(!express_gpu_gl_graphic_buffer_data_sizes(10, 3, 120, 40, 4,
         136u, &mapped_bytes, &guest_output_bytes),
@@ -102,11 +103,11 @@ int main(void)
         "readback rejects overflowing mapped and output extents");
 
     if (failures != 0) {
-        fprintf(stderr, "%d/%d glReadGraphicBuffer checks failed\\n",
+        fprintf(stderr, "%d/%d glReadGraphicBuffer checks failed\n",
             failures, checks);
         return 1;
     }
-    printf("bounded glReadGraphicBuffer contract: %d checks passed\\n",
+    printf("bounded glReadGraphicBuffer contract: %d checks passed\n",
         checks);
     return 0;
 }
