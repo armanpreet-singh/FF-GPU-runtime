@@ -20023,7 +20023,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
 
         if (output_bytes != all_para[1].data_len ||
             !glv3_guest_payload_capacity(&all_para[1], output_bytes)) {
-            printf("error! glGetProgramData output length or guest capacity mismatch\\n");
+            printf("error! glGetProgramData output length or guest capacity mismatch\n");
             break;
         }
 
