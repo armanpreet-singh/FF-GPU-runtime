@@ -1,12 +1,19 @@
-## 0. Current checkpoint: Chunk 230 development (2026-12-13)
+## 0. Current checkpoint: Chunk 231 development (2026-12-13)
 
-- Main includes Chunk 228 and Chunk 229 at merge commit `7efe504d520c9cf3a137ffeb69d641e972d4d886` through PR #184.
-- PR #184 exact-head Express host-contract [49023131544](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49023131544), Windows Trinity/QEMU [49023131745](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49023131745) and MergeGuard [49023131639](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49023131639) passed. Post-merge main Express host-contract [49024476702](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49024476702) and Windows Trinity/QEMU [49024476638](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49024476638) also passed.
-- Active branch: `chunk-230-bounded-read-graphic-buffer`, based on `7efe504d520c9cf3a137ffeb69d641e972d4d886`.
-- Target: `FUNID_glReadGraphicBuffer` (function ID 384 with its existing high-bit operation flag), two-parameter guard. It shares Chunk 229's 36-byte context/graphic-buffer/dimensions/length/stride header.
-- The second parameter is a guest output allocation. The inspected `guest_read()` copies host buffer bytes back to guest scatter/gather memory. Chunk 230 reuses the Chunk 229 C99 header decoder and safe extent calculator, then validates `data_len`, `all_len` and scatter capacity for the final padded output extent before calling the existing readback dispatch.
-- Chunk 230 adds a dedicated C99 readback regression executable and CTest registration. It does not change function IDs, operation flags, parameter guard, transport layout or existing GL readback dispatch.
-- Exact-head Express host-contract, MergeGuard and full Windows Trinity/QEMU validation for Chunk 230 are pending. Host-side checks do not establish proprietary guest ABI or end-to-end Android rendering.
+- Main includes Chunk 230 at merge commit `08e97d8bb558e12ae52125598e23d875ebf6261f` through PR [#185](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/185).
+- PR #185 exact-head Express host-contract [49087186098](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49087186098), Windows Trinity/QEMU [49087186274](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49087186274) and MergeGuard [49087186149](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49087186149) passed. Post-merge main host-contract [49088136083](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49088136083) and Windows Trinity/QEMU [49088136219](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49088136219) passed.
+- Active branch: `chunk-231-bounded-static-values-readback`, based on `08e97d8bb558e12ae52125598e23d875ebf6261f`.
+- Target: `FUNID_glGetStaticValues` (function ID 385 with its existing high-bit operation flag), one-parameter guard. The first parameter is a guest output descriptor receiving the host snapshot.
+- The inspected host snapshot allocation is `sizeof(Static_Context_Values) + 512 * 100 + 400` bytes. Its source is the host-owned `preload_static_context_value` allocation; `guest_read()` copies bytes from that host allocation into guest scatter/gather memory.
+- Chunk 231 preserves the existing short-buffer truncation behavior, but computes the copy length with checked size arithmetic and validates `data_len`, `all_len` and the total scatter capacity before copying. It rejects a missing snapshot source and adds the missing `break` that previously allowed fall-through into `FUNID_glGetProgramData`.
+- A dedicated standalone C99 test covers snapshot-size overflow, invalid arguments and short/exact/oversized guest copy lengths. The function ID, operation flag, one-parameter guard, snapshot format and guest output direction remain unchanged.
+- Exact-head Express host-contract, MergeGuard and full Windows Trinity/QEMU validation for Chunk 231 are pending. Host-side checks do not establish the proprietary Android guest producer ABI or runtime behavior.
+
+## Historical checkpoint: Chunk 230 (2026-12-13)
+
+- PR [#185](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/185) merged Chunk 230 into main at `08e97d8bb558e12ae52125598e23d875ebf6261f`.
+- Exact-head Express host-contract [49087186098](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49087186098), Windows Trinity/QEMU [49087186274](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49087186274) and MergeGuard [49087186149](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49087186149) passed. Post-merge main host-contract [49088136083](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49088136083) and Windows Trinity/QEMU [49088136219](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49088136219) passed.
+- Chunk 230 hardens `FUNID_glReadGraphicBuffer` (function ID 384 plus its operation flag) by reusing Chunk 229's 36-byte header decoder and validating both mapped and padded guest-output extents before readback.
 
 ## Historical checkpoint: Chunk 229 (2026-12-12)
 

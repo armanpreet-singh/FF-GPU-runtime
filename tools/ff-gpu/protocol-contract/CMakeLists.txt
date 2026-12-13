@@ -416,3 +416,17 @@ else()
 endif()
 add_test(NAME ff-gpu-gl-read-graphic-buffer-payload-contract
   COMMAND ff-gpu-gl-read-graphic-buffer-payload-contract-tests)
+
+add_executable(ff-gpu-gl-static-values-payload-contract-tests
+  gl_static_values_payload_contract_tests.c
+  ../../../hw/express-gpu/express_gpu_gl_static_values_payload.c)
+target_include_directories(ff-gpu-gl-static-values-payload-contract-tests PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../../include")
+target_compile_features(ff-gpu-gl-static-values-payload-contract-tests PRIVATE c_std_99)
+if(MSVC)
+  target_compile_options(ff-gpu-gl-static-values-payload-contract-tests PRIVATE /W4)
+else()
+  target_compile_options(ff-gpu-gl-static-values-payload-contract-tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME ff-gpu-gl-static-values-payload-contract
+  COMMAND ff-gpu-gl-static-values-payload-contract-tests)
