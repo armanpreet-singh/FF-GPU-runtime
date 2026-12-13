@@ -12,6 +12,14 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 - Active next unit: Chunk 231, `FUNID_glGetStaticValues` (function ID 385 with the existing operation flag). Work is limited to safe sizing and guest-output capacity validation for the existing fixed host snapshot, plus isolating the dispatch case from the following `glGetProgramData` case.
 - The guest-side producer ABI and Android runtime remain unverified.
 
+
+
+## Current Express protocol hardening checkpoint
+
+- Latest integrated main: Chunk 231, PR #186, merge commit `0e80ea72f54984a65c178d34eeebe9f6dd476f21`; exact-head host-contract, MergeGuard, Windows Trinity/QEMU and post-merge host-contract/Windows build checks passed.
+- Active next unit: Chunk 232, `FUNID_glGetProgramData` (function ID 386 with its existing operation flag). Work validates the packed eight-byte header and the second guest output descriptor before program-data readback.
+- The guest-side producer ABI and Android runtime remain unverified.
+
 ## Phase 0 — Establish the inherited baseline
 
 **Status: clean Windows x64 QEMU build reproduced in CI; Android guest/runtime validation pending.**
