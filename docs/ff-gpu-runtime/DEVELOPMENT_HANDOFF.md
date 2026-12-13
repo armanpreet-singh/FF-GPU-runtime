@@ -1,13 +1,19 @@
-## 0. Current checkpoint: Chunk 231 development (2026-12-13)
+## 0. Current checkpoint: Chunk 232 development (2026-12-13)
 
-- Main includes Chunk 230 at merge commit `08e97d8bb558e12ae52125598e23d875ebf6261f` through PR [#185](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/185).
-- PR #185 exact-head Express host-contract [49087186098](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49087186098), Windows Trinity/QEMU [49087186274](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49087186274) and MergeGuard [49087186149](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49087186149) passed. Post-merge main host-contract [49088136083](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49088136083) and Windows Trinity/QEMU [49088136219](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49088136219) passed.
-- Active branch: `chunk-231-bounded-static-values-readback`, based on `08e97d8bb558e12ae52125598e23d875ebf6261f`.
-- Target: `FUNID_glGetStaticValues` (function ID 385 with its existing high-bit operation flag), one-parameter guard. The first parameter is a guest output descriptor receiving the host snapshot.
-- The inspected host snapshot allocation is `sizeof(Static_Context_Values) + 512 * 100 + 400` bytes. Its source is the host-owned `preload_static_context_value` allocation; `guest_read()` copies bytes from that host allocation into guest scatter/gather memory.
-- Chunk 231 preserves the existing short-buffer truncation behavior, but computes the copy length with checked size arithmetic and validates `data_len`, `all_len` and the total scatter capacity before copying. It rejects a missing snapshot source and adds the missing `break` that previously allowed fall-through into `FUNID_glGetProgramData`.
-- A dedicated standalone C99 test covers snapshot-size overflow, invalid arguments and short/exact/oversized guest copy lengths. The function ID, operation flag, one-parameter guard, snapshot format and guest output direction remain unchanged.
-- Exact-head Express host-contract, MergeGuard and full Windows Trinity/QEMU validation for Chunk 231 are pending. Host-side checks do not establish the proprietary Android guest producer ABI or runtime behavior.
+- Main includes Chunk 231 at merge commit `0e80ea72f54984a65c178d34eeebe9f6dd476f21` through PR [#186](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/186).
+- PR #186 exact-head Express host-contract [49091039472](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49091039472), Windows Trinity/QEMU [49091039577](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49091039577) and MergeGuard [49091039459](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49091039459) passed. Post-merge main host-contract [49092047037](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49092047037) and Windows Trinity/QEMU [49092046997](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49092046997) passed.
+- Active branch: `chunk-232-bounded-program-data-readback`, based on `0e80ea72f54984a65c178d34eeebe9f6dd476f21`.
+- Target: `FUNID_glGetProgramData` (function ID 386 with its existing high-bit operation flag), two-parameter guard. Parameter 0 is the packed eight-byte `GLuint program` plus signed `int32_t buf_len` header; parameter 1 is the guest output descriptor.
+- The previous host handler checked only four header bytes before reading the second four-byte field. It also compared `buf_len` only with output `data_len`, not `all_len` or aggregate scatter/gather capacity, before `d_glGetProgramData` called `guest_read()`.
+- Chunk 232 adds an alignment-safe C99 eight-byte decoder, rejects program zero and nonpositive lengths, materializes only the fixed header through the bounded guest-payload helper, and validates the exact requested output length against `data_len`, `all_len` and aggregate scatter capacity before dispatch. It retains the existing program-ID translation and map consumption on successful dispatch.
+- A standalone C99 test covers unaligned input, exact/trailing header lengths, field ordering, zero program, zero/negative lengths, truncation and null arguments. The production object manifest and host-contract CTest inventory are updated.
+- Exact-head Express host-contract, MergeGuard and full Windows Trinity/QEMU validation for Chunk 232 are pending. Host-side checks do not establish the proprietary Android guest producer ABI or runtime behavior.
+
+## Historical checkpoint: Chunk 231 (2026-12-13)
+
+- PR [#186](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/186) merged Chunk 231 into main at `0e80ea72f54984a65c178d34eeebe9f6dd476f21`.
+- Exact-head Express host-contract [49091039472](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49091039472), Windows Trinity/QEMU [49091039577](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49091039577) and MergeGuard [49091039459](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49091039459) passed. Post-merge main host-contract [49092047037](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49092047037) and Windows Trinity/QEMU [49092046997](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49092046997) passed.
+- Chunk 231 hardens `FUNID_glGetStaticValues` (function ID 385 plus its operation flag), validates the first guest output descriptor against the bounded host snapshot size, and prevents fall-through into `glGetProgramData`.
 
 ## Historical checkpoint: Chunk 230 (2026-12-13)
 

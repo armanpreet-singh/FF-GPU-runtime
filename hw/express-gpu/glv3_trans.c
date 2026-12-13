@@ -35,6 +35,7 @@
 #include "express-gpu/express_gpu_gl_query_output.h"
 #include "express-gpu/express_gpu_gl_fixed_query.h"
 #include "express-gpu/express_gpu_gl_static_values_payload.h"
+#include "express-gpu/express_gpu_gl_program_data_payload.h"
 #include "direct-express/direct_express_sg.h"
 #include "express-gpu/offscreen_render_thread.h"
 
@@ -19985,62 +19986,50 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glGetProgramData:
-
     {
-
         GLuint program;
         int buf_len;
-
+        uint32_t program_value = 0;
+        int32_t buf_len_value = 0;
+        size_t output_bytes;
+        unsigned char *payload = NULL;
+        int payload_allocated = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glGetProgramData)
-        {
+        int decoded;
+
+        if (para_num < PARA_NUM_MIN_glGetProgramData ||
+            sizeof(GLuint) != sizeof(program_value) ||
+            sizeof(int) != sizeof(buf_len_value)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 4 * 1)
-        {
+        payload = glv3_get_guest_payload(&all_para[0],
+            sizeof(program_value) + sizeof(buf_len_value), &payload_allocated);
+        if (payload == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        program = *(int *)(temp + temp_loc);
-        temp_loc += 4;
-
-        buf_len = *(int *)(temp + temp_loc);
-        temp_loc += 4;
-
-        int read_len = all_para[1].data_len;
-
-        if (buf_len != read_len)
-        {
-            printf("error! buf_len != read_len %d %d\n", buf_len, read_len);
+        decoded = express_gpu_gl_program_data_header_decode(payload,
+            sizeof(program_value) + sizeof(buf_len_value),
+            &program_value, &buf_len_value);
+        if (payload_allocated) g_free(payload);
+        if (!decoded) {
             break;
         }
 
-        void *real_buffer = all_para[1].data;
+        program = (GLuint)program_value;
+        buf_len = (int)buf_len_value;
+        output_bytes = (size_t)buf_len_value;
 
-        d_glGetProgramData(opengl_context, (GLuint)get_host_program_id(opengl_context, (unsigned int)program), buf_len, real_buffer);
+        if (output_bytes != all_para[1].data_len ||
+            !glv3_guest_payload_capacity(&all_para[1], output_bytes)) {
+            printf("error! glGetProgramData output length or guest capacity mismatch\n");
+            break;
+        }
+
+        d_glGetProgramData(opengl_context,
+            (GLuint)get_host_program_id(opengl_context, (unsigned int)program),
+            buf_len, all_para[1].data);
     }
     break;
 

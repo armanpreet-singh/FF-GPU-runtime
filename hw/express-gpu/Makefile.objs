@@ -70,3 +70,4 @@ common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_gl_printf_payload.o
 common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_gl_bind_egl_image_payload.o
 common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_gl_graphic_buffer_data_payload.o
 common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_gl_static_values_payload.o
+common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_gl_program_data_payload.o
