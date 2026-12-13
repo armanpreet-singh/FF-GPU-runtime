@@ -2168,3 +2168,10 @@ Android guest producer ABI.
 The inspected host handler decodes a 36-byte record containing a 64-bit EGLContext token, a 64-bit graphic-buffer ID and five signed 32-bit values: width, height, buffer length, row byte length and stride. Pixel data remains in a separate second parameter.
 
 Chunk 229 uses alignment-safe C99 decoding and validates positive dimensions, stride and row pitch before legacy division/modulo operations. It checks mapped extent and padded-row source extent independently, including the final source byte read, against the declared buffer length and actual guest allocation capacity. This records the public host implementation only and does not prove the proprietary guest producer ABI.
+
+
+### Fixed glReadGraphicBuffer readback bounds (Chunk 230)
+
+The inspected `FUNID_glReadGraphicBuffer` handler uses a fixed 36-byte header: a 64-bit EGLContext token, 64-bit graphic-buffer ID and five signed 32-bit fields (width, height, buffer length, row byte length and stride). The second parameter is a guest output descriptor. The `guest_read()` helper transfers mapped host bytes back into guest memory.
+
+Chunk 230 reuses Chunk 229's alignment-safe decoder and overflow-safe row-extent calculator. It checks both the mapped GL buffer extent and final padded guest output extent against the header length and actual descriptor capacity before the existing readback dispatch. This documents host-side behavior only, not the proprietary guest producer ABI.
