@@ -19974,7 +19974,7 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         }
 
         if (all_para[0].data_len != snapshot_bytes) {
-            printf("error! static context snapshot length mismatch: host %llu guest %llu\\n",
+            printf("error! static context snapshot length mismatch: host %llu guest %llu\n",
                 (unsigned long long)snapshot_bytes,
                 (unsigned long long)all_para[0].data_len);
         }
