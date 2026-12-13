@@ -2183,3 +2183,11 @@ The inspected `FUNID_glGetStaticValues` handler (function ID 385, retaining its 
 
 Chunk 231 preserves the existing truncation behavior for a guest descriptor shorter than the snapshot, but calculates the exact copy extent with checked size arithmetic and validates descriptor `data_len`, `all_len` and aggregate scatter capacity before the transfer. It also rejects a null snapshot and terminates the switch case explicitly so the call cannot fall through into `glGetProgramData`. The function ID, operation flag, parameter count, snapshot layout and output direction remain unchanged. This describes the inspected host implementation only and does not establish the proprietary guest producer ABI.
 
+
+
+### Fixed glGetProgramData header and readback bounds (Chunk 232)
+
+The inspected `FUNID_glGetProgramData` handler (function ID 386, retaining its operation flag) receives an eight-byte first parameter containing a 32-bit guest program ID followed by a signed 32-bit output length. The second parameter is a guest output descriptor. The existing backend maps the guest program ID to a host ID, obtains the saved host-side program metadata and transfers it using `guest_read()`.
+
+Chunk 232 replaces the four-byte-only guard and unaligned typed reads with an alignment-safe fixed-header decoder. It rejects program zero and nonpositive lengths, requires the second descriptor's `data_len` to match the declared output length, and verifies `all_len` and aggregate scatter/gather capacity before dispatch. The existing program-ID translation and saved-program-data lifecycle are retained. This records the public host implementation only and does not prove the proprietary Android guest producer ABI.
+
