@@ -1,13 +1,24 @@
-## 0. Current checkpoint: Chunk 229 development (2026-12-13)
+## 0. Current checkpoint: Chunk 230 development (2026-12-13)
 
-- Main remains at `04da0f600062ade7ff77c86ef54c8c5af9516443`, which includes Chunk 227 through PR #182.
-- Chunk 228 PR #183 merged at `7974700b3be66c207378512d725f8705977cf749` into `chunk-227-bounded-gl-printf`, not main. Its post-merge Express host-contract run [48965457836](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48965457836) passed. Full Windows Trinity/QEMU validation for that merge commit has not been independently verified.
-- Active branch: `chunk-229-bounded-graphic-buffer-data`, based on `7974700b3be66c207378512d725f8705977cf749`. Initial implementation commit: `43777d75a8d338443838755721ec9ee1ae58b480`.
-- Target: `FUNID_glGraphicBufferData` (function ID 383), two-parameter guard. Parameter 0 is a 36-byte header: 64-bit context token, 64-bit graphic-buffer ID and five signed 32-bit fields (width, height, buf_len, row_byte_len, stride). Parameter 1 remains the separate pixel-data Guest_Mem.
-- Chunk 229 adds a C99 alignment-safe decoder, typed 64-bit context-token conversion guard, and checked size validation for both mapped bytes and the final padded-row guest read extent. The dispatcher checks the second parameter descriptor, Guest_Mem allocation and scatter capacity before invoking existing `d_glGraphicBufferData`.
-- Chunk 228 is still not integrated into main. The Chunk 229 PR should target main and explicitly include the Chunk 228 integration as well as Chunk 229; do not report #183 as merged into main.
-- Host-contract, MergeGuard and full Windows Trinity/QEMU checks for the current Chunk 229 head are pending. Host-side checks do not prove the proprietary Android guest ABI, Android runtime, physical rendering, display routing or application compatibility.
+- Main includes Chunk 228 and Chunk 229 at merge commit `7efe504d520c9cf3a137ffeb69d641e972d4d886` through PR #184.
+- PR #184 exact-head Express host-contract [49023131544](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49023131544), Windows Trinity/QEMU [49023131745](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49023131745) and MergeGuard [49023131639](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49023131639) passed. Post-merge main Express host-contract [49024476702](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49024476702) and Windows Trinity/QEMU [49024476638](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49024476638) also passed.
+- Active branch: `chunk-230-bounded-read-graphic-buffer`, based on `7efe504d520c9cf3a137ffeb69d641e972d4d886`.
+- Target: `FUNID_glReadGraphicBuffer` (function ID 384 with its existing high-bit operation flag), two-parameter guard. It shares Chunk 229's 36-byte context/graphic-buffer/dimensions/length/stride header.
+- The second parameter is a guest output allocation. The inspected `guest_read()` copies host buffer bytes back to guest scatter/gather memory. Chunk 230 reuses the Chunk 229 C99 header decoder and safe extent calculator, then validates `data_len`, `all_len` and scatter capacity for the final padded output extent before calling the existing readback dispatch.
+- Chunk 230 adds a dedicated C99 readback regression executable and CTest registration. It does not change function IDs, operation flags, parameter guard, transport layout or existing GL readback dispatch.
+- Exact-head Express host-contract, MergeGuard and full Windows Trinity/QEMU validation for Chunk 230 are pending. Host-side checks do not establish proprietary guest ABI or end-to-end Android rendering.
 
+## Historical checkpoint: Chunk 229 (2026-12-12)
+
+- PR #184 integrated Chunk 228 and Chunk 229 into main at `7efe504d520c9cf3a137ffeb69d641e972d4d886`.
+- Exact-head Express host-contract [49023131544](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49023131544), Windows Trinity/QEMU [49023131745](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49023131745) and MergeGuard [49023131639](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49023131639) passed.
+- Post-merge main Express host-contract [49024476702](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49024476702) and Windows Trinity/QEMU [49024476638](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49024476638) passed.
+- Chunk 229 hardens `FUNID_glGraphicBufferData` (function ID 383), the fixed 36-byte header and the separate pixel-data input allocation. It checks both the mapped GL extent and final padded guest source-read extent.
+
+## Historical checkpoint: Chunk 228 (2026-12-12)
+
+- PR #183 was merged into the Chunk 227 feature branch; its code was subsequently integrated into main through PR #184.
+- Chunk 228 hardens `FUNID_glBindEGLImage` (function ID 382) with alignment-safe decoding of its fixed 28-byte record.
 ## Historical checkpoint: Chunk 227 (2026-12-12)
 
 - PR #182 merged Chunk 227 into main at `04da0f600062ade7ff77c86ef54c8c5af9516443`.
