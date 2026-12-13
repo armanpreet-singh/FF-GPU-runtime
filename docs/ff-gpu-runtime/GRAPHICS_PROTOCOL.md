@@ -2175,3 +2175,11 @@ Chunk 229 uses alignment-safe C99 decoding and validates positive dimensions, st
 The inspected `FUNID_glReadGraphicBuffer` handler uses a fixed 36-byte header: a 64-bit EGLContext token, 64-bit graphic-buffer ID and five signed 32-bit fields (width, height, buffer length, row byte length and stride). The second parameter is a guest output descriptor. The `guest_read()` helper transfers mapped host bytes back into guest memory.
 
 Chunk 230 reuses Chunk 229's alignment-safe decoder and overflow-safe row-extent calculator. It checks both the mapped GL buffer extent and final padded guest output extent against the header length and actual descriptor capacity before the existing readback dispatch. This documents host-side behavior only, not the proprietary guest producer ABI.
+
+
+### Fixed glGetStaticValues snapshot readback bounds (Chunk 231)
+
+The inspected `FUNID_glGetStaticValues` handler (function ID 385, retaining its operation flag) writes the host-owned `preload_static_context_value` snapshot to the first guest output descriptor. The source allocation is `sizeof(Static_Context_Values) + 512 * 100 + 400` bytes, and `guest_read()` performs the host-to-guest scatter/gather transfer.
+
+Chunk 231 preserves the existing truncation behavior for a guest descriptor shorter than the snapshot, but calculates the exact copy extent with checked size arithmetic and validates descriptor `data_len`, `all_len` and aggregate scatter capacity before the transfer. It also rejects a null snapshot and terminates the switch case explicitly so the call cannot fall through into `glGetProgramData`. The function ID, operation flag, parameter count, snapshot layout and output direction remain unchanged. This describes the inspected host implementation only and does not establish the proprietary guest producer ABI.
+
