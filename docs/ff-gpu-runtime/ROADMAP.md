@@ -4098,3 +4098,10 @@ or end-to-end Android rendering.
 The host-observed `FUNID_glGraphicBufferData` (function ID 383) uses a 36-byte fixed header followed by a separate pixel-data parameter. Chunk 229 adds alignment-safe decoding and validates signed dimensions, stride, row pitch and buffer length before the existing dispatch.
 
 The source-memory bound accounts for padded rows: the last read ends at `(height - 1) * guest_row_byte_len + row_byte_len`, which can exceed `row_byte_len * height`. Both this source extent and mapped GL buffer extent are checked with overflow-safe arithmetic against the header length and second Guest_Mem allocation. This is host-side contract evidence, not proof of the proprietary Android guest ABI.
+
+
+## Bounded glReadGraphicBuffer input and output (Chunk 230)
+
+The host-observed `FUNID_glReadGraphicBuffer` (function ID 384, with its existing operation flag) shares the 36-byte header with Chunk 229's `glGraphicBufferData`. The header decoder and overflow-safe row-size calculation are reused rather than duplicated.
+
+The second parameter is a guest output allocation: `guest_read()` copies bytes from the host GL buffer back into guest memory. Chunk 230 validates the mapped byte count and final padded guest destination extent against the declared buffer length and the second descriptor's capacity before dispatch. The function ID, operation flag, two-parameter guard and existing readback call remain unchanged.

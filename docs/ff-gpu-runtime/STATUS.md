@@ -4,14 +4,11 @@
 
 **Status date:** 2026-12-13
 
-**Latest integrated main:** Chunk 227, merge commit `04da0f600062ade7ff77c86ef54c8c5af9516443`, merged through PR #182. The main push Express host-contract and Windows Trinity/QEMU runs [48958871369](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48958871369) and [48958871567](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48958871567) both passed.
+**Latest integrated main:** Chunk 229, merge commit `7efe504d520c9cf3a137ffeb69d641e972d4d886`, merged through PR #184. Exact-head host-contract [49023131544](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49023131544), Windows Trinity/QEMU [49023131745](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49023131745) and MergeGuard [49023131639](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49023131639) passed. Post-merge main host-contract [49024476702](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49024476702) and Windows Trinity/QEMU [49024476638](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49024476638) passed.
 
-**Chunk 228 integration gap:** PR #183 merged at `7974700b3be66c207378512d725f8705977cf749` into the Chunk 227 feature branch, not main. Its post-merge Express host-contract run [48965457836](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/48965457836) passed. Full Windows Trinity/QEMU validation for that merge commit is not independently verified.
-
-**Current development:** Chunk 229, branch `chunk-229-bounded-graphic-buffer-data`, based on the Chunk 228 merge commit. It hardens `FUNID_glGraphicBufferData` (function ID 383) with alignment-safe decoding of its fixed 36-byte header and checks both mapped-buffer and padded guest-source extents against the separate second Guest_Mem allocation. Host-contract and full build validation are pending.
+**Current development:** Chunk 230, branch `chunk-230-bounded-read-graphic-buffer`, based on the latest integrated main. It hardens `FUNID_glReadGraphicBuffer` (function ID 384 plus its operation flag) with the shared fixed 36-byte header decoder and validates the second guest output allocation for mapped and padded-row readback extents before the existing dispatch. Exact-head CI is pending.
 
 Host-side checks do not establish the proprietary Android guest producer ABI, Android runtime behavior, physical GPU rendering, display routing or target-application compatibility.
-
 
 
 

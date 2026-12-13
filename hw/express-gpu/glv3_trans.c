@@ -19922,73 +19922,37 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glReadGraphicBuffer:
-
     {
-        EGLContext ctx;
-        uint64_t g_buffer_id;
-        int width;
-        int height;
-        int buf_len;
-        int row_byte_len;
-        int stride;
-
+        EGLContext ctx = NULL;
+        uint64_t g_buffer_id = 0;
+        int width = 0;
+        int height = 0;
+        int buf_len = 0;
+        int row_byte_len = 0;
+        int stride = 0;
+        size_t mapped_bytes = 0;
+        size_t guest_output_bytes = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glReadGraphicBuffer)
-        {
+
+        /*
+         * The second parameter is a guest output allocation. guest_read()
+         * copies host pixels back into it, so validate its full padded-row
+         * destination extent without materializing or reading it on the host.
+         */
+        if (para_num < PARA_NUM_MIN_glReadGraphicBuffer ||
+            !glv3_get_graphic_buffer_data_params(&all_para[0], &ctx,
+                &g_buffer_id, &width, &height, &buf_len, &row_byte_len,
+                &stride) ||
+            !express_gpu_gl_graphic_buffer_data_sizes(width, height, buf_len,
+                row_byte_len, stride,
+                all_para[1].data != NULL ? all_para[1].data->all_len : 0,
+                &mapped_bytes, &guest_output_bytes) ||
+            !glv3_guest_payload_capacity(&all_para[1], guest_output_bytes)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < (8 * 2 + 4 * 5) * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        ctx = *(EGLContext *)(temp + temp_loc);
-        temp_loc += 8;
-
-        g_buffer_id = *(uint64_t *)(temp + temp_loc);
-        temp_loc += 8;
-
-        width = *(int *)(temp + temp_loc);
-        temp_loc += 4;
-
-        height = *(int *)(temp + temp_loc);
-        temp_loc += 4;
-
-        buf_len = *(int *)(temp + temp_loc);
-        temp_loc += 4;
-
-        row_byte_len = *(int *)(temp + temp_loc);
-        temp_loc += 4;
-
-        stride = *(int *)(temp + temp_loc);
-        temp_loc += 4;
-
-        void *real_buffer = all_para[1].data;
-
-        d_glReadGraphicBuffer(r_context, ctx, g_buffer_id, width, height, buf_len, row_byte_len, stride, real_buffer);
+        d_glReadGraphicBuffer(r_context, ctx, g_buffer_id, width, height,
+            buf_len, row_byte_len, stride, all_para[1].data);
     }
     break;
 
