@@ -332,7 +332,7 @@ void d_glGetProgramData(void *context, GLuint program, int buf_len, void *progra
 
     snapshot = (Program_Data_Snapshot *)g_hash_table_lookup(
         program_data_map, GUINT_TO_POINTER(program));
-    if (snapshot == NULL ||
+    if (snapshot == NULL || snapshot->bytes == NULL ||
         !express_gpu_gl_program_data_readback_bytes(snapshot->length,
             (int32_t)buf_len, &readback_bytes)) {
         printf("error! glGetProgramData request exceeds saved snapshot: program %u length %d\n",
