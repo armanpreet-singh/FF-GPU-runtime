@@ -47,16 +47,13 @@ int init_program_data(GLuint program)
     GLuint group_size[3] = {0, 0, 0};
     GLuint shader_ids[10] = {0};
     GLsizei shader_count = 0;
-    size_t record_count;
     size_t name_bytes;
-    size_t metadata_bytes;
     size_t allocation_bytes;
     size_t used_bytes;
     size_t cursor;
     size_t uniform_count;
     size_t attrib_count;
     size_t block_count;
-    size_t max_name_len;
     size_t i;
     GLchar *name_buf = NULL;
     GLchar *program_data = NULL;
@@ -248,22 +245,13 @@ int init_program_data(GLuint program)
 
     if (cursor > (size_t)INT_MAX) goto cleanup;
     used_bytes = cursor;
-    /* Preserve the legacy returned extent: serialized cursor + 10 bytes. */
-    if (used_bytes <= allocation_bytes - 10u)
-        used_bytes += 10u;
-    if (used_bytes > allocation_bytes) used_bytes = allocation_bytes;
+    /* Preserve the legacy returned extent: min(allocation, cursor + 10). */
+    used_bytes = cursor > allocation_bytes - 10u ?
+        allocation_bytes : cursor + 10u;
 
-    {
-        gpointer key = GUINT_TO_POINTER(program);
-        gpointer previous = g_hash_table_lookup(program_data_map, key);
-        if (previous != NULL && previous == program_data) {
-            program_data = NULL;
-            result = (int)used_bytes;
-            goto cleanup;
-        }
-        g_hash_table_replace(program_data_map, key, program_data);
-        program_data = NULL;
-    }
+    g_hash_table_replace(program_data_map, GUINT_TO_POINTER(program),
+        program_data);
+    program_data = NULL;
     result = (int)used_bytes;
 
 cleanup:
