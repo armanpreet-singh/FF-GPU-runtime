@@ -8,17 +8,10 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 
 ## Current Express protocol hardening checkpoint
 
-- Latest integrated main: Chunk 230, PR #185, merge commit `08e97d8bb558e12ae52125598e23d875ebf6261f`; PR-head and post-merge host-contract and Windows Trinity/QEMU validation passed.
-- Active next unit: Chunk 231, `FUNID_glGetStaticValues` (function ID 385 with the existing operation flag). Work is limited to safe sizing and guest-output capacity validation for the existing fixed host snapshot, plus isolating the dispatch case from the following `glGetProgramData` case.
-- The guest-side producer ABI and Android runtime remain unverified.
-
-
-
-## Current Express protocol hardening checkpoint
-
-- Latest integrated main: Chunk 231, PR #186, merge commit `0e80ea72f54984a65c178d34eeebe9f6dd476f21`; exact-head host-contract, MergeGuard, Windows Trinity/QEMU and post-merge host-contract/Windows build checks passed.
-- Active next unit: Chunk 232, `FUNID_glGetProgramData` (function ID 386 with its existing operation flag). Work validates the packed eight-byte header and the second guest output descriptor before program-data readback.
-- The guest-side producer ABI and Android runtime remain unverified.
+- Latest integrated main: Chunk 232, PR #187, merge commit `6b16ec3f88975670d17c72c4198a6ef0ba065a24`.
+- Validation: PR-head Express host-contract [49094816895], Windows Trinity/QEMU [49094816830], MergeGuard [49094816808], branch-push host-contract [49094789181], and post-merge Express host-contract [49096041557] plus Windows Trinity/QEMU [49096041575] all passed.
+- Active next unit: Chunk 233, bounded allocation sizing and serialization in `init_program_data()`, which creates the metadata snapshot consumed by `FUNID_glGetProgramData` (function ID 386). The C99 helper rejects invalid negative metadata, overflow and values outside the legacy signed-int length range while preserving the serialized layout and map lifecycle.
+- The guest-side producer ABI and Android runtime remain unverified. Chunk 233 PR-head and Windows Trinity/QEMU validation are pending.
 
 ## Phase 0 — Establish the inherited baseline
 
