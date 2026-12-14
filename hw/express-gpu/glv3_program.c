@@ -11,6 +11,10 @@
  */
 #include "express-gpu/glv3_program.h"
 #include "express-gpu/glv3_resource.h"
+#include "express-gpu/express_gpu_gl_program_data_snapshot.h"
+
+#include <limits.h>
+#include <stdint.h>
 
 #include "glad/glad.h"
 #include "express-gpu/egl_window.h"
@@ -90,10 +94,15 @@ int init_program_data(GLuint program)
     glGetProgramiv(program, GL_TRANSFORM_FEEDBACK_VARYINGS,
         &transform_feedback_varyings);
 
-    /* Negative GL-reported counts/lengths cannot describe a valid snapshot. */
-    if (uniform_num < 0 || attrib_num < 0 || uniform_blocks_num < 0 ||
-        max_uniform_name_len < 0 || max_attrib_name_len < 0 ||
-        max_uniform_block_name_len < 0 || transform_feedback_varyings < 0) {
+    if (transform_feedback_varyings < 0 ||
+        sizeof(int) != sizeof(int32_t) ||
+        sizeof(GLsizei) != sizeof(int32_t) ||
+        !express_gpu_gl_program_data_snapshot_size(
+            (int32_t)uniform_num, (int32_t)attrib_num,
+            (int32_t)uniform_blocks_num, (int32_t)max_uniform_name_len,
+            (int32_t)max_attrib_name_len,
+            (int32_t)max_uniform_block_name_len,
+            &name_bytes, &allocation_bytes)) {
         return 0;
     }
 
@@ -107,38 +116,9 @@ int init_program_data(GLuint program)
         }
     }
 
-    max_name_len = (size_t)max_uniform_name_len;
-    if ((size_t)max_attrib_name_len > max_name_len)
-        max_name_len = (size_t)max_attrib_name_len;
-    if ((size_t)max_uniform_block_name_len > max_name_len)
-        max_name_len = (size_t)max_uniform_block_name_len;
-    if (max_name_len == SIZE_MAX) return 0;
-    name_bytes = max_name_len + 1u;
-
     uniform_count = (size_t)uniform_num;
     attrib_count = (size_t)attrib_num;
     block_count = (size_t)uniform_blocks_num;
-    if (uniform_count > SIZE_MAX - attrib_count) return 0;
-    record_count = uniform_count + attrib_count;
-    if (record_count > SIZE_MAX - block_count) return 0;
-    record_count += block_count;
-
-    if (record_count != 0 &&
-        name_bytes > (SIZE_MAX - (10u * sizeof(int))) / record_count) {
-        return 0;
-    }
-    /* Each uniform/attribute uses four int fields plus one name;
-     * each block uses three int fields plus one name. This conservative
-     * bound keeps the inherited serialized layout unchanged.
-     */
-    if (record_count > (SIZE_MAX - (10u * sizeof(int))) /
-            (4u * sizeof(int) + name_bytes)) {
-        return 0;
-    }
-    metadata_bytes = record_count * (4u * sizeof(int) + name_bytes);
-    if (metadata_bytes > SIZE_MAX - (10u * sizeof(int))) return 0;
-    allocation_bytes = metadata_bytes + 10u * sizeof(int);
-    if (allocation_bytes == 0 || allocation_bytes > (size_t)INT_MAX) return 0;
 
     name_buf = g_try_malloc0(name_bytes);
     program_data = g_try_malloc0(allocation_bytes);
@@ -268,11 +248,9 @@ int init_program_data(GLuint program)
 
     if (cursor > (size_t)INT_MAX) goto cleanup;
     used_bytes = cursor;
-    /* Match the legacy returned extent, which may include one extra int
-     * after the serialized records. Keep it within the allocated buffer.
-     */
-    if (used_bytes <= allocation_bytes - sizeof(int))
-        used_bytes += sizeof(int);
+    /* Preserve the legacy returned extent: serialized cursor + 10 bytes. */
+    if (used_bytes <= allocation_bytes - 10u)
+        used_bytes += 10u;
     if (used_bytes > allocation_bytes) used_bytes = allocation_bytes;
 
     {
