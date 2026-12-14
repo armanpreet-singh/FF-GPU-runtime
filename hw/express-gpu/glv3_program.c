@@ -25,13 +25,20 @@ GHashTable *program_is_external_map = NULL;
 
 GHashTable *program_data_map = NULL;
 
+typedef struct Program_Data_Snapshot {
+    GLchar *bytes;
+    size_t length;
+} Program_Data_Snapshot;
+
 int memcpy_with_add_vec(char *dst, char *origin, char *fun, int len);
 void get_default_out(char *string, char *out);
 
 static void g_program_data_destroy(gpointer data)
 {
-    GLchar *program_data = (GLchar *)data;
-    g_free(program_data);
+    Program_Data_Snapshot *snapshot = (Program_Data_Snapshot *)data;
+    if (snapshot == NULL) return;
+    g_free(snapshot->bytes);
+    g_free(snapshot);
 }
 
 int init_program_data(GLuint program)
@@ -58,6 +65,7 @@ int init_program_data(GLuint program)
     size_t i;
     GLchar *name_buf = NULL;
     GLchar *program_data = NULL;
+    Program_Data_Snapshot *snapshot = NULL;
     GLint size = 0;
     GLenum type = 0;
     GLint location = 0;
@@ -250,13 +258,22 @@ int init_program_data(GLuint program)
     used_bytes = cursor > allocation_bytes - 10u ?
         allocation_bytes : cursor + 10u;
 
+    snapshot = g_try_malloc0(sizeof(*snapshot));
+    if (snapshot == NULL) goto cleanup;
+    snapshot->bytes = program_data;
+    snapshot->length = used_bytes;
     g_hash_table_replace(program_data_map, GUINT_TO_POINTER(program),
-        program_data);
+        snapshot);
+    snapshot = NULL;
     program_data = NULL;
     result = (int)used_bytes;
 
 cleanup:
     g_free(name_buf);
+    if (snapshot != NULL) {
+        snapshot->bytes = NULL;
+        g_free(snapshot);
+    }
     g_free(program_data);
     return result;
 }
@@ -304,28 +321,29 @@ void d_glLinkProgram_special(void *context, GLuint program, int *program_data_le
 void d_glGetProgramData(void *context, GLuint program, int buf_len, void *program_data)
 {
     Guest_Mem *guest_mem = (Guest_Mem *)program_data;
+    Program_Data_Snapshot *snapshot;
+    size_t readback_bytes = 0;
 
-    if (program_data_map == NULL || program == 0)
-    {
-
-        printf("error! program_data_map %llx program %d", program_data_map, program);
+    (void)context;
+    if (guest_mem == NULL || program == 0 || buf_len <= 0 ||
+        program_data_map == NULL || sizeof(int) != sizeof(int32_t)) {
         return;
     }
 
-    GLchar *save_program_data = g_hash_table_lookup(program_data_map, GUINT_TO_POINTER(program));
-
-    if (save_program_data == NULL)
-    {
-        printf("error! save_program_data NULL program %u", program);
+    snapshot = (Program_Data_Snapshot *)g_hash_table_lookup(
+        program_data_map, GUINT_TO_POINTER(program));
+    if (snapshot == NULL ||
+        !express_gpu_gl_program_data_readback_bytes(snapshot->length,
+            (int32_t)buf_len, &readback_bytes)) {
+        printf("error! glGetProgramData request exceeds saved snapshot: program %u length %d\n",
+            program, buf_len);
         return;
     }
 
-    express_printf("getProgramData len %d program %d map %llx\n", buf_len, program, program_data_map);
-    guest_read(guest_mem, save_program_data, 0, buf_len);
-
+    express_printf("getProgramData len %d program %d map %llx\n",
+        buf_len, program, program_data_map);
+    guest_read(guest_mem, snapshot->bytes, 0, readback_bytes);
     g_hash_table_remove(program_data_map, GUINT_TO_POINTER(program));
-
-    return;
 }
 
 void get_default_out(char *string, char *out)
