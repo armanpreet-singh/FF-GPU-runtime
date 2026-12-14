@@ -60,10 +60,11 @@ int main(void)
     allocation_bytes = 34u;
     CHECK(!express_gpu_gl_program_data_snapshot_size(0, 0, 0, 0, 0, 0,
         NULL, &allocation_bytes));
-    CHECK(allocation_bytes == 34u);
+    CHECK(allocation_bytes == 0u);
+    name_capacity = 12u;
     CHECK(!express_gpu_gl_program_data_snapshot_size(0, 0, 0, 0, 0, 0,
         &name_capacity, NULL));
-    CHECK(name_capacity == 12u);
+    CHECK(name_capacity == 0u);
 
     if (failures != 0) {
         fprintf(stderr, "%d program-data snapshot size check(s) failed\n",
