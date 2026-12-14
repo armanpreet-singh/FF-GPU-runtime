@@ -2,11 +2,11 @@
 
 **Development continuity:** See [DEVELOPMENT_HANDOFF.md](DEVELOPMENT_HANDOFF.md) for implementation history, validated CI runs and continuation instructions.
 
-**Status date:** 2026-12-13
+**Status date:** 2026-12-14
 
-**Latest integrated main:** Chunk 231, merge commit `0e80ea72f54984a65c178d34eeebe9f6dd476f21`, merged through [PR #186](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/186). Exact-head Express host-contract [49091039472](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49091039472), Windows Trinity/QEMU [49091039577](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49091039577) and MergeGuard [49091039459](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49091039459) passed. Post-merge main host-contract [49092047037](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49092047037) and Windows Trinity/QEMU [49092046997](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49092046997) passed.
+**Latest integrated main:** Chunk 232, merge commit `6b16ec3f88975670d17c72c4198a6ef0ba065a24`, merged through [PR #187](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/187). Exact-head Express host-contract [49094816895](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49094816895), Windows Trinity/QEMU [49094816830](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49094816830), MergeGuard [49094816808](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49094816808), branch-push host-contract [49094789181](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49094789181), post-merge Express host-contract [49096041557](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49096041557) and post-merge Windows Trinity/QEMU [49096041575](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49096041575) passed.
 
-**Current development:** Chunk 232, branch `chunk-232-bounded-program-data-readback`, based on the latest integrated main. It hardens `FUNID_glGetProgramData` (function ID 386 plus its operation flag), validates the complete eight-byte header and guest output capacity, and preserves program-data mapping semantics. Exact-head CI is pending.
+**Current development:** Chunk 233, branch `chunk-233-bounded-program-data-snapshot`, based on the latest integrated main. It hardens `init_program_data()` snapshot allocation and serialization bounds using a pure C99 sizing helper, preserving the existing metadata format and program-data map lifecycle. The helper's standalone C99 contract test passed locally with warnings treated as errors. PR and Windows CI validation are pending.
 
 Host-side checks do not establish the proprietary Android guest producer ABI, Android runtime behavior, physical GPU rendering, display routing or target-application compatibility.
 
