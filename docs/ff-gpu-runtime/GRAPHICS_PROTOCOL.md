@@ -2191,3 +2191,10 @@ The inspected `FUNID_glGetProgramData` handler (function ID 386, retaining its o
 
 Chunk 232 replaces the four-byte-only guard and unaligned typed reads with an alignment-safe fixed-header decoder. It rejects program zero and nonpositive lengths, requires the second descriptor's `data_len` to match the declared output length, and verifies `all_len` and aggregate scatter/gather capacity before dispatch. The existing program-ID translation and saved-program-data lifecycle are retained. This records the public host implementation only and does not prove the proprietary Android guest producer ABI.
 
+### Program metadata snapshot allocation and serialization bounds (Chunk 233)
+
+The inspected `init_program_data()` builder queries active uniform, attribute and uniform-block counts plus the maximum associated name lengths, then serializes a fixed ten-integer header followed by the existing per-uniform, per-attribute and per-block records. The resulting host allocation is stored in `program_data_map` and later consumed by `FUNID_glGetProgramData` (function ID 386).
+
+Chunk 233 checks the GL-reported counts and name capacities before converting them to `size_t`, uses checked aggregate sizing bounded by the existing signed-`int` return contract, uses fallible allocations, and checks each serialized record and NUL-terminated name against the allocated extent. It preserves the existing serialized field order and representation, function IDs and guest parameter contract. Each program-data map entry now owns a `{bytes, length}` snapshot record. `d_glGetProgramData()` validates the requested source read against that saved length before calling `guest_read()`; requests beyond the saved extent are rejected, while shorter reads remain supported. Program deletion and successful readback continue to remove the map entry. The returned extent remains the legacy `min(allocation_bytes, serialized_cursor + 10)`.
+
+This is a hardening of the public host implementation only. It does not establish the unavailable proprietary Android guest producer ABI or end-to-end runtime compatibility.
