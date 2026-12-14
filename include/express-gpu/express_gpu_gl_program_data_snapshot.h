@@ -19,4 +19,12 @@ int express_gpu_gl_program_data_snapshot_size(
     size_t *name_capacity,
     size_t *allocation_bytes);
 
+/* Validate the requested readback extent against the stored snapshot extent.
+ * Short reads remain supported; requests beyond the saved length are rejected.
+ */
+int express_gpu_gl_program_data_readback_bytes(
+    size_t snapshot_bytes,
+    int32_t requested_bytes,
+    size_t *readback_bytes);
+
 #endif
