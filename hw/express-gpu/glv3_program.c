@@ -32,196 +32,267 @@ static void g_program_data_destroy(gpointer data)
 int init_program_data(GLuint program)
 {
     GLint link_status = 0;
+    GLint uniform_num = 0;
+    GLint attrib_num = 0;
+    GLint uniform_blocks_num = 0;
+    GLint max_uniform_name_len = 0;
+    GLint max_attrib_name_len = 0;
+    GLint max_uniform_block_name_len = 0;
+    GLint transform_feedback_varyings = 0;
+    GLint info_len = 0;
+    GLuint group_size[3] = {0, 0, 0};
+    GLuint shader_ids[10] = {0};
+    GLsizei shader_count = 0;
+    size_t record_count;
+    size_t name_bytes;
+    size_t metadata_bytes;
+    size_t allocation_bytes;
+    size_t used_bytes;
+    size_t cursor;
+    size_t uniform_count;
+    size_t attrib_count;
+    size_t block_count;
+    size_t max_name_len;
+    size_t i;
+    GLchar *name_buf = NULL;
+    GLchar *program_data = NULL;
+    GLint size = 0;
+    GLenum type = 0;
+    GLint location = 0;
+    GLint block_active_uniforms = 0;
+    int has_image = 0;
+    int result = 0;
+
+    if (program == 0) return 0;
 
     glGetProgramiv(program, GL_LINK_STATUS, &link_status);
-
-    int buf_len;
-    GLchar *program_data;
-
-    if (link_status == 0)
-    {
-        GLint infoLen = 0;
-
-        glGetProgramiv(program, GL_INFO_LOG_LENGTH, &infoLen);
-
-        printf("GL_INFO_LOG_LENGTH %d\n", infoLen);
-
-        if (infoLen > 1)
-        {
-            char *infoLog = (char *)malloc(sizeof(char) * infoLen);
-            glGetProgramInfoLog(program, infoLen, NULL, infoLog);
-            printf("Error linking program:\n%s\n", infoLog);
-            free(infoLog);
+    if (link_status == 0) {
+        glGetProgramiv(program, GL_INFO_LOG_LENGTH, &info_len);
+        if (info_len > 1) {
+            size_t log_bytes = (size_t)info_len;
+            char *info_log = g_try_malloc0(log_bytes);
+            if (info_log != NULL) {
+                glGetProgramInfoLog(program, info_len, NULL, info_log);
+                printf("Error linking program:\n%s\n", info_log);
+                g_free(info_log);
+            }
         }
-
         return 0;
     }
-    else
+
+    glGetProgramiv(program, GL_ACTIVE_UNIFORMS, &uniform_num);
+    glGetProgramiv(program, GL_ACTIVE_ATTRIBUTES, &attrib_num);
+    glGetProgramiv(program, GL_ACTIVE_UNIFORM_BLOCKS, &uniform_blocks_num);
+    glGetProgramiv(program, GL_ACTIVE_UNIFORM_MAX_LENGTH, &max_uniform_name_len);
+    glGetProgramiv(program, GL_ACTIVE_ATTRIBUTE_MAX_LENGTH, &max_attrib_name_len);
+    glGetProgramiv(program, GL_ACTIVE_UNIFORM_BLOCK_MAX_NAME_LENGTH,
+        &max_uniform_block_name_len);
+    glGetProgramiv(program, GL_TRANSFORM_FEEDBACK_VARYINGS,
+        &transform_feedback_varyings);
+
+    /* Negative GL-reported counts/lengths cannot describe a valid snapshot. */
+    if (uniform_num < 0 || attrib_num < 0 || uniform_blocks_num < 0 ||
+        max_uniform_name_len < 0 || max_attrib_name_len < 0 ||
+        max_uniform_block_name_len < 0 || transform_feedback_varyings < 0) {
+        return 0;
+    }
+
+    glGetAttachedShaders(program, 10, &shader_count, shader_ids);
+    if (shader_count < 0 || shader_count > 10) return 0;
+    if (shader_count == 1) {
+        GLint shader_type = 0;
+        glGetShaderiv(shader_ids[0], GL_SHADER_TYPE, &shader_type);
+        if (shader_type == GL_COMPUTE_SHADER) {
+            glGetProgramiv(program, GL_COMPUTE_WORK_GROUP_SIZE, group_size);
+        }
+    }
+
+    max_name_len = (size_t)max_uniform_name_len;
+    if ((size_t)max_attrib_name_len > max_name_len)
+        max_name_len = (size_t)max_attrib_name_len;
+    if ((size_t)max_uniform_block_name_len > max_name_len)
+        max_name_len = (size_t)max_uniform_block_name_len;
+    if (max_name_len == SIZE_MAX) return 0;
+    name_bytes = max_name_len + 1u;
+
+    uniform_count = (size_t)uniform_num;
+    attrib_count = (size_t)attrib_num;
+    block_count = (size_t)uniform_blocks_num;
+    if (uniform_count > SIZE_MAX - attrib_count) return 0;
+    record_count = uniform_count + attrib_count;
+    if (record_count > SIZE_MAX - block_count) return 0;
+    record_count += block_count;
+
+    if (record_count != 0 &&
+        name_bytes > (SIZE_MAX - (10u * sizeof(int))) / record_count) {
+        return 0;
+    }
+    /* Each uniform/attribute uses four int fields plus one name;
+     * each block uses three int fields plus one name. This conservative
+     * bound keeps the inherited serialized layout unchanged.
+     */
+    if (record_count > (SIZE_MAX - (10u * sizeof(int))) /
+            (4u * sizeof(int) + name_bytes)) {
+        return 0;
+    }
+    metadata_bytes = record_count * (4u * sizeof(int) + name_bytes);
+    if (metadata_bytes > SIZE_MAX - (10u * sizeof(int))) return 0;
+    allocation_bytes = metadata_bytes + 10u * sizeof(int);
+    if (allocation_bytes == 0 || allocation_bytes > (size_t)INT_MAX) return 0;
+
+    name_buf = g_try_malloc0(name_bytes);
+    program_data = g_try_malloc0(allocation_bytes);
+    if (name_buf == NULL || program_data == NULL) goto cleanup;
+
+    cursor = 10u * sizeof(int);
     {
+        int header[10];
+        header[0] = uniform_num;
+        header[1] = attrib_num;
+        header[2] = uniform_blocks_num;
+        header[3] = max_uniform_name_len;
+        header[4] = max_attrib_name_len;
+        header[5] = max_uniform_block_name_len;
+        header[6] = transform_feedback_varyings;
+        header[7] = (int)group_size[0];
+        header[8] = (int)group_size[1];
+        header[9] = (int)group_size[2];
+        memcpy(program_data, header, sizeof(header));
+    }
 
-        GLint uniform_num = 0;
-        GLint attrib_num = 0;
-        glGetProgramiv(program, GL_ACTIVE_UNIFORMS, &uniform_num);
-        glGetProgramiv(program, GL_ACTIVE_ATTRIBUTES, &attrib_num);
+    for (i = 0; i < uniform_count; ++i) {
+        GLsizei written = 0;
+        glGetActiveUniform(program, (GLuint)i, (GLsizei)name_bytes,
+            &written, &size, &type, name_buf);
+        if (written < 0 || (size_t)written >= name_bytes) goto cleanup;
+        name_buf[written] = '\0';
+        location = glGetUniformLocation(program, name_buf);
 
-        GLint max_uniform_name_len = 0;
-        GLint max_attrib_name_len = 0;
-        GLint max_uniform_block_name_len = 0;
-
-        glGetProgramiv(program, GL_ACTIVE_UNIFORM_MAX_LENGTH, &max_uniform_name_len);
-        glGetProgramiv(program, GL_ACTIVE_ATTRIBUTE_MAX_LENGTH, &max_attrib_name_len);
-        glGetProgramiv(program, GL_ACTIVE_UNIFORM_BLOCK_MAX_NAME_LENGTH, &max_uniform_block_name_len);
-
-        GLint uniform_blocks_num = 0;
-        GLint transform_feedback_varyings = 0;
-        glGetProgramiv(program, GL_ACTIVE_UNIFORM_BLOCKS, &uniform_blocks_num);
-        glGetProgramiv(program, GL_TRANSFORM_FEEDBACK_VARYINGS, &transform_feedback_varyings);
-
-        GLuint group_size[3] = {0, 0, 0};
-
-        GLuint shader_ids[10];
-        GLsizei shader_cnt = 0;
-        glGetAttachedShaders(program, 10, &shader_cnt, shader_ids);
-        if (shader_cnt == 1)
-        {
-
-            GLint shader_type;
-            glGetShaderiv(shader_ids[0], GL_SHADER_TYPE, &shader_type);
-            if (shader_type == GL_COMPUTE_SHADER)
-            {
-                glGetProgramiv(program, GL_COMPUTE_WORK_GROUP_SIZE, group_size);
+        if (strstr(name_buf, "has_EGL_image_external") != NULL) {
+            if (program_is_external_map == NULL) {
+                program_is_external_map = g_hash_table_new_full(
+                    g_direct_hash, g_direct_equal, NULL, NULL);
             }
+            if (program_is_external_map == NULL) goto cleanup;
+            g_hash_table_insert(program_is_external_map,
+                GUINT_TO_POINTER(program), GINT_TO_POINTER(1));
+            has_image = 1;
+            continue;
         }
 
-        int name_len = max_uniform_name_len > max_attrib_name_len ? max_uniform_name_len : max_attrib_name_len;
-        name_len = name_len > max_uniform_block_name_len ? name_len : max_uniform_block_name_len;
-
-        name_len += 1;
-
-        GLchar *name_buf = g_malloc(name_len);
-
-        buf_len = (name_len + 4 * 4) * (uniform_num + attrib_num + uniform_blocks_num) + 4 * 10 + name_len;
-        program_data = g_malloc(buf_len);
-
-        GLchar *temp_ptr = program_data;
-        int *int_ptr = (int *)temp_ptr;
-
-        *int_ptr = uniform_num;
-        *(int_ptr + 1) = attrib_num;
-        *(int_ptr + 2) = uniform_blocks_num;
-        *(int_ptr + 3) = max_uniform_name_len;
-        *(int_ptr + 4) = max_attrib_name_len;
-        *(int_ptr + 5) = max_uniform_block_name_len;
-        *(int_ptr + 6) = transform_feedback_varyings;
-        *(int_ptr + 7) = group_size[0];
-        *(int_ptr + 8) = group_size[1];
-        *(int_ptr + 9) = group_size[2];
-
-        temp_ptr += 10 * sizeof(int);
-
-        GLint size;
-        GLenum type;
-        GLint location;
-        int has_image = 0;
-
-        for (int i = 0; i < uniform_num; i++)
         {
-            glGetActiveUniform(program, i, name_len, NULL, &size, &type, name_buf);
-
-            location = glGetUniformLocation(program, name_buf);
-
-            if (strstr(name_buf, "has_EGL_image_external") != NULL)
-            {
-                if (program_is_external_map == NULL)
-                {
-                    program_is_external_map = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, NULL);
-                }
-                g_hash_table_insert(program_is_external_map, GUINT_TO_POINTER(program), GINT_TO_POINTER(1));
-                has_image = 1;
-                continue;
+            int fields[4];
+            size_t name_len = strlen(name_buf);
+            fields[0] = (int)i - has_image;
+            fields[1] = size;
+            fields[2] = (int)type;
+            fields[3] = location;
+            if (cursor > allocation_bytes - sizeof(fields) ||
+                name_len >= name_bytes ||
+                cursor + sizeof(fields) > allocation_bytes - (name_len + 1u)) {
+                goto cleanup;
             }
-
-            int_ptr = (int *)temp_ptr;
-
-            *int_ptr = i - has_image;
-            *(int_ptr + 1) = size;
-            *(int_ptr + 2) = type;
-            *(int_ptr + 3) = location;
-
-            temp_ptr += 4 * sizeof(int);
-            strncpy(temp_ptr, name_buf, name_len);
-            temp_ptr += strlen(name_buf) + 1;
-
+            memcpy(program_data + cursor, fields, sizeof(fields));
+            cursor += sizeof(fields);
+            memcpy(program_data + cursor, name_buf, name_len + 1u);
+            cursor += name_len + 1u;
             express_printf("uniform |%d %d| |%s|\n", location, type, name_buf);
         }
-
-        for (int i = 0; i < attrib_num; i++)
-        {
-            glGetActiveAttrib(program, i, name_len, NULL, &size, &type, name_buf);
-
-            location = glGetAttribLocation(program, name_buf);
-
-            int_ptr = (int *)temp_ptr;
-
-            *int_ptr = i;
-            *(int_ptr + 1) = size;
-            *(int_ptr + 2) = type;
-            *(int_ptr + 3) = location;
-
-            temp_ptr += 4 * sizeof(int);
-            strncpy(temp_ptr, name_buf, name_len);
-            temp_ptr += strlen(name_buf) + 1;
-
-            express_printf("attrib |%d %d| |%s|\n", location, type, name_buf);
-        }
-
-        int uniform_block_active_uniforms;
-        for (int i = 0; i < uniform_blocks_num; i++)
-        {
-            int_ptr = (int *)temp_ptr;
-            glGetActiveUniformBlockiv(program, i, GL_UNIFORM_BLOCK_ACTIVE_UNIFORMS, &uniform_block_active_uniforms);
-            glGetActiveUniformBlockiv(program, i, GL_UNIFORM_BLOCK_DATA_SIZE, &size);
-            glGetActiveUniformBlockName(program, i, name_len, NULL, name_buf);
-
-            *int_ptr = i;
-            *(int_ptr + 1) = size;
-            *(int_ptr + 2) = uniform_block_active_uniforms;
-
-            temp_ptr += 3 * sizeof(int);
-            strncpy(temp_ptr, name_buf, name_len);
-            temp_ptr += strlen(name_buf) + 1;
-            express_printf("uniform block |%d %d| |%s| index %d\n", uniform_block_active_uniforms, size, name_buf, i);
-        }
-
-        if (has_image)
-        {
-            *((int *)program_data) = uniform_num - 1;
-        }
-
-        if (program_data_map == NULL)
-        {
-            program_data_map = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, g_program_data_destroy);
-        }
-
-        g_hash_table_insert(program_data_map, GUINT_TO_POINTER(program), program_data);
-
-        if (buf_len > temp_ptr - program_data + 10)
-        {
-            buf_len = temp_ptr - program_data + 10;
-        }
-
-        g_free(name_buf);
-#ifdef ENABLE_OPENGL_DEBUG
-        GLenum error = glGetError();
-        if (error != GL_NO_ERROR)
-        {
-            printf("error when create program\n");
-        }
-#endif
-        return buf_len;
     }
-}
 
+    for (i = 0; i < attrib_count; ++i) {
+        GLsizei written = 0;
+        size_t name_len;
+        int fields[4];
+        glGetActiveAttrib(program, (GLuint)i, (GLsizei)name_bytes,
+            &written, &size, &type, name_buf);
+        if (written < 0 || (size_t)written >= name_bytes) goto cleanup;
+        name_buf[written] = '\0';
+        location = glGetAttribLocation(program, name_buf);
+        name_len = strlen(name_buf);
+        fields[0] = (int)i;
+        fields[1] = size;
+        fields[2] = (int)type;
+        fields[3] = location;
+        if (cursor > allocation_bytes - sizeof(fields) ||
+            name_len >= name_bytes ||
+            cursor + sizeof(fields) > allocation_bytes - (name_len + 1u)) {
+            goto cleanup;
+        }
+        memcpy(program_data + cursor, fields, sizeof(fields));
+        cursor += sizeof(fields);
+        memcpy(program_data + cursor, name_buf, name_len + 1u);
+        cursor += name_len + 1u;
+        express_printf("attrib |%d %d| |%s|\n", location, type, name_buf);
+    }
+
+    for (i = 0; i < block_count; ++i) {
+        GLsizei written = 0;
+        size_t name_len;
+        int fields[3];
+        glGetActiveUniformBlockiv(program, (GLuint)i,
+            GL_UNIFORM_BLOCK_ACTIVE_UNIFORMS, &block_active_uniforms);
+        glGetActiveUniformBlockiv(program, (GLuint)i,
+            GL_UNIFORM_BLOCK_DATA_SIZE, &size);
+        glGetActiveUniformBlockName(program, (GLuint)i, (GLsizei)name_bytes,
+            &written, name_buf);
+        if (written < 0 || (size_t)written >= name_bytes) goto cleanup;
+        name_buf[written] = '\0';
+        name_len = strlen(name_buf);
+        fields[0] = (int)i;
+        fields[1] = size;
+        fields[2] = block_active_uniforms;
+        if (cursor > allocation_bytes - sizeof(fields) ||
+            name_len >= name_bytes ||
+            cursor + sizeof(fields) > allocation_bytes - (name_len + 1u)) {
+            goto cleanup;
+        }
+        memcpy(program_data + cursor, fields, sizeof(fields));
+        cursor += sizeof(fields);
+        memcpy(program_data + cursor, name_buf, name_len + 1u);
+        cursor += name_len + 1u;
+        express_printf("uniform block |%d %d| |%s| index %u\n",
+            block_active_uniforms, size, name_buf, (unsigned int)i);
+    }
+
+    if (has_image) {
+        int adjusted_uniforms = uniform_num - 1;
+        memcpy(program_data, &adjusted_uniforms, sizeof(adjusted_uniforms));
+    }
+
+    if (program_data_map == NULL) {
+        program_data_map = g_hash_table_new_full(
+            g_direct_hash, g_direct_equal, NULL, g_program_data_destroy);
+        if (program_data_map == NULL) goto cleanup;
+    }
+
+    if (cursor > (size_t)INT_MAX) goto cleanup;
+    used_bytes = cursor;
+    /* Match the legacy returned extent, which may include one extra int
+     * after the serialized records. Keep it within the allocated buffer.
+     */
+    if (used_bytes <= allocation_bytes - sizeof(int))
+        used_bytes += sizeof(int);
+    if (used_bytes > allocation_bytes) used_bytes = allocation_bytes;
+
+    {
+        gpointer key = GUINT_TO_POINTER(program);
+        gpointer previous = g_hash_table_lookup(program_data_map, key);
+        if (previous != NULL && previous == program_data) {
+            program_data = NULL;
+            result = (int)used_bytes;
+            goto cleanup;
+        }
+        g_hash_table_replace(program_data_map, key, program_data);
+        program_data = NULL;
+    }
+    result = (int)used_bytes;
+
+cleanup:
+    g_free(name_buf);
+    g_free(program_data);
+    return result;
+}
 void d_glUseProgram_special(void *context, GLuint program)
 {
     Opengl_Context *opengl_context = (Opengl_Context *)context;
