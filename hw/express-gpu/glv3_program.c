@@ -15,6 +15,7 @@
 
 #include <limits.h>
 #include <stdint.h>
+#include <string.h>
 
 #include "glad/glad.h"
 #include "express-gpu/egl_window.h"
