@@ -69,3 +69,18 @@ invalid:
     *allocation_bytes = 0;
     return 0;
 }
+
+int express_gpu_gl_program_data_readback_bytes(
+    size_t snapshot_bytes,
+    int32_t requested_bytes,
+    size_t *readback_bytes)
+{
+    if (readback_bytes != NULL) *readback_bytes = 0;
+    if (readback_bytes == NULL || requested_bytes <= 0 ||
+        snapshot_bytes == 0 || (size_t)requested_bytes > snapshot_bytes) {
+        return 0;
+    }
+
+    *readback_bytes = (size_t)requested_bytes;
+    return 1;
+}
