@@ -4,7 +4,7 @@ This standalone test target validates selected host-side contracts from the
 imported Trinity/QEMU Express implementation without depending on the QEMU
 runtime, GLib, OpenGL or Vulkan build dependencies.
 
-It contains thirty-two test executables:
+It contains thirty-three test executables:
 
 - **Protocol contract (C++20):** packed function-ID extraction (device ID,
   operation ID and flag bits), plus the host declaration of
@@ -22,6 +22,7 @@ It contains thirty-two test executables:
 - **GL ReadGraphicBuffer payload contract (C99):** validates the shared 36-byte header and bounded host-to-guest readback extent, including padded rows, short output allocations, invalid dimensions/stride and overflow.
 - **GL static-values payload contract (C99):** validates overflow-safe snapshot sizing, bounded guest copy lengths, short/exact/oversized output descriptors and invalid arguments; the dispatcher separately checks total scatter capacity before copying.
 - **GL program-data payload contract (C99):** validates the fixed eight-byte program/length header, unaligned decoding, zero program, zero/negative lengths, truncated records, ignored descriptor tails and output clearing.
+- **GL program-data snapshot sizing contract (C99):** validates nonnegative GL-reported counts and name capacities, checked aggregate allocation sizing, legacy signed-int bounds and failure-output clearing.
 - **GL TexImage3D payload contract (C99):** validates the fixed 40-byte ten-field header, unaligned decoding, signed 32-bit field boundaries, enum bit patterns, ignored descriptor tails, null/truncated input and output clearing.
 - **GL TexImage2D payload contract (C99):** validates the fixed 36-byte nine-field header, unaligned decoding, signed 32-bit field boundaries, enum bit patterns, ignored descriptor tails, null/truncated input and output clearing.
 - **GL CompressedTexImage2D payload contract (C99):** validates the fixed 28-byte seven-field header, unaligned decoding, signed 32-bit field boundaries, enum bit patterns, ignored descriptor tails, null/truncated input and output clearing.
