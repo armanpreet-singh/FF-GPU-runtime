@@ -66,6 +66,21 @@ int main(void)
         &name_capacity, NULL));
     CHECK(name_capacity == 0u);
 
+    allocation_bytes = 99u;
+    CHECK(express_gpu_gl_program_data_readback_bytes(100u, 99, &allocation_bytes));
+    CHECK(allocation_bytes == 99u);
+    CHECK(express_gpu_gl_program_data_readback_bytes(100u, 100, &allocation_bytes));
+    CHECK(allocation_bytes == 100u);
+    CHECK(!express_gpu_gl_program_data_readback_bytes(100u, 101, &allocation_bytes));
+    CHECK(allocation_bytes == 0u);
+    CHECK(!express_gpu_gl_program_data_readback_bytes(100u, 0, &allocation_bytes));
+    CHECK(allocation_bytes == 0u);
+    CHECK(!express_gpu_gl_program_data_readback_bytes(100u, -1, &allocation_bytes));
+    CHECK(allocation_bytes == 0u);
+    CHECK(!express_gpu_gl_program_data_readback_bytes(0u, 1, &allocation_bytes));
+    CHECK(allocation_bytes == 0u);
+    CHECK(!express_gpu_gl_program_data_readback_bytes(100u, 1, NULL));
+
     if (failures != 0) {
         fprintf(stderr, "%d program-data snapshot size check(s) failed\n",
             failures);
