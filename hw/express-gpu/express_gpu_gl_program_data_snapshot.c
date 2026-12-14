@@ -19,9 +19,9 @@ int express_gpu_gl_program_data_snapshot_size(
     size_t metadata_bytes;
     size_t total_bytes;
 
+    if (name_capacity != NULL) *name_capacity = 0;
+    if (allocation_bytes != NULL) *allocation_bytes = 0;
     if (name_capacity == NULL || allocation_bytes == NULL) return 0;
-    *name_capacity = 0;
-    *allocation_bytes = 0;
 
     if (uniform_count < 0 || attribute_count < 0 ||
         uniform_block_count < 0 || max_uniform_name_length < 0 ||
