@@ -2283,3 +2283,16 @@ Chunk 243 decodes all four fields through a standalone C99 `memcpy` helper and m
 The second parameter is an output descriptor for a single `EGLint` result. Before calling the backend, the dispatcher validates that its declared length, `Guest_Mem.all_len` and aggregate scatter/gather capacity each cover at least `sizeof(EGLint)`. It then writes exactly that four-byte result to the guest descriptor. It does not allocate a temporary buffer sized from the full output descriptor or copy unused output tail bytes.
 
 The existing function ID, parameter count, field order, `d_eglClientWaitSync` dispatch and backend timeout/result mapping remain unchanged. This records the inspected public host implementation only and does not establish the unavailable proprietary Android guest producer ABI.
+
+
+### Fixed eglGetSyncAttrib input/output record (Chunk 244)
+
+The inspected `FUNID_eglGetSyncAttrib` handler (function ID 10019, retaining its two-parameter guard) consumes a fixed 20-byte input record: a 64-bit `EGLDisplay` handle at byte offset 0, a 64-bit `EGLSync` handle at byte offset 8, and a signed 32-bit `EGLint` attribute at byte offset 16.
+
+The packed output record is `EGLAttrib` followed immediately by `EGLBoolean`. On the supported 64-bit host ABI, the value occupies eight bytes at output offset 0 and the boolean occupies four bytes at output offset 8, for a total of 12 bytes without inter-field padding.
+
+Chunk 244 decodes the input through a standalone C99 `memcpy` helper and materializes only the fixed 20-byte prefix after validating the input descriptor's declared length, aggregate length and scatter/gather capacity. Before restoring host types, the runtime verifies the `EGLDisplay`, `EGLSync`, `EGLint`, `EGLAttrib`, `EGLBoolean` and `uintptr_t` widths.
+
+Before calling the backend, the dispatcher validates that the separate output descriptor's declared length, `Guest_Mem.all_len` and aggregate scatter/gather capacity each cover the full 12-byte result. The output encoder packs the value and boolean with `memcpy` into a fixed-size local record, and the dispatcher writes exactly those 12 bytes rather than allocating a temporary buffer sized from the full descriptor or copying unused tail bytes.
+
+The existing function ID, parameter count, field order, `d_eglGetSyncAttrib` backend dispatch, process sync lookup and attribute semantics remain unchanged. This documents the inspected public host implementation only and does not establish the unavailable proprietary Android guest producer ABI.
