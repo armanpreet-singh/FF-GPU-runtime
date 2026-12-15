@@ -1,14 +1,19 @@
-## 0. Current checkpoint: Chunk 244 development (2026-12-15)
+## 0. Current checkpoint: Chunk 245 development (2026-12-15)
 
-- Latest integrated main: Chunk 243, PR [#198](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/198), merge commit `8859119094f257cd586fbfd4180ecf16f38e6989`.
-- Chunk 243 exact-head MergeGuard [49593702226](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49593702226), Express host-contract [49593702283](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49593702283) and Windows Trinity/QEMU [49593702334](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49593702334) all passed. Post-merge Express host-contract [49596654462](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49596654462) passed; post-merge Windows Trinity/QEMU [49596654090](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49596654090) had completed configure and was compiling Trinity/QEMU at the latest check.
-- Active branch: `chunk-244-bounded-egl-get-sync-attrib-payload`, based on Chunk 243 main commit `8859119094f257cd586fbfd4180ecf16f38e6989`.
-- Chunk 244 target: `FUNID_eglGetSyncAttrib` (function ID 10019, two-parameter guard). The inspected host handler consumes a 20-byte input record: 64-bit display handle, 64-bit sync handle, and signed 32-bit attribute.
-- The handler's packed result is 12 bytes on the supported host ABI: an 8-byte `EGLAttrib` value followed immediately by a 4-byte `EGLBoolean` result. The runtime verifies `EGLDisplay`, `EGLSync`, `EGLint`, `EGLAttrib`, `EGLBoolean` and `uintptr_t` widths before dispatch.
-- Chunk 244 replaces unaligned input reads and full-descriptor temporary output allocation with a standalone C99 `memcpy` decoder/encoder. It validates exact input capacity and the separate output descriptor's declared length, `Guest_Mem.all_len` and aggregate scatter/gather capacity before invoking `d_eglGetSyncAttrib`, then writes only the fixed 12-byte packed result.
-- The existing function ID, parameter count, field order, backend lookup behavior, attribute handling and boolean return remain unchanged.
-- The standalone input/output contract passed all 31 checks with strict C99 warnings and with AddressSanitizer plus UndefinedBehaviorSanitizer. The isolated CMake/CTest target passed (1/1). PR-head Windows validation has not yet run.
-- This is host-side input/output boundary hardening only. It does not establish the proprietary Android guest producer ABI, Android runtime behavior or physical GPU rendering.
+- Latest integrated main: Chunk 244, PR [#199](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/199), merge commit `2eb565971dbf734fd0625fea2c1db801d1dc86dd`.
+- Chunk 244 exact-head MergeGuard [49598904488](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49598904488), Express host-contract [49598904593](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49598904593) and Windows Trinity/QEMU [49598904412](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49598904412) all passed.
+- Active branch: `chunk-245-bounded-egl-destroy-context-payload`, based on Chunk 244 main commit `2eb565971dbf734fd0625fea2c1db801d1dc86dd`.
+- Chunk 245 target: `FUNID_eglDestroyContext` (function ID 10026, one-parameter guard). The inspected host handler consumes a packed 16-byte record: a 64-bit display handle at offset 0 and a 64-bit context handle at offset 8.
+- Chunk 245 adds a standalone C99 `memcpy` decoder and replaces the handler's unaligned typed reads and full-descriptor temporary allocation with fixed-prefix materialization. It validates declared length, `Guest_Mem.all_len` and aggregate scatter/gather capacity before decoding, then verifies `EGLDisplay`, `EGLContext` and `uintptr_t` widths before restoring the handles.
+- The existing function ID, parameter count, field order, `d_eglDestroyContext` dispatch and backend context-map removal behavior remain unchanged.
+- The standalone payload contract passed all 21 checks with strict C99 warnings and with AddressSanitizer plus UndefinedBehaviorSanitizer. The isolated CMake/CTest target passed (1/1). PR-head Windows validation is pending.
+- This is host-side input-boundary hardening only. It does not establish the proprietary Android guest producer ABI, Android runtime behavior or physical GPU rendering.
+
+## Historical checkpoint: Chunk 244 (2026-12-15)
+
+- PR [#199](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/199) merged Chunk 244 into main at `2eb565971dbf734fd0625fea2c1db801d1dc86dd`.
+- Exact-head MergeGuard [49598904488](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49598904488), Express host-contract [49598904593](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49598904593) and Windows Trinity/QEMU [49598904412](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49598904412) passed.
+- Chunk 244 hardens `FUNID_eglGetSyncAttrib` (function ID 10019), including its packed 20-byte input and 12-byte output records, with bounded C99 decoding/encoding and capacity validation.
 
 ## Historical checkpoint: Chunk 239 (2026-12-15)
 
