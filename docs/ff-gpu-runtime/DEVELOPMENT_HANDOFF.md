@@ -1,12 +1,12 @@
-## 0. Current checkpoint: Chunk 241 development (2026-12-15)
+## 0. Current checkpoint: Chunk 242 development (2026-12-15)
 
-- Latest integrated main: Chunk 240, PR [#195](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/195), merge commit `7081f65a2cd3f2f4ff25e2dd69f3794bd625a0be`.
-- Chunk 240 exact-head Express host-contract [49574368898](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49574368898), MergeGuard [49574368924](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49574368924) and Windows Trinity/QEMU [49574368930](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49574368930) all passed.
-- Active branch: `chunk-241-bounded-egl-destroy-sync-payload`, based on Chunk 240 main commit `7081f65a2cd3f2f4ff25e2dd69f3794bd625a0be`.
-- Chunk 241 target: `FUNID_eglDestroySync` (function ID 10037, one-parameter guard). The inspected host handler consumes a fixed 16-byte record containing a 64-bit display handle followed by a 64-bit sync handle.
-- Chunk 241 replaces unaligned typed-pointer reads and full-descriptor fallback allocation with a standalone C99 `memcpy` decoder and exact 16-byte guest-payload materialization. The runtime verifies that `EGLDisplay`, `EGLSync` and `uintptr_t` are 64-bit before restoring the pointer handles.
-- The function ID, one-parameter guard, field order and `d_eglDestroySync` dispatch remain unchanged. The backend continues to use the sync handle to find and remove the process-level guest-to-host GL sync resource mapping, then schedules or performs host sync deletion according to the existing context path.
-- The standalone contract passed all 21 checks with strict C99 warnings and with AddressSanitizer plus UndefinedBehaviorSanitizer. PR-head Windows validation has not yet run.
+- Latest integrated main: Chunk 241, PR [#196](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/196), merge commit `2bb2a2d035b3c2bfcbf82220ec28617aabad857a`.
+- Exact-head Express host-contract [49580265935](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49580265935), MergeGuard [49580266027](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49580266027) and Windows Trinity/QEMU [49580266055](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49580266055) passed. Post-merge Express host-contract [49583232268](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49583232268) passed; post-merge Windows Trinity/QEMU [49583232438](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49583232438) was compiling Trinity/QEMU at the latest check.
+- Active branch: `chunk-242-bounded-egl-wait-sync-payload`, based on Chunk 241 main commit `2bb2a2d035b3c2bfcbf82220ec28617aabad857a`.
+- Chunk 242 target: `FUNID_eglWaitSync` (function ID 10040, one-parameter guard). The inspected host handler consumes a fixed 20-byte record: a 64-bit display handle, a 64-bit sync handle, and a signed 32-bit flags value.
+- Chunk 242 replaces unaligned typed-pointer reads and full-descriptor fallback allocation with a standalone C99 `memcpy` decoder and exact 20-byte guest-payload materialization. The runtime verifies that `EGLDisplay`, `EGLSync`, `EGLint` and `uintptr_t` widths match the decoded fields.
+- The existing function ID, one-parameter guard, field order and `d_eglWaitSync` dispatch remain unchanged. The process sync-resource lookup and host GL wait behavior are unchanged.
+- The standalone contract passed all 27 checks with strict C99 warnings and with AddressSanitizer plus UndefinedBehaviorSanitizer. The standalone CMake build and CTest target passed locally (1/1). PR-head Windows validation has not yet run.
 - This is host-side input-boundary hardening only. It does not establish the proprietary Android guest producer ABI, Android runtime behavior or physical GPU rendering.
 
 ## Historical checkpoint: Chunk 239 (2026-12-15)
