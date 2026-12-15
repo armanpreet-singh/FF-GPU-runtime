@@ -16,7 +16,7 @@ static void check(int condition, const char *message)
     ++checks;
     if (!condition) {
         ++failures;
-        fprintf(stderr, "FAIL: %s\\n", message);
+        fprintf(stderr, "FAIL: %s\n", message);
     }
 }
 
@@ -204,12 +204,12 @@ int main(void)
     }
 
     if (failures != 0) {
-        fprintf(stderr, "%d/%d glTexBufferRange contract checks failed\\n",
+        fprintf(stderr, "%d/%d glTexBufferRange contract checks failed\n",
             failures, checks);
         return 1;
     }
 
-    printf("bounded glTexBufferRange payload contract: %d checks passed\\n",
+    printf("bounded glTexBufferRange payload contract: %d checks passed\n",
         checks);
     return 0;
 }
