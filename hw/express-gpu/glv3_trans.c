@@ -39,6 +39,7 @@
 #include "express-gpu/express_gpu_gl_bind_image_texture_payload.h"
 #include "express-gpu/express_gpu_gl_dispatch_compute_payload.h"
 #include "express-gpu/express_gpu_gl_dispatch_compute_indirect_payload.h"
+#include "express-gpu/express_gpu_gl_tex_buffer_payload.h"
 #include "direct-express/direct_express_sg.h"
 #include "express-gpu/offscreen_render_thread.h"
 
@@ -20573,59 +20574,44 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
     break;
 
     case FUNID_glTexBuffer:
-
     {
-
         GLenum target;
         GLenum internalformat;
         GLuint buffer;
-
+        uint32_t target_value = 0;
+        uint32_t internalformat_value = 0;
+        uint32_t buffer_value = 0;
+        const size_t header_bytes = EXPRESS_GPU_GL_TEX_BUFFER_PAYLOAD_BYTES;
+        unsigned char *payload = NULL;
+        int payload_allocated = 0;
+        int decoded;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glTexBuffer)
-        {
+
+        if (para_num < PARA_NUM_MIN_glTexBuffer ||
+            sizeof(GLenum) != sizeof(uint32_t) ||
+            sizeof(GLuint) != sizeof(uint32_t)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 12 * 1)
-        {
+        payload = glv3_get_guest_payload(&all_para[0], header_bytes,
+            &payload_allocated);
+        if (payload == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
+        decoded = express_gpu_gl_tex_buffer_payload_decode(payload,
+            header_bytes, &target_value, &internalformat_value,
+            &buffer_value);
+        if (payload_allocated) {
+            g_free(payload);
         }
-
-        unsigned int temp_loc = 0;
-
-        target = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        internalformat = *(GLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        buffer = *(GLuint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        if (temp_len < temp_loc)
-        {
+        if (!decoded) {
             break;
         }
+
+        target = (GLenum)target_value;
+        internalformat = (GLenum)internalformat_value;
+        buffer = (GLuint)buffer_value;
 
         if (DSA_enable != 0)
         {
