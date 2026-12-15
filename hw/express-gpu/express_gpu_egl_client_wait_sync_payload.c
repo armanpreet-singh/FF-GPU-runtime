@@ -30,6 +30,7 @@ int express_gpu_egl_client_wait_sync_payload_decode(
     memcpy(&decoded_display_handle, bytes, sizeof(decoded_display_handle));
     memcpy(&decoded_sync_handle, bytes + 8u, sizeof(decoded_sync_handle));
     memcpy(&decoded_flags, bytes + 16u, sizeof(decoded_flags));
+    /* The 64-bit timeout follows the 32-bit flags at an unaligned offset. */
     memcpy(&decoded_timeout_ns, bytes + 20u, sizeof(decoded_timeout_ns));
 
     *display_handle = decoded_display_handle;
