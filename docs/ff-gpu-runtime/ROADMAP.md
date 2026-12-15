@@ -8,10 +8,10 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 
 ## Current Express protocol hardening checkpoint
 
-- Latest integrated main: Chunk 244, PR #199, merge commit `2eb565971dbf734fd0625fea2c1db801d1dc86dd`.
-- Chunk 244 exact-head MergeGuard [49598904488](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49598904488), Express host-contract [49598904593](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49598904593) and Windows Trinity/QEMU [49598904412](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49598904412) all passed.
-- Active unit: Chunk 245, branch `chunk-245-bounded-egl-destroy-context-payload`, hardening `FUNID_eglDestroyContext` (function ID 10026). It decodes the fixed 16-byte display/context handle record through a standalone alignment-safe C99 `memcpy` decoder.
-- Chunk 245 validates the input descriptor's declared length, aggregate length and scatter/gather capacity before materializing only the fixed record. It verifies the host handle widths before dispatch. The original backend context-map removal behavior remains unchanged.
+- Latest integrated main: Chunk 245, PR #200, merge commit `8dfb0a695986dcce683ee7adbc072fb97df24b2e`.
+- Chunk 245 exact-head MergeGuard [49602730893](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49602730893), Express host-contract [49602731064](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49602731064) and Windows Trinity/QEMU [49602731003](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49602731003) all passed.
+- Active unit: Chunk 246, branch `chunk-246-bounded-egl-destroy-surface-payload`, hardening `FUNID_eglDestroySurface` (function ID 10027). It decodes the fixed 16-byte display/surface handle record through a standalone alignment-safe C99 `memcpy` decoder.
+- Chunk 246 validates the input descriptor's declared length, aggregate length and scatter/gather capacity before materializing only the fixed record. It verifies the host handle widths before dispatch. The original backend return and deferred-destruction behavior remain unchanged.
 - Its standalone input contract passed 21 strict C99 and ASan/UBSan checks; local CMake/CTest passed 1/1. PR-head Windows validation is pending.
 - The guest-side producer ABI, Android runtime and physical GPU rendering remain unverified.
 
