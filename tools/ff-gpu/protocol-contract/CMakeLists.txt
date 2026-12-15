@@ -500,3 +500,17 @@ else()
 endif()
 add_test(NAME ff-gpu-gl-dispatch-compute-indirect-payload-contract
   COMMAND ff-gpu-gl-dispatch-compute-indirect-payload-contract-tests)
+
+add_executable(ff-gpu-gl-tex-buffer-payload-contract-tests
+  gl_tex_buffer_payload_contract_tests.c
+  ../../../hw/express-gpu/express_gpu_gl_tex_buffer_payload.c)
+target_include_directories(ff-gpu-gl-tex-buffer-payload-contract-tests PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../../include")
+target_compile_features(ff-gpu-gl-tex-buffer-payload-contract-tests PRIVATE c_std_99)
+if(MSVC)
+  target_compile_options(ff-gpu-gl-tex-buffer-payload-contract-tests PRIVATE /W4)
+else()
+  target_compile_options(ff-gpu-gl-tex-buffer-payload-contract-tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME ff-gpu-gl-tex-buffer-payload-contract
+  COMMAND ff-gpu-gl-tex-buffer-payload-contract-tests)
