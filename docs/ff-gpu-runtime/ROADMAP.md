@@ -8,11 +8,10 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 
 ## Current Express protocol hardening checkpoint
 
-- Latest integrated main: Chunk 238, PR #193, merge commit `9bc28559cca1ff6e9e19b25ac548a9f924bfad6b`.
-- Post-merge Express host-contract [49557299072](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49557299072) and Windows Trinity/QEMU [49557299148](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49557299148) both passed.
-- Active unit: Chunk 239, PR [#194](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/194), hardening `FUNID_eglQueueBuffer` (function ID 10043). It decodes the host-observed packed 12-byte `uint64_t` graphic-buffer ID plus signed 32-bit composer flag without unaligned reads or descriptor-sized fallback allocation.
-- Chunk 239 validates declared and aggregate guest-buffer capacity, copies only the fixed 12-byte prefix when required, and preserves the existing one-parameter contract and `d_eglQueueBuffer` dispatch.
-- Local strict C99 and ASan/UBSan validation passed all 21 payload contract checks. PR-head CI remains pending.
+- Latest integrated main: Chunk 239, PR #194, merge commit `8735e372dfd4437ba04db2d0fa85264875eeadce`.
+- Chunk 239 exact-head Express host-contract [49566799902](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49566799902), MergeGuard [49566799966](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49566799966), Windows Trinity/QEMU [49566800081](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49566800081), post-merge Express host-contract [49569199260](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49569199260) and post-merge Windows Trinity/QEMU [49569199405](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49569199405) all passed.
+- Active unit: Chunk 240, PR [#195](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/195), hardening `FUNID_eglDestroyImage` (function ID 10039). It decodes the fixed 16-byte display/image handle record with a C99 `memcpy` decoder, verifies 64-bit host handle widths, and materializes only the required descriptor prefix.
+- Chunk 240 preserves the existing one-parameter contract, handle order and `d_eglDestroyImage` dispatch. Its local strict C99 and ASan/UBSan test runs passed all 21 checks. PR-head CI remains pending.
 - The guest-side producer ABI, Android runtime and physical GPU rendering remain unverified.
 
 ## Phase 0 — Establish the inherited baseline
