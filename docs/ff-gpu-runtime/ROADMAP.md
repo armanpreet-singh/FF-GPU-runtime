@@ -8,9 +8,9 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 
 ## Current Express protocol hardening checkpoint
 
-- Latest integrated main: Chunk 234, PR #189, merge commit `25fad170c5bb8bc9ff85a00b2372c759e0e930c8`.
-- Validation: exact-head Express host-contract [49537203607](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49537203607), MergeGuard [49537203661](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49537203661), Windows Trinity/QEMU [49537203553](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49537203553), post-merge Express host-contract [49539619481](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49539619481) and post-merge Windows Trinity/QEMU [49539619321](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49539619321) all passed.
-- Active next unit: Chunk 235, `FUNID_glDispatchCompute` (function ID 393). Replace the three unaligned `GLuint` reads and descriptor-sized fallback allocation with an alignment-safe decoder and exact 12-byte guest-payload materialization. Preserve the three workgroup-count values, function ID and OpenGL dispatch.
+- Latest integrated main: Chunk 235, PR #190, merge commit `1b278c4c60afef0a9c9b28ccfc33b36f36f35677`.
+- Validation: exact-head Express host-contract [49543704312](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49543704312), MergeGuard [49543704503](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49543704503), Windows Trinity/QEMU [49543704106](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49543704106), post-merge Express host-contract [49546278119](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49546278119) passed. Post-merge Windows Trinity/QEMU [49546278231](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49546278231) was still building at this checkpoint.
+- Active next unit: Chunk 236, `FUNID_glDispatchComputeIndirect` (function ID 394). Replace the unaligned eight-byte `GLintptr` read and descriptor-sized fallback allocation with a signed 64-bit alignment-safe decoder and exact eight-byte guest-payload materialization. Preserve negative and boundary offset values for normal OpenGL validation, and preserve the function ID and dispatch.
 - The guest-side producer ABI, Android runtime and physical GPU rendering remain unverified.
 
 ## Phase 0 — Establish the inherited baseline

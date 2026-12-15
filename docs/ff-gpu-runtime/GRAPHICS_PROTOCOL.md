@@ -2214,3 +2214,11 @@ The inspected `FUNID_glDispatchCompute` handler (function ID 393, retaining its 
 Chunk 235 decodes the three values through a standalone C99 `memcpy` helper, avoiding unaligned typed pointer reads. The runtime verifies the host `GLuint` width and materializes only the fixed 12-byte prefix through `glv3_get_guest_payload`; additional descriptor capacity is ignored. The function ID, parameter count, field order, unsigned bit patterns and `glDispatchCompute` dispatch remain unchanged.
 
 This records the inspected public host implementation only and does not establish the unavailable proprietary Android guest producer ABI.
+
+### Fixed glDispatchComputeIndirect input offset (Chunk 236)
+
+The inspected `FUNID_glDispatchComputeIndirect` handler (function ID 394, retaining its one-parameter guard) consumes one signed 64-bit `GLintptr` indirect-command offset in an eight-byte first-parameter record.
+
+Chunk 236 decodes the value through a standalone C99 `memcpy` helper and verifies the host `GLintptr` width before conversion. The runtime materializes only the fixed eight-byte prefix through `glv3_get_guest_payload`; extra descriptor capacity is ignored. Negative values and the full signed 64-bit range are preserved for normal OpenGL parameter validation. The function ID, parameter count, offset semantics and `glDispatchComputeIndirect` dispatch remain unchanged.
+
+This documents the public host-side expectation only and does not establish the unavailable proprietary Android guest producer ABI.
