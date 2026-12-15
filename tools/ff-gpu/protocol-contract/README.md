@@ -4,7 +4,7 @@ This standalone test target validates selected host-side contracts from the
 imported Trinity/QEMU Express implementation without depending on the QEMU
 runtime, GLib, OpenGL or Vulkan build dependencies.
 
-It contains thirty-seven test executables:
+It contains thirty-eight test executables:
 
 - **Protocol contract (C++20):** packed function-ID extraction (device ID,
   operation ID and flag bits), plus the host declaration of
@@ -27,6 +27,7 @@ It contains thirty-seven test executables:
 - **GL DispatchCompute payload contract (C99):** validates the fixed 12-byte three-GLuint workgroup-count header, unaligned decoding, unsigned boundary bit patterns, ignored descriptor tails, null/truncated input and output clearing.
 - **GL DispatchComputeIndirect payload contract (C99):** validates the fixed eight-byte signed `GLintptr` offset, unaligned decoding, negative and 64-bit boundary values, ignored descriptor tails, null/truncated input and output clearing.
 - **GL TexBuffer payload contract (C99):** validates the fixed 12-byte target/internalformat/buffer record, unaligned decoding, unsigned field boundaries, ignored descriptor tails, null/truncated input and output clearing.
+- **GL TexBufferRange payload contract (C99):** validates the packed 28-byte target/internalformat/buffer/offset/size record, unaligned decoding, signed 64-bit range boundaries, unsigned field patterns, ignored descriptor tails, null/truncated input and output clearing.
 - **GL TexImage3D payload contract (C99):** validates the fixed 40-byte ten-field header, unaligned decoding, signed 32-bit field boundaries, enum bit patterns, ignored descriptor tails, null/truncated input and output clearing.
 - **GL TexImage2D payload contract (C99):** validates the fixed 36-byte nine-field header, unaligned decoding, signed 32-bit field boundaries, enum bit patterns, ignored descriptor tails, null/truncated input and output clearing.
 - **GL CompressedTexImage2D payload contract (C99):** validates the fixed 28-byte seven-field header, unaligned decoding, signed 32-bit field boundaries, enum bit patterns, ignored descriptor tails, null/truncated input and output clearing.

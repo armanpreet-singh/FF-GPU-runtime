@@ -1,15 +1,21 @@
-## 0. Current checkpoint: Chunk 237 development (2026-12-15)
+## 0. Current checkpoint: Chunk 238 development (2026-12-15)
 
-- Latest integrated main: Chunk 236, PR [#191](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/191), merge commit `5ee5c02065397452ec11a33575373b36d92f0029`.
-- Chunk 236 exact-head Express host-contract [49547191971](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49547191971), MergeGuard [49547191717](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49547191717) and full Windows Trinity/QEMU [49547191826](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49547191826) passed. Post-merge main Express host-contract [49548880170](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49548880170) passed; post-merge full Windows Trinity/QEMU [49548879532](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49548879532) was still running at the latest check.
-- Chunk 235's post-merge full Windows Trinity/QEMU [49546278231](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49546278231) passed.
-- Active branch: `chunk-237-bounded-tex-buffer-payload`, based on verified Chunk 236 main commit `5ee5c02065397452ec11a33575373b36d92f0029`.
-- Chunk 237 target: `FUNID_glTexBuffer` (function ID 407, one-parameter guard). The inspected handler consumes one fixed 12-byte record containing three consecutive 32-bit values: `GLenum target`, `GLenum internalformat`, and `GLuint buffer`.
-- The previous handler checked a minimum size, then used typed pointer reads and allocated/copied the entire descriptor when direct access was unavailable.
-- Chunk 237 adds a standalone C99 `memcpy` decoder, clears outputs on malformed input, ignores descriptor tail bytes, verifies host GL field widths and materializes exactly the 12-byte prefix through `glv3_get_guest_payload`. The function ID, parameter guard, texture target, guest buffer-ID translation, and DSA/non-DSA dispatch paths remain unchanged.
-- A dedicated C99 contract test covers exact and unaligned input, field order, high-bit unsigned values, descriptor tails, truncation, null input and missing output pointers. Production Makefile, CTest, workflow path filters, README inventory and protocol documentation are updated.
-- Local strict C99 compilation with `-std=c99 -Wall -Wextra -Wpedantic -Werror` passed all 17 contract checks. Exact-head Express host-contract, MergeGuard and Windows Trinity/QEMU checks are required before merge, followed by both post-merge workflows.
+- Latest integrated main: Chunk 237, PR [#192](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/192), merge commit `2c76d0d181b7059952f34086173a6846d8f31625`.
+- Chunk 237 exact-head Express host-contract [49550257985](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49550257985), MergeGuard [49550257906](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49550257906), full Windows Trinity/QEMU [49550258099](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49550258099), post-merge Express host-contract [49552318342](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49552318342) and post-merge Windows Trinity/QEMU [49552318450](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49552318450) all passed.
+- Active branch: `chunk-238-bounded-tex-buffer-range-payload`, based on verified Chunk 237 main commit `2c76d0d181b7059952f34086173a6846d8f31625`.
+- Chunk 238 target: `FUNID_glTexBufferRange` (function ID 408, one-parameter guard). The inspected host handler consumes one packed 28-byte record: 32-bit `GLenum target`, 32-bit `GLenum internalformat`, 32-bit `GLuint buffer`, signed 64-bit `GLintptr offset`, and signed 64-bit `GLsizeiptr size`. The offset and size fields begin at byte offsets 12 and 20, without alignment padding.
+- The previous handler read the record through typed pointer casts and, when direct guest access was unavailable, allocated and copied the full descriptor. Chunk 238 replaces those reads with a dedicated C99 `memcpy` decoder and materializes only the exact 28-byte prefix through `glv3_get_guest_payload`.
+- The decoder clears all supplied outputs on failure, rejects null/truncated input and missing output pointers, ignores descriptor tail capacity and preserves signed 64-bit values, including negative values and `INT64_MIN`/`INT64_MAX`.
+- The runtime verifies 32-bit `GLenum`/`GLuint` and 64-bit `GLintptr`/`GLsizeiptr` widths before conversion. Function ID, parameter guard, field order, guest buffer-ID translation and DSA/non-DSA GL dispatch remain unchanged.
+- A dedicated C99 test compiles with `-std=c99 -Wall -Wextra -Wpedantic -Werror`; all 29 local contract checks passed. Production Makefile, CTest, workflow path filters, test inventory and protocol/handoff documentation are included.
+- Chunk 238 PR-head Express host-contract, MergeGuard and Windows Trinity/QEMU checks are pending.
 - Host-side tests and Windows build validation do not establish the proprietary Android guest producer ABI, Android runtime compatibility or physical GPU rendering.
+
+## Historical checkpoint: Chunk 237 (2026-12-15)
+
+- PR [#192](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/192) merged Chunk 237 into main at `2c76d0d181b7059952f34086173a6846d8f31625`.
+- Exact-head Express host-contract [49550257985](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49550257985), MergeGuard [49550257906](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49550257906) and Windows Trinity/QEMU [49550258099](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49550258099) passed. Post-merge Express host-contract [49552318342](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49552318342) and Windows Trinity/QEMU [49552318450](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49552318450) passed.
+- Chunk 237 hardens the fixed 12-byte `FUNID_glTexBuffer` (function ID 407) record with an alignment-safe C99 decoder and exact bounded guest-payload materialization. The field order, guest buffer translation and DSA/non-DSA dispatch remain unchanged.
 
 ## Historical checkpoint: Chunk 236 (2026-12-15)
 
