@@ -8,10 +8,10 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 
 ## Current Express protocol hardening checkpoint
 
-- Latest integrated main: Chunk 239, PR #194, merge commit `8735e372dfd4437ba04db2d0fa85264875eeadce`.
-- Chunk 239 exact-head Express host-contract [49566799902](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49566799902), MergeGuard [49566799966](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49566799966), Windows Trinity/QEMU [49566800081](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49566800081), post-merge Express host-contract [49569199260](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49569199260) and post-merge Windows Trinity/QEMU [49569199405](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49569199405) all passed.
-- Active unit: Chunk 240, PR [#195](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/195), hardening `FUNID_eglDestroyImage` (function ID 10039). It decodes the fixed 16-byte display/image handle record with a C99 `memcpy` decoder, verifies 64-bit host handle widths, and materializes only the required descriptor prefix.
-- Chunk 240 preserves the existing one-parameter contract, handle order and `d_eglDestroyImage` dispatch. Its local strict C99 and ASan/UBSan test runs passed all 21 checks. PR-head CI remains pending.
+- Latest integrated main: Chunk 240, PR #195, merge commit `7081f65a2cd3f2f4ff25e2dd69f3794bd625a0be`.
+- Chunk 240 exact-head Express host-contract [49574368898](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49574368898), MergeGuard [49574368924](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49574368924) and Windows Trinity/QEMU [49574368930](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49574368930) all passed.
+- Active unit: Chunk 241, branch `chunk-241-bounded-egl-destroy-sync-payload`, hardening `FUNID_eglDestroySync` (function ID 10037). It decodes the fixed 16-byte display/sync handle record with a C99 `memcpy` decoder and materializes only the required descriptor prefix.
+- Chunk 241 preserves the existing one-parameter contract, handle order and `d_eglDestroySync` dispatch. The sync resource map and host GL sync deletion behavior are unchanged. Strict C99, sanitizer and PR-head CI validation are pending.
 - The guest-side producer ABI, Android runtime and physical GPU rendering remain unverified.
 
 ## Phase 0 — Establish the inherited baseline
