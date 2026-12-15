@@ -4,7 +4,7 @@ This standalone test target validates selected host-side contracts from the
 imported Trinity/QEMU Express implementation without depending on the QEMU
 runtime, GLib, OpenGL or Vulkan build dependencies.
 
-It contains forty-five test executables:
+It contains forty-six test executables:
 
 - **Protocol contract (C++20):** packed function-ID extraction (device ID,
   operation ID and flag bits), plus the host declaration of
@@ -32,6 +32,7 @@ It contains forty-five test executables:
 - **EGL DestroyImage payload contract (C99):** validates the fixed 16-byte display/image handle record, unaligned decoding, full-width handle patterns, ignored descriptor tails, null/truncated input and output clearing.
 - **EGL DestroySync payload contract (C99):** validates the fixed 16-byte display/sync handle record, unaligned decoding, full-width handle patterns, ignored descriptor tails, null/truncated input and output clearing.
 - **EGL DestroyContext payload contract (C99):** validates the fixed 16-byte display/context handle record, unaligned decoding, full-width handle patterns, ignored descriptor tails, null/truncated input and output clearing.
+- **EGL DestroySurface payload contract (C99):** validates the fixed 16-byte display/surface handle record, unaligned decoding, full-width handle patterns, ignored descriptor tails, null/truncated input and output clearing.
 - **EGL WaitSync payload contract (C99):** validates the fixed 20-byte display/sync/flags record, unaligned decoding, full-width handles, signed flag boundaries, ignored descriptor tails, null/truncated input and output clearing.
 - **EGL ClientWaitSync payload contract (C99):** validates the fixed 28-byte display/sync/flags/timeout record, unaligned decoding, full-width handles and timeout values, signed flag boundaries, ignored descriptor tails, null/truncated input and output clearing.
 - **EGL GetSyncAttrib payload contract (C99):** validates the fixed 20-byte display/sync/attribute input, packed value/boolean output, unaligned decoding and encoding, signed attribute boundaries, exact result capacity, null/truncated input and output clearing.
