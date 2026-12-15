@@ -2296,3 +2296,11 @@ Chunk 244 decodes the input through a standalone C99 `memcpy` helper and materia
 Before calling the backend, the dispatcher validates that the separate output descriptor's declared length, `Guest_Mem.all_len` and aggregate scatter/gather capacity each cover the full 12-byte result. The output encoder packs the value and boolean with `memcpy` into a fixed-size local record, and the dispatcher writes exactly those 12 bytes rather than allocating a temporary buffer sized from the full descriptor or copying unused tail bytes.
 
 The existing function ID, parameter count, field order, `d_eglGetSyncAttrib` backend dispatch, process sync lookup and attribute semantics remain unchanged. This documents the inspected public host implementation only and does not establish the unavailable proprietary Android guest producer ABI.
+
+### Fixed eglDestroyContext input record (Chunk 245)
+
+The inspected `FUNID_eglDestroyContext` handler (function ID 10026, retaining its one-parameter guard) consumes a packed 16-byte record: a 64-bit `EGLDisplay` handle at byte offset 0 followed by a 64-bit `EGLContext` handle at byte offset 8.
+
+Chunk 245 decodes both handles through a standalone C99 `memcpy` helper and materializes only the fixed 16-byte prefix after validating the descriptor's declared length, `Guest_Mem.all_len` and aggregate scatter/gather capacity. Before restoring the handles, the runtime verifies that `EGLDisplay`, `EGLContext` and `uintptr_t` are all 64-bit.
+
+The existing function ID, parameter count, field order, `d_eglDestroyContext` dispatch and backend context-map removal behavior remain unchanged. This records the inspected public host implementation only and does not establish the unavailable proprietary Android guest producer ABI.

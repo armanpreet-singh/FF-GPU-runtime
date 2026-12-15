@@ -8,11 +8,11 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 
 ## Current Express protocol hardening checkpoint
 
-- Latest integrated main: Chunk 243, PR #198, merge commit `8859119094f257cd586fbfd4180ecf16f38e6989`.
-- Chunk 243 exact-head MergeGuard [49593702226](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49593702226), Express host-contract [49593702283](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49593702283) and Windows Trinity/QEMU [49593702334](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49593702334) all passed. Post-merge Express host-contract [49596654462](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49596654462) passed; post-merge Windows Trinity/QEMU [49596654090](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49596654090) was still compiling Trinity/QEMU at the latest check.
-- Active unit: Chunk 244, branch `chunk-244-bounded-egl-get-sync-attrib-payload`, hardening `FUNID_eglGetSyncAttrib` (function ID 10019). It decodes the fixed 20-byte display/sync/attribute record and packs the fixed 12-byte `EGLAttrib`/`EGLBoolean` result using alignment-safe C99 `memcpy` helpers.
-- Chunk 244 validates the input descriptor and independently requires the output descriptor to have at least 12 bytes of declared, aggregate and scatter/gather capacity before backend dispatch. It writes only the fixed result record, avoiding allocation and copy based on the complete descriptor length. The original backend lookup and attribute semantics remain unchanged.
-- Its standalone input/output contract passed 31 strict C99 and ASan/UBSan checks; local CMake/CTest passed 1/1. PR-head Windows validation is pending.
+- Latest integrated main: Chunk 244, PR #199, merge commit `2eb565971dbf734fd0625fea2c1db801d1dc86dd`.
+- Chunk 244 exact-head MergeGuard [49598904488](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49598904488), Express host-contract [49598904593](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49598904593) and Windows Trinity/QEMU [49598904412](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49598904412) all passed.
+- Active unit: Chunk 245, branch `chunk-245-bounded-egl-destroy-context-payload`, hardening `FUNID_eglDestroyContext` (function ID 10026). It decodes the fixed 16-byte display/context handle record through a standalone alignment-safe C99 `memcpy` decoder.
+- Chunk 245 validates the input descriptor's declared length, aggregate length and scatter/gather capacity before materializing only the fixed record. It verifies the host handle widths before dispatch. The original backend context-map removal behavior remains unchanged.
+- Its standalone input contract passed 21 strict C99 and ASan/UBSan checks; local CMake/CTest passed 1/1. PR-head Windows validation is pending.
 - The guest-side producer ABI, Android runtime and physical GPU rendering remain unverified.
 
 ## Phase 0 — Establish the inherited baseline
