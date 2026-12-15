@@ -1,14 +1,20 @@
-## 0. Current checkpoint: Chunk 239 PR review (2026-12-15)
+## 0. Current checkpoint: Chunk 240 PR review (2026-12-15)
 
-- Latest integrated main: Chunk 238, PR [#193](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/193), merge commit `9bc28559cca1ff6e9e19b25ac548a9f924bfad6b`. Chunk 238 hardens `FUNID_glTexBufferRange` (function ID 408) with a fixed 28-byte alignment-safe decoder and exact bounded guest-payload materialization.
-- Post-merge Express host-contract run [49557299072](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49557299072) and Windows Trinity/QEMU run [49557299148](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49557299148) both completed successfully on the Chunk 238 merge commit.
-- Active branch: `chunk-239-bounded-egl-queue-buffer-payload`, based on the Chunk 238 source state and synchronized with the current `main` history.
-- Active PR: [#194](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/194), currently open and not merged.
-- Chunk 239 target: `FUNID_eglQueueBuffer` (function ID 10043, one-parameter guard). The inspected host handler consumes a packed 12-byte record: unsigned 64-bit graphic-buffer ID at byte offset 0, followed by signed 32-bit composer flag at byte offset 8.
-- Chunk 239 replaces unaligned typed-pointer reads and full-descriptor fallback allocation with a standalone C99 `memcpy` decoder and exact 12-byte guest-payload materialization. The dispatcher validates `data_len`, `all_len` and aggregate scatter/gather capacity before reading.
-- The existing function ID, parameter guard, field order and `d_eglQueueBuffer` dispatch are unchanged. Descriptor tail bytes are ignored.
-- The standalone test passed all 21 checks with strict C99 warnings and again under AddressSanitizer plus UndefinedBehaviorSanitizer. PR-head Windows host-contract, MergeGuard and Trinity/QEMU CI are not yet recorded as passing.
+- Latest integrated main: Chunk 239, PR [#194](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/194), merge commit `8735e372dfd4437ba04db2d0fa85264875eeadce`.
+- Chunk 239 exact-head Express host-contract [49566799902](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49566799902), MergeGuard [49566799966](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49566799966) and Windows Trinity/QEMU [49566800081](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49566800081) passed. Post-merge Express host-contract [49569199260](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49569199260) and Windows Trinity/QEMU [49569199405](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49569199405) passed.
+- Active branch: `chunk-240-bounded-egl-destroy-image-payload`, based on Chunk 239 main commit `8735e372dfd4437ba04db2d0fa85264875eeadce`.
+- Active PR: [#195](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/195), currently open and not merged.
+- Chunk 240 target: `FUNID_eglDestroyImage` (function ID 10039, one-parameter guard). The inspected host handler consumes a fixed 16-byte record containing a 64-bit display handle followed by a 64-bit image handle.
+- Chunk 240 replaces unaligned typed-pointer reads and full-descriptor fallback allocation with a standalone C99 `memcpy` decoder and exact 16-byte guest-payload materialization. The runtime verifies that `EGLDisplay`, `EGLImage` and `uintptr_t` are 64-bit before converting the decoded handles.
+- The existing function ID, parameter guard, field order and `d_eglDestroyImage` dispatch are unchanged. The backend continues to use the image handle to look up the process graphic-buffer mapping.
+- The standalone contract passed all 21 checks with strict C99 warnings and with AddressSanitizer plus UndefinedBehaviorSanitizer. PR-head Windows Express host-contract, MergeGuard and Trinity/QEMU validation is pending.
 - This is a host-side contract hardening change only. The proprietary Android guest producer ABI, Android runtime behavior and physical GPU rendering remain unverified.
+
+## Historical checkpoint: Chunk 239 (2026-12-15)
+
+- PR [#194](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/194) merged Chunk 239 into main at `8735e372dfd4437ba04db2d0fa85264875eeadce`.
+- Exact-head Express host-contract [49566799902](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49566799902), MergeGuard [49566799966](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49566799966) and Windows Trinity/QEMU [49566800081](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49566800081) passed. Post-merge Express host-contract [49569199260](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49569199260) and Windows Trinity/QEMU [49569199405](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49569199405) passed.
+- Chunk 239 hardens the packed 12-byte `FUNID_eglQueueBuffer` (function ID 10043) record, preserving the existing one-parameter contract and `d_eglQueueBuffer` dispatch.
 
 ## Historical checkpoint: Chunk 237 (2026-12-15)
 

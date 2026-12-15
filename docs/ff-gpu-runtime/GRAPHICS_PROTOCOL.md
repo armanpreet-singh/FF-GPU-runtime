@@ -2246,3 +2246,11 @@ The inspected `FUNID_eglQueueBuffer` handler (function ID 10043, retaining its o
 Chunk 239 decodes both fields through a standalone C99 `memcpy` helper and materializes only the fixed 12-byte prefix after validating the descriptor's declared length, aggregate length and scatter/gather capacity. Additional descriptor capacity is ignored. The existing function ID, parameter count, field order and `d_eglQueueBuffer` dispatch remain unchanged.
 
 This records the inspected public host implementation only and does not establish the unavailable proprietary Android guest producer ABI.
+
+### Fixed eglDestroyImage input record (Chunk 240)
+
+The inspected `FUNID_eglDestroyImage` handler (function ID 10039, retaining its one-parameter guard) consumes a fixed 16-byte record: a 64-bit `EGLDisplay` handle at byte offset 0 followed by a 64-bit `EGLImage` handle at byte offset 8.
+
+Chunk 240 decodes both values through a standalone C99 `memcpy` helper and materializes only the fixed 16-byte prefix after validating the descriptor's declared length, aggregate length and scatter/gather capacity. Before restoring the host handle types, the runtime verifies that `EGLDisplay`, `EGLImage` and `uintptr_t` are all 64-bit. The existing function ID, parameter count, field order and `d_eglDestroyImage` dispatch remain unchanged. The existing backend continues to use the image handle as the graphic-buffer map key.
+
+This records the inspected public host implementation only and does not establish the unavailable proprietary Android guest producer ABI.
