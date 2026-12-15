@@ -13,6 +13,7 @@
 #include "express-gpu/express_gpu_egl_attributes.h"
 #include "express-gpu/express_gpu_egl_queue_buffer_payload.h"
 #include "express-gpu/express_gpu_egl_destroy_image_payload.h"
+#include "express-gpu/express_gpu_egl_destroy_surface_payload.h"
 #include "express-gpu/express_gpu_egl_destroy_context_payload.h"
 #include "express-gpu/express_gpu_egl_destroy_surface_payload.h"
 #include "express-gpu/express_gpu_egl_destroy_sync_payload.h"
