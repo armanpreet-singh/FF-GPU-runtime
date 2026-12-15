@@ -8,10 +8,10 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 
 ## Current Express protocol hardening checkpoint
 
-- Latest integrated main: Chunk 232, PR #187, merge commit `6b16ec3f88975670d17c72c4198a6ef0ba065a24`.
-- Validation: PR-head Express host-contract [49094816895], Windows Trinity/QEMU [49094816830], MergeGuard [49094816808], branch-push host-contract [49094789181], and post-merge Express host-contract [49096041557] plus Windows Trinity/QEMU [49096041575] all passed.
-- Active next unit: Chunk 233, bounded allocation sizing and serialization in `init_program_data()`, which creates the metadata snapshot consumed by `FUNID_glGetProgramData` (function ID 386). The C99 helper rejects invalid negative metadata, overflow and values outside the legacy signed-int length range. Saved map entries retain the exposed snapshot length, and readback requests larger than that source extent are rejected before `guest_read()`, while the serialized layout and map lifecycle remain unchanged.
-- The guest-side producer ABI and Android runtime remain unverified. Chunk 233 PR-head and Windows Trinity/QEMU validation are pending.
+- Latest integrated main: Chunk 233, PR #188, merge commit `8a643e88e2b4f1bd8c944759c2971373339ba0a5`.
+- Validation: exact-head Express host-contract [49223935260], MergeGuard [49223935278], Windows Trinity/QEMU [49223935281], post-merge Express host-contract [49225041925] and post-merge Windows Trinity/QEMU [49225041931] all passed.
+- Active next unit: Chunk 234, `FUNID_glBindImageTexture` (function ID 388). Replace the unaligned 25-byte packed-record reads and full-descriptor materialization with a fixed-size alignment-safe decoder and bounded guest-payload access. Preserve the existing packed layout, function ID and texture-ID translation.
+- The guest-side producer ABI and Android runtime remain unverified. Chunk 234 PR-head and Windows Trinity/QEMU validation are pending.
 
 ## Phase 0 — Establish the inherited baseline
 

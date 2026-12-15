@@ -2198,3 +2198,11 @@ The inspected `init_program_data()` builder queries active uniform, attribute an
 Chunk 233 checks the GL-reported counts and name capacities before converting them to `size_t`, uses checked aggregate sizing bounded by the existing signed-`int` return contract, uses fallible allocations, and checks each serialized record and NUL-terminated name against the allocated extent. It preserves the existing serialized field order and representation, function IDs and guest parameter contract. Each program-data map entry now owns a `{bytes, length}` snapshot record. `d_glGetProgramData()` validates the requested source read against that saved length before calling `guest_read()`; requests beyond the saved extent are rejected, while shorter reads remain supported. Program deletion and successful readback continue to remove the map entry. The returned extent remains the legacy `min(allocation_bytes, serialized_cursor + 10)`.
 
 This is a hardening of the public host implementation only. It does not establish the unavailable proprietary Android guest producer ABI or end-to-end runtime compatibility.
+
+### Fixed glBindImageTexture input record (Chunk 234)
+
+The inspected `FUNID_glBindImageTexture` handler (function ID 388) consumes one parameter containing a packed 25-byte record: 32-bit unit, 32-bit guest texture ID, signed 32-bit level, one-byte layered flag, signed 32-bit layer, 32-bit access enum and 32-bit format enum. There is no padding before the layer field, which begins at byte offset 13.
+
+Chunk 234 decodes this record using a standalone C99 `memcpy` decoder and validates the host GL field widths before dispatch. It asks the bounded guest-payload helper to materialize only the fixed 25-byte prefix, rather than allocating/copying the entire descriptor. Descriptor tail bytes remain ignored. The function ID, one-parameter contract, field order, texture-ID translation and `glBindImageTexture` dispatch are unchanged.
+
+This is based on the inspected host-side record only; it does not independently establish the unavailable proprietary Android guest producer ABI.
