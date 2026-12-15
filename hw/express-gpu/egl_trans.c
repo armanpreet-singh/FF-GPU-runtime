@@ -13,7 +13,9 @@
 #include "express-gpu/express_gpu_egl_attributes.h"
 #include "express-gpu/express_gpu_egl_queue_buffer_payload.h"
 #include "express-gpu/express_gpu_egl_destroy_image_payload.h"
+#include "express-gpu/express_gpu_egl_destroy_surface_payload.h"
 #include "express-gpu/express_gpu_egl_destroy_context_payload.h"
+#include "express-gpu/express_gpu_egl_destroy_surface_payload.h"
 #include "express-gpu/express_gpu_egl_destroy_sync_payload.h"
 #include "express-gpu/express_gpu_egl_wait_sync_payload.h"
 #include "express-gpu/express_gpu_egl_client_wait_sync_payload.h"
@@ -1095,56 +1097,41 @@ void egl_decode_invoke(Render_Thread_Context *context, Direct_Express_Call *call
     break;
 
     case FUNID_eglDestroySurface:
-
     {
-
         EGLDisplay dpy;
         EGLSurface surface;
-
+        uint64_t display_handle = 0;
+        uint64_t surface_handle = 0;
+        unsigned char *payload = NULL;
+        int payload_allocated = 0;
+        int decoded;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_eglDestroySurface)
-        {
+
+        if (para_num < PARA_NUM_MIN_eglDestroySurface ||
+            sizeof(EGLDisplay) != sizeof(display_handle) ||
+            sizeof(EGLSurface) != sizeof(surface_handle) ||
+            sizeof(uintptr_t) != sizeof(display_handle)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 16 * 1)
-        {
+        payload = egl_get_guest_payload(&all_para[0],
+            EXPRESS_GPU_EGL_DESTROY_SURFACE_PAYLOAD_BYTES, &payload_allocated);
+        if (payload == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
+        decoded = express_gpu_egl_destroy_surface_payload_decode(payload,
+            EXPRESS_GPU_EGL_DESTROY_SURFACE_PAYLOAD_BYTES, &display_handle,
+            &surface_handle);
+        if (payload_allocated) {
+            g_free(payload);
         }
-
-        unsigned int temp_loc = 0;
-
-        dpy = *(EGLDisplay *)(temp + temp_loc);
-        temp_loc += 8;
-
-        surface = *(EGLSurface *)(temp + temp_loc);
-        temp_loc += 8;
-
-        if (temp_len < temp_loc)
-        {
+        if (!decoded) {
             break;
         }
 
+        dpy = (EGLDisplay)(uintptr_t)display_handle;
+        surface = (EGLSurface)(uintptr_t)surface_handle;
         d_eglDestroySurface(egl_context, dpy, surface);
     }
     break;

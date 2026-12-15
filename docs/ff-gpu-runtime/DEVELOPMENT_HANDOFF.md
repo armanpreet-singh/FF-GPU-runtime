@@ -1,13 +1,19 @@
-## 0. Current checkpoint: Chunk 245 development (2026-12-15)
+## 0. Current checkpoint: Chunk 246 development (2026-12-16)
 
-- Latest integrated main: Chunk 244, PR [#199](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/199), merge commit `2eb565971dbf734fd0625fea2c1db801d1dc86dd`.
-- Chunk 244 exact-head MergeGuard [49598904488](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49598904488), Express host-contract [49598904593](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49598904593) and Windows Trinity/QEMU [49598904412](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49598904412) all passed.
-- Active branch: `chunk-245-bounded-egl-destroy-context-payload`, based on Chunk 244 main commit `2eb565971dbf734fd0625fea2c1db801d1dc86dd`.
-- Chunk 245 target: `FUNID_eglDestroyContext` (function ID 10026, one-parameter guard). The inspected host handler consumes a packed 16-byte record: a 64-bit display handle at offset 0 and a 64-bit context handle at offset 8.
-- Chunk 245 adds a standalone C99 `memcpy` decoder and replaces the handler's unaligned typed reads and full-descriptor temporary allocation with fixed-prefix materialization. It validates declared length, `Guest_Mem.all_len` and aggregate scatter/gather capacity before decoding, then verifies `EGLDisplay`, `EGLContext` and `uintptr_t` widths before restoring the handles.
-- The existing function ID, parameter count, field order, `d_eglDestroyContext` dispatch and backend context-map removal behavior remain unchanged.
+- Latest integrated main: Chunk 245, PR [#200](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/200), merge commit `8dfb0a695986dcce683ee7adbc072fb97df24b2e`.
+- Chunk 245 exact-head MergeGuard [49602730893](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49602730893), Express host-contract [49602731064](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49602731064) and Windows Trinity/QEMU [49602731003](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49602731003) all passed.
+- Active branch: `chunk-246-bounded-egl-destroy-surface-payload`, based on Chunk 245 main commit `8dfb0a695986dcce683ee7adbc072fb97df24b2e`.
+- Chunk 246 target: `FUNID_eglDestroySurface` (function ID 10027, one-parameter guard). The inspected host handler consumes a packed 16-byte record: a 64-bit display handle at offset 0 followed by a 64-bit surface handle at offset 8.
+- Chunk 246 adds a standalone C99 `memcpy` decoder and replaces the handler's unaligned typed reads and full-descriptor temporary allocation with fixed-prefix materialization. It validates declared length, `Guest_Mem.all_len` and aggregate scatter/gather capacity before decoding, then verifies `EGLDisplay`, `EGLSurface` and `uintptr_t` widths before restoring handles.
+- The existing function ID, parameter count, field order and `d_eglDestroySurface` dispatch remain unchanged. The backend still returns false for unknown surfaces, marks a current surface for deferred destruction, and removes a non-current surface from the process map.
 - The standalone payload contract passed all 21 checks with strict C99 warnings and with AddressSanitizer plus UndefinedBehaviorSanitizer. The isolated CMake/CTest target passed (1/1). PR-head Windows validation is pending.
 - This is host-side input-boundary hardening only. It does not establish the proprietary Android guest producer ABI, Android runtime behavior or physical GPU rendering.
+
+## Historical checkpoint: Chunk 245 (2026-12-15)
+
+- PR [#200](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/200) merged Chunk 245 into main at `8dfb0a695986dcce683ee7adbc072fb97df24b2e`.
+- Exact-head MergeGuard [49602730893](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49602730893), Express host-contract [49602731064](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49602731064) and Windows Trinity/QEMU [49602731003](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49602731003) passed.
+- Chunk 245 hardens `FUNID_eglDestroyContext` (function ID 10026), preserving the existing backend context-map removal behavior while bounding its fixed 16-byte input record.
 
 ## Historical checkpoint: Chunk 244 (2026-12-15)
 
