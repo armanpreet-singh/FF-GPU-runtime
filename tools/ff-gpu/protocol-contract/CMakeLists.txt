@@ -597,3 +597,17 @@ else()
 endif()
 add_test(NAME ff-gpu-egl-client-wait-sync-payload-contract
   COMMAND ff-gpu-egl-client-wait-sync-payload-contract-tests)
+
+add_executable(ff-gpu-egl-get-sync-attrib-payload-contract-tests
+  egl_get_sync_attrib_payload_contract_tests.c
+  ../../../hw/express-gpu/express_gpu_egl_get_sync_attrib_payload.c)
+target_include_directories(ff-gpu-egl-get-sync-attrib-payload-contract-tests PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../../include")
+target_compile_features(ff-gpu-egl-get-sync-attrib-payload-contract-tests PRIVATE c_std_99)
+if(MSVC)
+  target_compile_options(ff-gpu-egl-get-sync-attrib-payload-contract-tests PRIVATE /W4)
+else()
+  target_compile_options(ff-gpu-egl-get-sync-attrib-payload-contract-tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME ff-gpu-egl-get-sync-attrib-payload-contract
+  COMMAND ff-gpu-egl-get-sync-attrib-payload-contract-tests)
