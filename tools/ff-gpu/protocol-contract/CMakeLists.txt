@@ -625,3 +625,17 @@ else()
 endif()
 add_test(NAME ff-gpu-egl-destroy-context-payload-contract
   COMMAND ff-gpu-egl-destroy-context-payload-contract-tests)
+
+add_executable(ff-gpu-egl-destroy-surface-payload-contract-tests
+  egl_destroy_surface_payload_contract_tests.c
+  ../../../hw/express-gpu/express_gpu_egl_destroy_surface_payload.c)
+target_include_directories(ff-gpu-egl-destroy-surface-payload-contract-tests PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}/../../../include")
+target_compile_features(ff-gpu-egl-destroy-surface-payload-contract-tests PRIVATE c_std_99)
+if(MSVC)
+  target_compile_options(ff-gpu-egl-destroy-surface-payload-contract-tests PRIVATE /W4)
+else()
+  target_compile_options(ff-gpu-egl-destroy-surface-payload-contract-tests PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+add_test(NAME ff-gpu-egl-destroy-surface-payload-contract
+  COMMAND ff-gpu-egl-destroy-surface-payload-contract-tests)
