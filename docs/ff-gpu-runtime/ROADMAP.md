@@ -8,9 +8,9 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 
 ## Current Express protocol hardening checkpoint
 
-- Latest integrated main: Chunk 235, PR #190, merge commit `1b278c4c60afef0a9c9b28ccfc33b36f36f35677`.
-- Validation: exact-head Express host-contract [49543704312](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49543704312), MergeGuard [49543704503](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49543704503), Windows Trinity/QEMU [49543704106](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49543704106), post-merge Express host-contract [49546278119](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49546278119) passed. Post-merge Windows Trinity/QEMU [49546278231](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49546278231) was still building at this checkpoint.
-- Active next unit: Chunk 236, `FUNID_glDispatchComputeIndirect` (function ID 394). Replace the unaligned eight-byte `GLintptr` read and descriptor-sized fallback allocation with a signed 64-bit alignment-safe decoder and exact eight-byte guest-payload materialization. Preserve negative and boundary offset values for normal OpenGL validation, and preserve the function ID and dispatch.
+- Latest integrated main: Chunk 236, PR #191, merge commit `5ee5c02065397452ec11a33575373b36d92f0029`.
+- Validation: exact-head Express host-contract [49547191971](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49547191971), MergeGuard [49547191717](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49547191717), full Windows Trinity/QEMU [49547191826](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49547191826) and post-merge Express host-contract [49548880170](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49548880170) passed. Post-merge Windows Trinity/QEMU [49548879532](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49548879532) was still running at this checkpoint.
+- Active next unit: Chunk 237, `FUNID_glTexBuffer` (function ID 407). Replace the unaligned 12-byte target/internalformat/buffer record reads and descriptor-sized fallback allocation with an alignment-safe decoder and exact 12-byte guest-payload materialization. Preserve the function ID, texture target, guest buffer mapping and existing DSA/non-DSA dispatch.
 - The guest-side producer ABI, Android runtime and physical GPU rendering remain unverified.
 
 ## Phase 0 — Establish the inherited baseline
