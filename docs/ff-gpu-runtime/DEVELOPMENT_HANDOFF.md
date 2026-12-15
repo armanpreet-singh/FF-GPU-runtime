@@ -1,13 +1,14 @@
-## 0. Current checkpoint: Chunk 242 development (2026-12-15)
+## 0. Current checkpoint: Chunk 243 development (2026-12-15)
 
-- Latest integrated main: Chunk 241, PR [#196](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/196), merge commit `2bb2a2d035b3c2bfcbf82220ec28617aabad857a`.
-- Exact-head Express host-contract [49580265935](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49580265935), MergeGuard [49580266027](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49580266027) and Windows Trinity/QEMU [49580266055](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49580266055) passed. Post-merge Express host-contract [49583232268](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49583232268) passed; post-merge Windows Trinity/QEMU [49583232438](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49583232438) was compiling Trinity/QEMU at the latest check.
-- Active branch: `chunk-242-bounded-egl-wait-sync-payload`, based on Chunk 241 main commit `2bb2a2d035b3c2bfcbf82220ec28617aabad857a`.
-- Chunk 242 target: `FUNID_eglWaitSync` (function ID 10040, one-parameter guard). The inspected host handler consumes a fixed 20-byte record: a 64-bit display handle, a 64-bit sync handle, and a signed 32-bit flags value.
-- Chunk 242 replaces unaligned typed-pointer reads and full-descriptor fallback allocation with a standalone C99 `memcpy` decoder and exact 20-byte guest-payload materialization. The runtime verifies that `EGLDisplay`, `EGLSync`, `EGLint` and `uintptr_t` widths match the decoded fields.
-- The existing function ID, one-parameter guard, field order and `d_eglWaitSync` dispatch remain unchanged. The process sync-resource lookup and host GL wait behavior are unchanged.
-- The standalone contract passed all 27 checks with strict C99 warnings and with AddressSanitizer plus UndefinedBehaviorSanitizer. The standalone CMake build and CTest target passed locally (1/1). PR-head Windows validation has not yet run.
-- This is host-side input-boundary hardening only. It does not establish the proprietary Android guest producer ABI, Android runtime behavior or physical GPU rendering.
+- Latest integrated main: Chunk 242, PR [#197](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/197), merge commit `35d4fa9ca7db4e619429d0896be1a3b09cd70586`.
+- Chunk 242 exact-head Express host-contract [49585359891](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49585359891), MergeGuard [49585359787](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49585359787) and Windows Trinity/QEMU [49585359790](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49585359790) passed. Post-merge Express host-contract [49588435451](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49588435451) and Windows Trinity/QEMU [49588435659](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49588435659) passed.
+- Active branch: `chunk-243-bounded-egl-client-wait-sync-payload`, based on Chunk 242 main commit `35d4fa9ca7db4e619429d0896be1a3b09cd70586`.
+- Chunk 243 target: `FUNID_eglClientWaitSync` (function ID 10018, two-parameter guard). The inspected handler consumes a fixed 28-byte input record: a 64-bit display handle, a 64-bit sync handle, signed 32-bit flags, and a 64-bit timeout value.
+- Chunk 243 replaces unaligned typed-pointer reads and full-descriptor fallback allocation with a standalone C99 `memcpy` decoder and exact 28-byte guest-input materialization. The runtime verifies the `EGLDisplay`, `EGLSync`, `EGLint`, `EGLTime` and `uintptr_t` widths before restoring decoded values.
+- The output descriptor is validated independently for at least `sizeof(EGLint)` bytes of declared, aggregate and scatter/gather capacity before the backend is called. The return path writes exactly one `EGLint`, not the full declared output length or an oversized temporary buffer.
+- The existing function ID, two-parameter guard, input field order, backend call and return value mapping remain unchanged. The backend's sync-resource lookup, optional flush, host `glClientWaitSync` timeout handling and EGL result mapping are preserved.
+- The standalone decoder contract passed all 31 checks with strict C99 warnings and with AddressSanitizer plus UndefinedBehaviorSanitizer. The isolated CMake/CTest target passed (1/1). PR-head Windows validation has not yet run.
+- This is host-side input/output boundary hardening only. It does not establish the proprietary Android guest producer ABI, Android runtime behavior or physical GPU rendering.
 
 ## Historical checkpoint: Chunk 239 (2026-12-15)
 
