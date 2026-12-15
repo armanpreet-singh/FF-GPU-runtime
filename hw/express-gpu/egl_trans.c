@@ -13,6 +13,7 @@
 #include "express-gpu/express_gpu_egl_attributes.h"
 #include "express-gpu/express_gpu_egl_queue_buffer_payload.h"
 #include "express-gpu/express_gpu_egl_destroy_image_payload.h"
+#include "express-gpu/express_gpu_egl_iam_composer_payload.h"
 #include "express-gpu/express_gpu_egl_terminate_payload.h"
 #include "express-gpu/express_gpu_egl_destroy_surface_payload.h"
 #include "express-gpu/express_gpu_egl_destroy_context_payload.h"
@@ -1173,54 +1174,37 @@ void egl_decode_invoke(Render_Thread_Context *context, Direct_Express_Call *call
     break;
 
     case FUNID_eglIamComposer:
-
     {
-
         EGLSurface surface;
-
-        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_eglIamComposer)
-        {
-            break;
-        }
-
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 8 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        surface = *(EGLSurface *)(temp + temp_loc);
-        temp_loc += 8;
-
-        if (temp_len < temp_loc)
-        {
-            break;
-        }
-
+        uint64_t surface_handle = 0;
+        unsigned char *payload = NULL;
+        int payload_allocated = 0;
+        int decoded;
         unsigned int pid = call->process_id;
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
 
+        if (para_num < PARA_NUM_MIN_eglIamComposer ||
+            sizeof(EGLSurface) != sizeof(surface_handle) ||
+            sizeof(uintptr_t) != sizeof(surface_handle)) {
+            break;
+        }
+
+        payload = egl_get_guest_payload(&all_para[0],
+            EXPRESS_GPU_EGL_IAM_COMPOSER_PAYLOAD_BYTES, &payload_allocated);
+        if (payload == NULL) {
+            break;
+        }
+
+        decoded = express_gpu_egl_iam_composer_payload_decode(payload,
+            EXPRESS_GPU_EGL_IAM_COMPOSER_PAYLOAD_BYTES, &surface_handle);
+        if (payload_allocated) {
+            g_free(payload);
+        }
+        if (!decoded) {
+            break;
+        }
+
+        surface = (EGLSurface)(uintptr_t)surface_handle;
         d_eglIamComposer(egl_context, surface, pid);
     }
     break;
