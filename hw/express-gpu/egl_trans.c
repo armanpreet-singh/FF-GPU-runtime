@@ -15,6 +15,7 @@
 #include "express-gpu/express_gpu_egl_destroy_image_payload.h"
 #include "express-gpu/express_gpu_egl_destroy_sync_payload.h"
 #include "express-gpu/express_gpu_egl_wait_sync_payload.h"
+#include "express-gpu/express_gpu_egl_client_wait_sync_payload.h"
 
 #include <stdint.h>
 #include <string.h>
@@ -527,93 +528,55 @@ void egl_decode_invoke(Render_Thread_Context *context, Direct_Express_Call *call
     break;
 
     case FUNID_eglClientWaitSync:
-
     {
-
         EGLDisplay dpy;
         EGLSync sync;
         EGLint flags;
         EGLTime timeout;
-
+        EGLint ret;
+        uint64_t display_handle = 0;
+        uint64_t sync_handle = 0;
+        int32_t decoded_flags = 0;
+        uint64_t timeout_ns = 0;
+        unsigned char *payload = NULL;
+        int payload_allocated = 0;
+        int decoded;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_eglClientWaitSync)
-        {
+
+        if (para_num < PARA_NUM_MIN_eglClientWaitSync ||
+            sizeof(EGLDisplay) != sizeof(display_handle) ||
+            sizeof(EGLSync) != sizeof(sync_handle) ||
+            sizeof(EGLint) != sizeof(decoded_flags) ||
+            sizeof(EGLTime) != sizeof(timeout_ns) ||
+            sizeof(uintptr_t) != sizeof(display_handle)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 28 * 1)
-        {
+        payload = egl_get_guest_payload(&all_para[0],
+            EXPRESS_GPU_EGL_CLIENT_WAIT_SYNC_PAYLOAD_BYTES,
+            &payload_allocated);
+        if (payload == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
+        decoded = express_gpu_egl_client_wait_sync_payload_decode(payload,
+            EXPRESS_GPU_EGL_CLIENT_WAIT_SYNC_PAYLOAD_BYTES,
+            &display_handle, &sync_handle, &decoded_flags, &timeout_ns);
+        if (payload_allocated) {
+            g_free(payload);
         }
-
-        unsigned int temp_loc = 0;
-
-        dpy = *(EGLDisplay *)(temp + temp_loc);
-        temp_loc += 8;
-
-        sync = *(EGLSync *)(temp + temp_loc);
-        temp_loc += 8;
-
-        flags = *(EGLint *)(temp + temp_loc);
-        temp_loc += 4;
-
-        timeout = *(EGLTime *)(temp + temp_loc);
-        temp_loc += 8;
-        int out_buf_len = all_para[1].data_len;
-
-        unsigned char *ret_buf = NULL;
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            ret_buf = g_malloc(out_buf_len);
-        }
-        else
-        {
-            ret_buf = ret_local_buf;
-        }
-        int out_buf_loc = 0;
-
-        EGLint *ret_ptr = (EGLint *)(ret_buf + out_buf_loc);
-        out_buf_loc += sizeof(EGLint);
-
-        if (out_buf_loc > out_buf_len)
-        {
-            if (out_buf_len > MAX_OUT_BUF_LEN)
-            {
-                g_free(ret_buf);
-            }
+        if (!decoded ||
+            !egl_guest_payload_capacity(&all_para[1], sizeof(EGLint))) {
             break;
         }
 
-        EGLint ret = d_eglClientWaitSync(egl_context, dpy, sync, flags, timeout);
-        *ret_ptr = ret;
+        dpy = (EGLDisplay)(uintptr_t)display_handle;
+        sync = (EGLSync)(uintptr_t)sync_handle;
+        flags = (EGLint)decoded_flags;
+        timeout = (EGLTime)timeout_ns;
 
-        guest_read(all_para[1].data, ret_buf, 0, out_buf_len);
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            g_free(ret_buf);
-        }
+        ret = d_eglClientWaitSync(egl_context, dpy, sync, flags, timeout);
+        guest_read(all_para[1].data, &ret, 0, sizeof(ret));
     }
     break;
 
