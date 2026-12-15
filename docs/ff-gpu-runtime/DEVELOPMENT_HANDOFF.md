@@ -6,7 +6,7 @@
 - Chunk 241 target: `FUNID_eglDestroySync` (function ID 10037, one-parameter guard). The inspected host handler consumes a fixed 16-byte record containing a 64-bit display handle followed by a 64-bit sync handle.
 - Chunk 241 replaces unaligned typed-pointer reads and full-descriptor fallback allocation with a standalone C99 `memcpy` decoder and exact 16-byte guest-payload materialization. The runtime verifies that `EGLDisplay`, `EGLSync` and `uintptr_t` are 64-bit before restoring the pointer handles.
 - The function ID, one-parameter guard, field order and `d_eglDestroySync` dispatch remain unchanged. The backend continues to use the sync handle to find and remove the process-level guest-to-host GL sync resource mapping, then schedules or performs host sync deletion according to the existing context path.
-- The standalone Chunk 240 checks passed; Chunk 241 strict C99 and sanitizer checks are being run before PR submission. Windows exact-head CI has not yet run.
+- The standalone contract passed all 21 checks with strict C99 warnings and with AddressSanitizer plus UndefinedBehaviorSanitizer. PR-head Windows validation has not yet run.
 - This is host-side input-boundary hardening only. It does not establish the proprietary Android guest producer ABI, Android runtime behavior or physical GPU rendering.
 
 ## Historical checkpoint: Chunk 239 (2026-12-15)
