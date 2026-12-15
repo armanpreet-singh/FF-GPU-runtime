@@ -2254,3 +2254,12 @@ The inspected `FUNID_eglDestroyImage` handler (function ID 10039, retaining its 
 Chunk 240 decodes both values through a standalone C99 `memcpy` helper and materializes only the fixed 16-byte prefix after validating the descriptor's declared length, aggregate length and scatter/gather capacity. Before restoring the host handle types, the runtime verifies that `EGLDisplay`, `EGLImage` and `uintptr_t` are all 64-bit. The existing function ID, parameter count, field order and `d_eglDestroyImage` dispatch remain unchanged. The existing backend continues to use the image handle as the graphic-buffer map key.
 
 This records the inspected public host implementation only and does not establish the unavailable proprietary Android guest producer ABI.
+
+
+### Fixed eglDestroySync input record (Chunk 241)
+
+The inspected `FUNID_eglDestroySync` handler (function ID 10037, retaining its one-parameter guard) consumes a fixed 16-byte record: a 64-bit `EGLDisplay` handle at byte offset 0 followed by a 64-bit `EGLSync` handle at byte offset 8.
+
+Chunk 241 decodes both values through a standalone C99 `memcpy` helper and materializes only the fixed 16-byte prefix after validating the descriptor's declared length, aggregate length and scatter/gather capacity. Before restoring the host handle types, the runtime verifies that `EGLDisplay`, `EGLSync` and `uintptr_t` are all 64-bit. The existing function ID, parameter count, field order and `d_eglDestroySync` dispatch remain unchanged. The backend continues to use the guest sync handle as the key for process-level host-sync bookkeeping, removing that map entry before the existing host sync deletion path.
+
+This records the inspected public host implementation only and does not establish the unavailable proprietary Android guest producer ABI.
