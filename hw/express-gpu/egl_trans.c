@@ -16,6 +16,7 @@
 #include "express-gpu/express_gpu_egl_destroy_sync_payload.h"
 #include "express-gpu/express_gpu_egl_wait_sync_payload.h"
 #include "express-gpu/express_gpu_egl_client_wait_sync_payload.h"
+#include "express-gpu/express_gpu_egl_get_sync_attrib_payload.h"
 
 #include <stdint.h>
 #include <string.h>
@@ -581,83 +582,65 @@ void egl_decode_invoke(Render_Thread_Context *context, Direct_Express_Call *call
     break;
 
     case FUNID_eglGetSyncAttrib:
-
     {
-
         EGLDisplay dpy;
         EGLSync sync;
         EGLint attribute;
-
-        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_eglGetSyncAttrib)
-        {
-            break;
-        }
-
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 20 * 1)
-        {
-            break;
-        }
-
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        dpy = *(EGLDisplay *)(temp + temp_loc);
-        temp_loc += 8;
-
-        sync = *(EGLSync *)(temp + temp_loc);
-        temp_loc += 8;
-
-        attribute = *(EGLint *)(temp + temp_loc);
-        temp_loc += 4;
-        size_t out_buf_len = all_para[1].data_len;
-        const size_t required_out_len = sizeof(EGLAttrib) + sizeof(EGLBoolean);
-        if (out_buf_len < required_out_len)
-        {
-            break;
-        }
-
-        unsigned char *ret_buf = NULL;
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            ret_buf = g_malloc(out_buf_len);
-        }
-        else
-        {
-            ret_buf = ret_local_buf;
-        }
-        memset(ret_buf, 0, out_buf_len);
-
         EGLAttrib value = 0;
-        EGLBoolean ret = d_eglGetSyncAttrib(egl_context, dpy, sync, attribute, &value);
-        memcpy(ret_buf, &value, sizeof(value));
-        memcpy(ret_buf + sizeof(value), &ret, sizeof(ret));
+        EGLBoolean ret;
+        uint64_t display_handle = 0;
+        uint64_t sync_handle = 0;
+        int32_t attribute_value = 0;
+        uint64_t value_bits = 0;
+        uint32_t result_bits = 0;
+        unsigned char *payload = NULL;
+        unsigned char result_payload[EXPRESS_GPU_EGL_GET_SYNC_ATTRIB_OUTPUT_BYTES];
+        int payload_allocated = 0;
+        int decoded;
+        int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
 
-        guest_read(all_para[1].data, ret_buf, 0, out_buf_len);
-
-        if (out_buf_len > MAX_OUT_BUF_LEN)
-        {
-            g_free(ret_buf);
+        if (para_num < PARA_NUM_MIN_eglGetSyncAttrib ||
+            sizeof(EGLDisplay) != sizeof(display_handle) ||
+            sizeof(EGLSync) != sizeof(sync_handle) ||
+            sizeof(EGLint) != sizeof(attribute_value) ||
+            sizeof(EGLAttrib) != sizeof(value_bits) ||
+            sizeof(EGLBoolean) != sizeof(result_bits) ||
+            sizeof(uintptr_t) != sizeof(display_handle)) {
+            break;
         }
+
+        payload = egl_get_guest_payload(&all_para[0],
+            EXPRESS_GPU_EGL_GET_SYNC_ATTRIB_INPUT_BYTES, &payload_allocated);
+        if (payload == NULL) {
+            break;
+        }
+
+        decoded = express_gpu_egl_get_sync_attrib_payload_decode(payload,
+            EXPRESS_GPU_EGL_GET_SYNC_ATTRIB_INPUT_BYTES, &display_handle,
+            &sync_handle, &attribute_value);
+        if (payload_allocated) {
+            g_free(payload);
+        }
+        if (!decoded ||
+            !egl_guest_payload_capacity(&all_para[1],
+                EXPRESS_GPU_EGL_GET_SYNC_ATTRIB_OUTPUT_BYTES)) {
+            break;
+        }
+
+        dpy = (EGLDisplay)(uintptr_t)display_handle;
+        sync = (EGLSync)(uintptr_t)sync_handle;
+        attribute = (EGLint)attribute_value;
+
+        ret = d_eglGetSyncAttrib(egl_context, dpy, sync, attribute, &value);
+        memcpy(&value_bits, &value, sizeof(value_bits));
+        memcpy(&result_bits, &ret, sizeof(result_bits));
+        if (!express_gpu_egl_get_sync_attrib_result_encode(value_bits,
+                result_bits, result_payload, sizeof(result_payload))) {
+            break;
+        }
+
+        guest_read(all_para[1].data, result_payload, 0,
+            EXPRESS_GPU_EGL_GET_SYNC_ATTRIB_OUTPUT_BYTES);
     }
     break;
 
