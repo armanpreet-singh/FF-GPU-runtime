@@ -2272,3 +2272,14 @@ The inspected `FUNID_eglWaitSync` handler (function ID 10040, retaining its one-
 Chunk 242 decodes all three fields through a standalone C99 `memcpy` helper and materializes only the fixed 20-byte prefix after validating the descriptor's declared length, aggregate length and scatter/gather capacity. Before restoring the host handle types and flags, the runtime verifies that `EGLDisplay`, `EGLSync`, `EGLint` and `uintptr_t` have the expected widths. The existing function ID, parameter count, field order and `d_eglWaitSync` dispatch remain unchanged. The backend continues to resolve the guest sync handle through the existing process-level resource map and issue its normal host GL sync wait.
 
 This records the inspected public host implementation only and does not establish the unavailable proprietary Android guest producer ABI.
+
+
+### Fixed eglClientWaitSync input/output record (Chunk 243)
+
+The inspected `FUNID_eglClientWaitSync` handler (function ID 10018, retaining its two-parameter guard) consumes a fixed 28-byte input record: a 64-bit `EGLDisplay` handle at byte offset 0, a 64-bit `EGLSync` handle at byte offset 8, signed 32-bit `EGLint` flags at byte offset 16, and a 64-bit `EGLTime` timeout at byte offset 20. The timeout starts at an unaligned byte offset in the packed record.
+
+Chunk 243 decodes all four fields through a standalone C99 `memcpy` helper and materializes only the fixed 28-byte input prefix after validating the input descriptor's declared length, aggregate length and scatter/gather capacity. Before restoring the host types, the runtime verifies the handle, flag, timeout and `uintptr_t` widths.
+
+The second parameter is an output descriptor for a single `EGLint` result. Before calling the backend, the dispatcher validates that its declared length, `Guest_Mem.all_len` and aggregate scatter/gather capacity each cover at least `sizeof(EGLint)`. It then writes exactly that four-byte result to the guest descriptor. It does not allocate a temporary buffer sized from the full output descriptor or copy unused output tail bytes.
+
+The existing function ID, parameter count, field order, `d_eglClientWaitSync` dispatch and backend timeout/result mapping remain unchanged. This records the inspected public host implementation only and does not establish the unavailable proprietary Android guest producer ABI.
