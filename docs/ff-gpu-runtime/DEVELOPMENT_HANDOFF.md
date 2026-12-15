@@ -1,15 +1,14 @@
-## 0. Current checkpoint: Chunk 238 development (2026-12-15)
+## 0. Current checkpoint: Chunk 239 PR review (2026-12-15)
 
-- Latest integrated main: Chunk 237, PR [#192](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/192), merge commit `2c76d0d181b7059952f34086173a6846d8f31625`.
-- Chunk 237 exact-head Express host-contract [49550257985](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49550257985), MergeGuard [49550257906](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49550257906), full Windows Trinity/QEMU [49550258099](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49550258099), post-merge Express host-contract [49552318342](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49552318342) and post-merge Windows Trinity/QEMU [49552318450](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49552318450) all passed.
-- Active branch: `chunk-238-bounded-tex-buffer-range-payload`, based on verified Chunk 237 main commit `2c76d0d181b7059952f34086173a6846d8f31625`.
-- Chunk 238 target: `FUNID_glTexBufferRange` (function ID 408, one-parameter guard). The inspected host handler consumes one packed 28-byte record: 32-bit `GLenum target`, 32-bit `GLenum internalformat`, 32-bit `GLuint buffer`, signed 64-bit `GLintptr offset`, and signed 64-bit `GLsizeiptr size`. The offset and size fields begin at byte offsets 12 and 20, without alignment padding.
-- The previous handler read the record through typed pointer casts and, when direct guest access was unavailable, allocated and copied the full descriptor. Chunk 238 replaces those reads with a dedicated C99 `memcpy` decoder and materializes only the exact 28-byte prefix through `glv3_get_guest_payload`.
-- The decoder clears all supplied outputs on failure, rejects null/truncated input and missing output pointers, ignores descriptor tail capacity and preserves signed 64-bit values, including negative values and `INT64_MIN`/`INT64_MAX`.
-- The runtime verifies 32-bit `GLenum`/`GLuint` and 64-bit `GLintptr`/`GLsizeiptr` widths before conversion. Function ID, parameter guard, field order, guest buffer-ID translation and DSA/non-DSA GL dispatch remain unchanged.
-- A dedicated C99 test compiles with `-std=c99 -Wall -Wextra -Wpedantic -Werror`; all 29 local contract checks passed. Production Makefile, CTest, workflow path filters, test inventory and protocol/handoff documentation are included.
-- Chunk 238 PR-head Express host-contract, MergeGuard and Windows Trinity/QEMU checks are pending.
-- Host-side tests and Windows build validation do not establish the proprietary Android guest producer ABI, Android runtime compatibility or physical GPU rendering.
+- Latest integrated main: Chunk 238, PR [#193](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/193), merge commit `9bc28559cca1ff6e9e19b25ac548a9f924bfad6b`. Chunk 238 hardens `FUNID_glTexBufferRange` (function ID 408) with a fixed 28-byte alignment-safe decoder and exact bounded guest-payload materialization.
+- Post-merge Express host-contract run [49557299072](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49557299072) and Windows Trinity/QEMU run [49557299148](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49557299148) both completed successfully on the Chunk 238 merge commit.
+- Active branch: `chunk-239-bounded-egl-queue-buffer-payload`, based on the Chunk 238 source state and synchronized with the current `main` history.
+- Active PR: [#194](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/194), currently open and not merged.
+- Chunk 239 target: `FUNID_eglQueueBuffer` (function ID 10043, one-parameter guard). The inspected host handler consumes a packed 12-byte record: unsigned 64-bit graphic-buffer ID at byte offset 0, followed by signed 32-bit composer flag at byte offset 8.
+- Chunk 239 replaces unaligned typed-pointer reads and full-descriptor fallback allocation with a standalone C99 `memcpy` decoder and exact 12-byte guest-payload materialization. The dispatcher validates `data_len`, `all_len` and aggregate scatter/gather capacity before reading.
+- The existing function ID, parameter guard, field order and `d_eglQueueBuffer` dispatch are unchanged. Descriptor tail bytes are ignored.
+- The standalone test passed all 21 checks with strict C99 warnings and again under AddressSanitizer plus UndefinedBehaviorSanitizer. PR-head Windows host-contract, MergeGuard and Trinity/QEMU CI are not yet recorded as passing.
+- This is a host-side contract hardening change only. The proprietary Android guest producer ABI, Android runtime behavior and physical GPU rendering remain unverified.
 
 ## Historical checkpoint: Chunk 237 (2026-12-15)
 
