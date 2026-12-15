@@ -8,9 +8,10 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 
 ## Current Express protocol hardening checkpoint
 
-- Latest integrated main: Chunk 236, PR #191, merge commit `5ee5c02065397452ec11a33575373b36d92f0029`.
-- Validation: exact-head Express host-contract [49547191971](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49547191971), MergeGuard [49547191717](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49547191717), full Windows Trinity/QEMU [49547191826](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49547191826) and post-merge Express host-contract [49548880170](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49548880170) passed. Post-merge Windows Trinity/QEMU [49548879532](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49548879532) was still running at this checkpoint.
-- Active next unit: Chunk 237, `FUNID_glTexBuffer` (function ID 407). Replace the unaligned 12-byte target/internalformat/buffer record reads and descriptor-sized fallback allocation with an alignment-safe decoder and exact 12-byte guest-payload materialization. Preserve the function ID, texture target, guest buffer mapping and existing DSA/non-DSA dispatch.
+- Latest integrated main: Chunk 237, PR #192, merge commit `2c76d0d181b7059952f34086173a6846d8f31625`.
+- Validation: exact-head Express host-contract [49550257985](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49550257985), MergeGuard [49550257906](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49550257906), full Windows Trinity/QEMU [49550258099](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49550258099), post-merge Express host-contract [49552318342](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49552318342) and post-merge Windows Trinity/QEMU [49552318450](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49552318450) passed.
+- Active next unit: Chunk 238, `FUNID_glTexBufferRange` (function ID 408). Replace the packed 28-byte target/internalformat/buffer/offset/size record's unaligned typed reads and descriptor-sized fallback allocation with a C99 `memcpy` decoder and exact bounded guest-payload materialization. Preserve the function ID, one-parameter guard, signed 64-bit offset/size values, guest buffer mapping and DSA/non-DSA dispatch.
+- Chunk 237 is integrated; Chunk 238's 29 local strict C99 contract checks passed. PR-head validation remains pending.
 - The guest-side producer ABI, Android runtime and physical GPU rendering remain unverified.
 
 ## Phase 0 — Establish the inherited baseline

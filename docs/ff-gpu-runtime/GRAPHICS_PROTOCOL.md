@@ -2230,3 +2230,11 @@ The inspected `FUNID_glTexBuffer` handler (function ID 407, retaining its one-pa
 Chunk 237 decodes the record through a standalone C99 `memcpy` helper and verifies the host `GLenum` and `GLuint` widths before conversion. The runtime materializes only the fixed 12-byte prefix through `glv3_get_guest_payload`; additional descriptor capacity is ignored. The function ID, parameter count, field order, guest buffer-ID translation and existing DSA/non-DSA dispatch paths remain unchanged.
 
 This records the inspected public host implementation only and does not establish the unavailable proprietary Android guest producer ABI.
+
+### Fixed glTexBufferRange input record (Chunk 238)
+
+The inspected `FUNID_glTexBufferRange` handler (function ID 408, retaining its one-parameter guard) consumes one packed 28-byte record: 32-bit `GLenum target`, 32-bit `GLenum internalformat`, 32-bit `GLuint buffer`, signed 64-bit `GLintptr offset`, and signed 64-bit `GLsizeiptr size`. The offset and size begin at byte offsets 12 and 20, respectively, with no alignment padding.
+
+Chunk 238 decodes all five fields through a standalone C99 `memcpy` helper and verifies the host GL field widths before conversion. The runtime materializes only the fixed 28-byte prefix through `glv3_get_guest_payload`; additional descriptor capacity is ignored. Signed range values, including negative and boundary values, are preserved for normal OpenGL parameter validation. The function ID, parameter count, field order, guest buffer-ID translation and DSA/non-DSA dispatch remain unchanged.
+
+This records the inspected public host implementation only and does not establish the unavailable proprietary Android guest producer ABI.
