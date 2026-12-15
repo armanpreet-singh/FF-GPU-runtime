@@ -2263,3 +2263,12 @@ The inspected `FUNID_eglDestroySync` handler (function ID 10037, retaining its o
 Chunk 241 decodes both values through a standalone C99 `memcpy` helper and materializes only the fixed 16-byte prefix after validating the descriptor's declared length, aggregate length and scatter/gather capacity. Before restoring the host handle types, the runtime verifies that `EGLDisplay`, `EGLSync` and `uintptr_t` are all 64-bit. The existing function ID, parameter count, field order and `d_eglDestroySync` dispatch remain unchanged. The backend continues to use the guest sync handle as the key for process-level host-sync bookkeeping, removing that map entry before the existing host sync deletion path.
 
 This records the inspected public host implementation only and does not establish the unavailable proprietary Android guest producer ABI.
+
+
+### Fixed eglWaitSync input record (Chunk 242)
+
+The inspected `FUNID_eglWaitSync` handler (function ID 10040, retaining its one-parameter guard) consumes a fixed 20-byte record: a 64-bit `EGLDisplay` handle at byte offset 0, a 64-bit `EGLSync` handle at byte offset 8, and a signed 32-bit `EGLint` flags value at byte offset 16.
+
+Chunk 242 decodes all three fields through a standalone C99 `memcpy` helper and materializes only the fixed 20-byte prefix after validating the descriptor's declared length, aggregate length and scatter/gather capacity. Before restoring the host handle types and flags, the runtime verifies that `EGLDisplay`, `EGLSync`, `EGLint` and `uintptr_t` have the expected widths. The existing function ID, parameter count, field order and `d_eglWaitSync` dispatch remain unchanged. The backend continues to resolve the guest sync handle through the existing process-level resource map and issue its normal host GL sync wait.
+
+This records the inspected public host implementation only and does not establish the unavailable proprietary Android guest producer ABI.
