@@ -2206,3 +2206,11 @@ The inspected `FUNID_glBindImageTexture` handler (function ID 388) consumes one 
 Chunk 234 decodes this record using a standalone C99 `memcpy` decoder and validates the host GL field widths before dispatch. It asks the bounded guest-payload helper to materialize only the fixed 25-byte prefix, rather than allocating/copying the entire descriptor. Descriptor tail bytes remain ignored. The function ID, one-parameter contract, field order, texture-ID translation and `glBindImageTexture` dispatch are unchanged.
 
 This is based on the inspected host-side record only; it does not independently establish the unavailable proprietary Android guest producer ABI.
+
+### Fixed glDispatchCompute input header (Chunk 235)
+
+The inspected `FUNID_glDispatchCompute` handler (function ID 393, retaining its one-parameter guard) consumes one fixed 12-byte header containing three consecutive 32-bit `GLuint` workgroup counts in X, Y and Z order.
+
+Chunk 235 decodes the three values through a standalone C99 `memcpy` helper, avoiding unaligned typed pointer reads. The runtime verifies the host `GLuint` width and materializes only the fixed 12-byte prefix through `glv3_get_guest_payload`; additional descriptor capacity is ignored. The function ID, parameter count, field order, unsigned bit patterns and `glDispatchCompute` dispatch remain unchanged.
+
+This records the inspected public host implementation only and does not establish the unavailable proprietary Android guest producer ABI.
