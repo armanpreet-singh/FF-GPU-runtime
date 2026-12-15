@@ -8,10 +8,10 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 
 ## Current Express protocol hardening checkpoint
 
-- Latest integrated main: Chunk 246, PR #201, merge commit `867878b6868e2802567cf5e2208b0cd924fc87b6`.
-- Chunk 246 exact-head Express host-contract [49628189680](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49628189680), MergeGuard [49628189648](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49628189648) and Windows Trinity/QEMU [49628189880](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49628189880) all passed.
-- Active unit: Chunk 247, branch `chunk-247-bounded-egl-terminate-payload`, hardening `FUNID_eglTerminate` (function ID 10028). It decodes the fixed eight-byte display handle record through a standalone alignment-safe C99 `memcpy` decoder.
-- Chunk 247 validates the input descriptor's declared length, aggregate length and scatter/gather capacity before materializing only the fixed record. It verifies the host display and pointer widths before dispatch. The original backend termination call remains unchanged.
+- Latest integrated main: Chunk 247, PR #202, merge commit `2f246247a5051424ffbb63cb175e2c8d473cd25e`.
+- Chunk 247 exact-head MergeGuard [49634556640](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49634556640), Express host-contract [49634556748](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49634556748) and Windows Trinity/QEMU [49634556855](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49634556855) all passed.
+- Active unit: Chunk 248, branch `chunk-248-bounded-egl-iam-composer-payload`, hardening `FUNID_eglIamComposer` (function ID 10029). It decodes the fixed eight-byte `EGLSurface` handle record through a standalone alignment-safe C99 `memcpy` decoder. The process ID remains sourced from call metadata, not the payload.
+- Chunk 248 validates the input descriptor's declared length, aggregate length and scatter/gather capacity before materializing only the fixed record. It verifies the host surface and pointer widths before dispatch. The existing backend composer-state update remains unchanged.
 - Its standalone input contract passed 20 strict C99 and ASan/UBSan checks; local CMake/CTest passed 1/1. PR-head Windows validation is pending.
 - The guest-side producer ABI, Android runtime and physical GPU rendering remain unverified.
 
