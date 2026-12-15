@@ -1,14 +1,13 @@
-## 0. Current checkpoint: Chunk 240 PR review (2026-12-15)
+## 0. Current checkpoint: Chunk 241 development (2026-12-15)
 
-- Latest integrated main: Chunk 239, PR [#194](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/194), merge commit `8735e372dfd4437ba04db2d0fa85264875eeadce`.
-- Chunk 239 exact-head Express host-contract [49566799902](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49566799902), MergeGuard [49566799966](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49566799966) and Windows Trinity/QEMU [49566800081](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49566800081) passed. Post-merge Express host-contract [49569199260](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49569199260) and Windows Trinity/QEMU [49569199405](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49569199405) passed.
-- Active branch: `chunk-240-bounded-egl-destroy-image-payload`, based on Chunk 239 main commit `8735e372dfd4437ba04db2d0fa85264875eeadce`.
-- Active PR: [#195](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/195), currently open and not merged.
-- Chunk 240 target: `FUNID_eglDestroyImage` (function ID 10039, one-parameter guard). The inspected host handler consumes a fixed 16-byte record containing a 64-bit display handle followed by a 64-bit image handle.
-- Chunk 240 replaces unaligned typed-pointer reads and full-descriptor fallback allocation with a standalone C99 `memcpy` decoder and exact 16-byte guest-payload materialization. The runtime verifies that `EGLDisplay`, `EGLImage` and `uintptr_t` are 64-bit before converting the decoded handles.
-- The existing function ID, parameter guard, field order and `d_eglDestroyImage` dispatch are unchanged. The backend continues to use the image handle to look up the process graphic-buffer mapping.
-- The standalone contract passed all 21 checks with strict C99 warnings and with AddressSanitizer plus UndefinedBehaviorSanitizer. PR-head Windows Express host-contract, MergeGuard and Trinity/QEMU validation is pending.
-- This is a host-side contract hardening change only. The proprietary Android guest producer ABI, Android runtime behavior and physical GPU rendering remain unverified.
+- Latest integrated main: Chunk 240, PR [#195](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/195), merge commit `7081f65a2cd3f2f4ff25e2dd69f3794bd625a0be`.
+- Chunk 240 exact-head Express host-contract [49574368898](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49574368898), MergeGuard [49574368924](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49574368924) and Windows Trinity/QEMU [49574368930](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49574368930) all passed.
+- Active branch: `chunk-241-bounded-egl-destroy-sync-payload`, based on Chunk 240 main commit `7081f65a2cd3f2f4ff25e2dd69f3794bd625a0be`.
+- Chunk 241 target: `FUNID_eglDestroySync` (function ID 10037, one-parameter guard). The inspected host handler consumes a fixed 16-byte record containing a 64-bit display handle followed by a 64-bit sync handle.
+- Chunk 241 replaces unaligned typed-pointer reads and full-descriptor fallback allocation with a standalone C99 `memcpy` decoder and exact 16-byte guest-payload materialization. The runtime verifies that `EGLDisplay`, `EGLSync` and `uintptr_t` are 64-bit before restoring the pointer handles.
+- The function ID, one-parameter guard, field order and `d_eglDestroySync` dispatch remain unchanged. The backend continues to use the sync handle to find and remove the process-level guest-to-host GL sync resource mapping, then schedules or performs host sync deletion according to the existing context path.
+- The standalone Chunk 240 checks passed; Chunk 241 strict C99 and sanitizer checks are being run before PR submission. Windows exact-head CI has not yet run.
+- This is host-side input-boundary hardening only. It does not establish the proprietary Android guest producer ABI, Android runtime behavior or physical GPU rendering.
 
 ## Historical checkpoint: Chunk 239 (2026-12-15)
 
