@@ -8,10 +8,10 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 
 ## Current Express protocol hardening checkpoint
 
-- Latest integrated main: Chunk 240, PR #195, merge commit `7081f65a2cd3f2f4ff25e2dd69f3794bd625a0be`.
-- Chunk 240 exact-head Express host-contract [49574368898](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49574368898), MergeGuard [49574368924](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49574368924) and Windows Trinity/QEMU [49574368930](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49574368930) all passed.
-- Active unit: Chunk 241, branch `chunk-241-bounded-egl-destroy-sync-payload`, hardening `FUNID_eglDestroySync` (function ID 10037). It decodes the fixed 16-byte display/sync handle record with a C99 `memcpy` decoder and materializes only the required descriptor prefix.
-- Chunk 241 preserves the existing one-parameter contract, handle order and `d_eglDestroySync` dispatch. The sync resource map and host GL sync deletion behavior are unchanged. Its standalone contract passed all 21 strict C99 and ASan/UBSan checks. PR-head Windows validation is pending.
+- Latest integrated main: Chunk 241, PR #196, merge commit `2bb2a2d035b3c2bfcbf82220ec28617aabad857a`.
+- Chunk 241 exact-head Express host-contract [49580265935](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49580265935), MergeGuard [49580266027](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49580266027) and Windows Trinity/QEMU [49580266055](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49580266055) all passed. Post-merge Express host-contract [49583232268](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49583232268) passed; the post-merge Windows Trinity/QEMU build [49583232438](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49583232438) was still running at the latest check.
+- Active unit: Chunk 242, branch `chunk-242-bounded-egl-wait-sync-payload`, hardening `FUNID_eglWaitSync` (function ID 10040). It decodes the fixed 20-byte display/sync/flags record with a C99 `memcpy` decoder and materializes only the required descriptor prefix.
+- Chunk 242 preserves the existing one-parameter contract, field order and `d_eglWaitSync` dispatch. The sync-resource lookup and host GL wait behavior remain unchanged. Its standalone contract passed all 27 strict C99 and ASan/UBSan checks; local CMake/CTest passed 1/1. PR-head Windows validation is pending.
 - The guest-side producer ABI, Android runtime and physical GPU rendering remain unverified.
 
 ## Phase 0 — Establish the inherited baseline
