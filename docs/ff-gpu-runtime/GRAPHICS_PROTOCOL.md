@@ -2304,3 +2304,11 @@ The inspected `FUNID_eglDestroyContext` handler (function ID 10026, retaining it
 Chunk 245 decodes both handles through a standalone C99 `memcpy` helper and materializes only the fixed 16-byte prefix after validating the descriptor's declared length, `Guest_Mem.all_len` and aggregate scatter/gather capacity. Before restoring the handles, the runtime verifies that `EGLDisplay`, `EGLContext` and `uintptr_t` are all 64-bit.
 
 The existing function ID, parameter count, field order, `d_eglDestroyContext` dispatch and backend context-map removal behavior remain unchanged. This records the inspected public host implementation only and does not establish the unavailable proprietary Android guest producer ABI.
+
+### Fixed eglDestroySurface input record (Chunk 246)
+
+The inspected `FUNID_eglDestroySurface` handler (function ID 10027, retaining its one-parameter guard) consumes a packed 16-byte record: a 64-bit `EGLDisplay` handle at byte offset 0 followed by a 64-bit `EGLSurface` handle at byte offset 8.
+
+Chunk 246 decodes both handles through a standalone C99 `memcpy` helper and materializes only the fixed 16-byte prefix after validating the descriptor's declared length, `Guest_Mem.all_len` and aggregate scatter/gather capacity. Before restoring the handles, the runtime verifies that `EGLDisplay`, `EGLSurface` and `uintptr_t` are all 64-bit.
+
+The existing function ID, parameter count, field order and `d_eglDestroySurface` dispatch remain unchanged. Its existing backend behavior is preserved: unknown surfaces return `EGL_FALSE`, current surfaces are marked for deferred destruction, and non-current surfaces are removed from the process surface map. This records the inspected public host implementation only and does not establish the unavailable proprietary Android guest producer ABI.
