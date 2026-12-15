@@ -8,11 +8,11 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 
 ## Current Express protocol hardening checkpoint
 
-- Latest integrated main: Chunk 245, PR #200, merge commit `8dfb0a695986dcce683ee7adbc072fb97df24b2e`.
-- Chunk 245 exact-head MergeGuard [49602730893](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49602730893), Express host-contract [49602731064](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49602731064) and Windows Trinity/QEMU [49602731003](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49602731003) all passed.
-- Active unit: Chunk 246, branch `chunk-246-bounded-egl-destroy-surface-payload`, hardening `FUNID_eglDestroySurface` (function ID 10027). It decodes the fixed 16-byte display/surface handle record through a standalone alignment-safe C99 `memcpy` decoder.
-- Chunk 246 validates the input descriptor's declared length, aggregate length and scatter/gather capacity before materializing only the fixed record. It verifies the host handle widths before dispatch. The original backend return and deferred-destruction behavior remain unchanged.
-- Its standalone input contract passed 21 strict C99 and ASan/UBSan checks; local CMake/CTest passed 1/1. PR-head Windows validation is pending.
+- Latest integrated main: Chunk 246, PR #201, merge commit `867878b6868e2802567cf5e2208b0cd924fc87b6`.
+- Chunk 246 exact-head Express host-contract [49628189680](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49628189680), MergeGuard [49628189648](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49628189648) and Windows Trinity/QEMU [49628189880](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49628189880) all passed.
+- Active unit: Chunk 247, branch `chunk-247-bounded-egl-terminate-payload`, hardening `FUNID_eglTerminate` (function ID 10028). It decodes the fixed eight-byte display handle record through a standalone alignment-safe C99 `memcpy` decoder.
+- Chunk 247 validates the input descriptor's declared length, aggregate length and scatter/gather capacity before materializing only the fixed record. It verifies the host display and pointer widths before dispatch. The original backend termination call remains unchanged.
+- Its standalone input contract passed 20 strict C99 and ASan/UBSan checks; local CMake/CTest passed 1/1. PR-head Windows validation is pending.
 - The guest-side producer ABI, Android runtime and physical GPU rendering remain unverified.
 
 ## Phase 0 — Establish the inherited baseline
