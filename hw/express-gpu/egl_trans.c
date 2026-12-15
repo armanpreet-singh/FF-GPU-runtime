@@ -11,6 +11,10 @@
 
 #include "express-gpu/egl_trans.h"
 #include "express-gpu/express_gpu_egl_attributes.h"
+#include "express-gpu/express_gpu_egl_queue_buffer_payload.h"
+
+#include <stdint.h>
+#include <string.h>
 
 #include "express-gpu/egl_config.h"
 #include "express-gpu/egl_context.h"
@@ -68,6 +72,53 @@ static EGLint *copy_bounded_egl_int_attrib_list(
 
     memcpy(copy, data, list_size);
     return copy;
+}
+
+/* Validate and materialize only the fixed prefix needed by an EGL call. */
+static int egl_guest_payload_capacity(const Call_Para *para,
+                                      size_t required_size)
+{
+    size_t scatter_size = 0;
+
+    if (para == NULL || para->data == NULL ||
+        para->data->scatter_data == NULL || para->data->num == 0 ||
+        para->data_len < required_size ||
+        para->data->all_len < required_size) {
+        return 0;
+    }
+
+    return direct_express_sg_total(para->data->scatter_data,
+        para->data->num, &scatter_size) == DIRECT_EXPRESS_SG_OK &&
+        scatter_size >= required_size;
+}
+
+static void *egl_get_guest_payload(const Call_Para *para,
+                                   size_t required_size, int *allocated)
+{
+    int direct_flag = 0;
+    void *payload;
+
+    if (allocated == NULL) return NULL;
+    *allocated = 0;
+
+    if (!egl_guest_payload_capacity(para, required_size)) return NULL;
+
+    payload = get_direct_ptr(para->data, &direct_flag);
+    if (payload != NULL) return payload;
+    if (direct_flag != 0 || required_size == 0) return NULL;
+
+    payload = g_try_malloc(required_size);
+    if (payload == NULL) return NULL;
+
+    if (host_guest_buffer_exchange(para->data->scatter_data,
+            para->data->num, (unsigned char *)payload, 0,
+            required_size, 1) != DIRECT_EXPRESS_SG_OK) {
+        g_free(payload);
+        return NULL;
+    }
+
+    *allocated = 1;
+    return payload;
 }
 
 void egl_decode_invoke(Render_Thread_Context *context, Direct_Express_Call *call)
@@ -1889,56 +1940,37 @@ void egl_decode_invoke(Render_Thread_Context *context, Direct_Express_Call *call
     break;
 
     case FUNID_eglQueueBuffer:
-
     {
-
-        uint64_t gbuffer_id;
+        uint64_t gbuffer_id = 0;
+        int32_t composer_value = 0;
         int is_composer;
-
+        unsigned char *payload = NULL;
+        int payload_allocated = 0;
+        int decoded;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_eglQueueBuffer)
-        {
+
+        if (para_num < PARA_NUM_MIN_eglQueueBuffer ||
+            sizeof(is_composer) != sizeof(composer_value)) {
             break;
         }
 
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
-
-        temp_len = all_para[0].data_len;
-        if (temp_len < 12 * 1)
-        {
+        payload = egl_get_guest_payload(&all_para[0],
+            EXPRESS_GPU_EGL_QUEUE_BUFFER_PAYLOAD_BYTES, &payload_allocated);
+        if (payload == NULL) {
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
-        if (temp == NULL)
-        {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
+        decoded = express_gpu_egl_queue_buffer_payload_decode(payload,
+            EXPRESS_GPU_EGL_QUEUE_BUFFER_PAYLOAD_BYTES, &gbuffer_id,
+            &composer_value);
+        if (payload_allocated) {
+            g_free(payload);
         }
-
-        unsigned int temp_loc = 0;
-
-        gbuffer_id = *(uint64_t *)(temp + temp_loc);
-        temp_loc += sizeof(uint64_t);
-
-        is_composer = *(int *)(temp + temp_loc);
-        temp_loc += sizeof(int);
-
-        if (temp_len < temp_loc)
-        {
+        if (!decoded) {
             break;
         }
 
+        is_composer = (int)composer_value;
         d_eglQueueBuffer(egl_context, gbuffer_id, is_composer);
     }
     break;

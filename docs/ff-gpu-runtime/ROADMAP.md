@@ -8,10 +8,11 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 
 ## Current Express protocol hardening checkpoint
 
-- Latest integrated main: Chunk 237, PR #192, merge commit `2c76d0d181b7059952f34086173a6846d8f31625`.
-- Validation: exact-head Express host-contract [49550257985](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49550257985), MergeGuard [49550257906](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49550257906), full Windows Trinity/QEMU [49550258099](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49550258099), post-merge Express host-contract [49552318342](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49552318342) and post-merge Windows Trinity/QEMU [49552318450](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49552318450) passed.
-- Active next unit: Chunk 238, `FUNID_glTexBufferRange` (function ID 408). Replace the packed 28-byte target/internalformat/buffer/offset/size record's unaligned typed reads and descriptor-sized fallback allocation with a C99 `memcpy` decoder and exact bounded guest-payload materialization. Preserve the function ID, one-parameter guard, signed 64-bit offset/size values, guest buffer mapping and DSA/non-DSA dispatch.
-- Chunk 237 is integrated; Chunk 238's 29 local strict C99 contract checks passed. PR-head validation remains pending.
+- Latest integrated main: Chunk 238, PR #193, merge commit `9bc28559cca1ff6e9e19b25ac548a9f924bfad6b`.
+- Post-merge Express host-contract [49557299072](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49557299072) and Windows Trinity/QEMU [49557299148](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49557299148) both passed.
+- Active unit: Chunk 239, PR [#194](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/194), hardening `FUNID_eglQueueBuffer` (function ID 10043). It decodes the host-observed packed 12-byte `uint64_t` graphic-buffer ID plus signed 32-bit composer flag without unaligned reads or descriptor-sized fallback allocation.
+- Chunk 239 validates declared and aggregate guest-buffer capacity, copies only the fixed 12-byte prefix when required, and preserves the existing one-parameter contract and `d_eglQueueBuffer` dispatch.
+- Local strict C99 and ASan/UBSan validation passed all 21 payload contract checks. PR-head CI remains pending.
 - The guest-side producer ABI, Android runtime and physical GPU rendering remain unverified.
 
 ## Phase 0 — Establish the inherited baseline
