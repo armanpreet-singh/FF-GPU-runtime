@@ -1,13 +1,20 @@
-## 0. Current checkpoint: Chunk 234 development (2026-12-15)
+## 0. Current checkpoint: Chunk 235 development (2026-12-15)
 
-- Latest integrated main: Chunk 233, PR [#188](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/188), merge commit `8a643e88e2b4f1bd8c944759c2971373339ba0a5`, based on Chunk 232 at `6b16ec3f88975670d17c72c4198a6ef0ba065a24`.
-- Chunk 233 exact-head Express host-contract [49223935260](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49223935260), MergeGuard [49223935278](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49223935278) and full Windows Trinity/QEMU [49223935281](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49223935281) passed. Post-merge main host-contract [49225041925](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49225041925) and full Windows Trinity/QEMU [49225041931](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49225041931) passed.
-- Active branch: `chunk-234-bounded-bind-image-texture`, based on the verified Chunk 233 merge commit above.
-- Chunk 234 target: `FUNID_glBindImageTexture` (function ID 388, one-parameter guard). Its inspected input is one packed 25-byte record: `GLuint unit`, `GLuint texture`, `GLint level`, one-byte `GLboolean layered`, `GLint layer`, `GLenum access`, and `GLenum format`.
-- The prior handler first inspected `data_len`, then materialized the whole descriptor and read its fields using typed pointer casts. The `layer` field starts at byte offset 13, so the 32-bit read is unaligned. The handler only consumes the first 25 bytes.
-- Chunk 234 adds an alignment-safe C99 decoder using `memcpy`, clears outputs on failure, ignores descriptor tail bytes, checks host GL field widths and materializes exactly the fixed 25-byte header through `glv3_get_guest_payload`. The function ID, parameter count, field order, texture-ID translation and GL dispatch are preserved.
-- A dedicated C99 contract test covers exact and unaligned records, signed/unsigned boundary bit patterns, descriptor tails, truncation, null input and missing output pointers. Production Makefile and host-contract CTest/workflow registration are included.
-- Chunk 234 PR-head, MergeGuard and full Windows Trinity/QEMU validation are pending. Host-side checks do not establish the proprietary Android guest producer ABI or Android runtime behavior.
+- Latest integrated main: Chunk 234, PR [#189](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/189), merge commit `25fad170c5bb8bc9ff85a00b2372c759e0e930c8`.
+- Chunk 234 exact-head Express host-contract [49537203607](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49537203607), MergeGuard [49537203661](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49537203661) and full Windows Trinity/QEMU [49537203553](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49537203553) passed. Post-merge main Express host-contract [49539619481](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49539619481) and full Windows Trinity/QEMU [49539619321](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49539619321) also passed.
+- Active branch: `chunk-235-bounded-dispatch-compute-payload`, based on verified Chunk 234 main commit `25fad170c5bb8bc9ff85a00b2372c759e0e930c8`.
+- Chunk 235 target: `FUNID_glDispatchCompute` (function ID 393, one-parameter guard). The host handler consumes three consecutive 32-bit `GLuint` values in X/Y/Z order, for a fixed 12-byte input header.
+- The previous handler checked a minimum length but then read the three values through typed pointer casts and allocated/copied the entire descriptor when direct access was unavailable. The values are unsigned group counts passed to the existing `glDispatchCompute` call.
+- Chunk 235 adds a standalone C99 `memcpy` decoder, clears outputs on malformed input, ignores descriptor tail bytes, verifies the host `GLuint` width and materializes exactly the fixed 12-byte prefix through `glv3_get_guest_payload`. The function ID, parameter count, X/Y/Z ordering and GL dispatch remain unchanged.
+- A dedicated C99 contract test covers exact and unaligned input, field order, high-bit and boundary values, descriptor tails, truncation, null input and missing output pointers. Production Makefile, CTest, workflow path filters, README inventory and protocol documentation are updated.
+- Exact-head Express host-contract, MergeGuard and Windows Trinity/QEMU checks are required before merge, followed by both post-merge workflows.
+- Host-side tests and Windows build validation do not establish the proprietary Android guest producer ABI, Android runtime compatibility or physical GPU rendering.
+
+## Historical checkpoint: Chunk 234 (2026-12-15)
+
+- PR [#189](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/189) merged Chunk 234 into main at `25fad170c5bb8bc9ff85a00b2372c759e0e930c8`.
+- Exact-head Express host-contract [49537203607](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49537203607), MergeGuard [49537203661](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49537203661) and Windows Trinity/QEMU [49537203553](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49537203553) passed. Post-merge Express host-contract [49539619481](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49539619481) and Windows Trinity/QEMU [49539619321](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49539619321) passed.
+- Chunk 234 hardens the packed 25-byte `FUNID_glBindImageTexture` (function ID 388) record with alignment-safe decoding and exact bounded payload materialization. Its ABI field order and texture-ID translation are unchanged.
 
 ## Historical checkpoint: Chunk 233 (2026-12-14)
 

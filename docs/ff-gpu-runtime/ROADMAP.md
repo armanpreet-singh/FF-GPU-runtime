@@ -8,10 +8,10 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 
 ## Current Express protocol hardening checkpoint
 
-- Latest integrated main: Chunk 233, PR #188, merge commit `8a643e88e2b4f1bd8c944759c2971373339ba0a5`.
-- Validation: exact-head Express host-contract [49223935260], MergeGuard [49223935278], Windows Trinity/QEMU [49223935281], post-merge Express host-contract [49225041925] and post-merge Windows Trinity/QEMU [49225041931] all passed.
-- Active next unit: Chunk 234, `FUNID_glBindImageTexture` (function ID 388). Replace the unaligned 25-byte packed-record reads and full-descriptor materialization with a fixed-size alignment-safe decoder and bounded guest-payload access. Preserve the existing packed layout, function ID and texture-ID translation.
-- The guest-side producer ABI and Android runtime remain unverified. Chunk 234 PR-head and Windows Trinity/QEMU validation are pending.
+- Latest integrated main: Chunk 234, PR #189, merge commit `25fad170c5bb8bc9ff85a00b2372c759e0e930c8`.
+- Validation: exact-head Express host-contract [49537203607](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49537203607), MergeGuard [49537203661](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49537203661), Windows Trinity/QEMU [49537203553](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49537203553), post-merge Express host-contract [49539619481](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49539619481) and post-merge Windows Trinity/QEMU [49539619321](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49539619321) all passed.
+- Active next unit: Chunk 235, `FUNID_glDispatchCompute` (function ID 393). Replace the three unaligned `GLuint` reads and descriptor-sized fallback allocation with an alignment-safe decoder and exact 12-byte guest-payload materialization. Preserve the three workgroup-count values, function ID and OpenGL dispatch.
+- The guest-side producer ABI, Android runtime and physical GPU rendering remain unverified.
 
 ## Phase 0 — Establish the inherited baseline
 
