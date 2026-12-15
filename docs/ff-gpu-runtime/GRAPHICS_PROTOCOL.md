@@ -2238,3 +2238,11 @@ The inspected `FUNID_glTexBufferRange` handler (function ID 408, retaining its o
 Chunk 238 decodes all five fields through a standalone C99 `memcpy` helper and verifies the host GL field widths before conversion. The runtime materializes only the fixed 28-byte prefix through `glv3_get_guest_payload`; additional descriptor capacity is ignored. Signed range values, including negative and boundary values, are preserved for normal OpenGL parameter validation. The function ID, parameter count, field order, guest buffer-ID translation and DSA/non-DSA dispatch remain unchanged.
 
 This records the inspected public host implementation only and does not establish the unavailable proprietary Android guest producer ABI.
+
+### Fixed eglQueueBuffer input record (Chunk 239)
+
+The inspected `FUNID_eglQueueBuffer` handler (function ID 10043, retaining its one-parameter guard) consumes a packed 12-byte record: an unsigned 64-bit graphic-buffer ID at byte offset 0 followed by a signed 32-bit composer flag at byte offset 8.
+
+Chunk 239 decodes both fields through a standalone C99 `memcpy` helper and materializes only the fixed 12-byte prefix after validating the descriptor's declared length, aggregate length and scatter/gather capacity. Additional descriptor capacity is ignored. The existing function ID, parameter count, field order and `d_eglQueueBuffer` dispatch remain unchanged.
+
+This records the inspected public host implementation only and does not establish the unavailable proprietary Android guest producer ABI.
