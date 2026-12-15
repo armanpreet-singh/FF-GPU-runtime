@@ -1,13 +1,19 @@
-## 0. Current checkpoint: Chunk 246 development (2026-12-16)
+## 0. Current checkpoint: Chunk 247 development (2026-12-16)
 
-- Latest integrated main: Chunk 245, PR [#200](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/200), merge commit `8dfb0a695986dcce683ee7adbc072fb97df24b2e`.
-- Chunk 245 exact-head MergeGuard [49602730893](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49602730893), Express host-contract [49602731064](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49602731064) and Windows Trinity/QEMU [49602731003](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49602731003) all passed.
-- Active branch: `chunk-246-bounded-egl-destroy-surface-payload`, based on Chunk 245 main commit `8dfb0a695986dcce683ee7adbc072fb97df24b2e`.
-- Chunk 246 target: `FUNID_eglDestroySurface` (function ID 10027, one-parameter guard). The inspected host handler consumes a packed 16-byte record: a 64-bit display handle at offset 0 followed by a 64-bit surface handle at offset 8.
-- Chunk 246 adds a standalone C99 `memcpy` decoder and replaces the handler's unaligned typed reads and full-descriptor temporary allocation with fixed-prefix materialization. It validates declared length, `Guest_Mem.all_len` and aggregate scatter/gather capacity before decoding, then verifies `EGLDisplay`, `EGLSurface` and `uintptr_t` widths before restoring handles.
-- The existing function ID, parameter count, field order and `d_eglDestroySurface` dispatch remain unchanged. The backend still returns false for unknown surfaces, marks a current surface for deferred destruction, and removes a non-current surface from the process map.
-- The standalone payload contract passed all 21 checks with strict C99 warnings and with AddressSanitizer plus UndefinedBehaviorSanitizer. The isolated CMake/CTest target passed (1/1). PR-head Windows validation is pending.
+- Latest integrated main: Chunk 246, PR [#201](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/201), merge commit `867878b6868e2802567cf5e2208b0cd924fc87b6`.
+- Chunk 246 exact-head Express host-contract [49628189680](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49628189680), MergeGuard [49628189648](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49628189648) and Windows Trinity/QEMU [49628189880](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49628189880) all passed.
+- Active branch: `chunk-247-bounded-egl-terminate-payload`, based on Chunk 246 main commit `867878b6868e2802567cf5e2208b0cd924fc87b6`.
+- Chunk 247 target: `FUNID_eglTerminate` (function ID 10028, one-parameter guard). The inspected host handler consumes one fixed eight-byte record containing a 64-bit display handle at offset 0.
+- Chunk 247 adds a standalone C99 `memcpy` decoder and replaces the handler's unaligned typed read and full-descriptor temporary allocation with fixed-prefix materialization. It validates declared length, `Guest_Mem.all_len` and aggregate scatter/gather capacity before decoding, then verifies `EGLDisplay` and `uintptr_t` widths before restoring the handle.
+- The existing function ID, parameter count, field order and `d_eglTerminate` dispatch remain unchanged.
+- The standalone payload contract passed all 20 checks with strict C99 warnings and with AddressSanitizer plus UndefinedBehaviorSanitizer. The isolated CMake/CTest target passed (1/1). PR-head Windows validation is pending.
 - This is host-side input-boundary hardening only. It does not establish the proprietary Android guest producer ABI, Android runtime behavior or physical GPU rendering.
+
+## Historical checkpoint: Chunk 246 (2026-12-16)
+
+- PR [#201](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/201) merged Chunk 246 into main at `867878b6868e2802567cf5e2208b0cd924fc87b6`.
+- Exact-head Express host-contract [49628189680](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49628189680), MergeGuard [49628189648](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49628189648) and Windows Trinity/QEMU [49628189880](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49628189880) passed.
+- Chunk 246 hardens `FUNID_eglDestroySurface` (function ID 10027), preserving the existing false return for unknown handles and deferred destruction of current surfaces while bounding its 16-byte input record.
 
 ## Historical checkpoint: Chunk 245 (2026-12-15)
 
