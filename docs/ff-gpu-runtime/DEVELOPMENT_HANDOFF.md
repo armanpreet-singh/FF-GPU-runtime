@@ -1,13 +1,19 @@
-## 0. Current checkpoint: Chunk 247 development (2026-12-16)
+## 0. Current checkpoint: Chunk 248 development (2026-12-16)
 
-- Latest integrated main: Chunk 246, PR [#201](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/201), merge commit `867878b6868e2802567cf5e2208b0cd924fc87b6`.
-- Chunk 246 exact-head Express host-contract [49628189680](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49628189680), MergeGuard [49628189648](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49628189648) and Windows Trinity/QEMU [49628189880](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49628189880) all passed.
-- Active branch: `chunk-247-bounded-egl-terminate-payload`, based on Chunk 246 main commit `867878b6868e2802567cf5e2208b0cd924fc87b6`.
-- Chunk 247 target: `FUNID_eglTerminate` (function ID 10028, one-parameter guard). The inspected host handler consumes one fixed eight-byte record containing a 64-bit display handle at offset 0.
-- Chunk 247 adds a standalone C99 `memcpy` decoder and replaces the handler's unaligned typed read and full-descriptor temporary allocation with fixed-prefix materialization. It validates declared length, `Guest_Mem.all_len` and aggregate scatter/gather capacity before decoding, then verifies `EGLDisplay` and `uintptr_t` widths before restoring the handle.
-- The existing function ID, parameter count, field order and `d_eglTerminate` dispatch remain unchanged.
+- Latest integrated main: Chunk 247, PR [#202](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/202), merge commit `2f246247a5051424ffbb63cb175e2c8d473cd25e`.
+- Chunk 247 exact-head MergeGuard [49634556640](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49634556640), Express host-contract [49634556748](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49634556748) and Windows Trinity/QEMU [49634556855](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49634556855) all passed.
+- Active branch: `chunk-248-bounded-egl-iam-composer-payload`, based on Chunk 247 main commit `2f246247a5051424ffbb63cb175e2c8d473cd25e`.
+- Chunk 248 target: `FUNID_eglIamComposer` (function ID 10029, one-parameter guard). The inspected host handler consumes one fixed eight-byte record containing a 64-bit `EGLSurface` handle at offset 0. The process ID comes independently from `call->process_id` and is passed to the backend as an unsigned integer.
+- Chunk 248 adds a standalone C99 `memcpy` decoder and replaces the handler's unaligned typed read and full-descriptor temporary allocation with fixed-prefix materialization. It validates declared length, `Guest_Mem.all_len` and aggregate scatter/gather capacity before decoding, then verifies `EGLSurface` and `uintptr_t` widths before restoring the handle.
+- The existing function ID, parameter count, field order, call-metadata process ID and `d_eglIamComposer` backend dispatch remain unchanged. The backend continues to set the composer PID in the static context snapshot and marks the looked-up surface as the composer surface.
 - The standalone payload contract passed all 20 checks with strict C99 warnings and with AddressSanitizer plus UndefinedBehaviorSanitizer. The isolated CMake/CTest target passed (1/1). PR-head Windows validation is pending.
 - This is host-side input-boundary hardening only. It does not establish the proprietary Android guest producer ABI, Android runtime behavior or physical GPU rendering.
+
+## Historical checkpoint: Chunk 247 (2026-12-16)
+
+- PR [#202](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/202) merged Chunk 247 into main at `2f246247a5051424ffbb63cb175e2c8d473cd25e`.
+- Exact-head MergeGuard [49634556640](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49634556640), Express host-contract [49634556748](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49634556748) and Windows Trinity/QEMU [49634556855](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49634556855) passed.
+- Chunk 247 hardens `FUNID_eglTerminate` (function ID 10028), preserving its one-parameter contract and `d_eglTerminate` dispatch while bounding its fixed eight-byte input record.
 
 ## Historical checkpoint: Chunk 246 (2026-12-16)
 
