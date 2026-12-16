@@ -197,3 +197,96 @@ Perform these in order and record the output before changing the guest image or 
 ---
 
 **Acceptance gate remains blocked:** Android must reach a stable desktop, report `sys.boot_completed=1`, and pass ADB-over-TCP checks before this run can be considered a successful Android guest smoke test. FF-GPU Express rendering and physical GPU presentation require separate evidence.
+
+## 11. Upstream Trinity guest-package and launch-contract investigation (2026-12-16)
+
+A follow-up inspection of the official upstream Trinity sources identified a major compatibility gap in the first physical test. The earlier local test used a stock Android-x86 9.0-r2 ISO and a newly created QCOW2 disk, but it did **not** follow the launch configuration documented by Trinity.
+
+### 11.1 Official guest package exists, but guest source remains proprietary
+
+The official Trinity project website states that its guest-side implementation is proprietary, while the guest OS images are distributed. The official `Trinity-Release` GitHub release provides a `Trinity.zip` package containing the emulator executable and guest image pair named `Android_x86_64.iso` and `hda.img`.
+
+Release metadata observed from GitHub:
+
+- Release tag: `Trinity-Release`
+- Asset: `Trinity.zip`
+- Asset size: 1,046,698,644 bytes (about 998 MiB)
+- Asset last updated: 2024-03-22
+- Download URL: https://github.com/TrinityEmulator/TrinityEmulator/releases/download/Trinity-Release/Trinity.zip
+- Release page: https://github.com/TrinityEmulator/TrinityEmulator/releases/tag/Trinity-Release
+
+The release metadata does not publish a SHA-256 digest for this asset. If downloaded, record a locally calculated SHA-256 and the exact source URL, but do not describe that hash as publisher-verified.
+
+The public guest driver/producer source still has no discoverable repository or versioned ABI specification. The official binary guest images are therefore the practical upstream compatibility artifact; they are not a substitute for guest source code or a public ABI contract.
+
+### 11.2 The documented upstream QEMU launch command
+
+The official Trinity README documents the following Hyper-V/WHPX command-line contract (paths and host-forward bind address can be adapted for local use):
+
+```text
+x86_64-softmmu/qemu-system-x86_64.exe
+  -accel whpx
+  -cpu android64
+  -m 4096
+  -smp 4
+  -machine usb=on
+  -device usb-kbd
+  -device usb-tablet
+  -boot menu=on
+  -soundhw hda
+  -net nic
+  -net user,hostfwd=tcp::5555-:5555
+  -device direct-express-pci
+  -display sdl
+  -hda hda.img
+  -cdrom Android_x86_64.iso
+```
+
+The first physical test omitted or differed from several important parts of this command:
+
+| Upstream setting | First local test |
+| --- | --- |
+| `-cpu android64` | No explicit CPU model was selected |
+| `-device direct-express-pci` | Custom Direct-Express PCI device was omitted |
+| `-machine usb=on` | Used `-machine q35` |
+| `-device usb-kbd` and `usb-tablet` | Omitted |
+| `-soundhw hda` | Omitted |
+| `Android_x86_64.iso` from Trinity release | Used stock Android-x86 9.0-r2 ISO |
+| Paired `hda.img` from Trinity release | Created a new 16 GiB QCOW2 disk |
+
+### 11.3 Why the CPU model matters
+
+The local source contains the `android64` CPU model in `target/i386/cpu.c`. Its source comment explicitly says it is a qemu64 variant that exposes the additional SSSE3, SSE4.1 and SSE4.2 instruction sets required for Android's x86_64 ABI. The first test did not request this CPU model.
+
+This is a plausible contributor to the observed Android runtime/Zygote failure, but it has not yet been proven to be the root cause. It must be tested with the official guest image and the documented CPU model before drawing a conclusion.
+
+### 11.4 Why the Direct-Express device matters
+
+The local source registers `direct-express-pci` as a VirtIO PCI wrapper around the `direct-express` VirtIO device. The host device realizes a VirtIO queue and dispatches guest descriptors to the Express transport worker. The official Trinity command includes this device. The first test omitted it, so it did not expose the intended custom guest-to-host transport even if Android booted.
+
+The omission does not by itself prove why Zygote crashed, but it makes that run unsuitable as an end-to-end Express graphics test.
+
+### 11.5 Upstream installation workflow correction
+
+The official Trinity Guest OS Installation Guide says to use GPT in the partition editor, create/write the partition, format ext4, and answer Yes to the installer's boot-option prompts. It recommends rebooting after installation rather than selecting immediate run, because immediate run can initially have a low display resolution.
+
+The earlier local instructions selected No when asked about GPT and created a legacy MBR-style primary partition. That diverged from the official Trinity guide. This is recorded as a procedure deviation, not asserted as the cause of the runtime failure.
+
+### 11.6 Relevant upstream boot-stall report
+
+Official upstream issue [#1, “Stuck at android screen”](https://github.com/TrinityEmulator/TrinityEmulator/issues/1) documents another Windows/Hyper-V Android splash-screen stall. A Trinity maintainer replied that the reported issue might be Hyper-V-related and asked the reporter to try the latest release, noting that the issue had been fixed. The maintainer also discussed reducing guest RAM on a 16 GiB host in that reporter's specific hardware context.
+
+This history shows that guest splash stalls have occurred in the upstream project. It does not prove the same root cause applies to this host.
+
+### 11.7 Revised next test
+
+Before more Android init, SELinux or graphics-console debugging:
+
+1. Check that the local QEMU binary exposes both `android64` in `-cpu help` and `direct-express-pci` in `-device help`.
+2. Download the official `Trinity.zip` release asset and inspect its archive entries and uncompressed sizes before extracting. Keep the existing stock ISO, base disk and overlays unchanged.
+3. Use the official `Android_x86_64.iso` and matching `hda.img` together. Do not substitute the stock Android-x86 ISO or the locally created generic disk for this compatibility test.
+4. Launch the local FF-GPU QEMU binary using the documented upstream device/CPU/machine settings, adding the already validated `-L <repo>\\pc-bios` firmware search path and keeping ADB forwarded to host loopback only.
+5. Record whether the official guest reaches its desktop, whether Zygote and `system_server` remain alive, and whether ADB transitions to `device`.
+6. Only after basic guest boot succeeds, validate the Express transport and renderer. A visible desktop by itself does not prove guest/host graphics commands are flowing.
+
+This revised test is a compatibility-baseline experiment. It must not overwrite the original guest disk or be presented as a passing FF-GPU end-to-end test until the guest and Express path are actually exercised.
