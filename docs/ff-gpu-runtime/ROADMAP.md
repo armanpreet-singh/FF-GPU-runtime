@@ -8,12 +8,12 @@ This roadmap is a sequence of engineering gates, not a list of completed feature
 
 ## Current Express protocol hardening checkpoint
 
-- Latest integrated main: Chunk 247, PR #202, merge commit `2f246247a5051424ffbb63cb175e2c8d473cd25e`.
-- Chunk 247 exact-head MergeGuard [49634556640](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49634556640), Express host-contract [49634556748](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49634556748) and Windows Trinity/QEMU [49634556855](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49634556855) all passed.
-- Active unit: Chunk 248, branch `chunk-248-bounded-egl-iam-composer-payload`, hardening `FUNID_eglIamComposer` (function ID 10029). It decodes the fixed eight-byte `EGLSurface` handle record through a standalone alignment-safe C99 `memcpy` decoder. The process ID remains sourced from call metadata, not the payload.
-- Chunk 248 validates the input descriptor's declared length, aggregate length and scatter/gather capacity before materializing only the fixed record. It verifies the host surface and pointer widths before dispatch. The existing backend composer-state update remains unchanged.
-- Its standalone input contract passed 20 strict C99 and ASan/UBSan checks; local CMake/CTest passed 1/1. PR-head Windows validation is pending.
-- The guest-side producer ABI, Android runtime and physical GPU rendering remain unverified.
+- Latest integrated main: Chunk 248, PR #203, merge commit `774b49d2c17b39a9a6ecb7feaa783966de7ac133`.
+- Chunk 248 exact-head Express host-contract [49638169796](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49638169796), MergeGuard [49638169730](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49638169730) and Windows Trinity/QEMU [49638169767](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49638169767) passed. Post-merge main host-contract [49639839727](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49639839727) and Windows Trinity/QEMU [49639839566](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49639839566) also passed.
+- Active unit: Chunk 249 on branch `chunk-249-bounded-egl-get-display-payload`, hardening `FUNID_eglGetDisplay` (function ID 10030). The host handler consumes a fixed 16-byte record with an eight-byte `EGLNativeDisplayType` followed by an eight-byte guest `EGLDisplay`.
+- Chunk 249 uses a standalone C99 `memcpy` decoder and fixed-prefix materialization through the existing EGL guest-payload helper. The input's declared length, `Guest_Mem.all_len` and aggregate scatter/gather capacity are validated before the record is copied. Native-display, EGL-display and pointer widths are checked before restoring the host values.
+- The one-parameter contract, field order and existing `d_eglGetDisplay` backend dispatch are preserved. Contract tests and exact-head Windows validation are pending; record them only after CI completes.
+- The proprietary guest producer ABI, Android runtime and physical GPU rendering remain unverified.
 
 ## Phase 0 — Establish the inherited baseline
 

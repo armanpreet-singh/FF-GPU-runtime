@@ -2328,3 +2328,12 @@ The inspected `FUNID_eglIamComposer` handler (function ID 10029, retaining its o
 Chunk 248 decodes the surface handle through a standalone C99 `memcpy` helper and materializes only the fixed eight-byte prefix after validating the descriptor's declared length, `Guest_Mem.all_len` and aggregate scatter/gather capacity. Before restoring the handle, the runtime verifies that `EGLSurface` and `uintptr_t` are both 64-bit.
 
 The existing function ID, parameter count, payload field order, process-ID source and `d_eglIamComposer` dispatch remain unchanged. The backend continues to record the composer PID in the static context snapshot and set the selected surface's composer flag. This records the inspected public host implementation only and does not establish the unavailable proprietary Android guest producer ABI.
+
+
+### Fixed eglGetDisplay input record (Chunk 249)
+
+The inspected `FUNID_eglGetDisplay` handler (function ID 10030, retaining its one-parameter guard) consumes a fixed 16-byte record: an eight-byte `EGLNativeDisplayType` value at byte offset 0 followed by an eight-byte guest `EGLDisplay` handle at byte offset 8.
+
+Chunk 249 decodes both fields through a standalone C99 `memcpy` helper and materializes only the fixed 16-byte prefix after validating the descriptor's declared length, `Guest_Mem.all_len` and aggregate scatter/gather capacity. Before restoring the host values, the runtime verifies that `EGLNativeDisplayType`, `EGLDisplay` and `uintptr_t` are all 64-bit.
+
+The existing function ID, parameter count, field order and `d_eglGetDisplay` backend dispatch remain unchanged. This records the inspected public host implementation only and does not establish the unavailable proprietary Android guest producer ABI.
