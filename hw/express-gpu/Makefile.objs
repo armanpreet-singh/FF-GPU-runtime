@@ -53,6 +53,7 @@ common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_egl_destroy_context_payload.o
 common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_egl_destroy_surface_payload.o
 common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_egl_terminate_payload.o
 common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_egl_iam_composer_payload.o
+common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_egl_get_display_payload.o
 common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_egl_wait_sync_payload.o
 common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_egl_client_wait_sync_payload.o
 common-obj-$(CONFIG_EXPRESS_GPU) += express_gpu_egl_get_sync_attrib_payload.o
