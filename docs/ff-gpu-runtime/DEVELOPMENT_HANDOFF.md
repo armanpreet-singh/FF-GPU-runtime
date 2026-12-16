@@ -1,13 +1,20 @@
-## 0. Current checkpoint: Chunk 248 development (2026-12-16)
+## 0. Current checkpoint: Chunk 249 development (2026-12-16)
 
-- Latest integrated main: Chunk 247, PR [#202](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/202), merge commit `2f246247a5051424ffbb63cb175e2c8d473cd25e`.
-- Chunk 247 exact-head MergeGuard [49634556640](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49634556640), Express host-contract [49634556748](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49634556748) and Windows Trinity/QEMU [49634556855](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49634556855) all passed.
-- Active branch: `chunk-248-bounded-egl-iam-composer-payload`, based on Chunk 247 main commit `2f246247a5051424ffbb63cb175e2c8d473cd25e`.
-- Chunk 248 target: `FUNID_eglIamComposer` (function ID 10029, one-parameter guard). The inspected host handler consumes one fixed eight-byte record containing a 64-bit `EGLSurface` handle at offset 0. The process ID comes independently from `call->process_id` and is passed to the backend as an unsigned integer.
-- Chunk 248 adds a standalone C99 `memcpy` decoder and replaces the handler's unaligned typed read and full-descriptor temporary allocation with fixed-prefix materialization. It validates declared length, `Guest_Mem.all_len` and aggregate scatter/gather capacity before decoding, then verifies `EGLSurface` and `uintptr_t` widths before restoring the handle.
-- The existing function ID, parameter count, field order, call-metadata process ID and `d_eglIamComposer` backend dispatch remain unchanged. The backend continues to set the composer PID in the static context snapshot and marks the looked-up surface as the composer surface.
-- The standalone payload contract passed all 20 checks with strict C99 warnings and with AddressSanitizer plus UndefinedBehaviorSanitizer. The isolated CMake/CTest target passed (1/1). PR-head Windows validation is pending.
+- Latest integrated main: Chunk 248, PR [#203](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/203), merge commit `774b49d2c17b39a9a6ecb7feaa783966de7ac133`.
+- Chunk 248 exact-head Express host-contract [49638169796](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49638169796), MergeGuard [49638169730](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49638169730) and Windows Trinity/QEMU [49638169767](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49638169767) all passed.
+- Post-merge main Express host-contract [49639839727](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49639839727) and Windows Trinity/QEMU [49639839566](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49639839566) both passed.
+- Active branch: `chunk-249-bounded-egl-get-display-payload`, based on Chunk 248 merge commit `774b49d2c17b39a9a6ecb7feaa783966de7ac133`.
+- Chunk 249 target: `FUNID_eglGetDisplay` (function ID 10030, one-parameter guard). The inspected handler consumes one fixed 16-byte record: 64-bit `EGLNativeDisplayType` at offset 0, followed by 64-bit guest `EGLDisplay` at offset 8.
+- Chunk 249 replaces both unaligned typed reads and full-descriptor temporary allocation with an alignment-safe C99 `memcpy` decoder and fixed-prefix materialization through `egl_get_guest_payload`. The wrapper validates declared length, `Guest_Mem.all_len` and aggregate scatter/gather capacity, then verifies native-display, EGL-display and pointer widths before restoring the values.
+- The existing function ID, one-parameter guard, field order and `d_eglGetDisplay` dispatch remain unchanged. The standalone C99 contract test covers unaligned input, exact and oversized descriptor lengths, ordering, zero/high-bit values, truncation and invalid pointers. Exact-head Windows CI is pending; do not record it as passed until the workflows complete.
 - This is host-side input-boundary hardening only. It does not establish the proprietary Android guest producer ABI, Android runtime behavior or physical GPU rendering.
+
+## Historical checkpoint: Chunk 248 (2026-12-16)
+
+- PR [#203](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/203) merged Chunk 248 into main at `774b49d2c17b39a9a6ecb7feaa783966de7ac133`.
+- Exact-head Express host-contract [49638169796](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49638169796), MergeGuard [49638169730](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49638169730) and Windows Trinity/QEMU [49638169767](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49638169767) passed.
+- Post-merge main Express host-contract [49639839727](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49639839727) and Windows Trinity/QEMU [49639839566](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49639839566) passed.
+- Chunk 248 hardens `FUNID_eglIamComposer` (function ID 10029), preserving its one-parameter contract, call-metadata process ID source and `d_eglIamComposer` dispatch while bounding its fixed eight-byte input record.
 
 ## Historical checkpoint: Chunk 247 (2026-12-16)
 
