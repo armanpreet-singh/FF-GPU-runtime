@@ -210,6 +210,8 @@ void d_glTexImage2D_without_bound(void *context, GLenum target, GLint level, GLi
         }
         else
         {
+            /* Core DSA does not provide EXT image-definition entry points. */
+            texture_binding_status_sync(context, target);
             glTexImage2D(target, level, internalformat, width, height, border, format, type, NULL);
         }
 
@@ -226,6 +228,8 @@ void d_glTexImage2D_without_bound(void *context, GLenum target, GLint level, GLi
     }
     else
     {
+        /* Core DSA does not provide EXT image-definition entry points. */
+        texture_binding_status_sync(context, target);
         glTexImage2D(target, level, internalformat, width, height, border, format, type, NULL);
     }
 }
@@ -265,6 +269,8 @@ void d_glTexImage2D_with_bound(void *context, GLenum target, GLint level, GLint 
     }
     else
     {
+        /* Core DSA does not provide EXT image-definition entry points. */
+        texture_binding_status_sync(context, target);
         glTexImage2D(target, level, internalformat, width, height, border, format, type, (void *)pixels);
     }
 }
@@ -494,6 +500,8 @@ void d_glTexImage3D_without_bound(void *context, GLenum target, GLint level, GLi
         }
         else
         {
+            /* Core DSA does not provide EXT image-definition entry points. */
+            texture_binding_status_sync(context, target);
             glTexImage3D(target, level, internalformat, width, height, depth, border, format, type, NULL);
         }
         return;
@@ -511,6 +519,8 @@ void d_glTexImage3D_without_bound(void *context, GLenum target, GLint level, GLi
     }
     else
     {
+        /* Core DSA does not provide EXT image-definition entry points. */
+        texture_binding_status_sync(context, target);
         glTexImage3D(target, level, internalformat, width, height, depth, border, format, type, 0);
     }
 }
@@ -532,6 +542,8 @@ void d_glTexImage3D_with_bound(void *context, GLenum target, GLint level, GLint 
     }
     else
     {
+        /* Core DSA does not provide EXT image-definition entry points. */
+        texture_binding_status_sync(context, target);
         glTexImage3D(target, level, internalformat, width, height, depth, border, format, type, (void *)pixels);
     }
 }
@@ -633,6 +645,8 @@ void d_glCompressedTexImage3D_without_bound(void *context, GLenum target, GLint 
         }
         else
         {
+            /* Core DSA does not provide EXT image-definition entry points. */
+            texture_binding_status_sync(context, target);
             glCompressedTexImage3D(target, level, internalformat, width, height, depth, border, imageSize, NULL);
         }
         return;
@@ -646,6 +660,8 @@ void d_glCompressedTexImage3D_without_bound(void *context, GLenum target, GLint 
     }
     else
     {
+        /* Core DSA does not provide EXT image-definition entry points. */
+        texture_binding_status_sync(context, target);
         glCompressedTexImage3D(target, level, internalformat, width, height, depth, border, imageSize, 0);
     }
 }
@@ -668,6 +684,8 @@ void d_glCompressedTexImage3D_with_bound(void *context, GLenum target, GLint lev
     }
     else
     {
+        /* Core DSA does not provide EXT image-definition entry points. */
+        texture_binding_status_sync(context, target);
         glCompressedTexImage3D(target, level, internalformat, width, height, depth, border, imageSize, (void *)data);
     }
 }
@@ -765,6 +783,8 @@ void d_glCompressedTexImage2D_without_bound(void *context, GLenum target, GLint 
         }
         else
         {
+            /* Core DSA does not provide EXT image-definition entry points. */
+            texture_binding_status_sync(context, target);
             glCompressedTexImage2D(target, level, internalformat, width, height, border, imageSize, NULL);
         }
 
@@ -779,6 +799,8 @@ void d_glCompressedTexImage2D_without_bound(void *context, GLenum target, GLint 
     }
     else
     {
+        /* Core DSA does not provide EXT image-definition entry points. */
+        texture_binding_status_sync(context, target);
         glCompressedTexImage2D(target, level, internalformat, width, height, border, imageSize, 0);
     }
 }
@@ -801,6 +823,8 @@ void d_glCompressedTexImage2D_with_bound(void *context, GLenum target, GLint lev
     }
     else
     {
+        /* Core DSA does not provide EXT image-definition entry points. */
+        texture_binding_status_sync(context, target);
         glCompressedTexImage2D(target, level, internalformat, width, height, border, imageSize, (void *)data);
     }
 }
