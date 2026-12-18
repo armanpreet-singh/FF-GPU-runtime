@@ -64,6 +64,12 @@ typedef struct Share_Resources
 
     int counter;
 
+    /* Program reflection snapshots belong to this OpenGL share group.
+     * Program names are not globally unique across independent contexts.
+     */
+    GMutex program_metadata_lock;
+    GHashTable *program_data_map;
+
     Resource_Map_Status texture_resource;
     Resource_Map_Status buffer_resource;
     Resource_Map_Status render_buffer_resource;
@@ -159,10 +165,6 @@ typedef struct Guest_Host_Map
     GLbitfield access;
 
 } Guest_Host_Map;
-
-extern GHashTable *program_is_external_map;
-
-extern GHashTable *program_data_map;
 
 void d_glGetString_special(void *context, GLenum name, GLubyte *buffer, size_t buffer_capacity);
 
