@@ -19,6 +19,27 @@
 
 #include "direct-express/express_log.h"
 
+/* Test-only override to compare EXT DSA image definitions with the
+ * bind-to-edit fallback on drivers that expose both paths.
+ * Set FF_GPU_FORCE_LEGACY_TEXTURE_IMAGE=1 in the QEMU environment.
+ */
+static int ff_use_ext_texture_image(void)
+{
+    static volatile gint ff_logged_override = 0;
+    const char *force_legacy = g_getenv("FF_GPU_FORCE_LEGACY_TEXTURE_IMAGE");
+    if (force_legacy != NULL && force_legacy[0] != '\\0')
+    {
+        if (g_atomic_int_compare_and_exchange(&ff_logged_override, 0, 1))
+        {
+            printf("[FF-TRACE] FORCE_LEGACY_TEXTURE_IMAGE enabled; "
+                   "EXT DSA image definitions bypassed\\n");
+            fflush(stdout);
+        }
+        return 0;
+    }
+    return DSA_EXT_enable == 1;
+}
+
 void prepare_unpack_texture(void *context, Guest_Mem *guest_mem, int start_loc, int end_loc);
 
 void prepare_unpack_texture(void *context, Guest_Mem *guest_mem, int start_loc, int end_loc)
@@ -204,7 +225,7 @@ void d_glTexImage2D_without_bound(void *context, GLenum target, GLint level, GLi
             glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
         }
 
-        if (DSA_EXT_enable == 1)
+        if (ff_use_ext_texture_image())
         {
             glTextureImage2DEXT(bind_texture, target, level, internalformat, width, height, border, format, type, NULL);
         }
@@ -222,7 +243,7 @@ void d_glTexImage2D_without_bound(void *context, GLenum target, GLint level, GLi
 
     prepare_unpack_texture(context, guest_mem, start_loc, end_loc);
 
-    if (DSA_EXT_enable == 1)
+    if (ff_use_ext_texture_image())
     {
         glTextureImage2DEXT(bind_texture, target, level, internalformat, width, height, border, format, type, NULL);
     }
@@ -263,7 +284,7 @@ void d_glTexImage2D_with_bound(void *context, GLenum target, GLint level, GLint 
         return;
     }
 
-    if (DSA_EXT_enable == 1)
+    if (ff_use_ext_texture_image())
     {
         glTextureImage2DEXT(bind_texture, target, level, internalformat, width, height, border, format, type, (void *)pixels);
     }
@@ -494,7 +515,7 @@ void d_glTexImage3D_without_bound(void *context, GLenum target, GLint level, GLi
             glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
         }
 
-        if (DSA_EXT_enable == 1)
+        if (ff_use_ext_texture_image())
         {
             glTextureImage3DEXT(bind_texture, target, level, internalformat, width, height, depth, border, format, type, NULL);
         }
@@ -513,7 +534,7 @@ void d_glTexImage3D_without_bound(void *context, GLenum target, GLint level, GLi
 
     prepare_unpack_texture(context, guest_mem, start_loc, end_loc);
 
-    if (DSA_EXT_enable == 1)
+    if (ff_use_ext_texture_image())
     {
         glTextureImage3DEXT(bind_texture, target, level, internalformat, width, height, depth, border, format, type, 0);
     }
@@ -536,7 +557,7 @@ void d_glTexImage3D_with_bound(void *context, GLenum target, GLint level, GLint 
         return;
     }
 
-    if (DSA_EXT_enable == 1)
+    if (ff_use_ext_texture_image())
     {
         glTextureImage3DEXT(bind_texture, target, level, internalformat, width, height, depth, border, format, type, (void *)pixels);
     }
@@ -639,7 +660,7 @@ void d_glCompressedTexImage3D_without_bound(void *context, GLenum target, GLint 
             glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
         }
 
-        if (DSA_EXT_enable == 1)
+        if (ff_use_ext_texture_image())
         {
             glCompressedTextureImage3DEXT(bind_texture, target, level, internalformat, width, height, depth, border, imageSize, NULL);
         }
@@ -654,7 +675,7 @@ void d_glCompressedTexImage3D_without_bound(void *context, GLenum target, GLint 
 
     prepare_unpack_texture(context, guest_mem, 0, imageSize);
 
-    if (DSA_EXT_enable == 1)
+    if (ff_use_ext_texture_image())
     {
         glCompressedTextureImage3DEXT(bind_texture, target, level, internalformat, width, height, depth, border, imageSize, 0);
     }
@@ -678,7 +699,7 @@ void d_glCompressedTexImage3D_with_bound(void *context, GLenum target, GLint lev
         return;
     }
 
-    if (DSA_EXT_enable == 1)
+    if (ff_use_ext_texture_image())
     {
         glCompressedTextureImage3DEXT(bind_texture, target, level, internalformat, width, height, depth, border, imageSize, (void *)data);
     }
@@ -777,7 +798,7 @@ void d_glCompressedTexImage2D_without_bound(void *context, GLenum target, GLint 
             glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
         }
 
-        if (DSA_EXT_enable == 1)
+        if (ff_use_ext_texture_image())
         {
             glCompressedTextureImage2DEXT(bind_texture, target, level, internalformat, width, height, border, imageSize, NULL);
         }
@@ -793,7 +814,7 @@ void d_glCompressedTexImage2D_without_bound(void *context, GLenum target, GLint 
 
     prepare_unpack_texture(context, guest_mem, 0, imageSize);
 
-    if (DSA_EXT_enable == 1)
+    if (ff_use_ext_texture_image())
     {
         glCompressedTextureImage2DEXT(bind_texture, target, level, internalformat, width, height, border, imageSize, 0);
     }
@@ -817,7 +838,7 @@ void d_glCompressedTexImage2D_with_bound(void *context, GLenum target, GLint lev
         return;
     }
 
-    if (DSA_EXT_enable == 1)
+    if (ff_use_ext_texture_image())
     {
         glCompressedTextureImage2DEXT(bind_texture, target, level, internalformat, width, height, border, imageSize, (void *)data);
     }
