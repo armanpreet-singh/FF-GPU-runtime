@@ -21,10 +21,6 @@
 #include "express-gpu/egl_window.h"
 #include "express-gpu/offscreen_render_thread.h"
 
-GHashTable *program_is_external_map = NULL;
-
-GHashTable *program_data_map = NULL;
-
 typedef struct Program_Data_Snapshot {
     GLchar *bytes;
     size_t length;
@@ -41,8 +37,41 @@ static void g_program_data_destroy(gpointer data)
     g_free(snapshot);
 }
 
-int init_program_data(GLuint program)
+void glv3_program_metadata_remove(Share_Resources *share_resources,
+                                  GLuint program)
 {
+    if (share_resources == NULL || program == 0) {
+        return;
+    }
+
+    g_mutex_lock(&share_resources->program_metadata_lock);
+    if (share_resources->program_data_map != NULL) {
+        g_hash_table_remove(share_resources->program_data_map,
+                            GUINT_TO_POINTER(program));
+    }
+    g_mutex_unlock(&share_resources->program_metadata_lock);
+}
+
+void glv3_program_metadata_destroy(Share_Resources *share_resources)
+{
+    if (share_resources == NULL) {
+        return;
+    }
+
+    g_mutex_lock(&share_resources->program_metadata_lock);
+    if (share_resources->program_data_map != NULL) {
+        g_hash_table_destroy(share_resources->program_data_map);
+        share_resources->program_data_map = NULL;
+    }
+    g_mutex_unlock(&share_resources->program_metadata_lock);
+    g_mutex_clear(&share_resources->program_metadata_lock);
+}
+
+int init_program_data(void *context, GLuint program)
+{
+    Opengl_Context *opengl_context = (Opengl_Context *)context;
+    Share_Resources *share_resources = opengl_context != NULL ?
+        opengl_context->resource_status.share_resources : NULL;
     GLint link_status = 0;
     GLint uniform_num = 0;
     GLint attrib_num = 0;
@@ -73,7 +102,10 @@ int init_program_data(GLuint program)
     int has_image = 0;
     int result = 0;
 
-    if (program == 0) return 0;
+    if (program == 0 || share_resources == NULL) return 0;
+
+    /* Discard a prior link snapshot before inspecting the new link result. */
+    glv3_program_metadata_remove(share_resources, program);
 
     glGetProgramiv(program, GL_LINK_STATUS, &link_status);
     if (link_status == 0) {
@@ -155,13 +187,9 @@ int init_program_data(GLuint program)
         location = glGetUniformLocation(program, name_buf);
 
         if (strstr(name_buf, "has_EGL_image_external") != NULL) {
-            if (program_is_external_map == NULL) {
-                program_is_external_map = g_hash_table_new_full(
-                    g_direct_hash, g_direct_equal, NULL, NULL);
-            }
-            if (program_is_external_map == NULL) goto cleanup;
-            g_hash_table_insert(program_is_external_map,
-                GUINT_TO_POINTER(program), GINT_TO_POINTER(1));
+            /* This marker is also queried directly when the program is used.
+             * Do not store it in a process-global table keyed only by GLuint.
+             */
             has_image = 1;
             continue;
         }
@@ -246,12 +274,6 @@ int init_program_data(GLuint program)
         memcpy(program_data, &adjusted_uniforms, sizeof(adjusted_uniforms));
     }
 
-    if (program_data_map == NULL) {
-        program_data_map = g_hash_table_new_full(
-            g_direct_hash, g_direct_equal, NULL, g_program_data_destroy);
-        if (program_data_map == NULL) goto cleanup;
-    }
-
     if (cursor > (size_t)INT_MAX) goto cleanup;
     used_bytes = cursor;
     /* Preserve the legacy returned extent: min(allocation, cursor + 10). */
@@ -262,8 +284,18 @@ int init_program_data(GLuint program)
     if (snapshot == NULL) goto cleanup;
     snapshot->bytes = program_data;
     snapshot->length = used_bytes;
-    g_hash_table_replace(program_data_map, GUINT_TO_POINTER(program),
-        snapshot);
+    g_mutex_lock(&share_resources->program_metadata_lock);
+    if (share_resources->program_data_map == NULL) {
+        share_resources->program_data_map = g_hash_table_new_full(
+            g_direct_hash, g_direct_equal, NULL, g_program_data_destroy);
+    }
+    if (share_resources->program_data_map == NULL) {
+        g_mutex_unlock(&share_resources->program_metadata_lock);
+        goto cleanup;
+    }
+    g_hash_table_replace(share_resources->program_data_map,
+                         GUINT_TO_POINTER(program), snapshot);
+    g_mutex_unlock(&share_resources->program_metadata_lock);
     snapshot = NULL;
     program_data = NULL;
     result = (int)used_bytes;
@@ -280,21 +312,25 @@ cleanup:
 void d_glUseProgram_special(void *context, GLuint program)
 {
     Opengl_Context *opengl_context = (Opengl_Context *)context;
+    GLint external_uniform_location = program != 0 ?
+        glGetUniformLocation(program, "has_EGL_image_external") : -1;
 
-    int ret = 0;
-    if (program_is_external_map != NULL)
-    {
-        ret = GPOINTER_TO_INT(g_hash_table_lookup(program_is_external_map, GUINT_TO_POINTER(program)));
-    }
+    /* Program names are share-group scoped. Query the active linked program
+     * directly instead of consulting a global GLuint-keyed lookup table.
+     */
+    opengl_context->is_using_external_program =
+        external_uniform_location >= 0 ? 1u : 0u;
 
-    if (ret == 1)
-    {
-
-        opengl_context->is_using_external_program = 1;
-    }
-    else
-    {
-        opengl_context->is_using_external_program = 0;
+    static volatile gint ff_external_program_trace_count = 0;
+    gint trace_no = g_atomic_int_add(&ff_external_program_trace_count, 1) + 1;
+    if (trace_no <= 128 || trace_no % 1000 == 0) {
+        printf("[FF-TRACE] PROGRAM_EXTERNAL_STATE call=%d context=%p "
+               "share=%p program=%u marker_location=%d external=%u\n",
+               trace_no, (void *)opengl_context,
+               (void *)opengl_context->resource_status.share_resources,
+               program, external_uniform_location,
+               opengl_context->is_using_external_program);
+        fflush(stdout);
     }
 
     glUseProgram(program);
@@ -305,7 +341,7 @@ void d_glProgramBinary_special(void *context, GLuint program, GLenum binaryForma
 
     glProgramBinary(program, binaryFormat, binary, length);
 
-    *program_data_len = init_program_data(program);
+    *program_data_len = init_program_data(context, program);
     return;
 }
 
@@ -314,36 +350,51 @@ void d_glLinkProgram_special(void *context, GLuint program, int *program_data_le
 
     glLinkProgram(program);
 
-    *program_data_len = init_program_data(program);
+    *program_data_len = init_program_data(context, program);
     return;
 }
 
 void d_glGetProgramData(void *context, GLuint program, int buf_len, void *program_data)
 {
     Guest_Mem *guest_mem = (Guest_Mem *)program_data;
+    Opengl_Context *opengl_context = (Opengl_Context *)context;
+    Share_Resources *share_resources = opengl_context != NULL ?
+        opengl_context->resource_status.share_resources : NULL;
     Program_Data_Snapshot *snapshot;
     size_t readback_bytes = 0;
 
-    (void)context;
-    if (guest_mem == NULL || program == 0 || buf_len <= 0 ||
-        program_data_map == NULL || sizeof(int) != sizeof(int32_t)) {
+    if (guest_mem == NULL || share_resources == NULL ||
+        program == 0 || buf_len <= 0 || sizeof(int) != sizeof(int32_t)) {
+        return;
+    }
+
+    /* Keep the snapshot alive until the guest copy is complete. A concurrent
+     * program deletion cannot free it while this share-group lock is held.
+     */
+    g_mutex_lock(&share_resources->program_metadata_lock);
+    if (share_resources->program_data_map == NULL) {
+        g_mutex_unlock(&share_resources->program_metadata_lock);
         return;
     }
 
     snapshot = (Program_Data_Snapshot *)g_hash_table_lookup(
-        program_data_map, GUINT_TO_POINTER(program));
+        share_resources->program_data_map, GUINT_TO_POINTER(program));
     if (snapshot == NULL || snapshot->bytes == NULL ||
         !express_gpu_gl_program_data_readback_bytes(snapshot->length,
             (int32_t)buf_len, &readback_bytes)) {
+        g_mutex_unlock(&share_resources->program_metadata_lock);
         printf("error! glGetProgramData request exceeds saved snapshot: program %u length %d\n",
             program, buf_len);
         return;
     }
 
-    express_printf("getProgramData len %d program %d map %llx\n",
-        buf_len, program, program_data_map);
+    express_printf("getProgramData len %d program %d share %p map %p\n",
+        buf_len, program, (void *)share_resources,
+        (void *)share_resources->program_data_map);
     guest_read(guest_mem, snapshot->bytes, 0, readback_bytes);
-    g_hash_table_remove(program_data_map, GUINT_TO_POINTER(program));
+    g_hash_table_remove(share_resources->program_data_map,
+                        GUINT_TO_POINTER(program));
+    g_mutex_unlock(&share_resources->program_metadata_lock);
 }
 
 void get_default_out(char *string, char *out)

@@ -19,6 +19,57 @@
 
 #include "direct-express/express_log.h"
 
+/* Test-only override to compare EXT DSA image definitions with the
+ * bind-to-edit fallback on drivers that expose both paths.
+ * Set FF_GPU_FORCE_LEGACY_TEXTURE_IMAGE=1 in the QEMU environment.
+ */
+static int ff_use_ext_texture_image(void)
+{
+    static volatile gint ff_logged_override = 0;
+    const char *force_legacy = g_getenv("FF_GPU_FORCE_LEGACY_TEXTURE_IMAGE");
+    if (force_legacy != NULL && force_legacy[0] != '\0')
+    {
+        if (g_atomic_int_compare_and_exchange(&ff_logged_override, 0, 1))
+        {
+            printf("[FF-TRACE] FORCE_LEGACY_TEXTURE_IMAGE enabled; "
+                   "EXT DSA image definitions bypassed\n");
+            fflush(stdout);
+        }
+        return 0;
+    }
+    return DSA_EXT_enable == 1;
+}
+
+static void ff_trace_pixel_unpack_state(const char *stage, GLenum target,
+                                        GLsizei width, GLsizei height,
+                                        GLenum format, GLenum type,
+                                        GLint guest_bytes, GLint64 guest_all_len)
+{
+    static volatile gint trace_count = 0;
+    gint call_no = g_atomic_int_add(&trace_count, 1) + 1;
+    if (call_no <= 128 || call_no % 1000 == 0)
+    {
+        GLint alignment = 4;
+        GLint row_length = 0;
+        GLint skip_pixels = 0;
+        GLint skip_rows = 0;
+        GLint unpack_buffer = 0;
+        glGetIntegerv(GL_UNPACK_ALIGNMENT, &alignment);
+        glGetIntegerv(GL_UNPACK_ROW_LENGTH, &row_length);
+        glGetIntegerv(GL_UNPACK_SKIP_PIXELS, &skip_pixels);
+        glGetIntegerv(GL_UNPACK_SKIP_ROWS, &skip_rows);
+        glGetIntegerv(GL_PIXEL_UNPACK_BUFFER_BINDING, &unpack_buffer);
+        printf("[FF-TRACE] PIXEL_UNPACK_STATE call=%d stage=%s target=0x%x "
+               "size=%dx%d format=0x%x type=0x%x guest_bytes=%d "
+               "guest_all_len=%lld alignment=%d row_length=%d "
+               "skip_pixels=%d skip_rows=%d pbo=%d\n",
+               call_no, stage, target, width, height, format, type,
+               guest_bytes, (long long)guest_all_len, alignment,
+               row_length, skip_pixels, skip_rows, unpack_buffer);
+        fflush(stdout);
+    }
+}
+
 void prepare_unpack_texture(void *context, Guest_Mem *guest_mem, int start_loc, int end_loc);
 
 void prepare_unpack_texture(void *context, Guest_Mem *guest_mem, int start_loc, int end_loc)
@@ -204,12 +255,14 @@ void d_glTexImage2D_without_bound(void *context, GLenum target, GLint level, GLi
             glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
         }
 
-        if (DSA_EXT_enable == 1)
+        if (ff_use_ext_texture_image())
         {
             glTextureImage2DEXT(bind_texture, target, level, internalformat, width, height, border, format, type, NULL);
         }
         else
         {
+            /* Core DSA does not provide EXT image-definition entry points. */
+            texture_binding_status_sync(context, target);
             glTexImage2D(target, level, internalformat, width, height, border, format, type, NULL);
         }
 
@@ -220,12 +273,14 @@ void d_glTexImage2D_without_bound(void *context, GLenum target, GLint level, GLi
 
     prepare_unpack_texture(context, guest_mem, start_loc, end_loc);
 
-    if (DSA_EXT_enable == 1)
+    if (ff_use_ext_texture_image())
     {
         glTextureImage2DEXT(bind_texture, target, level, internalformat, width, height, border, format, type, NULL);
     }
     else
     {
+        /* Core DSA does not provide EXT image-definition entry points. */
+        texture_binding_status_sync(context, target);
         glTexImage2D(target, level, internalformat, width, height, border, format, type, NULL);
     }
 }
@@ -259,12 +314,14 @@ void d_glTexImage2D_with_bound(void *context, GLenum target, GLint level, GLint 
         return;
     }
 
-    if (DSA_EXT_enable == 1)
+    if (ff_use_ext_texture_image())
     {
         glTextureImage2DEXT(bind_texture, target, level, internalformat, width, height, border, format, type, (void *)pixels);
     }
     else
     {
+        /* Core DSA does not provide EXT image-definition entry points. */
+        texture_binding_status_sync(context, target);
         glTexImage2D(target, level, internalformat, width, height, border, format, type, (void *)pixels);
     }
 }
@@ -302,6 +359,9 @@ void d_glTexSubImage2D_without_bound(void *context, GLenum target, GLint level, 
 
     Texture_Binding_Status *texture_status = &(opengl_context->texture_binding_status);
     Buffer_Status *buffer_status = &(opengl_context->bound_buffer_status.buffer_status);
+
+    ff_trace_pixel_unpack_state("memory-subimage", target, width, height,
+                                format, type, buf_len, guest_mem->all_len);
 
     if (guest_mem->all_len == 0)
     {
@@ -419,6 +479,9 @@ void d_glTexSubImage2D_with_bound(void *context, GLenum target, GLint level, GLi
 
     buffer_binding_status_sync(context, GL_PIXEL_UNPACK_BUFFER);
 
+    ff_trace_pixel_unpack_state("pbo-subimage", target, width, height,
+                                format, type, 0, 0);
+
     if (DSA_enable == 1)
     {
         glTextureSubImage2D(bind_texture, level, xoffset, yoffset, width, height, format, type, (void *)pixels);
@@ -488,12 +551,14 @@ void d_glTexImage3D_without_bound(void *context, GLenum target, GLint level, GLi
             glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
         }
 
-        if (DSA_EXT_enable == 1)
+        if (ff_use_ext_texture_image())
         {
             glTextureImage3DEXT(bind_texture, target, level, internalformat, width, height, depth, border, format, type, NULL);
         }
         else
         {
+            /* Core DSA does not provide EXT image-definition entry points. */
+            texture_binding_status_sync(context, target);
             glTexImage3D(target, level, internalformat, width, height, depth, border, format, type, NULL);
         }
         return;
@@ -505,12 +570,14 @@ void d_glTexImage3D_without_bound(void *context, GLenum target, GLint level, GLi
 
     prepare_unpack_texture(context, guest_mem, start_loc, end_loc);
 
-    if (DSA_EXT_enable == 1)
+    if (ff_use_ext_texture_image())
     {
         glTextureImage3DEXT(bind_texture, target, level, internalformat, width, height, depth, border, format, type, 0);
     }
     else
     {
+        /* Core DSA does not provide EXT image-definition entry points. */
+        texture_binding_status_sync(context, target);
         glTexImage3D(target, level, internalformat, width, height, depth, border, format, type, 0);
     }
 }
@@ -526,12 +593,14 @@ void d_glTexImage3D_with_bound(void *context, GLenum target, GLint level, GLint 
         return;
     }
 
-    if (DSA_EXT_enable == 1)
+    if (ff_use_ext_texture_image())
     {
         glTextureImage3DEXT(bind_texture, target, level, internalformat, width, height, depth, border, format, type, (void *)pixels);
     }
     else
     {
+        /* Core DSA does not provide EXT image-definition entry points. */
+        texture_binding_status_sync(context, target);
         glTexImage3D(target, level, internalformat, width, height, depth, border, format, type, (void *)pixels);
     }
 }
@@ -627,12 +696,14 @@ void d_glCompressedTexImage3D_without_bound(void *context, GLenum target, GLint 
             glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
         }
 
-        if (DSA_EXT_enable == 1)
+        if (ff_use_ext_texture_image())
         {
             glCompressedTextureImage3DEXT(bind_texture, target, level, internalformat, width, height, depth, border, imageSize, NULL);
         }
         else
         {
+            /* Core DSA does not provide EXT image-definition entry points. */
+            texture_binding_status_sync(context, target);
             glCompressedTexImage3D(target, level, internalformat, width, height, depth, border, imageSize, NULL);
         }
         return;
@@ -640,12 +711,14 @@ void d_glCompressedTexImage3D_without_bound(void *context, GLenum target, GLint 
 
     prepare_unpack_texture(context, guest_mem, 0, imageSize);
 
-    if (DSA_EXT_enable == 1)
+    if (ff_use_ext_texture_image())
     {
         glCompressedTextureImage3DEXT(bind_texture, target, level, internalformat, width, height, depth, border, imageSize, 0);
     }
     else
     {
+        /* Core DSA does not provide EXT image-definition entry points. */
+        texture_binding_status_sync(context, target);
         glCompressedTexImage3D(target, level, internalformat, width, height, depth, border, imageSize, 0);
     }
 }
@@ -662,12 +735,14 @@ void d_glCompressedTexImage3D_with_bound(void *context, GLenum target, GLint lev
         return;
     }
 
-    if (DSA_EXT_enable == 1)
+    if (ff_use_ext_texture_image())
     {
         glCompressedTextureImage3DEXT(bind_texture, target, level, internalformat, width, height, depth, border, imageSize, (void *)data);
     }
     else
     {
+        /* Core DSA does not provide EXT image-definition entry points. */
+        texture_binding_status_sync(context, target);
         glCompressedTexImage3D(target, level, internalformat, width, height, depth, border, imageSize, (void *)data);
     }
 }
@@ -759,12 +834,14 @@ void d_glCompressedTexImage2D_without_bound(void *context, GLenum target, GLint 
             glBindBuffer(GL_PIXEL_UNPACK_BUFFER, 0);
         }
 
-        if (DSA_EXT_enable == 1)
+        if (ff_use_ext_texture_image())
         {
             glCompressedTextureImage2DEXT(bind_texture, target, level, internalformat, width, height, border, imageSize, NULL);
         }
         else
         {
+            /* Core DSA does not provide EXT image-definition entry points. */
+            texture_binding_status_sync(context, target);
             glCompressedTexImage2D(target, level, internalformat, width, height, border, imageSize, NULL);
         }
 
@@ -773,12 +850,14 @@ void d_glCompressedTexImage2D_without_bound(void *context, GLenum target, GLint 
 
     prepare_unpack_texture(context, guest_mem, 0, imageSize);
 
-    if (DSA_EXT_enable == 1)
+    if (ff_use_ext_texture_image())
     {
         glCompressedTextureImage2DEXT(bind_texture, target, level, internalformat, width, height, border, imageSize, 0);
     }
     else
     {
+        /* Core DSA does not provide EXT image-definition entry points. */
+        texture_binding_status_sync(context, target);
         glCompressedTexImage2D(target, level, internalformat, width, height, border, imageSize, 0);
     }
 }
@@ -795,12 +874,14 @@ void d_glCompressedTexImage2D_with_bound(void *context, GLenum target, GLint lev
         return;
     }
 
-    if (DSA_EXT_enable == 1)
+    if (ff_use_ext_texture_image())
     {
         glCompressedTextureImage2DEXT(bind_texture, target, level, internalformat, width, height, border, imageSize, (void *)data);
     }
     else
     {
+        /* Core DSA does not provide EXT image-definition entry points. */
+        texture_binding_status_sync(context, target);
         glCompressedTexImage2D(target, level, internalformat, width, height, border, imageSize, (void *)data);
     }
 }

@@ -539,7 +539,7 @@ void d_glCreateShaderProgramv_special(void *context, GLenum type, GLsizei count,
         return;
     }
 
-    *program_data_len = init_program_data(host_program);
+    *program_data_len = init_program_data(context, host_program);
 
     Resource_Context *resource_status = &(((Opengl_Context *)context)->resource_status);
     Resource_Map_Status *map_status = resource_status->program_resource;
@@ -814,14 +814,8 @@ void d_glDeleteProgram(void *context, GLuint program)
 
     GLuint host_program = (GLuint)get_host_resource_id(map_status, program);
 
-    if (program_is_external_map != NULL)
-    {
-        g_hash_table_remove(program_is_external_map, GUINT_TO_POINTER(host_program));
-    }
-    if (program_data_map != NULL)
-    {
-        g_hash_table_remove(program_data_map, GUINT_TO_POINTER(host_program));
-    }
+    glv3_program_metadata_remove(resource_status->share_resources,
+                                 host_program);
 
     glDeleteProgram(host_program);
 
