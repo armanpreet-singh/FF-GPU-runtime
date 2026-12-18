@@ -40,6 +40,36 @@ static int ff_use_ext_texture_image(void)
     return DSA_EXT_enable == 1;
 }
 
+static void ff_trace_pixel_unpack_state(const char *stage, GLenum target,
+                                        GLsizei width, GLsizei height,
+                                        GLenum format, GLenum type,
+                                        GLint guest_bytes, GLint64 guest_all_len)
+{
+    static volatile gint trace_count = 0;
+    gint call_no = g_atomic_int_add(&trace_count, 1) + 1;
+    if (call_no <= 128 || call_no % 1000 == 0)
+    {
+        GLint alignment = 4;
+        GLint row_length = 0;
+        GLint skip_pixels = 0;
+        GLint skip_rows = 0;
+        GLint unpack_buffer = 0;
+        glGetIntegerv(GL_UNPACK_ALIGNMENT, &alignment);
+        glGetIntegerv(GL_UNPACK_ROW_LENGTH, &row_length);
+        glGetIntegerv(GL_UNPACK_SKIP_PIXELS, &skip_pixels);
+        glGetIntegerv(GL_UNPACK_SKIP_ROWS, &skip_rows);
+        glGetIntegerv(GL_PIXEL_UNPACK_BUFFER_BINDING, &unpack_buffer);
+        printf("[FF-TRACE] PIXEL_UNPACK_STATE call=%d stage=%s target=0x%x "
+               "size=%dx%d format=0x%x type=0x%x guest_bytes=%d "
+               "guest_all_len=%lld alignment=%d row_length=%d "
+               "skip_pixels=%d skip_rows=%d pbo=%d\\n",
+               call_no, stage, target, width, height, format, type,
+               guest_bytes, (long long)guest_all_len, alignment,
+               row_length, skip_pixels, skip_rows, unpack_buffer);
+        fflush(stdout);
+    }
+}
+
 void prepare_unpack_texture(void *context, Guest_Mem *guest_mem, int start_loc, int end_loc);
 
 void prepare_unpack_texture(void *context, Guest_Mem *guest_mem, int start_loc, int end_loc)
@@ -330,6 +360,9 @@ void d_glTexSubImage2D_without_bound(void *context, GLenum target, GLint level, 
     Texture_Binding_Status *texture_status = &(opengl_context->texture_binding_status);
     Buffer_Status *buffer_status = &(opengl_context->bound_buffer_status.buffer_status);
 
+    ff_trace_pixel_unpack_state("memory-subimage", target, width, height,
+                                format, type, buf_len, guest_mem->all_len);
+
     if (guest_mem->all_len == 0)
     {
         if (buffer_status->host_pixel_unpack_buffer != 0)
@@ -445,6 +478,9 @@ void d_glTexSubImage2D_with_bound(void *context, GLenum target, GLint level, GLi
     }
 
     buffer_binding_status_sync(context, GL_PIXEL_UNPACK_BUFFER);
+
+    ff_trace_pixel_unpack_state("pbo-subimage", target, width, height,
+                                format, type, 0, 0);
 
     if (DSA_enable == 1)
     {
