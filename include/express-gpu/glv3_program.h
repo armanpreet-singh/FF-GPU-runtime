@@ -4,14 +4,15 @@
 #include "direct-express/express_device_common.h"
 #include "direct-express/express_log.h"
 #include "express-gpu/express_gpu_render.h"
-
-extern GHashTable *program_is_external_map;
-
-extern GHashTable *program_data_map;
+#include "express-gpu/glv3_context.h"
 
 void get_program_data(GLuint program, int buf_len, GLchar *program_data);
 
-int init_program_data(GLuint program);
+int init_program_data(void *context, GLuint program);
+
+void glv3_program_metadata_remove(Share_Resources *share_resources, GLuint program);
+
+void glv3_program_metadata_destroy(Share_Resources *share_resources);
 
 void d_glLinkProgram_special(void *context, GLuint program, int *program_data_len);
 
