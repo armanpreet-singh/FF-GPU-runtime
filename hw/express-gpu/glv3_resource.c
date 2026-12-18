@@ -814,14 +814,8 @@ void d_glDeleteProgram(void *context, GLuint program)
 
     GLuint host_program = (GLuint)get_host_resource_id(map_status, program);
 
-    if (program_is_external_map != NULL)
-    {
-        g_hash_table_remove(program_is_external_map, GUINT_TO_POINTER(host_program));
-    }
-    if (program_data_map != NULL)
-    {
-        g_hash_table_remove(program_data_map, GUINT_TO_POINTER(host_program));
-    }
+    glv3_program_metadata_remove(resource_status->share_resources,
+                                 host_program);
 
     glDeleteProgram(host_program);
 
