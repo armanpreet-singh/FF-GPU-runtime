@@ -62,7 +62,7 @@ static void ff_trace_pixel_unpack_state(const char *stage, GLenum target,
         printf("[FF-TRACE] PIXEL_UNPACK_STATE call=%d stage=%s target=0x%x "
                "size=%dx%d format=0x%x type=0x%x guest_bytes=%d "
                "guest_all_len=%lld alignment=%d row_length=%d "
-               "skip_pixels=%d skip_rows=%d pbo=%d\\n",
+               "skip_pixels=%d skip_rows=%d pbo=%d\n",
                call_no, stage, target, width, height, format, type,
                guest_bytes, (long long)guest_all_len, alignment,
                row_length, skip_pixels, skip_rows, unpack_buffer);
