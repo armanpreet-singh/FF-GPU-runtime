@@ -125,6 +125,9 @@ void texture_binding_status_sync(void *context, GLenum target);
 
 void texture_unit_status_sync(void *context, GLint index);
 
+/* Trace actual sampler bindings immediately before a GL draw. */
+void ff_trace_draw_sampler_bindings(void *context);
+
 void d_glActiveTexture_special(void *context, GLenum texture);
 
 void active_texture_sync(void *context);
