@@ -476,6 +476,16 @@ void d_glDrawArrays_origin(void *context, GLenum mode, GLint first, GLsizei coun
         
         
 
+        ff_trace_draw_sampler_bindings(context);
+
+        
+        
+        
+        
+
+        
+        
+
         glDrawArrays(mode, first, count);
         express_printf("glDrawArrays end\n");
     }
@@ -488,6 +498,8 @@ void d_glDrawArrays_origin(void *context, GLenum mode, GLint first, GLsizei coun
             glBindTexture(GL_TEXTURE_2D, status->current_texture_external);
             
         }
+
+        ff_trace_draw_sampler_bindings(context);
 
         glDrawArrays(mode, first, count);
 
@@ -529,6 +541,8 @@ void d_glDrawArraysInstanced_origin(void *context, GLenum mode, GLint first, GLs
             texture_unit_status_sync(context, -1);
         }
 
+        ff_trace_draw_sampler_bindings(context);
+
         glDrawArraysInstanced(mode, first, count, instancecount);
     }
     else
@@ -540,6 +554,7 @@ void d_glDrawArraysInstanced_origin(void *context, GLenum mode, GLint first, GLs
             
 
         }
+        ff_trace_draw_sampler_bindings(context);
         glDrawArraysInstanced(mode, first, count, instancecount);
         if(opengl_context->is_using_external_program == 1)
         {
@@ -579,6 +594,8 @@ void d_glDrawElements_with_bound(void *context, GLenum mode, GLsizei count, GLen
             texture_unit_status_sync(context, -1);
         }
 
+        ff_trace_draw_sampler_bindings(context);
+
         glDrawElements(mode, count, type, (void *)indices);
     }
     else
@@ -598,6 +615,14 @@ void d_glDrawElements_with_bound(void *context, GLenum mode, GLsizei count, GLen
             
 
         }
+        
+        
+        
+        
+        
+        
+
+        ff_trace_draw_sampler_bindings(context);
         
         
         
@@ -799,6 +824,8 @@ void d_glDrawElements_without_bound(void *context, GLenum mode, GLsizei count, G
             texture_unit_status_sync(context, -1);
         }
 
+        ff_trace_draw_sampler_bindings(context);
+
         glDrawElements(mode, count, type, gl_buffer_offset((GLintptr)buffer_loc));
     }
     else
@@ -810,6 +837,33 @@ void d_glDrawElements_without_bound(void *context, GLenum mode, GLsizei count, G
             
 
         }
+
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+        
+
+        
+
+
+        
+        
+
+
+        ff_trace_draw_sampler_bindings(context);
 
         
         
@@ -888,6 +942,8 @@ void d_glDrawElementsInstanced_without_bound(void *context, GLenum mode, GLsizei
             texture_unit_status_sync(context, -1);
         }
 
+        ff_trace_draw_sampler_bindings(context);
+
         glDrawElementsInstanced(mode, count, type, gl_buffer_offset((GLintptr)buffer_loc), instancecount);
     }
     else
@@ -899,6 +955,8 @@ void d_glDrawElementsInstanced_without_bound(void *context, GLenum mode, GLsizei
             
 
         }
+        
+        ff_trace_draw_sampler_bindings(context);
         
         glDrawElementsInstanced(mode, count, type, gl_buffer_offset((GLintptr)buffer_loc), instancecount);
 
@@ -954,6 +1012,8 @@ void d_glDrawElementsInstanced_with_bound(void *context, GLenum mode, GLsizei co
             texture_unit_status_sync(context, -1);
         }
 
+        ff_trace_draw_sampler_bindings(context);
+
         glDrawElementsInstanced(mode, count, type, (void *)indices, instancecount);
     }
     else
@@ -965,6 +1025,7 @@ void d_glDrawElementsInstanced_with_bound(void *context, GLenum mode, GLsizei co
             
 
         }
+        ff_trace_draw_sampler_bindings(context);
         glDrawElementsInstanced(mode, count, type, (void *)indices, instancecount);
         if(opengl_context->is_using_external_program == 1)
         {
@@ -1006,6 +1067,8 @@ void d_glDrawRangeElements_with_bound(void *context, GLenum mode, GLuint start, 
             texture_unit_status_sync(context, -1);
         }
 
+        ff_trace_draw_sampler_bindings(context);
+
         glDrawRangeElements(mode, start, end, count, type, (void *)indices);
     }
     else
@@ -1017,6 +1080,7 @@ void d_glDrawRangeElements_with_bound(void *context, GLenum mode, GLuint start, 
             
 
         }
+        ff_trace_draw_sampler_bindings(context);
         glDrawRangeElements(mode, start, end, count, type, (void *)indices);
         if(opengl_context->is_using_external_program == 1)
         {
@@ -1054,6 +1118,8 @@ void d_glDrawRangeElements_without_bound(void *context, GLenum mode, GLuint star
             texture_unit_status_sync(context, -1);
         }
 
+        ff_trace_draw_sampler_bindings(context);
+
         glDrawRangeElements(mode, start, end, count, type, gl_buffer_offset((GLintptr)buffer_loc));
     }
     else
@@ -1065,6 +1131,7 @@ void d_glDrawRangeElements_without_bound(void *context, GLenum mode, GLuint star
             
 
         }
+        ff_trace_draw_sampler_bindings(context);
         glDrawRangeElements(mode, start, end, count, type, gl_buffer_offset((GLintptr)buffer_loc));
         if(opengl_context->is_using_external_program == 1)
         {
@@ -1118,6 +1185,8 @@ void d_glDrawArraysIndirect_with_bound(void *context, GLenum mode, GLintptr indi
             texture_unit_status_sync(context, -1);
         }
 
+        ff_trace_draw_sampler_bindings(context);
+
         glDrawArraysIndirect(mode, (void *)indirect);
     }
     else
@@ -1127,6 +1196,7 @@ void d_glDrawArraysIndirect_with_bound(void *context, GLenum mode, GLintptr indi
             glActiveTexture(GL_TEXTURE0);
             glBindTexture(GL_TEXTURE_2D, status->current_texture_external);
         }
+        ff_trace_draw_sampler_bindings(context);
         glDrawArraysIndirect(mode, (void *)indirect);
         if(opengl_context->is_using_external_program == 1)
         {
@@ -1163,6 +1233,8 @@ void d_glDrawArraysIndirect_without_bound(void *context, GLenum mode, const void
             texture_unit_status_sync(context, -1);
         }
 
+        ff_trace_draw_sampler_bindings(context);
+
         glDrawArraysIndirect(mode, indirect);
     }
     else
@@ -1172,6 +1244,7 @@ void d_glDrawArraysIndirect_without_bound(void *context, GLenum mode, const void
             glActiveTexture(GL_TEXTURE0);
             glBindTexture(GL_TEXTURE_2D, status->current_texture_external);
         }
+        ff_trace_draw_sampler_bindings(context);
         glDrawArraysIndirect(mode, indirect);
         if(opengl_context->is_using_external_program == 1)
         {
@@ -1207,6 +1280,8 @@ void d_glDrawElementsIndirect_with_bound(void *context, GLenum mode, GLenum type
             texture_unit_status_sync(context, -1);
         }
 
+        ff_trace_draw_sampler_bindings(context);
+
         glDrawElementsIndirect(mode, type, (void *)indirect);
     }
     else
@@ -1216,6 +1291,7 @@ void d_glDrawElementsIndirect_with_bound(void *context, GLenum mode, GLenum type
             glActiveTexture(GL_TEXTURE0);
             glBindTexture(GL_TEXTURE_2D, status->current_texture_external);
         }
+        ff_trace_draw_sampler_bindings(context);
         glDrawElementsIndirect(mode, type, (void *)indirect);
         if(opengl_context->is_using_external_program == 1)
         {
@@ -1253,6 +1329,8 @@ void d_glDrawElementsIndirect_without_bound(void *context, GLenum mode, GLenum t
             texture_unit_status_sync(context, -1);
         }
 
+        ff_trace_draw_sampler_bindings(context);
+
         glDrawElementsIndirect(mode, type, indirect);
     }
     else
@@ -1262,6 +1340,7 @@ void d_glDrawElementsIndirect_without_bound(void *context, GLenum mode, GLenum t
             glActiveTexture(GL_TEXTURE0);
             glBindTexture(GL_TEXTURE_2D, status->current_texture_external);
         }
+        ff_trace_draw_sampler_bindings(context);
         glDrawElementsIndirect(mode, type, indirect);
         if(opengl_context->is_using_external_program == 1)
         {
