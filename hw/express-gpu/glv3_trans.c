@@ -89,6 +89,44 @@ static void *glv3_get_guest_payload(const Call_Para *para, size_t required_size,
     return payload;
 }
 
+/* Keep texture-command dispatch failures observable without dumping pixel data. */
+static int glv3_is_texture_dispatch_command(uint64_t call_id)
+{
+    return call_id == FUNID_glTexImage2D_with_bound ||
+        call_id == FUNID_glTexSubImage2D_with_bound ||
+        call_id == FUNID_glTexImage2D_without_bound ||
+        call_id == FUNID_glTexSubImage2D_without_bound;
+}
+
+static void glv3_trace_texture_dispatch(const char *stage,
+    const Direct_Express_Call *call, Opengl_Context *context,
+    int returned_params, const Call_Para *params)
+{
+    printf("[FF-TRACE] TEXTURE_DISPATCH stage=%s raw_id=%llu function_id=%llu "
+           "context=%p process=%llu thread=%llu declared_params=%llu "
+           "returned_params=%d\n",
+           stage, (unsigned long long)call->id,
+           (unsigned long long)GET_FUN_ID(call->id), (void *)context,
+           (unsigned long long)call->process_id,
+           (unsigned long long)call->thread_id,
+           (unsigned long long)call->para_num, returned_params);
+
+    if (params != NULL && returned_params > 0) {
+        for (int i = 0; i < returned_params; ++i) {
+            const Guest_Mem *mem = params[i].data;
+            printf("[FF-TRACE] TEXTURE_DISPATCH_PARAM stage=%s index=%d "
+                   "descriptor_len=%zu segments=%zu guest_all_len=%zu "
+                   "scatter=%p guest_mem=%p\n",
+                   stage, i, params[i].data_len,
+                   mem != NULL ? mem->num : 0,
+                   mem != NULL ? mem->all_len : 0,
+                   mem != NULL ? (void *)mem->scatter_data : NULL,
+                   (void *)mem);
+        }
+    }
+    fflush(stdout);
+}
+
 
 /* Materialize the fixed FlushMappedBufferRange header into aligned values. */
 static int glv3_get_flush_mapped_buffer_range_params(const Call_Para *input,
@@ -2794,6 +2832,11 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         printf("invoke func id %llu with null context\n", fun_id);
         call->callback(call, 0);
         return;
+    }
+
+    if (glv3_is_texture_dispatch_command(call->id)) {
+        glv3_trace_texture_dispatch("command-enter", call, opengl_context,
+            -1, NULL);
     }
 
     Window_Buffer *draw_surface = render_context->render_double_buffer_draw;
@@ -7035,8 +7078,13 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         GLintptr pixels;
 
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        glv3_trace_texture_dispatch("teximage2d-with-bound-params", call,
+            opengl_context, para_num, all_para);
         if (para_num < PARA_NUM_MIN_glTexImage2D_with_bound)
         {
+            printf("[FF-TRACE] TEXTURE_DISPATCH_REJECT function=teximage2d-with-bound reason=parameter-count returned=%d expected=%d\n",
+                   para_num, PARA_NUM_MIN_glTexImage2D_with_bound);
+            fflush(stdout);
             break;
         }
 
@@ -7046,6 +7094,9 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         temp_len = all_para[0].data_len;
         if (temp_len < 40 * 1)
         {
+            printf("[FF-TRACE] TEXTURE_DISPATCH_REJECT function=teximage2d-with-bound reason=short-header descriptor_len=%zu required=40\n",
+                   temp_len);
+            fflush(stdout);
             break;
         }
 
@@ -7099,6 +7150,10 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
+        printf("[FF-TRACE] TEXTURE_DISPATCH_OK function=teximage2d-with-bound target=0x%x size=%dx%d internal=0x%x format=0x%x type=0x%x pbo_offset=%lld\n",
+               target, width, height, internalformat, format, type,
+               (long long)pixels);
+        fflush(stdout);
         d_glTexImage2D_with_bound(opengl_context, target, level, internalformat, width, height, border, format, type, pixels);
     }
     break;
@@ -7118,8 +7173,13 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         GLintptr pixels;
 
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        glv3_trace_texture_dispatch("texsubimage2d-with-bound-params", call,
+            opengl_context, para_num, all_para);
         if (para_num < PARA_NUM_MIN_glTexSubImage2D_with_bound)
         {
+            printf("[FF-TRACE] TEXTURE_DISPATCH_REJECT function=texsubimage2d-with-bound reason=parameter-count returned=%d expected=%d\n",
+                   para_num, PARA_NUM_MIN_glTexSubImage2D_with_bound);
+            fflush(stdout);
             break;
         }
 
@@ -7129,6 +7189,9 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         temp_len = all_para[0].data_len;
         if (temp_len < 40 * 1)
         {
+            printf("[FF-TRACE] TEXTURE_DISPATCH_REJECT function=texsubimage2d-with-bound reason=short-header descriptor_len=%zu required=40\n",
+                   temp_len);
+            fflush(stdout);
             break;
         }
 
@@ -7182,6 +7245,10 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
             break;
         }
 
+        printf("[FF-TRACE] TEXTURE_DISPATCH_OK function=texsubimage2d-with-bound target=0x%x offset=%d,%d size=%dx%d format=0x%x type=0x%x pbo_offset=%lld\n",
+               target, xoffset, yoffset, width, height, format, type,
+               (long long)pixels);
+        fflush(stdout);
         d_glTexSubImage2D_with_bound(opengl_context, target, level, xoffset, yoffset, width, height, format, type, pixels);
     }
     break;
@@ -19785,10 +19852,26 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         GLenum type = 0;
         GLint buf_len = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
-        if (para_num < PARA_NUM_MIN_glTexImage2D_without_bound ||
-            !glv3_get_tex_image_2d_params(&all_para[0], &target, &level,
+        glv3_trace_texture_dispatch("teximage2d-without-bound-params",
+            call, opengl_context, para_num, all_para);
+        if (para_num < PARA_NUM_MIN_glTexImage2D_without_bound) {
+            printf("[FF-TRACE] TEXTURE_DISPATCH_REJECT function=teximage2d-without-bound reason=parameter-count returned=%d expected=%d\n",
+                   para_num, PARA_NUM_MIN_glTexImage2D_without_bound);
+            fflush(stdout);
+            break;
+        }
+        if (!glv3_get_tex_image_2d_params(&all_para[0], &target, &level,
                 &internalformat, &width, &height, &border, &format, &type,
-                &buf_len)) break;
+                &buf_len)) {
+            printf("[FF-TRACE] TEXTURE_DISPATCH_REJECT function=teximage2d-without-bound reason=header-decode required=%u\n",
+                   (unsigned int)EXPRESS_GPU_GL_TEX_IMAGE_2D_PAYLOAD_BYTES);
+            fflush(stdout);
+            break;
+        }
+        printf("[FF-TRACE] TEXTURE_DISPATCH_OK function=teximage2d-without-bound target=0x%x size=%dx%d format=0x%x type=0x%x buf_len=%d pixel_guest_len=%zu\n",
+               target, width, height, format, type, buf_len,
+               all_para[1].data != NULL ? all_para[1].data->all_len : 0);
+        fflush(stdout);
         void *pixels = all_para[1].data;
         d_glTexImage2D_without_bound(opengl_context, target, level,
             internalformat, width, height, border, format, type, buf_len,
@@ -19836,14 +19919,29 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         GLenum type = 0;
         GLint buf_len = 0;
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        glv3_trace_texture_dispatch("texsubimage2d-without-bound-params",
+            call, opengl_context, para_num, all_para);
 
-        if (para_num < PARA_NUM_MIN_glTexSubImage2D_without_bound ||
-            !glv3_get_tex_sub_image_2d_params(&all_para[0], &target, &level,
-                &xoffset, &yoffset, &width, &height, &format, &type,
-                &buf_len)) {
+        if (para_num < PARA_NUM_MIN_glTexSubImage2D_without_bound) {
+            printf("[FF-TRACE] TEXTURE_DISPATCH_REJECT function=texsubimage2d-without-bound reason=parameter-count returned=%d expected=%d\n",
+                   para_num, PARA_NUM_MIN_glTexSubImage2D_without_bound);
+            fflush(stdout);
             break;
         }
 
+        if (!glv3_get_tex_sub_image_2d_params(&all_para[0], &target, &level,
+                &xoffset, &yoffset, &width, &height, &format, &type,
+                &buf_len)) {
+            printf("[FF-TRACE] TEXTURE_DISPATCH_REJECT function=texsubimage2d-without-bound reason=header-decode required=%u\n",
+                   (unsigned int)EXPRESS_GPU_GL_TEX_SUB_IMAGE_2D_PAYLOAD_BYTES);
+            fflush(stdout);
+            break;
+        }
+
+        printf("[FF-TRACE] TEXTURE_DISPATCH_OK function=texsubimage2d-without-bound target=0x%x offset=%d,%d size=%dx%d format=0x%x type=0x%x buf_len=%d pixel_guest_len=%zu\n",
+               target, xoffset, yoffset, width, height, format, type,
+               buf_len, all_para[1].data != NULL ? all_para[1].data->all_len : 0);
+        fflush(stdout);
         void *pixels = all_para[1].data;
         d_glTexSubImage2D_without_bound(opengl_context, target, level,
             xoffset, yoffset, width, height, format, type, buf_len, pixels);
