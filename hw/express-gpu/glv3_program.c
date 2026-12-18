@@ -350,7 +350,7 @@ void d_glLinkProgram_special(void *context, GLuint program, int *program_data_le
 
     glLinkProgram(program);
 
-    *program_data_len = init_program_data(program);
+    *program_data_len = init_program_data(context, program);
     return;
 }
 
