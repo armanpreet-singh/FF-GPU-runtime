@@ -70,6 +70,8 @@ void resource_context_init(Resource_Context *resources, Share_Resources *share_r
         resources->share_resources = g_malloc(sizeof(Share_Resources));
         memset(resources->share_resources, 0, sizeof(Share_Resources));
         resources->share_resources->counter = 1;
+        g_mutex_init(&resources->share_resources->program_metadata_lock);
+        resources->share_resources->program_data_map = NULL;
     }
 
     resources->exclusive_resources = g_malloc(sizeof(Exclusive_Resources));
@@ -157,14 +159,6 @@ void resource_context_destroy(Resource_Context *resources)
             {
                 if (resources->program_resource->resource_id_map[i] != 0)
                 {
-                    if (program_is_external_map != NULL)
-                    {
-                        g_hash_table_remove(program_is_external_map, GUINT_TO_POINTER((GLuint)resources->program_resource->resource_id_map[i]));
-                    }
-                    if (program_data_map != NULL)
-                    {
-                        g_hash_table_remove(program_data_map, GUINT_TO_POINTER((GLuint)resources->program_resource->resource_id_map[i]));
-                    }
                     glDeleteProgram((GLuint)resources->program_resource->resource_id_map[i]);
                 }
             }
@@ -183,6 +177,7 @@ void resource_context_destroy(Resource_Context *resources)
             g_free(resources->sync_resource->resource_id_map);
         }
 
+        glv3_program_metadata_destroy(resources->share_resources);
         g_free(resources->share_resources);
     }
 
