@@ -292,7 +292,9 @@ Thread_Context *get_render_thread_context(uint64_t type_id, uint64_t thread_id, 
             process->surface_map = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, g_surface_map_destroy);
 
             process->gbuffer_map = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, gbuffer_map_destroy);
+            g_mutex_init(&process->gbuffer_map_lock);
             process->egl_sync_resource = g_malloc0(sizeof(Resource_Map_Status));
+            g_mutex_init(&process->egl_sync_lock);
             process->egl_sync_resource->map_size = 0;
             process->egl_sync_resource->max_id = 0;
             process->egl_sync_resource->resource_id_map = NULL;
@@ -401,6 +403,7 @@ static void gbuffer_map_destroy(gpointer data)
 
     if (gbuffer->usage_type == GBUFFER_TYPE_TEXTURE)
     {
+        ATOMIC_LOCK(gbuffer->is_lock);
         if (gbuffer->data_sync != NULL)
         {
             glDeleteSync(gbuffer->data_sync);
@@ -410,6 +413,9 @@ static void gbuffer_map_destroy(gpointer data)
             glDeleteSync(gbuffer->delete_sync);
         }
         set_global_gbuffer_type(gbuffer->gbuffer_id, GBUFFER_TYPE_NONE);
+        ATOMIC_UNLOCK(gbuffer->is_lock);
+        g_cond_clear(&gbuffer->writing_cond);
+        g_mutex_clear(&gbuffer->writing_lock);
         g_free(gbuffer);
     }
     else
@@ -466,6 +472,8 @@ void render_context_destroy(Thread_Context *context)
 
         send_message_to_main_window(MAIN_DESTROY_ALL_EGLSYNC, process_context->egl_sync_resource);
 
+        g_mutex_clear(&process_context->gbuffer_map_lock);
+        g_mutex_clear(&process_context->egl_sync_lock);
         g_free(process_context);
     }
 }

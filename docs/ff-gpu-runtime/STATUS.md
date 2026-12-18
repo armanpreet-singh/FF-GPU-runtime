@@ -2,11 +2,11 @@
 
 **Development continuity:** See [DEVELOPMENT_HANDOFF.md](DEVELOPMENT_HANDOFF.md) for implementation history, validated CI runs and continuation instructions.
 
-**Status date:** 2026-12-16
+**Status date:** 2026-12-17
 
-**Latest integrated main:** Chunk 248, merge commit `774b49d2c17b39a9a6ecb7feaa783966de7ac133`, merged through [PR #203](https://github.com/armanpreet-singh/FF-GPU-runtime/pull/203). Exact-head Express host-contract [49638169796](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49638169796), MergeGuard [49638169730](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49638169730) and Windows Trinity/QEMU [49638169767](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49638169767) all passed. Post-merge main Express host-contract [49639839727](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49639839727) and Windows Trinity/QEMU [49639839566](https://github.com/armanpreet-singh/FF-GPU-runtime/actions/runs/49639839566) also passed.
+**Latest integrated main:** documentation-only PR #206, merge commit `2bfb5fe1`. The latest code-integrating merge before the documentation PRs was Chunk 249 through PR #204 at `16b1fea7`. PR #205 added the physical Android testing report; PR #206 added upstream Trinity guest/launch-contract findings. The PR #203 CI links recorded below validate the earlier Chunk 248 baseline, not the local renderer patches.
 
-**Current development:** Chunk 249 on branch `chunk-249-bounded-egl-get-display-payload`. It hardens `FUNID_eglGetDisplay` (function ID 10030), whose host handler consumes a fixed 16-byte record: eight-byte `EGLNativeDisplayType` at offset 0 followed by eight-byte guest `EGLDisplay` at offset 8. The implementation replaces unaligned typed reads and full-descriptor temporary allocation with a standalone C99 `memcpy` decoder and fixed-prefix materialization through the existing EGL payload helper. It validates declared length, `Guest_Mem.all_len` and aggregate scatter/gather capacity, then checks native-display, EGL-display and pointer widths before restoring values. The existing `d_eglGetDisplay` dispatch is preserved. Contract tests and PR-head validation are pending.
+**Current development:** Chunk 249 (`FUNID_eglGetDisplay`, function ID 10030) was merged through PR #204 at `16b1fea7`. PRs #205 and #206 are documentation-only updates. The local working tree contains uncommitted EGL/WGL threading and resource-lifetime changes; the V2 build and manual Android renderer run are recorded below. The build passed, but visual rendering remains incomplete and the local changes have not been merged or pushed.
 
 Host-side checks do not establish the proprietary Android guest producer ABI, Android runtime behavior, physical GPU rendering, display routing or target-application compatibility.
 
@@ -842,3 +842,72 @@ the new runtime object is registered in the production Makefile.
 Branch and PR validation for Chunk 214 are pending. The proprietary guest
 producer ABI, Android runtime, physical GPU rendering and application
 compatibility remain unverified.
+
+
+## Physical Android renderer checkpoint — 17 December 2026
+
+The local `main` branch was fast-forwarded to `origin/main` at `2bfb5fe1`.
+That synchronization added the physical Android testing report and upstream
+Trinity guest/launch-contract documentation; it did not modify renderer source.
+
+A local, uncommitted V2 EGL resource-lifetime/sync patch was then applied and
+built on Windows with MSYS2 UCRT64. `make -j4` returned `BUILD_EXIT=0` and QEMU
+launched under WHPX, initialized WGL on the AMD Radeon host OpenGL renderer and
+shut down with `QEMU_EXIT=0`. The build still emitted non-fatal compiler warnings.
+
+In `threading-fix-v2-test.txt`, the observed counts were:
+
+- Missing GBuffer bind errors: 0.
+- `SYNC_MISSING`: 0.
+- `SYNC_CREATE` and `EGL_CREATE_SYNC_DISPATCH`: present for guest sync handles
+  1 through 12 in the logged process scopes.
+- `IMAGE_BIND_RECOVER`: 0; no recovery-path invocation was demonstrated.
+- GBuffer writer-release wait timeouts: 7, each reporting a 12 ms interval.
+
+The screenshot showed visible icons/controls but missing text and multiple white
+or grey blank surfaces. The V2 run is therefore a partial improvement in the
+logged resource lookup/sync signals, not a renderer correctness pass. The writer
+event/state protocol is the next investigation target. In particular, inspect
+all `is_writing` transitions, event reset/signal coverage and lock ordering
+between `d_glBindEGLImage()` and the producer completion path. Do not merely
+increase the timeout or claim that the visual issue is fixed.
+
+Detailed evidence and reproduction commands are in
+[RENDERER_RUNTIME_TEST_2026-12-17.md](RENDERER_RUNTIME_TEST_2026-12-17.md).
+The manifest-driven Android ADB smoke harness remains a separate validation
+path and was not run in this manual renderer test. The local renderer patches
+remain uncommitted and have not been pushed to GitHub.
+
+
+## GBuffer writer protocol — V3 candidate, 17 December 2026
+
+The V2 runtime test recorded seven writer-release timeouts of about 12 ms, while
+`SYNC_MISSING` and `glBindEGLImage: missing gbuffer` were both zero. The Android
+screen still had missing text and white/grey blank surfaces.
+
+The source inspection found a lock-order defect: `d_glBindEGLImage()` held
+`gbuffer->is_lock` while waiting, but `d_eglQueueBuffer()` needed the same lock
+during global-map lookup before it could end the write interval. The old reader
+also continued binding after its short wait expired. Competing render contexts
+could begin writing the same GBuffer without being serialized.
+
+The V3 candidate replaces the Win32 event with a per-GBuffer `GMutex`/`GCond`
+protocol. Readers drop `is_lock` while waiting, and `active_bind_refs` pins the
+GBuffer across reader and QueueBuffer handoffs. Writer starts are serialized
+across render-context owners: a new owner waits up to one second for the active
+writer to finish. If that wait expires, the incoming GL call is not dispatched.
+The writer-held reference is released when `gbuffer_end_write()` closes the
+interval. An image bind also fails closed rather than sampling a buffer whose
+writer has not finished.
+
+The patch passes `git apply --check` against the V2 source snapshot. It has not
+been compiled with the Windows toolchain or run in QEMU/Android. New diagnostics
+include `GBUFFER_WRITE_BEGIN`, `GBUFFER_WRITE_END`,
+`GBUFFER_WRITE_BEGIN_WAIT_FAILED` and `GBUFFER_WRITE_WAIT_FAILED`.
+
+Next: apply the patch, build in MSYS2 UCRT64, then repeat the same Trinity guest
+test. Check writer begin/end pairing by GBuffer ID and owner, and investigate
+any begin/read wait failures. Verify that Quick Settings labels, application
+text, icons and the white/grey blank surfaces render correctly. Do not call the
+writer protocol fixed on the basis of a successful build or clean resource
+counters alone.

@@ -196,6 +196,8 @@ int draw_wait_GSYNC(void *event, int wait_frame_num);
 void add_gbuffer_to_global(Graphic_Buffer *global_gbuffer);
 
 Graphic_Buffer *get_gbuffer_from_global_map(uint64_t gbuffer_id);
+Graphic_Buffer *get_gbuffer_from_global_map_locked(uint64_t gbuffer_id);
+void release_gbuffer_from_global_map(Graphic_Buffer *gbuffer);
 
 int get_global_gbuffer_type(uint64_t gbuffer_id);
 

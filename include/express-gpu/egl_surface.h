@@ -23,14 +23,16 @@
 typedef struct Graphic_Buffer
 {
 
+     /* Protected by writing_lock. QueueBuffer may close this interval from
+      * the handoff context, so that path is explicitly allowed to force-end.
+      */
      int is_writing;
+     gpointer writing_owner;
+     GMutex writing_lock;
+     GCond writing_cond;
 
-#ifdef _WIN32
-     HANDLE writing_ok_event;
-#else
-
-#endif
      int is_lock;
+     int active_bind_refs;
      int sampler_num;
 
      GLuint data_texture;
@@ -69,6 +71,13 @@ typedef struct Graphic_Buffer
      int usage_type;
 
 } Graphic_Buffer;
+
+gboolean gbuffer_is_writing(Graphic_Buffer *gbuffer);
+gboolean gbuffer_begin_write(Graphic_Buffer *gbuffer, gpointer owner);
+void gbuffer_end_write(Graphic_Buffer *gbuffer, gpointer owner,
+                       gboolean force, const char *reason);
+gboolean gbuffer_wait_for_write(Graphic_Buffer *gbuffer, gpointer waiter,
+                                gint64 timeout_us);
 
 typedef struct Window_Buffer
 {

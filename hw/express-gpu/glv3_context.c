@@ -10,6 +10,7 @@
  */
 #include "express-gpu/glv3_context.h"
 #include "express-gpu/express_gpu_backend.h"
+#include "express-gpu/express_gpu_main_thread.h"
 #include "express-gpu/glv3_resource.h"
 #include "express-gpu/express_gpu_gl_string_payload.h"
 
@@ -21,9 +22,18 @@ static void g_buffer_map_destroy(gpointer data);
 
 static void g_vao_point_data_destroy(gpointer data);
 
-static volatile GList *native_context_pool = NULL;
+static GList *native_context_pool = NULL;
 static int native_context_pool_size = 0;
 static int native_context_pool_locker = 0;
+
+static void ff_gpu_hide_window_on_main_thread(void *opaque)
+{
+    GLFWwindow *window = opaque;
+
+    if (window != NULL) {
+        glfwHideWindow(window);
+    }
+}
 
 void d_glGetString_special(void *context, GLenum name, GLubyte *buffer,
                             size_t buffer_capacity)
@@ -189,54 +199,57 @@ void resource_context_destroy(Resource_Context *resources)
 void *get_native_opengl_context(int independ_mode)
 {
     void *native_context = NULL;
+    GList *first;
 
+    /* Inspect and remove a pooled entry while holding the pool lock.  The
+     * previous code kept a GList node pointer after unlocking, allowing a
+     * concurrent acquire/release to free that node before it was inspected.
+     */
     ATOMIC_LOCK(native_context_pool_locker);
-    GList *first = g_list_first(native_context_pool);
+    first = g_list_first(native_context_pool);
+    if (independ_mode == 0 && first != NULL) {
+        native_context = g_atomic_pointer_get((gpointer volatile *)&first->data);
+        if (native_context != NULL) {
+            native_context_pool = g_list_delete_link(native_context_pool, first);
+            native_context_pool_size--;
+        }
+    }
     ATOMIC_UNLOCK(native_context_pool_locker);
-    if (first == NULL || independ_mode == 1 || first->data == NULL)
-    {
 
-        if (independ_mode == 1)
-        {
-            native_context = (void *)0xffffff;
+    if (native_context != NULL) {
+        return native_context;
+    }
+
+    if (independ_mode == 1) {
+        native_context = (void *)0xffffff;
+    }
+
+    send_message_to_main_window(MAIN_CREATE_CHILD_WINDOW, &native_context);
+
+    int sleep_cnt = 0;
+    for (;;) {
+        native_context = g_atomic_pointer_get((gpointer volatile *)&native_context);
+        if (native_context != NULL && native_context != (void *)0xffffff) {
+            return native_context;
         }
-
-        send_message_to_main_window(MAIN_CREATE_CHILD_WINDOW, &native_context);
-
-        int sleep_cnt = 0;
-        while (native_context == NULL || native_context == 0xffffff)
-        {
-            g_usleep(1000);
-            sleep_cnt += 1;
-            if (sleep_cnt >= 100 && sleep_cnt % 500 == 0)
-            {
-                printf("wait for window creating too long! ptr %llx\n", &native_context);
-            }
+        g_usleep(1000);
+        sleep_cnt++;
+        if (sleep_cnt >= 100 && sleep_cnt % 500 == 0) {
+            printf("wait for window creating too long! ptr %llx\n", &native_context);
         }
     }
-    else
-    {
-        native_context = first->data;
-        ATOMIC_LOCK(native_context_pool_locker);
-        native_context_pool = g_list_remove(native_context_pool, native_context);
-        native_context_pool_size--;
-        ATOMIC_UNLOCK(native_context_pool_locker);
-    }
-    return native_context;
 }
 
 void release_native_opengl_context(void *native_context, int independ_mode)
 {
-
-    if (native_context_pool_size < 5 && independ_mode == 0)
-    {
+    if (independ_mode == 0) {
         ATOMIC_LOCK(native_context_pool_locker);
-        native_context_pool = g_list_append(native_context_pool, NULL);
-
-        GList *first = g_list_last(native_context_pool);
-        send_message_to_main_window(MAIN_CREATE_CHILD_WINDOW, &(first->data));
-
-        native_context_pool_size++;
+        if (native_context_pool_size < 5) {
+            native_context_pool = g_list_append(native_context_pool, NULL);
+            GList *last = g_list_last(native_context_pool);
+            native_context_pool_size++;
+            send_message_to_main_window(MAIN_CREATE_CHILD_WINDOW, &last->data);
+        }
         ATOMIC_UNLOCK(native_context_pool_locker);
     }
 
@@ -472,7 +485,8 @@ void opengl_context_destroy(Opengl_Context *context)
 
     if (opengl_context->independ_mode == 1)
     {
-        glfwHideWindow(opengl_context->window);
+        express_gpu_run_on_main_thread(ff_gpu_hide_window_on_main_thread,
+                                       opengl_context->window);
     }
     express_printf("context %llx windows %llx makecurrent null\n",
                    opengl_context, opengl_context->window);

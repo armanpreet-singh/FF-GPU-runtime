@@ -2803,13 +2803,16 @@ void gl3_decode_invoke(Render_Thread_Context *r_context, Direct_Express_Call *ca
         {
             draw_surface->frame_start_time = g_get_real_time();
         }
-        if (draw_surface->type == WINDOW_SURFACE && draw_surface->gbuffer != NULL && draw_surface->gbuffer->is_writing == 0)
+        if (draw_surface->type == WINDOW_SURFACE && draw_surface->gbuffer != NULL)
         {
-            draw_surface->gbuffer->is_writing = 1;
-#ifdef _WIN32
-            ResetEvent(draw_surface->gbuffer->writing_ok_event);
-#else
-#endif
+            if (!gbuffer_begin_write(draw_surface->gbuffer, render_context))
+            {
+                /* Do not execute a GL command against a buffer still owned by
+                 * another writer. The next guest call can retry the handoff.
+                 */
+                call->callback(call, 0);
+                return;
+            }
         }
     }
 

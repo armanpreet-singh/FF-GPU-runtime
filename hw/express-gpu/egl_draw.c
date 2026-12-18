@@ -15,6 +15,28 @@
 #include "express-gpu/egl_context.h"
 #include "express-gpu/glv3_context.h"
 #include "express-gpu/express_gpu_render.h"
+#include "express-gpu/express_gpu_main_thread.h"
+
+typedef struct FF_GPU_Child_Window_Update {
+    GLFWwindow *window;
+    int width;
+    int height;
+    gboolean visible;
+} FF_GPU_Child_Window_Update;
+
+static void ff_gpu_update_child_window_on_main_thread(void *opaque)
+{
+    FF_GPU_Child_Window_Update *update = opaque;
+
+    if (update->visible) {
+        if (update->width > 0 && update->height > 0) {
+            glfwSetWindowSize(update->window, update->width, update->height);
+        }
+        glfwShowWindow(update->window);
+    } else {
+        glfwHideWindow(update->window);
+    }
+}
 
 #ifdef ENABLE_OPENGL_DEBUG
 static void APIENTRY gl_debug_output(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *message, const void *userParam)
@@ -195,16 +217,18 @@ EGLBoolean d_eglMakeCurrent(void *context, EGLDisplay dpy, EGLSurface draw, EGLS
             real_opengl_context->independ_mode));
     if (real_opengl_context->independ_mode == 1)
     {
-        if (real_surface_draw != NULL && real_surface_draw->type == WINDOW_SURFACE && real_surface_draw->width > 10 && real_surface_draw->height > 10)
-        {
-            glfwSetWindowSize(real_opengl_context->window, real_surface_draw->width, real_surface_draw->height);
-            glfwWindowHint(GLFW_FOCUS_ON_SHOW, GLFW_FALSE);
-            glfwShowWindow((GLFWwindow *)real_opengl_context->window);
-        }
-        else
-        {
-            glfwHideWindow((GLFWwindow *)real_opengl_context->window);
-        }
+        FF_GPU_Child_Window_Update update = {
+            .window = (GLFWwindow *)real_opengl_context->window,
+            .width = real_surface_draw != NULL ? real_surface_draw->width : 0,
+            .height = real_surface_draw != NULL ? real_surface_draw->height : 0,
+            .visible = real_surface_draw != NULL &&
+                       real_surface_draw->type == WINDOW_SURFACE &&
+                       real_surface_draw->width > 10 &&
+                       real_surface_draw->height > 10,
+        };
+
+        express_gpu_run_on_main_thread(ff_gpu_update_child_window_on_main_thread,
+                                       &update);
     }
     else
     {
@@ -294,11 +318,8 @@ EGLBoolean d_eglMakeCurrent(void *context, EGLDisplay dpy, EGLSurface draw, EGLS
 
         if (real_surface_draw->gbuffer != NULL)
         {
-            real_surface_draw->gbuffer->is_writing = 0;
-#ifdef _WIN32
-            SetEvent(real_surface_draw->gbuffer->writing_ok_event);
-#else
-#endif
+            gbuffer_end_write(real_surface_draw->gbuffer, thread_context,
+                              FALSE, "make-current");
         }
 
         real_surface_draw->gbuffer = gbuffer;
@@ -382,14 +403,15 @@ void d_eglQueueBuffer(void *context, uint64_t gbuffer_id, int is_composer)
 
     Window_Buffer *draw_surface = thread_context->render_double_buffer_draw;
 
-    Graphic_Buffer *gbuffer = get_gbuffer_from_global_map(gbuffer_id);
-
-    if (gbuffer_id == NULL || gbuffer == NULL)
+    Graphic_Buffer *gbuffer = get_gbuffer_from_global_map_locked(gbuffer_id);
+    if (gbuffer_id == 0 || gbuffer == NULL)
     {
-
+        release_gbuffer_from_global_map(gbuffer);
         printf("error! context %llx queuebuffer id %llx not exist!\n", opengl_context, gbuffer_id);
         return;
     }
+    gbuffer->active_bind_refs++;
+    release_gbuffer_from_global_map(gbuffer);
 
     express_printf("#%llx context queue buffer %llx\n", opengl_context, gbuffer_id);
 
@@ -427,13 +449,9 @@ void d_eglQueueBuffer(void *context, uint64_t gbuffer_id, int is_composer)
 
     gbuffer->delete_sync = gbuffer->data_sync;
     gbuffer->data_sync = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
-    gbuffer->is_writing = 0;
 
     glFlush();
-#ifdef _WIN32
-    SetEvent(gbuffer->writing_ok_event);
-#else
-#endif
+    gbuffer_end_write(gbuffer, thread_context, TRUE, "queue-buffer");
 
     if (opengl_context->independ_mode == 1)
     {
@@ -455,14 +473,14 @@ void d_eglQueueBuffer(void *context, uint64_t gbuffer_id, int is_composer)
 
     if (is_composer == 1)
     {
-
+        ATOMIC_LOCK(gbuffer->is_lock);
         gbuffer->remain_life_time = MAX_COMPOSER_LIFE_TIME;
         if (gbuffer->is_dying == 0)
         {
-
             gbuffer->is_dying = 1;
             send_message_to_main_window(MAIN_DESTROY_GBUFFER, gbuffer);
         }
+        ATOMIC_UNLOCK(gbuffer->is_lock);
 
         set_display_gbuffer(gbuffer);
     }
@@ -478,6 +496,10 @@ void d_eglQueueBuffer(void *context, uint64_t gbuffer_id, int is_composer)
         }
         ATOMIC_UNLOCK(gbuffer->is_lock);
     }
+
+    ATOMIC_LOCK(gbuffer->is_lock);
+    gbuffer->active_bind_refs--;
+    ATOMIC_UNLOCK(gbuffer->is_lock);
 }
 
 EGLBoolean d_eglSwapBuffers(void *context, EGLDisplay dpy, EGLSurface surface, int64_t invoke_time, uint64_t gbuffer_id, int width, int height, int hal_format, Guest_Mem *ret_invoke_time, Guest_Mem *swap_time)

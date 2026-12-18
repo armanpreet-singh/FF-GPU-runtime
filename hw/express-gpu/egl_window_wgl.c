@@ -36,6 +36,8 @@ static HGLRC main_window_context;
 
 static GHashTable *context_pbuffer_map;
 static GHashTable *context_dc_map;
+static GHashTable *context_destroy_pending;
+static GMutex context_maps_mutex;
 
 static int static_pixel_format;
 
@@ -240,6 +242,7 @@ int egl_init(void *dpy, void *father_context)
 
     context_dc_map = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, NULL);
     context_pbuffer_map = g_hash_table_new_full(g_direct_hash, g_direct_equal, NULL, NULL);
+    context_destroy_pending = g_hash_table_new(g_direct_hash, g_direct_equal);
 
     {
         int iattribs[12] = {
@@ -264,8 +267,10 @@ int egl_init(void *dpy, void *father_context)
             fflush(stdout);
             g_hash_table_destroy(context_dc_map);
             g_hash_table_destroy(context_pbuffer_map);
+            g_hash_table_destroy(context_destroy_pending);
             context_dc_map = NULL;
             context_pbuffer_map = NULL;
+            context_destroy_pending = NULL;
             return 0;
         }
         static_pixel_format = pFormats[0];
@@ -286,129 +291,214 @@ void *egl_createContext(void)
     HDC pbuffer_dc;
     HGLRC context = NULL;
 
+    g_mutex_lock(&context_maps_mutex);
     if (!wgl_bootstrap_ready ||
         wglCreatePbuffer == NULL ||
         wglGetPbufferDC == NULL ||
         wglReleasePbufferDC == NULL ||
-        wglDestroyPbuffer == NULL)
-    {
+        wglDestroyPbuffer == NULL ||
+        context_dc_map == NULL || context_pbuffer_map == NULL ||
+        context_destroy_pending == NULL) {
+        g_mutex_unlock(&context_maps_mutex);
         printf("[FF-GPU] WGL shared context creation rejected: bootstrap is not ready\n");
         return NULL;
     }
 
     pbuffer = wglCreatePbuffer(
         main_window_hdc, static_pixel_format, 1, 1, static_pbuffer_attribs);
-    if (pbuffer == NULL)
-    {
+    if (pbuffer == NULL) {
+        DWORD error = GetLastError();
+        g_mutex_unlock(&context_maps_mutex);
         printf("[FF-GPU] WGL pbuffer creation failed; error=%lu\n",
-               (unsigned long)GetLastError());
+               (unsigned long)error);
         return NULL;
     }
 
     pbuffer_dc = wglGetPbufferDC(pbuffer);
-    if (pbuffer_dc == NULL)
-    {
+    if (pbuffer_dc == NULL) {
+        DWORD error = GetLastError();
         (void)wglDestroyPbuffer(pbuffer);
+        g_mutex_unlock(&context_maps_mutex);
         printf("[FF-GPU] WGL pbuffer DC acquisition failed; error=%lu\n",
-               (unsigned long)GetLastError());
+               (unsigned long)error);
         return NULL;
     }
 
-    if (wglCreateContextAttribs != NULL)
-    {
+    if (wglCreateContextAttribs != NULL) {
         context = wglCreateContextAttribs(
             pbuffer_dc, main_window_context, static_context_attribs);
     }
 
     /* Legacy WGL context creation is the explicit optional fallback when
      * ARB_create_context is absent or its entry point/context creation fails. */
-    if (context == NULL)
-    {
+    if (context == NULL) {
         context = wglCreateContext(pbuffer_dc);
-        if (context != NULL &&
-            !wglShareLists(main_window_context, context))
-        {
-            (void)wglDeleteContext(context);
+        if (context != NULL && !wglShareLists(main_window_context, context)) {
+            DWORD error = GetLastError();
+            if (!wglDeleteContext(context)) {
+                DWORD delete_error = GetLastError();
+                /* Do not free the pbuffer/DC if Windows did not delete the
+                 * context.  Keep the resources tracked for diagnosis. */
+                g_hash_table_insert(context_dc_map, (gpointer)context,
+                                    pbuffer_dc);
+                g_hash_table_insert(context_pbuffer_map, (gpointer)context,
+                                    pbuffer);
+                g_hash_table_add(context_destroy_pending, (gpointer)context);
+                g_mutex_unlock(&context_maps_mutex);
+                printf("[FF-GPU] WGL fallback context cleanup deferred; context=%p error=%lu\n",
+                       context, (unsigned long)delete_error);
+                return NULL;
+            }
             context = NULL;
+            (void)wglReleasePbufferDC(pbuffer, pbuffer_dc);
+            (void)wglDestroyPbuffer(pbuffer);
+            g_mutex_unlock(&context_maps_mutex);
+            printf("[FF-GPU] WGL context sharing failed; error=%lu\n",
+                   (unsigned long)error);
+            return NULL;
         }
     }
 
-    if (context != NULL)
-    {
+    if (context != NULL) {
         g_hash_table_insert(context_dc_map, (gpointer)context, pbuffer_dc);
         g_hash_table_insert(context_pbuffer_map, (gpointer)context, pbuffer);
-    }
-    else
-    {
+    } else {
+        DWORD error = GetLastError();
         (void)wglReleasePbufferDC(pbuffer, pbuffer_dc);
         (void)wglDestroyPbuffer(pbuffer);
         printf("[FF-GPU] WGL context creation failed, including legacy fallback; error=%lu\n",
-               (unsigned long)GetLastError());
+               (unsigned long)error);
     }
 
+    g_mutex_unlock(&context_maps_mutex);
     return context;
+}
+
+static gboolean egl_destroyContext_locked(HGLRC context)
+{
+    HDC pbuffer_dc;
+    HPBUFFERARB pbuffer;
+
+    pbuffer_dc = g_hash_table_lookup(context_dc_map, (gpointer)context);
+    pbuffer = g_hash_table_lookup(context_pbuffer_map, (gpointer)context);
+    if (pbuffer_dc == NULL || pbuffer == NULL) {
+        printf("[FF-GPU] WGL context destroy rejected: resource mapping missing; context=%p\n",
+               context);
+        return FALSE;
+    }
+
+    if (!wglDeleteContext(context)) {
+        DWORD error = GetLastError();
+        g_hash_table_add(context_destroy_pending, (gpointer)context);
+        printf("[FF-GPU] WGL context destroy deferred: context is still current or deletion failed; context=%p error=%lu\n",
+               context, (unsigned long)error);
+        return FALSE;
+    }
+
+    if (!wglReleasePbufferDC(pbuffer, pbuffer_dc)) {
+        printf("[FF-GPU] WGL pbuffer DC release failed after context deletion; context=%p error=%lu\n",
+               context, (unsigned long)GetLastError());
+    }
+    if (!wglDestroyPbuffer(pbuffer)) {
+        printf("[FF-GPU] WGL pbuffer destruction failed after context deletion; context=%p error=%lu\n",
+               context, (unsigned long)GetLastError());
+    }
+
+    g_hash_table_remove(context_dc_map, (gpointer)context);
+    g_hash_table_remove(context_pbuffer_map, (gpointer)context);
+    g_hash_table_remove(context_destroy_pending, (gpointer)context);
+    return TRUE;
 }
 
 int egl_makeCurrent(void *context)
 {
-    if (context != NULL)
-    {
-        HDC pbuffer_dc = g_hash_table_lookup(context_dc_map, (gpointer)context);
-        if (pbuffer_dc == NULL)
-        {
-            printf("error! makecurrent context %p has no pbuffer DC\n", context);
+    HGLRC previous_context;
+    gboolean result;
+
+    g_mutex_lock(&context_maps_mutex);
+    previous_context = wglGetCurrentContext();
+
+    if (context != NULL) {
+        HDC pbuffer_dc;
+
+        if (context_dc_map == NULL || context_destroy_pending == NULL) {
+            g_mutex_unlock(&context_maps_mutex);
+            printf("error! makecurrent rejected before WGL bootstrap completed\n");
             return 0;
         }
-        if (!wglMakeCurrent(pbuffer_dc, (HGLRC)context))
-        {
-            printf("error! makecurrent window %p failed error %llu\n",
-                   context, (unsigned long long)GetLastError());
-            return 0;
-        }
-        if (wglGetCurrentContext() != (HGLRC)context ||
-            wglGetCurrentDC() != pbuffer_dc)
-        {
-            printf("error! makecurrent context %p did not become the current WGL context/DC\n",
+        if (g_hash_table_contains(context_destroy_pending, context)) {
+            g_mutex_unlock(&context_maps_mutex);
+            printf("error! makecurrent rejected for context pending destruction %p\n",
                    context);
             return 0;
         }
-        return 1;
+        pbuffer_dc = g_hash_table_lookup(context_dc_map, (gpointer)context);
+        if (pbuffer_dc == NULL) {
+            g_mutex_unlock(&context_maps_mutex);
+            printf("error! makecurrent context %p has no pbuffer DC\n", context);
+            return 0;
+        }
+        if (!wglMakeCurrent(pbuffer_dc, (HGLRC)context)) {
+            DWORD error = GetLastError();
+            g_mutex_unlock(&context_maps_mutex);
+            printf("error! makecurrent window %p failed error %lu\n",
+                   context, (unsigned long)error);
+            return 0;
+        }
+        result = wglGetCurrentContext() == (HGLRC)context &&
+                 wglGetCurrentDC() == pbuffer_dc;
+        if (result && previous_context != NULL && previous_context != context &&
+            context_destroy_pending != NULL &&
+            g_hash_table_contains(context_destroy_pending, previous_context)) {
+            (void)egl_destroyContext_locked(previous_context);
+        }
+        g_mutex_unlock(&context_maps_mutex);
+        if (!result) {
+            printf("error! makecurrent context %p did not become the current WGL context/DC\n",
+                   context);
+        }
+        return result;
     }
 
-    if (!wglMakeCurrent(NULL, NULL))
-    {
-        printf("error! WGL context unbind failed error %llu\n",
-               (unsigned long long)GetLastError());
+    if (previous_context == NULL && wglGetCurrentDC() == NULL) {
+        g_mutex_unlock(&context_maps_mutex);
+        return 1;
+    }
+    if (!wglMakeCurrent(NULL, NULL)) {
+        DWORD error = GetLastError();
+        g_mutex_unlock(&context_maps_mutex);
+        printf("error! WGL context unbind failed error %lu\n",
+               (unsigned long)error);
         return 0;
     }
-    return wglGetCurrentContext() == NULL && wglGetCurrentDC() == NULL;
+    result = wglGetCurrentContext() == NULL && wglGetCurrentDC() == NULL;
+    if (result && previous_context != NULL &&
+        context_destroy_pending != NULL &&
+        g_hash_table_contains(context_destroy_pending, previous_context)) {
+        (void)egl_destroyContext_locked(previous_context);
+    }
+    g_mutex_unlock(&context_maps_mutex);
+    return result;
 }
 
 void egl_destroyContext(void *context)
 {
+    gint64 start_time;
+    gboolean destroyed;
 
-    if (context != NULL)
-    {
-        gint64 t = g_get_real_time();
+    if (context == NULL) {
+        return;
+    }
 
-        express_printf("destroy window %p\n", context);
-        HDC pbuffer_dc = g_hash_table_lookup(context_dc_map, (gpointer)context);
-        HPBUFFERARB pbuffer = g_hash_table_lookup(context_pbuffer_map, (gpointer)context);
+    start_time = g_get_real_time();
+    express_printf("destroy WGL context %p\n", context);
 
-        (void)wglDeleteContext((HGLRC)context);
-        if (pbuffer != NULL && pbuffer_dc != NULL &&
-            wglReleasePbufferDC != NULL)
-        {
-            (void)wglReleasePbufferDC(pbuffer, pbuffer_dc);
-        }
-        if (pbuffer != NULL && wglDestroyPbuffer != NULL)
-        {
-            (void)wglDestroyPbuffer(pbuffer);
-        }
+    g_mutex_lock(&context_maps_mutex);
+    destroyed = egl_destroyContext_locked((HGLRC)context);
+    g_mutex_unlock(&context_maps_mutex);
 
-        g_hash_table_remove(context_dc_map, (gpointer)context);
-        g_hash_table_remove(context_pbuffer_map, (gpointer)context);
-
-        express_printf("destroy window ok %lld\n", g_get_real_time() - t);
+    if (destroyed) {
+        express_printf("destroy WGL context complete %lldus\n",
+                       g_get_real_time() - start_time);
     }
 }

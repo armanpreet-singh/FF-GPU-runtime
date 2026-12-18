@@ -68,3 +68,17 @@ The QEMU process is stopped after the test. A failed test returns exit code 1 an
 This harness validates only the supplied guest's x86_64 disk boot and ADB property reporting. It does not prove WHPX initialization beyond QEMU accepting the requested accelerator, actual OpenGL/Vulkan rendering, physical GPU selection, display routing, Free Fire MAX compatibility or anti-cheat compatibility.
 
 The GitHub Actions validation only parses the PowerShell script and checks the manifest shape. CI intentionally does not download or boot a guest because no image has been selected, licensed and pinned yet. A real guest boot/ADB pass must be run on a physical Windows host with the completed manifest and supplied disk image.
+
+
+## Separate manual renderer test — 17 December 2026
+
+A separate manual WHPX/SDL run used the local Trinity Android x86_64 disk and
+installation ISO with `-device direct-express-pci`. The QEMU process launched and
+shut down normally. The V2 runtime log recorded zero missing-GBuffer bind errors
+and zero `SYNC_MISSING` entries, but it also recorded seven GBuffer writer-release
+timeouts. The screenshot still showed missing text and white/grey blank surfaces.
+
+This manual test is not a pass of the manifest-driven smoke harness above: it did
+not verify a pinned disk checksum, Android fingerprint/release/API/ABI through ADB,
+or `sys.boot_completed`. See the [renderer runtime test report](RENDERER_RUNTIME_TEST_2026-12-17.md)
+for the exact environment, counters, limitations and next investigation.

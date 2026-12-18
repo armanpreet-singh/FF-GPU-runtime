@@ -3020,3 +3020,81 @@ host-side expectations. Android runtime behavior, physical GPU rendering,
 display routing and target-application compatibility remain unverified.
 Exact-head Express host-contract, MergeGuard and full Windows Trinity/QEMU
 validation are required before merge, followed by post-merge validation.
+
+
+## Development continuation checkpoint: 17 December 2026 — Android renderer V2
+
+The local `main` branch is synchronized with `origin/main` at `2bfb5fe1`.
+The remote-only commits brought in PR #205's physical Android test report and
+PR #206's upstream Trinity guest/launch-contract findings. They did not modify
+the local EGL/WGL renderer work.
+
+The developer applied the local V2 EGL resource-lifetime/sync patch on top of
+the existing uncommitted threading patch. The Windows MSYS2 UCRT64 build
+completed with `BUILD_EXIT=0`. The runtime launch used `-L ./pc-bios`, WHPX,
+4 GiB RAM, four vCPUs, SDL, `direct-express-pci`, the local Trinity Android
+x86_64 `hda.img` and `android_x86_64.iso`; QEMU exited normally with code 0.
+
+V2 log summary:
+
+- `error! glBindEGLImage: missing gbuffer`: 0.
+- `SYNC_MISSING`: 0.
+- `SYNC_CREATE` and `EGL_CREATE_SYNC_DISPATCH`: observed for handles 1–12 in
+  their respective process scopes.
+- `IMAGE_BIND_RECOVER`: 0, so this run did not exercise the cache-recovery path.
+- `waiting gbuffer(release writing) out of time 12`: 7 occurrences.
+
+Visual status remains failed/partial. The guest showed some icons and controls,
+but text was absent and multiple areas remained white or grey blank rectangles.
+Do not interpret zero missing-resource counters as a successful render.
+
+Next code investigation: trace the complete producer/consumer protocol for
+`Graphic_Buffer.is_writing` and `writing_ok_event`. Inspect the write-start path
+in `glv3_trans.c`, release paths in `egl_draw.c`/`egl_surface.c`, and the timed
+wait in `d_glBindEGLImage()` in `glv3_status.c`. Confirm event reset and signal
+coverage, state visibility, cancellation paths and lock ordering. Determine
+whether the consumer waits while holding `gbuffer->is_lock` that the producer
+needs to complete. Preserve resource lifetime protection; do not hide the issue
+by increasing the wait interval or switching to an unbounded wait without
+proving shutdown/cancellation safety.
+
+The full test record is
+[RENDERER_RUNTIME_TEST_2026-12-17.md](RENDERER_RUNTIME_TEST_2026-12-17.md).
+The scripted manifest/ADB smoke test was not run. Android fingerprint/API/ABI,
+font/text rendering, texture correctness, physical GPU selection, display routing
+and target-application compatibility remain unverified. All local renderer
+changes are uncommitted and must not be pushed until the writer protocol and
+visual output are validated.
+
+
+## Development continuation checkpoint: 17 December 2026 — GBuffer writer protocol V3
+
+The V2 runtime test had seven writer-release timeouts of about 12 ms, zero
+`SYNC_MISSING`, and zero `glBindEGLImage: missing gbuffer` messages. Text was
+still absent and white/grey blank surfaces remained visible.
+
+Source inspection confirmed that `gl3_decode_invoke()` begins a write interval;
+`d_eglQueueBuffer()` and the old-surface path in `d_eglMakeCurrent()` release
+it. The critical lock-order issue was that `d_glBindEGLImage()` waited while
+holding `gbuffer->is_lock`, but QueueBuffer needed that lock to look up the
+GBuffer before it could complete the handoff. The old reader then continued
+binding even after a 12 ms wait timed out.
+
+The latest V3 candidate replaces the auto-reset Win32 event with GLib
+`GMutex`/`GCond` state. It releases `is_lock` during waits, protects the
+GBuffer lifetime with `active_bind_refs` across the wait/QueueBuffer handoff,
+and serializes writer starts across render-context owners. A second writer waits
+up to one second for the first writer to finish; if the wait expires,
+`gl3_decode_invoke()` does not dispatch that GL call. The writer's lifetime
+reference is released only when the write interval ends. The image bind also
+refuses to sample a buffer if its writer does not finish within the wait bound.
+
+The V3 patch passes `git apply --check` against the V2 source snapshot, but it
+has not been compiled or run in QEMU/Android. After applying, run `make -j4` in
+MSYS2 UCRT64, then repeat the Trinity guest test. Inspect
+`GBUFFER_WRITE_BEGIN`, `GBUFFER_WRITE_END`,
+`GBUFFER_WRITE_BEGIN_WAIT_FAILED`, and `GBUFFER_WRITE_WAIT_FAILED`. Confirm
+matching begin/end pairs by GBuffer ID/owner and investigate any timeout. Then
+verify text, icons and all previously blank surfaces in a fresh screenshot.
+Keep source changes and documentation uncommitted until both runtime behavior
+and visual output are validated.

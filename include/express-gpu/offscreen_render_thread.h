@@ -12,8 +12,10 @@ typedef struct Process_Context
     GHashTable *context_map;
 
     GHashTable *gbuffer_map;
+    GMutex gbuffer_map_lock;
 
     Resource_Map_Status *egl_sync_resource;
+    GMutex egl_sync_lock;
 
     int thread_cnt;
 } Process_Context;

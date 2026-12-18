@@ -9,6 +9,7 @@
  * 
  */
 
+#include <stdint.h>
 #include "express-gpu/glv3_texture.h"
 #include "express-gpu/express_gpu_backend.h"
 #include "express-gpu/glv3_status.h"
@@ -787,15 +788,42 @@ void d_glGraphicBufferData(void *t_context, EGLContext ctx, uint64_t gbuffer_id,
     Process_Context *process_context = thread_context->process_context;
     Guest_Mem *guest_mem = (Guest_Mem *)real_buffer;
 
-    Graphic_Buffer *gbuffer = (Graphic_Buffer *)g_hash_table_lookup(process_context->gbuffer_map, GUINT_TO_POINTER(gbuffer_id));
+    Graphic_Buffer *gbuffer;
+    int made_current = (thread_context->opengl_context == NULL);
+
+    g_mutex_lock(&process_context->gbuffer_map_lock);
+    gbuffer = (Graphic_Buffer *)g_hash_table_lookup(
+        process_context->gbuffer_map, (gpointer)(uintptr_t)gbuffer_id);
+    if (gbuffer != NULL)
+    {
+        ATOMIC_LOCK(gbuffer->is_lock);
+        if (gbuffer->usage_type != GBUFFER_TYPE_TEXTURE)
+        {
+            gbuffer->remain_life_time =
+                (gbuffer->usage_type == GBUFFER_TYPE_BITMAP
+                    ? MAX_BITMAP_LIFE_TIME : MAX_WINDOW_LIFE_TIME);
+            if (gbuffer->is_dying == 1)
+            {
+                gbuffer->is_dying = 0;
+                send_message_to_main_window(MAIN_CANCEL_GBUFFER, gbuffer);
+            }
+        }
+    }
+    g_mutex_unlock(&process_context->gbuffer_map_lock);
 
     if (gbuffer == NULL)
     {
-        gbuffer = get_gbuffer_from_global_map(gbuffer_id);
+        gbuffer = get_gbuffer_from_global_map_locked(gbuffer_id);
     }
 
-    if (gbuffer == NULL || width != gbuffer->width || height != gbuffer->height)
+    if (gbuffer == NULL)
     {
+        return;
+    }
+    if (width <= 0 || height <= 0 || stride <= 0 ||
+        width != gbuffer->width || height != gbuffer->height)
+    {
+        ATOMIC_UNLOCK(gbuffer->is_lock);
         return;
     }
 
@@ -806,14 +834,12 @@ void d_glGraphicBufferData(void *t_context, EGLContext ctx, uint64_t gbuffer_id,
         if (opengl_context == NULL)
         {
             printf("error! GraphicBufferData get null context!\n");
+            ATOMIC_UNLOCK(gbuffer->is_lock);
+            return;
         }
-        else
-        {
-                            express_gpu_backend_make_current(
-                    opengl_context->window,
-                    express_gpu_context_mode_from_independent(
-                        opengl_context->independ_mode));
-        }
+        express_gpu_backend_make_current(
+            opengl_context->window,
+            express_gpu_context_mode_from_independent(opengl_context->independ_mode));
     }
 
     int real_width = width;
@@ -824,9 +850,15 @@ void d_glGraphicBufferData(void *t_context, EGLContext ctx, uint64_t gbuffer_id,
 
     int guest_row_byte_len = row_byte_len / width * real_width;
 
-    if (row_byte_len * height > buf_len)
+    if (row_byte_len <= 0 || row_byte_len > buf_len / height)
     {
         printf("error! GraphicBuffer Data len error! width %d height %d row_byte_len %d stride %d get len %d\n", width, height, row_byte_len, stride, buf_len);
+        if (made_current)
+        {
+            express_gpu_backend_make_current(NULL,
+                express_gpu_context_mode_from_independent(opengl_context->independ_mode));
+        }
+        ATOMIC_UNLOCK(gbuffer->is_lock);
         return;
     }
 
@@ -905,13 +937,12 @@ void d_glGraphicBufferData(void *t_context, EGLContext ctx, uint64_t gbuffer_id,
 
     gbuffer->data_sync = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
 
-    if (thread_context->opengl_context == NULL)
+    if (made_current)
     {
-                    express_gpu_backend_make_current(
-                NULL,
-                express_gpu_context_mode_from_independent(
-                    opengl_context->independ_mode));
+        express_gpu_backend_make_current(NULL,
+            express_gpu_context_mode_from_independent(opengl_context->independ_mode));
     }
+    ATOMIC_UNLOCK(gbuffer->is_lock);
 }
 
 void d_glReadGraphicBuffer(void *r_context, EGLContext ctx, uint64_t gbuffer_id, int width, int height, int buf_len, int row_byte_len, int stride, void *real_buffer)
@@ -922,16 +953,44 @@ void d_glReadGraphicBuffer(void *r_context, EGLContext ctx, uint64_t gbuffer_id,
     Process_Context *process_context = thread_context->process_context;
     Guest_Mem *guest_mem = (Guest_Mem *)real_buffer;
 
-    Graphic_Buffer *gbuffer = (Graphic_Buffer *)g_hash_table_lookup(process_context->gbuffer_map, GUINT_TO_POINTER(gbuffer_id));
+    Graphic_Buffer *gbuffer;
+    int made_current = (thread_context->opengl_context == NULL);
+
+    g_mutex_lock(&process_context->gbuffer_map_lock);
+    gbuffer = (Graphic_Buffer *)g_hash_table_lookup(
+        process_context->gbuffer_map, (gpointer)(uintptr_t)gbuffer_id);
+    if (gbuffer != NULL)
+    {
+        ATOMIC_LOCK(gbuffer->is_lock);
+        if (gbuffer->usage_type != GBUFFER_TYPE_TEXTURE)
+        {
+            gbuffer->remain_life_time =
+                (gbuffer->usage_type == GBUFFER_TYPE_BITMAP
+                    ? MAX_BITMAP_LIFE_TIME : MAX_WINDOW_LIFE_TIME);
+            if (gbuffer->is_dying == 1)
+            {
+                gbuffer->is_dying = 0;
+                send_message_to_main_window(MAIN_CANCEL_GBUFFER, gbuffer);
+            }
+        }
+    }
+    g_mutex_unlock(&process_context->gbuffer_map_lock);
 
     if (gbuffer == NULL)
     {
-        gbuffer = get_gbuffer_from_global_map(gbuffer_id);
+        gbuffer = get_gbuffer_from_global_map_locked(gbuffer_id);
     }
 
-    if (gbuffer == NULL || width != gbuffer->width || height != gbuffer->height)
+    if (gbuffer == NULL)
     {
-        printf("error! guest require gbuffer data size error %d %d origin %d %d", width, height, gbuffer == NULL ? 0 : gbuffer->width, gbuffer == NULL ? 0 : gbuffer->height);
+        printf("error! guest require missing gbuffer %llx\n", (unsigned long long)gbuffer_id);
+        return;
+    }
+    if (width <= 0 || height <= 0 || stride <= 0 ||
+        width != gbuffer->width || height != gbuffer->height)
+    {
+        printf("error! guest require gbuffer data size error %d %d origin %d %d", width, height, gbuffer->width, gbuffer->height);
+        ATOMIC_UNLOCK(gbuffer->is_lock);
         return;
     }
 
@@ -939,10 +998,15 @@ void d_glReadGraphicBuffer(void *r_context, EGLContext ctx, uint64_t gbuffer_id,
     if (opengl_context == NULL)
     {
         opengl_context = (Opengl_Context *)g_hash_table_lookup(process_context->context_map, GUINT_TO_POINTER(ctx));
-                        express_gpu_backend_make_current(
-                    opengl_context->window,
-                    express_gpu_context_mode_from_independent(
-                        opengl_context->independ_mode));
+        if (opengl_context == NULL)
+        {
+            printf("error! GraphicBuffer read get null context!\n");
+            ATOMIC_UNLOCK(gbuffer->is_lock);
+            return;
+        }
+        express_gpu_backend_make_current(
+            opengl_context->window,
+            express_gpu_context_mode_from_independent(opengl_context->independ_mode));
     }
 
     int real_width = width;
@@ -953,9 +1017,15 @@ void d_glReadGraphicBuffer(void *r_context, EGLContext ctx, uint64_t gbuffer_id,
 
     int guest_row_byte_len = row_byte_len / width * real_width;
 
-    if (row_byte_len * height > buf_len)
+    if (row_byte_len <= 0 || row_byte_len > buf_len / height)
     {
         printf("error! GraphicBuffer read Data len error! row %d height %d get len %d\n", row_byte_len, height, buf_len);
+        if (made_current)
+        {
+            express_gpu_backend_make_current(NULL,
+                express_gpu_context_mode_from_independent(opengl_context->independ_mode));
+        }
+        ATOMIC_UNLOCK(gbuffer->is_lock);
         return;
     }
 
@@ -1019,11 +1089,12 @@ void d_glReadGraphicBuffer(void *r_context, EGLContext ctx, uint64_t gbuffer_id,
     Buffer_Status *buffer_status = &(opengl_context->bound_buffer_status.buffer_status);
     buffer_status->host_pixel_pack_buffer = 0;
 
-    if (thread_context->opengl_context == NULL)
+    if (made_current)
     {
-        express_gpu_backend_make_current(
-            NULL, express_gpu_sync_context_mode());
+        express_gpu_backend_make_current(NULL,
+            express_gpu_context_mode_from_independent(opengl_context->independ_mode));
     }
+    ATOMIC_UNLOCK(gbuffer->is_lock);
 }
 
 void d_glFramebufferTexture2D_special(void *context, GLenum target, GLenum attachment, GLenum textarget, GLuint guest_texture, GLint level)

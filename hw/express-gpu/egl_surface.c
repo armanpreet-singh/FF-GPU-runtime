@@ -11,6 +11,7 @@
 
 #define STD_DEBUG_LOG
 
+#include <stdint.h>
 #include "express-gpu/egl_surface.h"
 #include "express-gpu/express_gpu_backend.h"
 #include "express-gpu/egl_display.h"
@@ -19,7 +20,164 @@
 #include "express-gpu/offscreen_render_thread.h"
 #include "express-gpu/glv3_resource.h"
 
+/*
+ * GBuffer writer state is shared by guest render contexts. Keep the flag and
+ * its wakeup condition under one mutex so a writer cannot race a reset/signal
+ * against a reader. The old 12 ms Win32 event wait let readers continue using
+ * a buffer after a timeout.
+ */
+gboolean gbuffer_begin_write(Graphic_Buffer *gbuffer, gpointer owner)
+{
+    gboolean began = FALSE;
+    gboolean already_owner = FALSE;
+    gboolean ready;
+    gpointer active_owner;
+    gint64 deadline;
 
+    if (gbuffer == NULL) {
+        return FALSE;
+    }
+
+    /* Keep the buffer alive while waiting for a different writer to finish. */
+    ATOMIC_LOCK(gbuffer->is_lock);
+    gbuffer->active_bind_refs++;
+    ATOMIC_UNLOCK(gbuffer->is_lock);
+
+    deadline = g_get_monotonic_time() + G_TIME_SPAN_SECOND;
+    g_mutex_lock(&gbuffer->writing_lock);
+    while (gbuffer->is_writing && gbuffer->writing_owner != owner) {
+        if (!g_cond_wait_until(&gbuffer->writing_cond,
+                               &gbuffer->writing_lock, deadline)) {
+            break;
+        }
+    }
+
+    if (!gbuffer->is_writing) {
+        gbuffer->is_writing = 1;
+        gbuffer->writing_owner = owner;
+        began = TRUE;
+    } else if (gbuffer->writing_owner == owner) {
+        already_owner = TRUE;
+    }
+    ready = began || already_owner;
+    active_owner = gbuffer->writing_owner;
+    g_mutex_unlock(&gbuffer->writing_lock);
+
+    if (!began) {
+        /* Same-owner calls only needed a temporary reference while checking. */
+        ATOMIC_LOCK(gbuffer->is_lock);
+        g_assert(gbuffer->active_bind_refs > 0);
+        gbuffer->active_bind_refs--;
+        ATOMIC_UNLOCK(gbuffer->is_lock);
+    }
+
+    if (!ready) {
+        printf("[FF-TRACE] GBUFFER_WRITE_BEGIN_WAIT_FAILED id=%016llx buffer=%p owner=%p active_owner=%p timeout_us=%lld\n",
+               (unsigned long long)gbuffer->gbuffer_id, (void *)gbuffer,
+               owner, active_owner, (long long)G_TIME_SPAN_SECOND);
+        fflush(stdout);
+        return FALSE;
+    }
+
+    if (began) {
+        printf("[FF-TRACE] GBUFFER_WRITE_BEGIN id=%016llx buffer=%p owner=%p\n",
+               (unsigned long long)gbuffer->gbuffer_id, (void *)gbuffer, owner);
+        fflush(stdout);
+    }
+    return TRUE;
+}
+
+void gbuffer_end_write(Graphic_Buffer *gbuffer, gpointer owner,
+                       gboolean force, const char *reason)
+{
+    gpointer active_owner = NULL;
+    gboolean ended = FALSE;
+
+    if (gbuffer == NULL) {
+        return;
+    }
+
+    ATOMIC_LOCK(gbuffer->is_lock);
+    g_mutex_lock(&gbuffer->writing_lock);
+    active_owner = gbuffer->writing_owner;
+    if (gbuffer->is_writing &&
+        (force || gbuffer->writing_owner == owner)) {
+        gbuffer->is_writing = 0;
+        gbuffer->writing_owner = NULL;
+        ended = TRUE;
+        g_assert(gbuffer->active_bind_refs > 0);
+        gbuffer->active_bind_refs--; /* Drop the reference held by the writer. */
+        g_cond_broadcast(&gbuffer->writing_cond);
+    }
+    g_mutex_unlock(&gbuffer->writing_lock);
+    ATOMIC_UNLOCK(gbuffer->is_lock);
+
+    if (ended) {
+        printf("[FF-TRACE] GBUFFER_WRITE_END id=%016llx buffer=%p owner=%p by=%p reason=%s forced=%d\n",
+               (unsigned long long)gbuffer->gbuffer_id, (void *)gbuffer,
+               active_owner, owner, reason != NULL ? reason : "unknown", force);
+        fflush(stdout);
+    } else if (!force) {
+        printf("[FF-TRACE] GBUFFER_WRITE_END_IGNORED id=%016llx buffer=%p owner=%p active_owner=%p reason=%s\n",
+               (unsigned long long)gbuffer->gbuffer_id, (void *)gbuffer,
+               owner, active_owner,
+               reason != NULL ? reason : "unknown");
+        fflush(stdout);
+    }
+}
+
+gboolean gbuffer_is_writing(Graphic_Buffer *gbuffer)
+{
+    gboolean writing;
+
+    if (gbuffer == NULL) {
+        return FALSE;
+    }
+
+    g_mutex_lock(&gbuffer->writing_lock);
+    writing = gbuffer->is_writing;
+    g_mutex_unlock(&gbuffer->writing_lock);
+    return writing;
+}
+
+gboolean gbuffer_wait_for_write(Graphic_Buffer *gbuffer, gpointer waiter,
+                                gint64 timeout_us)
+{
+    gint64 deadline;
+    gboolean ready;
+    gboolean self_wait;
+    gpointer active_owner;
+
+    if (gbuffer == NULL) {
+        return FALSE;
+    }
+
+    deadline = g_get_monotonic_time() + MAX(timeout_us, 0);
+    self_wait = FALSE;
+    g_mutex_lock(&gbuffer->writing_lock);
+    while (gbuffer->is_writing) {
+        if (gbuffer->writing_owner == waiter) {
+            self_wait = TRUE;
+            break;
+        }
+        if (timeout_us <= 0 ||
+            !g_cond_wait_until(&gbuffer->writing_cond,
+                               &gbuffer->writing_lock, deadline)) {
+            break;
+        }
+    }
+    ready = !gbuffer->is_writing;
+    active_owner = gbuffer->writing_owner;
+    g_mutex_unlock(&gbuffer->writing_lock);
+
+    if (!ready) {
+        printf("[FF-TRACE] GBUFFER_WRITE_WAIT_FAILED id=%016llx buffer=%p waiter=%p writer=%p timeout_us=%lld self_wait=%d\n",
+               (unsigned long long)gbuffer->gbuffer_id, (void *)gbuffer,
+               waiter, active_owner, (long long)timeout_us, self_wait);
+        fflush(stdout);
+    }
+    return ready;
+}
 
 
 void egl_surface_swap_buffer(void *render_context, Window_Buffer *surface, uint64_t gbuffer_id, int width, int height, int hal_format)
@@ -689,8 +847,9 @@ Graphic_Buffer *create_gbuffer(int width, int height, int sampler_num,
     
     Graphic_Buffer *gbuffer = g_malloc0(sizeof(Graphic_Buffer));
 
-    gbuffer->writing_ok_event = CreateEvent(NULL, FALSE, FALSE, NULL);
-    gbuffer->remain_life_time = MAX_WINDOW_LIFE_TIME;;
+    g_mutex_init(&gbuffer->writing_lock);
+    g_cond_init(&gbuffer->writing_cond);
+    gbuffer->remain_life_time = MAX_WINDOW_LIFE_TIME;
     gbuffer->usage_type = GBUFFER_TYPE_WINDOW;
     gbuffer->gbuffer_id = gbuffer_id;
 
@@ -996,11 +1155,8 @@ void destroy_gbuffer(Graphic_Buffer *gbuffer)
         glDeleteSync(gbuffer->delete_sync);
     }
     
-#ifdef _WIN32
-    CloseHandle(gbuffer->writing_ok_event);
-#else
-
-#endif
+    g_cond_clear(&gbuffer->writing_cond);
+    g_mutex_clear(&gbuffer->writing_lock);
 
     g_free(gbuffer);
 
@@ -1149,6 +1305,8 @@ EGLint d_eglCreateImage(void *context, EGLDisplay dpy, EGLContext ctx, EGLenum t
         
         
         gbuffer = g_malloc0(sizeof(Graphic_Buffer));
+        g_mutex_init(&gbuffer->writing_lock);
+        g_cond_init(&gbuffer->writing_cond);
         gbuffer->usage_type = GBUFFER_TYPE_TEXTURE;
         gbuffer->data_texture = host_share_texture;
         gbuffer->gbuffer_id = gbuffer_id;
@@ -1177,7 +1335,15 @@ EGLint d_eglCreateImage(void *context, EGLDisplay dpy, EGLContext ctx, EGLenum t
     }
     express_printf("createImage gbuffer %llx type %d ptr %llx\n", gbuffer_id, gbuffer->usage_type, gbuffer);
 
-    g_hash_table_insert(process_context->gbuffer_map, (gpointer)(gbuffer_id), (gpointer)gbuffer);
+    g_mutex_lock(&process_context->gbuffer_map_lock);
+    g_hash_table_insert(process_context->gbuffer_map,
+        (gpointer)(uintptr_t)gbuffer_id, (gpointer)gbuffer);
+    g_mutex_unlock(&process_context->gbuffer_map_lock);
+    printf("[FF-TRACE] IMAGE_CREATE process=%p thread=%p image=%016llx target=%x gbuffer=%p type=%d\n",
+        (void *)process_context, (void *)thread_context,
+        (unsigned long long)gbuffer_id, target, (void *)gbuffer,
+        gbuffer != NULL ? gbuffer->usage_type : -1);
+    fflush(stdout);
 
     return 1;
 
@@ -1194,16 +1360,30 @@ EGLBoolean d_eglDestroyImage(void *context, EGLDisplay dpy, EGLImage image)
 
     Process_Context *process_context = thread_context->process_context;
     
-    Graphic_Buffer *gbuffer = (Graphic_Buffer *)g_hash_table_lookup(process_context->gbuffer_map, (gpointer)(gbuffer_id));
+    Graphic_Buffer *gbuffer;
+
+    g_mutex_lock(&process_context->gbuffer_map_lock);
+    gbuffer = (Graphic_Buffer *)g_hash_table_lookup(
+        process_context->gbuffer_map, (gpointer)(uintptr_t)gbuffer_id);
+    printf("[FF-TRACE] IMAGE_DESTROY process=%p thread=%p image=%016llx found=%p\n",
+        (void *)process_context, (void *)thread_context,
+        (unsigned long long)gbuffer_id, (void *)gbuffer);
+    fflush(stdout);
+
+    if (gbuffer != NULL)
+    {
+        express_printf("destroyImage gbuffer %llx type %d ptr %llx\n",
+            gbuffer_id, gbuffer->usage_type, gbuffer);
+        g_hash_table_remove(process_context->gbuffer_map,
+            (gpointer)(uintptr_t)gbuffer_id);
+    }
+    g_mutex_unlock(&process_context->gbuffer_map_lock);
 
     if(gbuffer == NULL)
     {
         printf("error! destroy eglimage with null!\n");
         return EGL_FALSE;
     }
-
-    express_printf("destroyImage gbuffer %llx type %d ptr %llx\n", gbuffer_id, gbuffer->usage_type, gbuffer);
-    g_hash_table_remove(process_context->gbuffer_map, (gpointer)(gbuffer_id));
 
 
     return EGL_TRUE;

@@ -35,28 +35,98 @@
 #include "express-gpu/test_trans.h"
 
 /*
- * EGL 1.5 attribute lists use pointer-width EGLAttrib entries, unlike the
- * legacy EGLint lists parsed by get_attrib_list_len(). The packed guest call
- * buffer may not align the list, so inspect each value with memcpy.
+ * eglCreateSync can arrive through EGL 1.5 (EGLAttrib entries) or the older
+ * KHR entry point (EGLint entries). Decode either packed representation into
+ * aligned EGLAttrib storage. The backend currently consumes only the list
+ * terminator, but retaining the values keeps the call contract explicit.
  */
-static size_t get_egl_attrib_list_len(const unsigned char *data, size_t available)
+static EGLAttrib *copy_egl_sync_attrib_list(const unsigned char *data,
+                                             size_t available,
+                                             size_t *copied_size,
+                                             unsigned int *source_width)
 {
-    size_t offset = 0;
-    if (data == NULL)
+    size_t offset;
+    EGLAttrib *copy;
+
+    if (copied_size == NULL || source_width == NULL || data == NULL)
     {
-        return 0;
+        return NULL;
     }
-    while (available - offset >= sizeof(EGLAttrib))
+    *copied_size = 0;
+    *source_width = 0;
+
+    /* A zero-length list is equivalent to an empty EGL_NONE list here. */
+    if (available == 0)
     {
-        EGLAttrib value;
-        memcpy(&value, data + offset, sizeof(value));
-        offset += sizeof(value);
-        if (value == (EGLAttrib)EGL_NONE)
+        copy = (EGLAttrib *)g_try_malloc(sizeof(EGLAttrib));
+        if (copy != NULL)
         {
-            return offset;
+            copy[0] = (EGLAttrib)EGL_NONE;
+            *copied_size = sizeof(EGLAttrib);
+        }
+        return copy;
+    }
+
+    /* First try the EGL 1.5 pointer-width representation. */
+    if (available >= sizeof(EGLAttrib))
+    {
+        for (offset = 0; offset <= available - sizeof(EGLAttrib);
+             offset += sizeof(EGLAttrib))
+        {
+            EGLAttrib value;
+            memcpy(&value, data + offset, sizeof(value));
+            if (value == (EGLAttrib)EGL_NONE)
+            {
+                size_t length = offset + sizeof(EGLAttrib);
+                copy = (EGLAttrib *)g_try_malloc(length);
+                if (copy == NULL)
+                {
+                    return NULL;
+                }
+                memcpy(copy, data, length);
+                *copied_size = length;
+                *source_width = (unsigned int)sizeof(EGLAttrib);
+                return copy;
+            }
         }
     }
-    return 0;
+
+    /* Fall back to the EGLint representation used by KHR entry points. */
+    if (available >= sizeof(EGLint))
+    {
+        size_t count = 0;
+        for (offset = 0; offset <= available - sizeof(EGLint);
+             offset += sizeof(EGLint))
+        {
+            EGLint value;
+            memcpy(&value, data + offset, sizeof(value));
+            count++;
+            if (value == (EGLint)EGL_NONE)
+            {
+                size_t i;
+                if (count > SIZE_MAX / sizeof(EGLAttrib))
+                {
+                    return NULL;
+                }
+                copy = (EGLAttrib *)g_try_malloc(count * sizeof(EGLAttrib));
+                if (copy == NULL)
+                {
+                    return NULL;
+                }
+                for (i = 0; i < count; i++)
+                {
+                    EGLint item;
+                    memcpy(&item, data + i * sizeof(EGLint), sizeof(item));
+                    copy[i] = (EGLAttrib)item;
+                }
+                *copied_size = count * sizeof(EGLAttrib);
+                *source_width = (unsigned int)sizeof(EGLint);
+                return copy;
+            }
+        }
+    }
+
+    return NULL;
 }
 
 /*
@@ -1501,74 +1571,70 @@ void egl_decode_invoke(Render_Thread_Context *context, Direct_Express_Call *call
     break;
 
     case FUNID_eglCreateSync:
-
     {
-
         EGLDisplay dpy;
         EGLenum type;
         EGLSync sync;
-
         int para_num = get_para_from_call(call, all_para, MAX_PARA_NUM);
+        size_t temp_len;
+        size_t attrib_list_len = 0;
+        unsigned char *temp;
+        int payload_allocated = 0;
+        unsigned int attrib_source_width = 0;
+        EGLAttrib *attrib_list;
+
         if (para_num < PARA_NUM_MIN_eglCreateSync)
         {
+            printf("[FF-TRACE] EGL_CREATE_SYNC_REJECT reason=parameter-count count=%d\n", para_num);
             break;
         }
-
-        size_t temp_len = 0;
-        unsigned char *temp = NULL;
 
         temp_len = all_para[0].data_len;
-        if (temp_len < 20 * 1)
+        if (temp_len < 20)
         {
+            printf("[FF-TRACE] EGL_CREATE_SYNC_REJECT reason=short-header bytes=%zu\n", temp_len);
             break;
         }
 
-        int null_flag = 0;
-        temp = get_direct_ptr(all_para[0].data, &null_flag);
+        temp = (unsigned char *)egl_get_guest_payload(
+            &all_para[0], temp_len, &payload_allocated);
         if (temp == NULL)
         {
-            if (temp_len != 0 && null_flag == 0)
-            {
-                temp = g_malloc(temp_len);
-                no_ptr_buf = temp;
-                guest_write(all_para[0].data, temp, 0, all_para[0].data_len);
-            }
-            else
-            {
-                break;
-            }
-        }
-
-        unsigned int temp_loc = 0;
-
-        dpy = *(EGLDisplay *)(temp + temp_loc);
-        temp_loc += 8;
-
-        type = *(EGLenum *)(temp + temp_loc);
-        temp_loc += 4;
-
-        sync = *(EGLSync *)(temp + temp_loc);
-        temp_loc += 8;
-
-        size_t attrib_list_len = get_egl_attrib_list_len(
-            temp + temp_loc, temp_len - temp_loc);
-        if (attrib_list_len == 0)
-        {
+            printf("[FF-TRACE] EGL_CREATE_SYNC_REJECT reason=unreadable-payload bytes=%zu\n", temp_len);
             break;
         }
 
-        EGLAttrib *attrib_list = g_malloc(attrib_list_len);
-        memcpy(attrib_list, temp + temp_loc, attrib_list_len);
-        temp_loc += (unsigned int)attrib_list_len;
+        /* The packed record places EGLSync at byte offset 12, not aligned. */
+        memcpy(&dpy, temp, sizeof(dpy));
+        memcpy(&type, temp + 8, sizeof(type));
+        memcpy(&sync, temp + 12, sizeof(sync));
 
-        if (temp_len < temp_loc)
+        attrib_list = copy_egl_sync_attrib_list(
+            temp + 20, temp_len - 20, &attrib_list_len,
+            &attrib_source_width);
+        if (attrib_list == NULL)
         {
-            g_free(attrib_list);
+            printf("[FF-TRACE] EGL_CREATE_SYNC_REJECT reason=invalid-attributes bytes=%zu guest=%p type=%x\n",
+                temp_len - 20, (void *)(uintptr_t)sync, type);
+            if (payload_allocated)
+            {
+                g_free(temp);
+            }
             break;
         }
+
+        printf("[FF-TRACE] EGL_CREATE_SYNC_DISPATCH process=%p thread=%p guest=%p type=%x attr_source_width=%u attr_copy_bytes=%zu\n",
+            (void *)egl_context->process_context, (void *)egl_context,
+            (void *)(uintptr_t)sync, type, attrib_source_width,
+            attrib_list_len);
+        fflush(stdout);
 
         d_eglCreateSync(egl_context, dpy, type, attrib_list, sync);
         g_free(attrib_list);
+        if (payload_allocated)
+        {
+            g_free(temp);
+        }
     }
     break;
 

@@ -1,5 +1,6 @@
 #include "qemu/osdep.h"
 #include "express-gpu/express_gpu_backend.h"
+#include "express-gpu/express_gpu_main_thread.h"
 #include "express-gpu/egl_window.h"
 #include "glad/glad.h"
 #include <GLFW/glfw3.h>
@@ -115,15 +116,52 @@ static int gl_initialize(void *window_ptr, void **sync_context)
     return EXPRESS_GPU_BACKEND_OK;
 }
 
+typedef struct FF_GPU_Create_Window_Request {
+    GLFWwindow *window;
+} FF_GPU_Create_Window_Request;
+
+static void gl_create_child_window_on_main_thread(void *opaque)
+{
+    FF_GPU_Create_Window_Request *request = opaque;
+    char name[96];
+
+    g_snprintf(name, sizeof(name), "opengl-child-window%u", child_window_count++);
+    glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
+    glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GL_TRUE);
+    glfwWindowHint(GLFW_FOCUS_ON_SHOW, GLFW_FALSE);
+    request->window = glfwCreateWindow(1, 1, name, NULL, main_window);
+
+    /* glfwCreateWindow makes the new context current on this thread.  Release
+     * it before the guest worker that owns the EGL context attempts to bind it.
+     */
+    if (request->window != NULL) {
+        glfwMakeContextCurrent(NULL);
+    }
+}
+
+static void gl_destroy_child_window_on_main_thread(void *opaque)
+{
+    GLFWwindow *window = opaque;
+
+    if (window != NULL) {
+        if (glfwGetCurrentContext() == window) {
+            glfwMakeContextCurrent(NULL);
+        }
+        glfwDestroyWindow(window);
+    }
+}
+
 static void *gl_create_context(Express_GPU_Context_Mode mode)
 {
-    if (mode == EXPRESS_GPU_CONTEXT_SHARED_PBUFFER) return egl_createContext();
+    if (mode == EXPRESS_GPU_CONTEXT_SHARED_PBUFFER) {
+        return egl_createContext();
+    }
     if (mode == EXPRESS_GPU_CONTEXT_INDEPENDENT_WINDOW) {
-        char name[96];
-        g_snprintf(name, sizeof(name), "opengl-child-window%u", child_window_count++);
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-        glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GL_TRUE);
-        return glfwCreateWindow(1, 1, name, NULL, main_window);
+        FF_GPU_Create_Window_Request request = {0};
+
+        express_gpu_run_on_main_thread(gl_create_child_window_on_main_thread,
+                                       &request);
+        return request.window;
     }
     return NULL;
 }
@@ -131,11 +169,31 @@ static void *gl_create_context(Express_GPU_Context_Mode mode)
 static int gl_make_current(void *context, Express_GPU_Context_Mode mode)
 {
     if (mode == EXPRESS_GPU_CONTEXT_SHARED_PBUFFER) {
+        /* WGL pbuffer binding is performed directly by egl_makeCurrent().
+         * First let GLFW release any window context it tracks on this thread,
+         * otherwise GLFW's per-thread current-context bookkeeping can become
+         * stale while WGL switches the native context behind its back.
+         */
+        if (glfwGetCurrentContext() != NULL) {
+            glfwMakeContextCurrent(NULL);
+        }
         return egl_makeCurrent(context) ? EXPRESS_GPU_BACKEND_OK
                                         : EXPRESS_GPU_BACKEND_ERROR_INITIALIZATION;
     }
     if (mode == EXPRESS_GPU_CONTEXT_INDEPENDENT_WINDOW) {
         GLFWwindow *window = (GLFWwindow *)context;
+
+        /* A thread may be switching from a WGL pbuffer to a GLFW window.
+         * Release either kind of previously-current context before binding
+         * the requested window.  egl_makeCurrent(NULL) also retries deferred
+         * deletion of a pbuffer context that became unbound on this thread.
+         */
+        if (glfwGetCurrentContext() != NULL) {
+            glfwMakeContextCurrent(NULL);
+        }
+        if (!egl_makeCurrent(NULL)) {
+            return EXPRESS_GPU_BACKEND_ERROR_INITIALIZATION;
+        }
         glfwMakeContextCurrent(window);
         return glfwGetCurrentContext() == window ? EXPRESS_GPU_BACKEND_OK
                                                  : EXPRESS_GPU_BACKEND_ERROR_INITIALIZATION;
@@ -148,9 +206,8 @@ static void gl_destroy_context(void *context, Express_GPU_Context_Mode mode)
     if (context == NULL) return;
     if (mode == EXPRESS_GPU_CONTEXT_SHARED_PBUFFER) egl_destroyContext(context);
     else if (mode == EXPRESS_GPU_CONTEXT_INDEPENDENT_WINDOW) {
-        GLFWwindow *window = (GLFWwindow *)context;
-        glfwSetWindowShouldClose(window, GLFW_TRUE);
-        glfwDestroyWindow(window);
+        express_gpu_run_on_main_thread(gl_destroy_child_window_on_main_thread,
+                                       context);
     }
 }
 

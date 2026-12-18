@@ -8,6 +8,7 @@
  * @copyright Copyright (c) 2021
  * 
  */
+#include <stdint.h>
 #include "express-gpu/glv3_status.h"
 #include "express-gpu/glv3_resource.h"
 
@@ -444,11 +445,77 @@ void d_glBindEGLImage(void *t_context, GLenum target, uint64_t image, GLuint tex
         return;
     }
 
-    gbuffer = (Graphic_Buffer *)g_hash_table_lookup(process_context->gbuffer_map, GUINT_TO_POINTER(gbuffer_id));
+    g_mutex_lock(&process_context->gbuffer_map_lock);
+    gbuffer = (Graphic_Buffer *)g_hash_table_lookup(
+        process_context->gbuffer_map,
+        (gpointer)(uintptr_t)gbuffer_id);
+    if (gbuffer != NULL)
+    {
+        ATOMIC_LOCK(gbuffer->is_lock);
+        if (gbuffer->usage_type != GBUFFER_TYPE_TEXTURE)
+        {
+            gbuffer->remain_life_time =
+                (gbuffer->usage_type == GBUFFER_TYPE_BITMAP
+                    ? MAX_BITMAP_LIFE_TIME : MAX_WINDOW_LIFE_TIME);
+            if (gbuffer->is_dying == 1)
+            {
+                gbuffer->is_dying = 0;
+                send_message_to_main_window(MAIN_CANCEL_GBUFFER, gbuffer);
+            }
+        }
+    }
+    g_mutex_unlock(&process_context->gbuffer_map_lock);
+
     if (gbuffer == NULL)
     {
-        printf("error! glBindEGLImage with NULL gbuffer when finding in process gbuffer_id %llx type %d\n", gbuffer_id, gbuffer->usage_type);
+        gbuffer = get_gbuffer_from_global_map_locked(gbuffer_id);
+        if (gbuffer != NULL)
+        {
+            printf("[FF-TRACE] IMAGE_BIND_RECOVER process=%p thread=%p image=%016llx gbuffer=%p type=%d\n",
+                (void *)process_context, (void *)thread_context,
+                (unsigned long long)gbuffer_id, (void *)gbuffer,
+                gbuffer->usage_type);
+            fflush(stdout);
+        }
+    }
+
+    if (gbuffer == NULL)
+    {
+        printf("error! glBindEGLImage: missing gbuffer "
+               "image=%llx target=%x texture=%u process=%p\n",
+               (unsigned long long)gbuffer_id,
+               target,
+               texture,
+               (void *)process_context);
+        fflush(stdout);
         return;
+    }
+
+    gboolean have_bind_ref = gbuffer->usage_type != GBUFFER_TYPE_TEXTURE;
+    if (have_bind_ref)
+    {
+        gbuffer->active_bind_refs++;
+    }
+
+    while (gbuffer_is_writing(gbuffer))
+    {
+        gboolean ready;
+
+        /* QueueBuffer needs is_lock to find and release this GBuffer. */
+        ATOMIC_UNLOCK(gbuffer->is_lock);
+        ready = gbuffer_wait_for_write(gbuffer, thread_context,
+                                       G_TIME_SPAN_SECOND);
+        ATOMIC_LOCK(gbuffer->is_lock);
+        if (!ready)
+        {
+            /* Do not sample partially-written or stale content on timeout. */
+            if (have_bind_ref)
+            {
+                gbuffer->active_bind_refs--;
+            }
+            ATOMIC_UNLOCK(gbuffer->is_lock);
+            return;
+        }
     }
 
     if (gbuffer->usage_type == GBUFFER_TYPE_NATIVE)
@@ -464,20 +531,6 @@ void d_glBindEGLImage(void *t_context, GLenum target, uint64_t image, GLuint tex
         {
             status->current_external_gbuffer = gbuffer;
         }
-    }
-
-    if (gbuffer->is_writing == 1)
-    {
-#ifdef _WIN32
-
-        WaitForSingleObject(gbuffer->writing_ok_event, 1000 / composer_refresh_HZ / 4 * 3);
-        express_printf("glBindEGLImage gbuffer is writting(waiting end %d)\n", gbuffer->is_writing);
-        if (gbuffer->is_writing == 1)
-        {
-            printf("waiting gbuffer(release writing) out of time %d\n", 1000 / composer_refresh_HZ / 4 * 3);
-        }
-#else
-#endif
     }
 
     if (gbuffer->data_sync != 0)
@@ -523,6 +576,11 @@ void d_glBindEGLImage(void *t_context, GLenum target, uint64_t image, GLuint tex
         }
     }
 
+    if (have_bind_ref)
+    {
+        gbuffer->active_bind_refs--;
+    }
+    ATOMIC_UNLOCK(gbuffer->is_lock);
     return;
 }
 

@@ -10,9 +10,11 @@
  */
 
 #include "qemu/osdep.h"
+#include <stdint.h>
 #include "express-gpu/express_gpu_backend.h"
 #include "express-gpu/express_gpu_gl_capabilities.h"
 #include "express-gpu/express_gpu_render_startup.h"
+#include "express-gpu/express_gpu_main_thread.h"
 #include "qemu/atomic.h"
 
 #include "express-gpu/express_gpu_render.h"
@@ -129,9 +131,142 @@ static void ff_gpu_emit_capture_metadata(void)
     g_date_time_unref(captured_at_utc);
 }
 
+static void close_window_callback(GLFWwindow *window);
+static void keyboard_handle_callback(GLFWwindow *window, int key, int code,
+                                    int action, int mods);
+static void mouse_move_handle_callback(GLFWwindow *window, double xpos,
+                                       double ypos);
+static void mouse_click_handle_callback(GLFWwindow *window, int button,
+                                        int action, int mods);
+static void mouse_scroll_handle_callback(GLFWwindow *window, double xoffset,
+                                         double yoffset);
+void window_size_change_callback(GLFWwindow *window, int width, int height);
+
 static GLFWwindow *glfw_window = NULL;
+static gboolean glfw_initialized = FALSE;
 
 void *dummy_window_for_sync = NULL;
+
+typedef struct FF_GPU_Renderer_Startup_Request {
+    const Express_GPU_Backend *backend;
+    const char *failure_stage;
+    gboolean success;
+} FF_GPU_Renderer_Startup_Request;
+
+static void ff_gpu_renderer_startup_on_main_thread(void *opaque)
+{
+    FF_GPU_Renderer_Startup_Request *request = opaque;
+
+    request->success = FALSE;
+    request->failure_stage = "glfw-init";
+    if (!glfwInit()) {
+        return;
+    }
+    glfw_initialized = TRUE;
+
+    glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
+    glfwWindowHint(GLFW_DECORATED, GLFW_TRUE);
+#ifdef ENABLE_OPENGL_DEBUG
+    glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GL_TRUE);
+#endif
+
+    request->failure_stage = "glfw-create-window";
+    glfw_window = glfwCreateWindow(1024, 768, "Trinity", NULL, NULL);
+    if (glfw_window == NULL) {
+        const char *description = NULL;
+        int error = glfwGetError(&description);
+        express_printf("create window error %x: %s\n", error,
+                       description != NULL ? description : "unknown");
+        glfwTerminate();
+        glfw_initialized = FALSE;
+        return;
+    }
+
+    glfwSetKeyCallback(glfw_window, keyboard_handle_callback);
+    glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+    glfwSetCursorPosCallback(glfw_window, mouse_move_handle_callback);
+    glfwSetMouseButtonCallback(glfw_window, mouse_click_handle_callback);
+    glfwSetScrollCallback(glfw_window, mouse_scroll_handle_callback);
+    glfwSetFramebufferSizeCallback(glfw_window, window_size_change_callback);
+    glfwSetWindowCloseCallback(glfw_window, close_window_callback);
+
+    /* Configure swap interval while the main window context is current on
+     * the application main thread.  It is not a worker-thread GLFW call.
+     */
+    glfwSwapInterval(VSYNC_enable == 0 ? 0 : 1);
+
+    request->failure_stage = "renderer-backend-initialize";
+    request->backend = express_gpu_backend_current();
+    if (request->backend == NULL ||
+        express_gpu_backend_initialize(glfw_window, &dummy_window_for_sync) != 0) {
+        if (dummy_window_for_sync != NULL && request->backend != NULL) {
+            express_gpu_backend_destroy_context(
+                dummy_window_for_sync, express_gpu_sync_context_mode());
+            dummy_window_for_sync = NULL;
+        }
+        glfwMakeContextCurrent(NULL);
+        glfwDestroyWindow(glfw_window);
+        glfw_window = NULL;
+        glfwTerminate();
+        glfw_initialized = FALSE;
+        return;
+    }
+
+    /* The renderer worker binds the main context after this callback returns. */
+    glfwMakeContextCurrent(NULL);
+    request->success = TRUE;
+    request->failure_stage = NULL;
+}
+
+typedef struct FF_GPU_Window_Request {
+    GLFWwindow *window;
+    int width;
+    int height;
+    gboolean should_close;
+} FF_GPU_Window_Request;
+
+static void ff_gpu_poll_events_on_main_thread(void *opaque)
+{
+    FF_GPU_Window_Request *request = opaque;
+
+    glfwPollEvents();
+    request->should_close = glfwWindowShouldClose(request->window);
+}
+
+static void ff_gpu_set_window_size_on_main_thread(void *opaque)
+{
+    FF_GPU_Window_Request *request = opaque;
+
+    glfwSetWindowSize(request->window, request->width, request->height);
+}
+
+static void ff_gpu_show_window_on_main_thread(void *opaque)
+{
+    glfwShowWindow((GLFWwindow *)opaque);
+}
+
+static void ff_gpu_hide_window_on_main_thread(void *opaque)
+{
+    glfwHideWindow((GLFWwindow *)opaque);
+}
+
+static void ff_gpu_destroy_main_window_on_main_thread(void *opaque)
+{
+    const gboolean terminate_glfw = opaque != NULL &&
+                                    *(const gboolean *)opaque;
+
+    if (glfw_window != NULL) {
+        if (glfwGetCurrentContext() == glfw_window) {
+            glfwMakeContextCurrent(NULL);
+        }
+        glfwDestroyWindow(glfw_window);
+        glfw_window = NULL;
+    }
+    if (terminate_glfw && glfw_initialized) {
+        glfwTerminate();
+        glfw_initialized = FALSE;
+    }
+}
 
 static GLuint programID = 0;
 static GLuint drawVAO = 0;
@@ -144,6 +279,16 @@ static long window_height = 0;
 
 static long real_window_width = 0;
 static long real_window_height = 0;
+
+/* GLFW window callbacks run on the QEMU main thread, where the render
+ * thread's OpenGL context is not current.  Defer viewport changes to the
+ * renderer worker after the synchronous event-poll request completes.
+ */
+static int render_viewport_x;
+static int render_viewport_y;
+static int render_viewport_width;
+static int render_viewport_height;
+static volatile int render_viewport_update_pending;
 
 static double mouse_pos_record[100][100];
 static int mouse_pos_record_num[100];
@@ -199,19 +344,23 @@ static void ff_gpu_render_startup_mark_failed(const char *stage)
 
 static void ff_gpu_release_failed_renderer_startup(void)
 {
+    if (glfw_window != NULL) {
+        express_gpu_backend_make_current(
+            NULL, EXPRESS_GPU_CONTEXT_INDEPENDENT_WINDOW);
+    }
+
     if (dummy_window_for_sync != NULL) {
         express_gpu_backend_destroy_context(
             dummy_window_for_sync, express_gpu_sync_context_mode());
         dummy_window_for_sync = NULL;
     }
 
-    if (glfw_window != NULL) {
-        glfwMakeContextCurrent(NULL);
-        glfwDestroyWindow(glfw_window);
-        glfw_window = NULL;
+    {
+        const gboolean terminate_glfw = TRUE;
+        express_gpu_run_on_main_thread(
+            ff_gpu_destroy_main_window_on_main_thread,
+            (void *)&terminate_glfw);
     }
-
-    glfwTerminate();
 }
 
 static QemuConsole *input_receive_con = NULL;
@@ -308,7 +457,6 @@ static const int NOT_SUPPORT_EXTENSION_SIZE = 23;
 static void opengl_paint(Graphic_Buffer *gbuffer);
 
 static void g_queue_event_notify(gpointer data, gpointer user_data);
-static void remove_gbuffer_from_global_map(uint64_t gbuffer_id);
 
 Notifier shutdown_notifier;
 
@@ -344,10 +492,16 @@ static void shutdown_notify_callback(Notifier *notifier, void *data)
     {
         native_render_run = -1;
         int wait_cnt = 0;
-        while (native_render_run == -1 && wait_cnt < 200)
+        while (native_render_run == -1 && wait_cnt < 5000)
         {
-
-            g_usleep(5000);
+            /* A renderer worker may be waiting for a synchronous main-loop
+             * request.  The shutdown notifier runs from main_loop_should_exit,
+             * after the ordinary main-loop poll has returned, so dispatch the
+             * pending GLib/AIO source here while waiting for the worker to
+             * release its context.  Otherwise both threads can wait forever.
+             */
+            g_main_context_iteration(NULL, FALSE);
+            g_usleep(1000);
             wait_cnt++;
         }
         if (native_render_run == -1)
@@ -355,6 +509,7 @@ static void shutdown_notify_callback(Notifier *notifier, void *data)
             printf("wait time too long!\n");
         }
     }
+
 }
 
 static void keyboard_handle_callback(GLFWwindow *window, int key, int code, int action, int mods)
@@ -580,7 +735,11 @@ void window_size_change_callback(GLFWwindow *window, int width, int height)
             real_window_width = width;
             real_window_height = height;
         }
-        glViewport(0, 0, real_window_width, real_window_height);
+        render_viewport_x = 0;
+        render_viewport_y = 0;
+        render_viewport_width = (int)real_window_width;
+        render_viewport_height = (int)real_window_height;
+        atomic_set(&render_viewport_update_pending, 1);
 
         glfwSetWindowSize(window, real_window_width, real_window_height);
 
@@ -609,41 +768,84 @@ void window_size_change_callback(GLFWwindow *window, int width, int height)
         real_window_width = width;
         real_window_height = height;
 
-        glViewport(x, y, window_width, window_height);
+        render_viewport_x = x;
+        render_viewport_y = y;
+        render_viewport_width = (int)window_width;
+        render_viewport_height = (int)window_height;
+        atomic_set(&render_viewport_update_pending, 1);
 
 #endif
     }
 }
 
+static void ff_gpu_lock_flag(volatile int *lock)
+{
+    while (atomic_cmpxchg(lock, 0, 1) == 1)
+    {
+        g_thread_yield();
+    }
+}
+
+static void ff_gpu_unlock_flag(volatile int *lock)
+{
+    atomic_cmpxchg(lock, 1, 0);
+}
+
 static int try_destroy_gbuffer(void *data)
 {
     Graphic_Buffer *gbuffer = (Graphic_Buffer *)data;
+    int should_destroy = 0;
 
     if (gbuffer == NULL)
     {
         return 1;
     }
 
+    /* Match global lookup lock ordering: global map, then the buffer. */
+    ff_gpu_lock_flag(&gbuffer_global_map_lock);
+    if (g_hash_table_lookup(gbuffer_global_map,
+            (gpointer)(uintptr_t)gbuffer->gbuffer_id) != gbuffer)
+    {
+        ff_gpu_unlock_flag(&gbuffer_global_map_lock);
+        return 1;
+    }
+
+    ff_gpu_lock_flag((volatile int *)&gbuffer->is_lock);
     if (gbuffer->is_dying == 0)
     {
+        ff_gpu_unlock_flag((volatile int *)&gbuffer->is_lock);
+        ff_gpu_unlock_flag(&gbuffer_global_map_lock);
         return 1;
+    }
+
+    if (gbuffer->active_bind_refs > 0)
+    {
+        ff_gpu_unlock_flag((volatile int *)&gbuffer->is_lock);
+        ff_gpu_unlock_flag(&gbuffer_global_map_lock);
+        return 0;
     }
 
     if (gbuffer->remain_life_time > 0)
     {
         gbuffer->remain_life_time--;
+    }
+    else
+    {
+        if (display_gbuffer == gbuffer)
+        {
+            display_gbuffer = NULL;
+        }
+        g_hash_table_remove(gbuffer_global_map,
+            (gpointer)(uintptr_t)gbuffer->gbuffer_id);
+        should_destroy = 1;
+    }
+
+    ff_gpu_unlock_flag((volatile int *)&gbuffer->is_lock);
+    ff_gpu_unlock_flag(&gbuffer_global_map_lock);
+
+    if (!should_destroy)
+    {
         return 0;
-    }
-
-    if (display_gbuffer == gbuffer)
-    {
-        display_gbuffer = NULL;
-    }
-
-    if (gbuffer->gbuffer_id != 0)
-    {
-
-        remove_gbuffer_from_global_map(gbuffer->gbuffer_id);
     }
 
     if (gbuffer->usage_type == GBUFFER_TYPE_BITMAP)
@@ -687,13 +889,14 @@ static void handle_child_window_event()
             gint64 t = g_get_real_time();
 
             int independ_mode = 0;
-            if (*window_ptr != NULL)
+            if (g_atomic_pointer_get((gpointer volatile *)window_ptr) != NULL)
             {
                 independ_mode = 1;
             }
 
-            *window_ptr = express_gpu_backend_create_context(
+            gpointer created_context = express_gpu_backend_create_context(
                 express_gpu_context_mode_from_independent(independ_mode));
+            g_atomic_pointer_set((gpointer volatile *)window_ptr, created_context);
         }
 
         break;
@@ -1386,47 +1589,22 @@ void *native_window_thread(void *opaque)
 
     input_receive_con = con;
 
-    if (!glfwInit()) {
-        ff_gpu_render_startup_mark_failed("glfw-init");
+    FF_GPU_Renderer_Startup_Request startup_request = {0};
+    express_gpu_run_on_main_thread(ff_gpu_renderer_startup_on_main_thread,
+                                   &startup_request);
+    if (!startup_request.success) {
+        ff_gpu_render_startup_mark_failed(startup_request.failure_stage != NULL
+                                              ? startup_request.failure_stage
+                                              : "renderer-main-thread-startup");
         return NULL;
     }
 
-    glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
-    glfwWindowHint(GLFW_DECORATED, GLFW_TRUE);
-
-#ifdef ENABLE_OPENGL_DEBUG
-    glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GL_TRUE);
-#endif
-
-    glfw_window = glfwCreateWindow(1024, 768, "Trinity", NULL, NULL);
-    if (!glfw_window)
-    {
-        express_printf("create window error %x\n", glfwGetError(NULL));
-
-        glfwTerminate();
-        glfw_window = NULL;
-        ff_gpu_render_startup_mark_failed("glfw-create-window");
-        return NULL;
-    }
-
-    glfwSetKeyCallback(glfw_window, keyboard_handle_callback);
-    glfwSetInputMode(glfw_window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
-
-    glfwSetCursorPosCallback(glfw_window, mouse_move_handle_callback);
-    glfwSetMouseButtonCallback(glfw_window, mouse_click_handle_callback);
-    glfwSetScrollCallback(glfw_window, mouse_scroll_handle_callback);
-
-    glfwSetFramebufferSizeCallback(glfw_window, window_size_change_callback);
-
-    glfwSetWindowCloseCallback(glfw_window, close_window_callback);
-
-    const Express_GPU_Backend *backend = express_gpu_backend_current();
-    if (backend == NULL ||
-        express_gpu_backend_initialize(glfw_window, &dummy_window_for_sync) != 0)
-    {
-        express_printf("initialize renderer backend failed\n");
+    const Express_GPU_Backend *backend = startup_request.backend;
+    if (express_gpu_backend_make_current(
+            glfw_window, EXPRESS_GPU_CONTEXT_INDEPENDENT_WINDOW) !=
+        EXPRESS_GPU_BACKEND_OK) {
         ff_gpu_release_failed_renderer_startup();
-        ff_gpu_render_startup_mark_failed("renderer-backend-initialize");
+        ff_gpu_render_startup_mark_failed("renderer-worker-context-current");
         return NULL;
     }
     express_printf("renderer backend initialized: %s\n", backend->name);
@@ -1474,15 +1652,6 @@ void *native_window_thread(void *opaque)
 
     express_printf("native windows create!\n");
 
-    if (VSYNC_enable == 0)
-    {
-        glfwSwapInterval(0);
-    }
-    else
-    {
-        glfwSwapInterval(1);
-    }
-
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_STENCIL_TEST);
 
@@ -1504,7 +1673,8 @@ void *native_window_thread(void *opaque)
         return NULL;
     }
 
-    while (!glfwWindowShouldClose(glfw_window) && native_render_run == 2)
+    gboolean window_should_close = FALSE;
+    while (!window_should_close && native_render_run == 2)
     {
 
         frame_start_time = g_get_real_time();
@@ -1520,7 +1690,14 @@ void *native_window_thread(void *opaque)
         glClear(GL_COLOR_BUFFER_BIT);
 
         handle_child_window_event();
-        glfwPollEvents();
+        FF_GPU_Window_Request poll_request = { .window = glfw_window };
+        express_gpu_run_on_main_thread(ff_gpu_poll_events_on_main_thread,
+                                       &poll_request);
+        window_should_close = poll_request.should_close;
+        if (atomic_cmpxchg(&render_viewport_update_pending, 1, 0) == 1) {
+            glViewport(render_viewport_x, render_viewport_y,
+                       render_viewport_width, render_viewport_height);
+        }
 
         if (is_replaying && replaying_key != 0)
         {
@@ -1552,8 +1729,15 @@ void *native_window_thread(void *opaque)
             if (sdl2_no_need == 0 && window_width != 0 && window_height != 0)
             {
                 sdl2_no_need = 1;
-                glfwSetWindowSize(glfw_window, window_width * 3 / 4, window_height * 3 / 4);
-                glfwShowWindow(glfw_window);
+                FF_GPU_Window_Request window_request = {
+                    .window = glfw_window,
+                    .width = window_width * 3 / 4,
+                    .height = window_height * 3 / 4,
+                };
+                express_gpu_run_on_main_thread(
+                    ff_gpu_set_window_size_on_main_thread, &window_request);
+                express_gpu_run_on_main_thread(
+                    ff_gpu_show_window_on_main_thread, glfw_window);
             }
 
             glfwSwapBuffers(glfw_window);
@@ -1567,7 +1751,8 @@ void *native_window_thread(void *opaque)
                 window_width = 0;
                 real_window_width = window_width;
                 real_window_height = window_height;
-                glfwHideWindow(glfw_window);
+                express_gpu_run_on_main_thread(
+                    ff_gpu_hide_window_on_main_thread, glfw_window);
             }
 
             glfwSwapBuffers(glfw_window);
@@ -1613,12 +1798,17 @@ void *native_window_thread(void *opaque)
 
     express_gpu_backend_make_current(
         NULL, EXPRESS_GPU_CONTEXT_INDEPENDENT_WINDOW);
-    glfwDestroyWindow(glfw_window);
-    glfw_window = NULL;
 
     printf("native windows close!\n");
 
     ff_gpu_render_startup_apply_event(EXPRESS_GPU_RENDER_STARTUP_EVENT_STOP);
+
+    /* Always destroy the presentation window on the GLFW main thread before
+     * publishing run_state=0.  During QEMU shutdown, the shutdown notifier
+     * pumps the default GLib/AIO context while waiting for this request.
+     */
+    express_gpu_run_on_main_thread(
+        ff_gpu_destroy_main_window_on_main_thread, NULL);
     native_render_run = 0;
 
     return NULL;
@@ -1694,8 +1884,10 @@ void set_display_gbuffer(Graphic_Buffer *gbuffer)
 
 int get_global_gbuffer_type(uint64_t gbuffer_id)
 {
+    int type;
     ATOMIC_LOCK(gbuffer_global_types_lock);
-    int type = GPOINTER_TO_INT(g_hash_table_lookup(gbuffer_global_types, (gpointer)(gbuffer_id)));
+    type = GPOINTER_TO_INT(g_hash_table_lookup(
+        gbuffer_global_types, (gpointer)(uintptr_t)gbuffer_id));
     ATOMIC_UNLOCK(gbuffer_global_types_lock);
     return type;
 }
@@ -1705,41 +1897,59 @@ void set_global_gbuffer_type(uint64_t gbuffer_id, int type)
     ATOMIC_LOCK(gbuffer_global_types_lock);
     if (type == GBUFFER_TYPE_NONE)
     {
-        g_hash_table_remove(gbuffer_global_types, (gpointer)(gbuffer_id));
+        g_hash_table_remove(gbuffer_global_types, (gpointer)(uintptr_t)gbuffer_id);
     }
     else
     {
-        g_hash_table_insert(gbuffer_global_types, (gpointer)(gbuffer_id), GINT_TO_POINTER(type));
+        g_hash_table_insert(gbuffer_global_types,
+            (gpointer)(uintptr_t)gbuffer_id, GINT_TO_POINTER(type));
     }
     ATOMIC_UNLOCK(gbuffer_global_types_lock);
-    return;
 }
 
 void add_gbuffer_to_global(Graphic_Buffer *global_gbuffer)
 {
     ATOMIC_LOCK(gbuffer_global_map_lock);
-    g_hash_table_insert(gbuffer_global_map, (gpointer)(global_gbuffer->gbuffer_id), (gpointer)global_gbuffer);
+    g_hash_table_insert(gbuffer_global_map,
+        (gpointer)(uintptr_t)global_gbuffer->gbuffer_id, global_gbuffer);
     ATOMIC_UNLOCK(gbuffer_global_map_lock);
+}
+
+Graphic_Buffer *get_gbuffer_from_global_map_locked(uint64_t gbuffer_id)
+{
+    Graphic_Buffer *gbuffer;
+
+    ff_gpu_lock_flag(&gbuffer_global_map_lock);
+    gbuffer = (Graphic_Buffer *)g_hash_table_lookup(
+        gbuffer_global_map, (gpointer)(uintptr_t)gbuffer_id);
+    if (gbuffer != NULL)
+    {
+        ff_gpu_lock_flag((volatile int *)&gbuffer->is_lock);
+        gbuffer->remain_life_time = (gbuffer->usage_type == GBUFFER_TYPE_BITMAP
+            ? MAX_BITMAP_LIFE_TIME : MAX_WINDOW_LIFE_TIME);
+        if (gbuffer->is_dying == 1)
+        {
+            gbuffer->is_dying = 0;
+            send_message_to_main_window(MAIN_CANCEL_GBUFFER, gbuffer);
+        }
+    }
+    ff_gpu_unlock_flag(&gbuffer_global_map_lock);
+    return gbuffer;
+}
+
+void release_gbuffer_from_global_map(Graphic_Buffer *gbuffer)
+{
+    if (gbuffer != NULL)
+    {
+        ff_gpu_unlock_flag((volatile int *)&gbuffer->is_lock);
+    }
 }
 
 Graphic_Buffer *get_gbuffer_from_global_map(uint64_t gbuffer_id)
 {
-    ATOMIC_LOCK(gbuffer_global_map_lock);
-    Graphic_Buffer *gbuffer = (Graphic_Buffer *)g_hash_table_lookup(gbuffer_global_map, (gpointer)(gbuffer_id));
-    if (gbuffer != NULL)
-    {
-        gbuffer->remain_life_time = (gbuffer->usage_type == GBUFFER_TYPE_BITMAP ? MAX_BITMAP_LIFE_TIME : MAX_WINDOW_LIFE_TIME);
-    }
-    ATOMIC_UNLOCK(gbuffer_global_map_lock);
-
+    Graphic_Buffer *gbuffer = get_gbuffer_from_global_map_locked(gbuffer_id);
+    release_gbuffer_from_global_map(gbuffer);
     return gbuffer;
-}
-
-static void remove_gbuffer_from_global_map(uint64_t gbuffer_id)
-{
-    ATOMIC_LOCK(gbuffer_global_map_lock);
-    g_hash_table_remove(gbuffer_global_map, (gpointer)(gbuffer_id));
-    ATOMIC_UNLOCK(gbuffer_global_map_lock);
 }
 
 void send_message_to_main_window(int message_code, void *data)
