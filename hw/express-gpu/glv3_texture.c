@@ -23,6 +23,21 @@ void prepare_unpack_texture(void *context, Guest_Mem *guest_mem, int start_loc, 
 
 void prepare_unpack_texture(void *context, Guest_Mem *guest_mem, int start_loc, int end_loc)
 {
+    static volatile gint ff_unpack_trace_count = 0;
+    gint ff_unpack_trace_no =
+        g_atomic_int_add(&ff_unpack_trace_count, 1) + 1;
+
+    if (ff_unpack_trace_no <= 96 ||
+        ff_unpack_trace_no % 1000 == 0)
+    {
+        printf("[FF-TRACE] TEXTURE_UNPACK_TRACE "
+               "call=%d context=%p guest_mem=%p "
+               "start=%d end=%d bytes=%d\n",
+               ff_unpack_trace_no, context, (void *)guest_mem,
+               start_loc, end_loc, end_loc - start_loc);
+        fflush(stdout);
+    }
+
     Opengl_Context *opengl_context = (Opengl_Context *)context;
     Bound_Buffer *bound_buffer = &(opengl_context->bound_buffer_status);
     Buffer_Status *status = &(bound_buffer->buffer_status);
@@ -34,7 +49,38 @@ void prepare_unpack_texture(void *context, Guest_Mem *guest_mem, int start_loc, 
 
         GLubyte *map_pointer = glMapNamedBufferRange(asyn_texture, start_loc, end_loc - start_loc, GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_BUFFER_BIT);
 
+        if (ff_unpack_trace_no <= 96 ||
+            ff_unpack_trace_no % 1000 == 0)
+        {
+            printf("[FF-TRACE] TEXTURE_UNPACK_MAP_RESULT "
+                   "branch=DSA call=%d guest_all_len=%lld "
+                   "mapped=%p start=%d end=%d bytes=%d\n",
+                   ff_unpack_trace_no,
+                   (long long)guest_mem->all_len,
+                   (void *)map_pointer,
+                   start_loc, end_loc, end_loc - start_loc);
+            fflush(stdout);
+        }
+
         guest_write(guest_mem, map_pointer, start_loc, end_loc - start_loc);
+
+        if (map_pointer != NULL && ff_unpack_trace_no <= 96)
+        {
+            int ff_sample_len = end_loc - start_loc;
+            if (ff_sample_len > 16)
+                ff_sample_len = 16;
+
+            if (ff_sample_len > 0)
+            {
+                printf("[FF-TRACE] TEXTURE_UNPACK_COPY_SAMPLE "
+                       "branch=DSA call=%d bytes=",
+                       ff_unpack_trace_no);
+                for (int ff_i = 0; ff_i < ff_sample_len; ff_i++)
+                    printf("%02x", (unsigned int)map_pointer[ff_i]);
+                printf("\n");
+                fflush(stdout);
+            }
+        }
 
         glUnmapNamedBuffer(asyn_texture);
 
@@ -53,7 +99,38 @@ void prepare_unpack_texture(void *context, Guest_Mem *guest_mem, int start_loc, 
 
         GLubyte *map_pointer = glMapBufferRange(GL_PIXEL_UNPACK_BUFFER, start_loc, end_loc - start_loc, GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_BUFFER_BIT);
 
+        if (ff_unpack_trace_no <= 96 ||
+            ff_unpack_trace_no % 1000 == 0)
+        {
+            printf("[FF-TRACE] TEXTURE_UNPACK_MAP_RESULT "
+                   "branch=BOUND call=%d guest_all_len=%lld "
+                   "mapped=%p start=%d end=%d bytes=%d\n",
+                   ff_unpack_trace_no,
+                   (long long)guest_mem->all_len,
+                   (void *)map_pointer,
+                   start_loc, end_loc, end_loc - start_loc);
+            fflush(stdout);
+        }
+
         guest_write(guest_mem, map_pointer, start_loc, end_loc - start_loc);
+
+        if (map_pointer != NULL && ff_unpack_trace_no <= 96)
+        {
+            int ff_sample_len = end_loc - start_loc;
+            if (ff_sample_len > 16)
+                ff_sample_len = 16;
+
+            if (ff_sample_len > 0)
+            {
+                printf("[FF-TRACE] TEXTURE_UNPACK_COPY_SAMPLE "
+                       "branch=BOUND call=%d bytes=",
+                       ff_unpack_trace_no);
+                for (int ff_i = 0; ff_i < ff_sample_len; ff_i++)
+                    printf("%02x", (unsigned int)map_pointer[ff_i]);
+                printf("\n");
+                fflush(stdout);
+            }
+        }
 
         glUnmapBuffer(GL_PIXEL_UNPACK_BUFFER);
     }
@@ -62,8 +139,39 @@ void prepare_unpack_texture(void *context, Guest_Mem *guest_mem, int start_loc, 
 
 void d_glTexImage2D_without_bound(void *context, GLenum target, GLint level, GLint internalformat, GLsizei width, GLsizei height, GLint border, GLenum format, GLenum type, GLint buf_len, const void *pixels)
 {
+    static volatile gint ff_teximage_memory_count = 0;
+    gint ff_teximage_memory_no =
+        g_atomic_int_add(&ff_teximage_memory_count, 1) + 1;
+
+    if (ff_teximage_memory_no <= 96 ||
+        ff_teximage_memory_no % 1000 == 0)
+    {
+        printf("[FF-TRACE] TEXIMAGE2D_MEMORY_TRACE "
+               "call=%d context=%p target=0x%x level=%d "
+               "internal=0x%x size=%dx%d format=0x%x "
+               "type=0x%x buf_len=%d pixels=%p\n",
+               ff_teximage_memory_no, context, target, level,
+               internalformat, width, height, format, type,
+               buf_len, pixels);
+        fflush(stdout);
+    }
+
 
     Guest_Mem *guest_mem = (Guest_Mem *)pixels;
+
+    if (ff_teximage_memory_no <= 128 ||
+        ff_teximage_memory_no % 1000 == 0)
+    {
+        printf("[FF-TRACE] TEXIMAGE2D_PAYLOAD_DETAIL "
+               "call=%d guest_all_len=%lld buf_len=%d "
+               "size=%dx%d internal=0x%x format=0x%x "
+               "type=0x%x pixels=%p\n",
+               ff_teximage_memory_no,
+               (long long)guest_mem->all_len,
+               buf_len, width, height,
+               internalformat, format, type, pixels);
+        fflush(stdout);
+    }
 
     Opengl_Context *opengl_context = (Opengl_Context *)context;
     Buffer_Status *status = &(opengl_context->bound_buffer_status.buffer_status);
@@ -78,6 +186,17 @@ void d_glTexImage2D_without_bound(void *context, GLenum target, GLint level, GLi
 
     if (guest_mem->all_len == 0)
     {
+
+        if (ff_teximage_memory_no <= 128 ||
+            ff_teximage_memory_no % 1000 == 0)
+        {
+            printf("[FF-TRACE] TEXTURE_UPLOAD_STORAGE_ONLY "
+                   "call=%d size=%dx%d guest_all_len=0 "
+                   "buf_len=%d format=0x%x type=0x%x\n",
+                   ff_teximage_memory_no,
+                   width, height, buf_len, format, type);
+            fflush(stdout);
+        }
 
         if (status->host_pixel_unpack_buffer != 0)
         {
@@ -113,6 +232,23 @@ void d_glTexImage2D_without_bound(void *context, GLenum target, GLint level, GLi
 
 void d_glTexImage2D_with_bound(void *context, GLenum target, GLint level, GLint internalformat, GLsizei width, GLsizei height, GLint border, GLenum format, GLenum type, GLintptr pixels)
 {
+    static volatile gint ff_teximage_pbo_count = 0;
+    gint ff_teximage_pbo_no =
+        g_atomic_int_add(&ff_teximage_pbo_count, 1) + 1;
+
+    if (ff_teximage_pbo_no <= 96 ||
+        ff_teximage_pbo_no % 1000 == 0)
+    {
+        printf("[FF-TRACE] TEXIMAGE2D_PBO_TRACE "
+               "call=%d context=%p target=0x%x level=%d "
+               "internal=0x%x size=%dx%d format=0x%x "
+               "type=0x%x offset=%lld\n",
+               ff_teximage_pbo_no, context, target, level,
+               internalformat, width, height, format, type,
+               (long long)pixels);
+        fflush(stdout);
+    }
+
     buffer_binding_status_sync(context, GL_PIXEL_UNPACK_BUFFER);
 
     GLuint bind_texture = get_guest_binding_texture(context, target);
@@ -135,6 +271,23 @@ void d_glTexImage2D_with_bound(void *context, GLenum target, GLint level, GLint 
 
 void d_glTexSubImage2D_without_bound(void *context, GLenum target, GLint level, GLint xoffset, GLint yoffset, GLsizei width, GLsizei height, GLenum format, GLenum type, GLint buf_len, const void *pixels)
 {
+    static volatile gint ff_texsub_memory_count = 0;
+    gint ff_texsub_memory_no =
+        g_atomic_int_add(&ff_texsub_memory_count, 1) + 1;
+
+    if (ff_texsub_memory_no <= 96 ||
+        ff_texsub_memory_no % 1000 == 0)
+    {
+        printf("[FF-TRACE] TEXSUBIMAGE2D_MEMORY_TRACE "
+               "call=%d context=%p target=0x%x level=%d "
+               "offset=%d,%d size=%dx%d format=0x%x "
+               "type=0x%x buf_len=%d pixels=%p\n",
+               ff_texsub_memory_no, context, target, level,
+               xoffset, yoffset, width, height, format, type,
+               buf_len, pixels);
+        fflush(stdout);
+    }
+
 
     Guest_Mem *guest_mem = (Guest_Mem *)pixels;
 
@@ -236,6 +389,23 @@ void d_glTexSubImage2D_without_bound(void *context, GLenum target, GLint level, 
 
 void d_glTexSubImage2D_with_bound(void *context, GLenum target, GLint level, GLint xoffset, GLint yoffset, GLsizei width, GLsizei height, GLenum format, GLenum type, GLintptr pixels)
 {
+    static volatile gint ff_texsub_pbo_count = 0;
+    gint ff_texsub_pbo_no =
+        g_atomic_int_add(&ff_texsub_pbo_count, 1) + 1;
+
+    if (ff_texsub_pbo_no <= 96 ||
+        ff_texsub_pbo_no % 1000 == 0)
+    {
+        printf("[FF-TRACE] TEXSUBIMAGE2D_PBO_TRACE "
+               "call=%d context=%p target=0x%x level=%d "
+               "offset=%d,%d size=%dx%d format=0x%x "
+               "type=0x%x pixels_offset=%lld\n",
+               ff_texsub_pbo_no, context, target, level,
+               xoffset, yoffset, width, height, format, type,
+               (long long)pixels);
+        fflush(stdout);
+    }
+
     Opengl_Context *opengl_context = (Opengl_Context *)context;
 
     Texture_Binding_Status *texture_status = &(opengl_context->texture_binding_status);
@@ -782,6 +952,24 @@ void d_glReadBuffer_special(void *context, GLenum src)
 
 void d_glGraphicBufferData(void *t_context, EGLContext ctx, uint64_t gbuffer_id, int width, int height, int buf_len, int row_byte_len, int stride, const void *real_buffer)
 {
+    static volatile gint ff_gbdata_trace_count = 0;
+    gint ff_gbdata_trace_no =
+        g_atomic_int_add(&ff_gbdata_trace_count, 1) + 1;
+
+    if (ff_gbdata_trace_no <= 128 ||
+        ff_gbdata_trace_no % 500 == 0)
+    {
+        printf("[FF-TRACE] GRAPHIC_BUFFER_DATA_TRACE "
+               "call=%d thread_context=%p egl_context=%p "
+               "gbuffer=%016llx size=%dx%d buf_len=%d "
+               "row_bytes=%d stride=%d guest_data=%p\n",
+               ff_gbdata_trace_no, t_context, (void *)ctx,
+               (unsigned long long)gbuffer_id,
+               width, height, buf_len, row_byte_len, stride,
+               real_buffer);
+        fflush(stdout);
+    }
+
 
     Render_Thread_Context *thread_context = (Render_Thread_Context *)t_context;
 
@@ -890,6 +1078,20 @@ void d_glGraphicBufferData(void *t_context, EGLContext ctx, uint64_t gbuffer_id,
     {
         map_pointer = glMapBufferRange(GL_PIXEL_UNPACK_BUFFER, 0, row_byte_len * height, GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_BUFFER_BIT);
     }
+
+    if (ff_gbdata_trace_no <= 128 ||
+        ff_gbdata_trace_no % 500 == 0)
+    {
+        printf("[FF-TRACE] GRAPHIC_BUFFER_MAP_RESULT "
+               "call=%d mapped=%p row_bytes=%d height=%d "
+               "mapped_extent=%lld guest_row_bytes=%d real_width=%d\n",
+               ff_gbdata_trace_no, (void *)map_pointer,
+               row_byte_len, height,
+               (long long)row_byte_len * (long long)height,
+               guest_row_byte_len, real_width);
+        fflush(stdout);
+    }
+
     express_printf("glGraphicBufferData id %llx width %d height %d internal_format %x format %x row_byte_len %d buf_len %d\n", gbuffer->gbuffer_id, width, height, gbuffer->internal_format, gbuffer->format, row_byte_len, buf_len);
 
     if (guest_row_byte_len != row_byte_len)

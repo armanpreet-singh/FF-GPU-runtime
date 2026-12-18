@@ -424,12 +424,48 @@ void d_glViewport_special(void *context, GLint x, GLint y, GLsizei width, GLsize
 
 void d_glEGLImageTargetTexture2DOES(void *context, GLenum target, GLeglImageOES image)
 {
+    static volatile gint trace_count = 0;
 
-    return;
+    Opengl_Context *opengl_context = (Opengl_Context *)context;
+
+    if (opengl_context == NULL)
+    {
+        printf("[FF-TRACE] EGL_IMAGE_TARGET_TEXTURE null_context "
+               "target=0x%x image=%p\n", target, (void *)image);
+        fflush(stdout);
+        return;
+    }
+
+    gint call_no = g_atomic_int_add(&trace_count, 1) + 1;
+
+    GLuint bound_texture = 0;
+
+    if (target == GL_TEXTURE_2D ||
+        target == GL_TEXTURE_EXTERNAL_OES)
+    {
+        bound_texture = get_guest_binding_texture(context, target);
+    }
+
+    if (call_no <= 64 || call_no % 1000 == 0)
+    {
+        printf("[FF-TRACE] EGL_IMAGE_TARGET_TEXTURE "
+               "call=%d context=%p target=0x%x image=%p "
+               "active_unit=%u tracked_texture=%u\n",
+               call_no, context, target, (void *)image,
+               opengl_context->texture_binding_status.guest_current_active_texture,
+               bound_texture);
+        fflush(stdout);
+    }
+
+    /* Diagnostic only. Rendering behavior remains unchanged. */
 }
 
 void d_glBindEGLImage(void *t_context, GLenum target, uint64_t image, GLuint texture, GLuint share_texture, EGLContext guest_share_ctx)
 {
+    static volatile gint ff_bind_trace_count = 0;
+    gint ff_bind_trace_no =
+        g_atomic_int_add(&ff_bind_trace_count, 1) + 1;
+
     Render_Thread_Context *thread_context = (Render_Thread_Context *)t_context;
 
     Process_Context *process_context = thread_context->process_context;
@@ -438,6 +474,20 @@ void d_glBindEGLImage(void *t_context, GLenum target, uint64_t image, GLuint tex
     Graphic_Buffer *gbuffer = NULL;
 
     GLuint host_share_texture;
+
+    if (ff_bind_trace_no <= 128 ||
+        ff_bind_trace_no % 500 == 0)
+    {
+        printf("[FF-TRACE] EGL_IMAGE_BIND_ENTER "
+               "call=%d thread=%p process=%p context=%p "
+               "target=0x%x image=%016llx texture=%u "
+               "share_texture=%u share_context=%p\n",
+               ff_bind_trace_no, (void *)thread_context,
+               (void *)process_context, (void *)opengl_context,
+               target, (unsigned long long)gbuffer_id,
+               texture, share_texture, (void *)guest_share_ctx);
+        fflush(stdout);
+    }
 
     if (opengl_context == NULL)
     {
@@ -477,6 +527,22 @@ void d_glBindEGLImage(void *t_context, GLenum target, uint64_t image, GLuint tex
                 gbuffer->usage_type);
             fflush(stdout);
         }
+    }
+
+
+    if (ff_bind_trace_no <= 128 ||
+        ff_bind_trace_no % 500 == 0)
+    {
+        printf("[FF-TRACE] EGL_IMAGE_BIND_LOOKUP "
+               "call=%d found=%d gbuffer=%p type=%d "
+               "size=%dx%d data_texture=%u\n",
+               ff_bind_trace_no, gbuffer != NULL,
+               (void *)gbuffer,
+               gbuffer != NULL ? gbuffer->usage_type : -1,
+               gbuffer != NULL ? gbuffer->width : 0,
+               gbuffer != NULL ? gbuffer->height : 0,
+               gbuffer != NULL ? gbuffer->data_texture : 0);
+        fflush(stdout);
     }
 
     if (gbuffer == NULL)
@@ -547,6 +613,16 @@ void d_glBindEGLImage(void *t_context, GLenum target, uint64_t image, GLuint tex
 
     host_share_texture = gbuffer->data_texture;
 
+    if (ff_bind_trace_no <= 128 ||
+        ff_bind_trace_no % 500 == 0)
+    {
+        printf("[FF-TRACE] EGL_IMAGE_BIND_SHARE "
+               "call=%d guest_texture=%u host_texture=%u "
+               "target=0x%x\n",
+               ff_bind_trace_no, texture, host_share_texture, target);
+        fflush(stdout);
+    }
+
     int origin_texture = (int)set_share_texture(opengl_context, texture, host_share_texture);
     if (origin_texture > 0)
     {
@@ -586,6 +662,16 @@ void d_glBindEGLImage(void *t_context, GLenum target, uint64_t image, GLuint tex
 
 void d_glEGLImageTargetRenderbufferStorageOES(void *context, GLenum target, GLeglImageOES image)
 {
+    static volatile gint trace_count = 0;
+    gint call_no = g_atomic_int_add(&trace_count, 1) + 1;
+
+    if (call_no <= 64 || call_no % 1000 == 0)
+    {
+        printf("[FF-TRACE] EGL_IMAGE_TARGET_RENDERBUFFER "
+               "call=%d context=%p target=0x%x image=%p\n",
+               call_no, context, target, (void *)image);
+        fflush(stdout);
+    }
 }
 
 void d_glBindTexture_special(void *context, GLenum target, GLuint guest_texture)

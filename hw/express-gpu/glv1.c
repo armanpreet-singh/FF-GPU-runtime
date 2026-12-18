@@ -33,6 +33,22 @@ void d_glTexEnvi_special(void *context, GLenum target, GLenum pname, GLint param
 
 void d_glTexEnvx_special(void *context, GLenum target, GLenum pname, GLfixed param)
 {
+    static volatile gint ff_texenv_trace_count = 0;
+    gint ff_texenv_trace_no =
+        g_atomic_int_add(&ff_texenv_trace_count, 1) + 1;
+
+    if (ff_texenv_trace_no <= 128 ||
+        ff_texenv_trace_no % 1000 == 0)
+    {
+        printf("[FF-TRACE] TEXENV_FIXED_TRACE "
+               "call=%d context=%p target=0x%x pname=0x%x "
+               "param_raw=%d param_float=%.6f host_entry=%llx\n",
+               ff_texenv_trace_no, context, target, pname,
+               (int)param, (double)param / 65536.0,
+               (unsigned long long)glTexEnvxOES);
+        fflush(stdout);
+    }
+
     printf("null glTexEnvxOES %llx\n", (unsigned long long)glTexEnvxOES);
 }
 
