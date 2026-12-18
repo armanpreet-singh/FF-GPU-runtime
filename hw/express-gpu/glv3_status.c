@@ -1025,7 +1025,7 @@ void d_glPixelStorei_origin(void *context, GLenum pname, GLint param)
     gint call_no = g_atomic_int_add(&ff_pixel_store_trace_count, 1) + 1;
     if (call_no <= 128 || call_no % 1000 == 0)
     {
-        printf("[FF-TRACE] PIXEL_STORE call=%d context=%p pname=0x%x param=%d\\n",
+        printf("[FF-TRACE] PIXEL_STORE call=%d context=%p pname=0x%x param=%d\n",
                call_no, context, pname, param);
         fflush(stdout);
     }
