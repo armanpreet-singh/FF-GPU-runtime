@@ -911,16 +911,62 @@ void texture_binding_status_sync(void *context, GLenum target)
 /* Diagnostic: report actual 2D textures visible to active sampler uniforms
  * after renderer texture-unit synchronization and immediately before drawing.
  */
-static int ff_is_2d_sampler_type(GLenum type)
+static int ff_sampler_target_binding(GLenum type,
+    GLenum *texture_target, GLenum *binding_query)
 {
-    return type == GL_SAMPLER_2D ||
-        type == GL_SAMPLER_2D_SHADOW ||
-        type == GL_INT_SAMPLER_2D ||
-        type == GL_UNSIGNED_INT_SAMPLER_2D;
+#define FF_SAMPLER_TARGET_CASE(sampler_type, target, binding) \
+    case sampler_type: \
+        *texture_target = target; \
+        *binding_query = binding; \
+        return 1
+    switch (type) {
+    FF_SAMPLER_TARGET_CASE(GL_SAMPLER_1D, GL_TEXTURE_1D, GL_TEXTURE_BINDING_1D);
+    FF_SAMPLER_TARGET_CASE(GL_SAMPLER_2D, GL_TEXTURE_2D, GL_TEXTURE_BINDING_2D);
+    FF_SAMPLER_TARGET_CASE(GL_SAMPLER_3D, GL_TEXTURE_3D, GL_TEXTURE_BINDING_3D);
+    FF_SAMPLER_TARGET_CASE(GL_SAMPLER_CUBE, GL_TEXTURE_CUBE_MAP, GL_TEXTURE_BINDING_CUBE_MAP);
+    FF_SAMPLER_TARGET_CASE(GL_SAMPLER_1D_SHADOW, GL_TEXTURE_1D, GL_TEXTURE_BINDING_1D);
+    FF_SAMPLER_TARGET_CASE(GL_SAMPLER_2D_SHADOW, GL_TEXTURE_2D, GL_TEXTURE_BINDING_2D);
+    FF_SAMPLER_TARGET_CASE(GL_SAMPLER_1D_ARRAY, GL_TEXTURE_1D_ARRAY, GL_TEXTURE_BINDING_1D_ARRAY);
+    FF_SAMPLER_TARGET_CASE(GL_SAMPLER_2D_ARRAY, GL_TEXTURE_2D_ARRAY, GL_TEXTURE_BINDING_2D_ARRAY);
+    FF_SAMPLER_TARGET_CASE(GL_SAMPLER_1D_ARRAY_SHADOW, GL_TEXTURE_1D_ARRAY, GL_TEXTURE_BINDING_1D_ARRAY);
+    FF_SAMPLER_TARGET_CASE(GL_SAMPLER_2D_ARRAY_SHADOW, GL_TEXTURE_2D_ARRAY, GL_TEXTURE_BINDING_2D_ARRAY);
+    FF_SAMPLER_TARGET_CASE(GL_SAMPLER_2D_MULTISAMPLE, GL_TEXTURE_2D_MULTISAMPLE, GL_TEXTURE_BINDING_2D_MULTISAMPLE);
+    FF_SAMPLER_TARGET_CASE(GL_SAMPLER_2D_MULTISAMPLE_ARRAY, GL_TEXTURE_2D_MULTISAMPLE_ARRAY, GL_TEXTURE_BINDING_2D_MULTISAMPLE_ARRAY);
+    FF_SAMPLER_TARGET_CASE(GL_SAMPLER_CUBE_SHADOW, GL_TEXTURE_CUBE_MAP, GL_TEXTURE_BINDING_CUBE_MAP);
+    FF_SAMPLER_TARGET_CASE(GL_SAMPLER_BUFFER, GL_TEXTURE_BUFFER, GL_TEXTURE_BINDING_BUFFER);
+    FF_SAMPLER_TARGET_CASE(GL_SAMPLER_2D_RECT, GL_TEXTURE_RECTANGLE, GL_TEXTURE_BINDING_RECTANGLE);
+    FF_SAMPLER_TARGET_CASE(GL_SAMPLER_2D_RECT_SHADOW, GL_TEXTURE_RECTANGLE, GL_TEXTURE_BINDING_RECTANGLE);
+    FF_SAMPLER_TARGET_CASE(GL_INT_SAMPLER_1D, GL_TEXTURE_1D, GL_TEXTURE_BINDING_1D);
+    FF_SAMPLER_TARGET_CASE(GL_INT_SAMPLER_2D, GL_TEXTURE_2D, GL_TEXTURE_BINDING_2D);
+    FF_SAMPLER_TARGET_CASE(GL_INT_SAMPLER_3D, GL_TEXTURE_3D, GL_TEXTURE_BINDING_3D);
+    FF_SAMPLER_TARGET_CASE(GL_INT_SAMPLER_CUBE, GL_TEXTURE_CUBE_MAP, GL_TEXTURE_BINDING_CUBE_MAP);
+    FF_SAMPLER_TARGET_CASE(GL_INT_SAMPLER_1D_ARRAY, GL_TEXTURE_1D_ARRAY, GL_TEXTURE_BINDING_1D_ARRAY);
+    FF_SAMPLER_TARGET_CASE(GL_INT_SAMPLER_2D_ARRAY, GL_TEXTURE_2D_ARRAY, GL_TEXTURE_BINDING_2D_ARRAY);
+    FF_SAMPLER_TARGET_CASE(GL_INT_SAMPLER_2D_MULTISAMPLE, GL_TEXTURE_2D_MULTISAMPLE, GL_TEXTURE_BINDING_2D_MULTISAMPLE);
+    FF_SAMPLER_TARGET_CASE(GL_INT_SAMPLER_2D_MULTISAMPLE_ARRAY, GL_TEXTURE_2D_MULTISAMPLE_ARRAY, GL_TEXTURE_BINDING_2D_MULTISAMPLE_ARRAY);
+    FF_SAMPLER_TARGET_CASE(GL_INT_SAMPLER_BUFFER, GL_TEXTURE_BUFFER, GL_TEXTURE_BINDING_BUFFER);
+    FF_SAMPLER_TARGET_CASE(GL_INT_SAMPLER_2D_RECT, GL_TEXTURE_RECTANGLE, GL_TEXTURE_BINDING_RECTANGLE);
+    FF_SAMPLER_TARGET_CASE(GL_UNSIGNED_INT_SAMPLER_1D, GL_TEXTURE_1D, GL_TEXTURE_BINDING_1D);
+    FF_SAMPLER_TARGET_CASE(GL_UNSIGNED_INT_SAMPLER_2D, GL_TEXTURE_2D, GL_TEXTURE_BINDING_2D);
+    FF_SAMPLER_TARGET_CASE(GL_UNSIGNED_INT_SAMPLER_3D, GL_TEXTURE_3D, GL_TEXTURE_BINDING_3D);
+    FF_SAMPLER_TARGET_CASE(GL_UNSIGNED_INT_SAMPLER_CUBE, GL_TEXTURE_CUBE_MAP, GL_TEXTURE_BINDING_CUBE_MAP);
+    FF_SAMPLER_TARGET_CASE(GL_UNSIGNED_INT_SAMPLER_1D_ARRAY, GL_TEXTURE_1D_ARRAY, GL_TEXTURE_BINDING_1D_ARRAY);
+    FF_SAMPLER_TARGET_CASE(GL_UNSIGNED_INT_SAMPLER_2D_ARRAY, GL_TEXTURE_2D_ARRAY, GL_TEXTURE_BINDING_2D_ARRAY);
+    FF_SAMPLER_TARGET_CASE(GL_UNSIGNED_INT_SAMPLER_2D_MULTISAMPLE, GL_TEXTURE_2D_MULTISAMPLE, GL_TEXTURE_BINDING_2D_MULTISAMPLE);
+    FF_SAMPLER_TARGET_CASE(GL_UNSIGNED_INT_SAMPLER_2D_MULTISAMPLE_ARRAY, GL_TEXTURE_2D_MULTISAMPLE_ARRAY, GL_TEXTURE_BINDING_2D_MULTISAMPLE_ARRAY);
+    FF_SAMPLER_TARGET_CASE(GL_UNSIGNED_INT_SAMPLER_BUFFER, GL_TEXTURE_BUFFER, GL_TEXTURE_BINDING_BUFFER);
+    FF_SAMPLER_TARGET_CASE(GL_UNSIGNED_INT_SAMPLER_2D_RECT, GL_TEXTURE_RECTANGLE, GL_TEXTURE_BINDING_RECTANGLE);
+    /* External EGL images are represented by host 2D texture objects here. */
+    FF_SAMPLER_TARGET_CASE(GL_SAMPLER_EXTERNAL_OES, GL_TEXTURE_2D, GL_TEXTURE_BINDING_2D);
+    default:
+        return 0;
+    }
+#undef FF_SAMPLER_TARGET_CASE
 }
 
-static void ff_trace_draw_sampler_bindings(Opengl_Context *context)
+void ff_trace_draw_sampler_bindings(void *opaque_context)
 {
+    Opengl_Context *context = (Opengl_Context *)opaque_context;
     static volatile gint trace_count = 0;
     const gint call_no = g_atomic_int_add(&trace_count, 1) + 1;
     if (call_no > 160 && call_no % 1000 != 0) {
@@ -970,7 +1016,10 @@ static void ff_trace_draw_sampler_bindings(Opengl_Context *context)
         glGetActiveUniform((GLuint)program, (GLuint)i,
             max_name_length, &name_length, &array_size,
             &uniform_type, name);
-        if (!ff_is_2d_sampler_type(uniform_type)) {
+        GLenum texture_target = 0;
+        GLenum binding_query = 0;
+        if (!ff_sampler_target_binding(uniform_type, &texture_target,
+                &binding_query)) {
             continue;
         }
 
@@ -993,16 +1042,22 @@ static void ff_trace_draw_sampler_bindings(Opengl_Context *context)
 
         GLint bound_texture = 0;
         GLint internal_format = 0;
+        GLint width = 0;
+        GLint height = 0;
         GLint swizzle_r = GL_RED;
         GLint swizzle_g = GL_GREEN;
         GLint swizzle_b = GL_BLUE;
         GLint swizzle_a = GL_ALPHA;
         GLint min_filter = 0;
         GLint mag_filter = 0;
-        glGetIntegerv(GL_TEXTURE_BINDING_2D, &bound_texture);
-        if (bound_texture != 0) {
+        glGetIntegerv(binding_query, &bound_texture);
+        if (bound_texture != 0 && texture_target == GL_TEXTURE_2D) {
             glGetTexLevelParameteriv(GL_TEXTURE_2D, 0,
                 GL_TEXTURE_INTERNAL_FORMAT, &internal_format);
+            glGetTexLevelParameteriv(GL_TEXTURE_2D, 0,
+                GL_TEXTURE_WIDTH, &width);
+            glGetTexLevelParameteriv(GL_TEXTURE_2D, 0,
+                GL_TEXTURE_HEIGHT, &height);
             glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_R,
                 &swizzle_r);
             glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_G,
@@ -1017,12 +1072,14 @@ static void ff_trace_draw_sampler_bindings(Opengl_Context *context)
                 &mag_filter);
         }
 
-        printf("[FF-TRACE] DRAW_SAMPLER call=%d name=%s type=0x%x location=%d unit=%d array=%d bound2d=%d internal=0x%x swizzle=%x,%x,%x,%x filter=%x,%x guest2d=%u host2d=%u\n",
+        printf("[FF-TRACE] DRAW_SAMPLER call=%d name=%s type=0x%x location=%d unit=%d array=%d target=0x%x binding=%d internal=0x%x size=%dx%d swizzle=%x,%x,%x,%x filter=%x,%x guest2d=%u host2d=%u external_texture=%u\n",
             call_no, name, uniform_type, location, unit, array_size,
-            bound_texture, internal_format, swizzle_r, swizzle_g,
-            swizzle_b, swizzle_a, min_filter, mag_filter,
+            texture_target, bound_texture, internal_format, width, height,
+            swizzle_r, swizzle_g, swizzle_b, swizzle_a,
+            min_filter, mag_filter,
             context->texture_binding_status.guest_current_texture_2D[unit],
-            context->texture_binding_status.host_current_texture_2D[unit]);
+            context->texture_binding_status.host_current_texture_2D[unit],
+            context->texture_binding_status.current_texture_external);
         sampler_count++;
     }
 
@@ -1067,7 +1124,6 @@ void texture_unit_status_sync(void *context, GLint index)
         CHANGE_TEXTURE_UNIT_WITH_TYPE(status, buffer[index], index);
     }
 
-    ff_trace_draw_sampler_bindings(opengl_context);
 }
 
 GLuint get_guest_binding_texture(void *context, GLenum target)
