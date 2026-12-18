@@ -12,6 +12,7 @@
 #include "express-gpu/express_gpu_backend.h"
 #include "express-gpu/express_gpu_main_thread.h"
 #include "express-gpu/glv3_resource.h"
+#include "express-gpu/glv3_program.h"
 #include "express-gpu/express_gpu_gl_string_payload.h"
 
 #include "glad/glad.h"
