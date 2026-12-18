@@ -539,7 +539,7 @@ void d_glCreateShaderProgramv_special(void *context, GLenum type, GLsizei count,
         return;
     }
 
-    *program_data_len = init_program_data(host_program);
+    *program_data_len = init_program_data(context, host_program);
 
     Resource_Context *resource_status = &(((Opengl_Context *)context)->resource_status);
     Resource_Map_Status *map_status = resource_status->program_resource;
