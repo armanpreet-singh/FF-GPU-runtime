@@ -908,6 +908,133 @@ void texture_binding_status_sync(void *context, GLenum target)
         }                                                                                \
     }
 
+/* Diagnostic: report actual 2D textures visible to active sampler uniforms
+ * after renderer texture-unit synchronization and immediately before drawing.
+ */
+static int ff_is_2d_sampler_type(GLenum type)
+{
+    return type == GL_SAMPLER_2D ||
+        type == GL_SAMPLER_2D_SHADOW ||
+        type == GL_INT_SAMPLER_2D ||
+        type == GL_UNSIGNED_INT_SAMPLER_2D;
+}
+
+static void ff_trace_draw_sampler_bindings(Opengl_Context *context)
+{
+    static volatile gint trace_count = 0;
+    const gint call_no = g_atomic_int_add(&trace_count, 1) + 1;
+    if (call_no > 160 && call_no % 1000 != 0) {
+        return;
+    }
+
+    GLint program = 0;
+    GLint previous_active_texture = GL_TEXTURE0;
+    GLint uniform_count = 0;
+    GLint max_name_length = 0;
+    glGetIntegerv(GL_CURRENT_PROGRAM, &program);
+    glGetIntegerv(GL_ACTIVE_TEXTURE, &previous_active_texture);
+
+    if (program == 0) {
+        printf("[FF-TRACE] DRAW_SAMPLER_STATE call=%d context=%p program=0 external=%u max_unit=%u\n",
+            call_no, (void *)context,
+            context->is_using_external_program,
+            context->texture_binding_status.now_max_texture_unit);
+        fflush(stdout);
+        return;
+    }
+
+    glGetProgramiv((GLuint)program, GL_ACTIVE_UNIFORMS, &uniform_count);
+    glGetProgramiv((GLuint)program, GL_ACTIVE_UNIFORM_MAX_LENGTH,
+                   &max_name_length);
+    if (max_name_length < 32) {
+        max_name_length = 256;
+    }
+
+    char *name = g_try_malloc((gsize)max_name_length);
+    if (name == NULL) {
+        return;
+    }
+
+    printf("[FF-TRACE] DRAW_SAMPLER_STATE call=%d context=%p program=%d external=%u max_unit=%u active_uniforms=%d\n",
+        call_no, (void *)context, program,
+        context->is_using_external_program,
+        context->texture_binding_status.now_max_texture_unit,
+        uniform_count);
+
+    int sampler_count = 0;
+    for (GLint i = 0; i < uniform_count && sampler_count < 24; ++i) {
+        GLsizei name_length = 0;
+        GLint array_size = 0;
+        GLenum uniform_type = 0;
+        name[0] = '\0';
+        glGetActiveUniform((GLuint)program, (GLuint)i,
+            max_name_length, &name_length, &array_size,
+            &uniform_type, name);
+        if (!ff_is_2d_sampler_type(uniform_type)) {
+            continue;
+        }
+
+        GLint location = glGetUniformLocation((GLuint)program, name);
+        if (location < 0) {
+            continue;
+        }
+
+        GLint unit = -1;
+        glGetUniformiv((GLuint)program, location, &unit);
+        if (unit < 0 ||
+            unit >= (GLint)context->texture_binding_status.texture_unit_num) {
+            printf("[FF-TRACE] DRAW_SAMPLER call=%d name=%s type=0x%x location=%d unit=%d array=%d INVALID_UNIT\n",
+                call_no, name, uniform_type, location, unit, array_size);
+            sampler_count++;
+            continue;
+        }
+
+        glActiveTexture((GLenum)(GL_TEXTURE0 + unit));
+
+        GLint bound_texture = 0;
+        GLint internal_format = 0;
+        GLint swizzle_r = GL_RED;
+        GLint swizzle_g = GL_GREEN;
+        GLint swizzle_b = GL_BLUE;
+        GLint swizzle_a = GL_ALPHA;
+        GLint min_filter = 0;
+        GLint mag_filter = 0;
+        glGetIntegerv(GL_TEXTURE_BINDING_2D, &bound_texture);
+        if (bound_texture != 0) {
+            glGetTexLevelParameteriv(GL_TEXTURE_2D, 0,
+                GL_TEXTURE_INTERNAL_FORMAT, &internal_format);
+            glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_R,
+                &swizzle_r);
+            glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_G,
+                &swizzle_g);
+            glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_B,
+                &swizzle_b);
+            glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_A,
+                &swizzle_a);
+            glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+                &min_filter);
+            glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER,
+                &mag_filter);
+        }
+
+        printf("[FF-TRACE] DRAW_SAMPLER call=%d name=%s type=0x%x location=%d unit=%d array=%d bound2d=%d internal=0x%x swizzle=%x,%x,%x,%x filter=%x,%x guest2d=%u host2d=%u\n",
+            call_no, name, uniform_type, location, unit, array_size,
+            bound_texture, internal_format, swizzle_r, swizzle_g,
+            swizzle_b, swizzle_a, min_filter, mag_filter,
+            context->texture_binding_status.guest_current_texture_2D[unit],
+            context->texture_binding_status.host_current_texture_2D[unit]);
+        sampler_count++;
+    }
+
+    if (sampler_count == 0) {
+        printf("[FF-TRACE] DRAW_SAMPLER_NONE call=%d program=%d\n",
+            call_no, program);
+    }
+    glActiveTexture((GLenum)previous_active_texture);
+    g_free(name);
+    fflush(stdout);
+}
+
 void texture_unit_status_sync(void *context, GLint index)
 {
     Opengl_Context *opengl_context = (Opengl_Context *)context;
@@ -939,6 +1066,8 @@ void texture_unit_status_sync(void *context, GLint index)
         CHANGE_TEXTURE_UNIT_WITH_TYPE(status, cube_map_array[index], index);
         CHANGE_TEXTURE_UNIT_WITH_TYPE(status, buffer[index], index);
     }
+
+    ff_trace_draw_sampler_bindings(opengl_context);
 }
 
 GLuint get_guest_binding_texture(void *context, GLenum target)
