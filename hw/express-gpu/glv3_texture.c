@@ -27,12 +27,12 @@ static int ff_use_ext_texture_image(void)
 {
     static volatile gint ff_logged_override = 0;
     const char *force_legacy = g_getenv("FF_GPU_FORCE_LEGACY_TEXTURE_IMAGE");
-    if (force_legacy != NULL && force_legacy[0] != '\\0')
+    if (force_legacy != NULL && force_legacy[0] != '\0')
     {
         if (g_atomic_int_compare_and_exchange(&ff_logged_override, 0, 1))
         {
             printf("[FF-TRACE] FORCE_LEGACY_TEXTURE_IMAGE enabled; "
-                   "EXT DSA image definitions bypassed\\n");
+                   "EXT DSA image definitions bypassed\n");
             fflush(stdout);
         }
         return 0;
